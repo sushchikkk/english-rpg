@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
+import {transformBank,makeTransformRound,matchesTransform,transformReviewLessons} from '../sentence-transform.js';
 import {writingQuests,countWritingWords,normalizeWritingState,writingPacket} from '../writing-workshop.js';
 import {mixedGrammarBank,makeMixedRound} from '../mixed-grammar.js';
 import {campaignLessons} from '../campaign-content.js';
@@ -30,6 +31,15 @@ test('mixed grammar bank is balanced, unique, and gives ten questions without re
  assert.equal(new Set(mixedGrammarBank.map(q=>q.topic)).size,8);
  for(const q of mixedGrammarBank){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.equal(q.choices.filter(x=>x===q.answer).length,1);assert.ok(q.explanation.length>15);}
  const one=makeMixedRound();const two=makeMixedRound(one.map(q=>q.id));assert.equal(one.length,10);assert.equal(new Set(one.map(q=>q.topic)).size,8);assert.equal(new Set(one.map(q=>q.id)).size,10);assert.ok(two.every(q=>!one.some(p=>q.id===p.id)));
+});
+
+test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
+ assert.equal(transformBank.length,24);assert.equal(new Set(transformBank.map(q=>q.id)).size,24);
+ const round=makeTransformRound(),next=makeTransformRound(round.map(q=>q.id));assert.equal(round.length,6);assert.equal(new Set(round.map(q=>q.topic)).size,6);assert.ok(next.every(q=>!round.some(x=>x.id===q.id)));
+ const q=transformBank.find(x=>x.answer==='Nina did not find a silver coin yesterday.');
+ assert.ok(matchesTransform(q,"Nina didn’t find a silver coin yesterday!"));assert.ok(!matchesTransform(q,"Nina didn't found a silver coin yesterday"));
+ assert.ok(matchesTransform(transformBank.find(x=>x.answer==='I will not send the parcel today.'),"I won't send the parcel today."));
+ for(const item of transformBank){assert.ok(item.prompt.includes('→'));assert.ok(item.explanation);assert.ok(matchesTransform(item,item.answer));assert.ok(campaignLessons.some(l=>l.id===transformReviewLessons[item.topic]));}
 });
 
 test('writing quest content and draft normalization',()=>{
@@ -76,6 +86,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   for(let i=0;i<10;i++){let prompt=host.querySelector('.card h2').textContent;const q=mixedGrammarBank.find(q=>q.prompt===prompt);assert.ok(q);assert.ok(!seen.has(q.id));seen.add(q.id);assert.ok(!host.textContent.includes(q.topic));const choices=[...host.querySelectorAll('input[name=gameChoice]')];const pick=choices.find(c=>i===0?c.value!==q.answer:c.value===q.answer);pick.click();$('owGameCheck').click();assert.ok(host.textContent.includes(q.topic));assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}
   assert.match(host.textContent,/9 \/ 10/);assert.match(host.textContent,/Разбор по темам/);assert.equal($('statXp').textContent,'430');$('owGameSave').click();await waitFor(()=>$('owGameSave')?.textContent.includes('Сохранено'));const record=state.writes.find(x=>x.row.metadata?.kind==='world_game');assert.equal(record.row.metadata.score,9);assert.equal(record.row.metadata.verified,false);assert.equal(record.row.metadata.question_ids.length,10);assert.equal(record.row.metadata.answered,10);
   $('owRetryMixed').click();assert.match(host.textContent,/1\/1/);assert.equal(host.querySelectorAll('input[name=gameChoice]').length,4);
+  $('owGameQuit').click();document.querySelector('[data-start-game=transform]').click();
+  let transformationSeen=new Set();
+  for(let i=0;i<6;i++){const q=transformBank.find(q=>q.prompt===host.querySelector('.card h2').textContent);assert.ok(q);assert.ok(!transformationSeen.has(q.id));transformationSeen.add(q.id);assert.equal(host.querySelectorAll('input[name=gameChoice]').length,0);assert.ok(!host.textContent.includes(q.explanation));const field=$('owGameInput');field.value=i===0?'Incorrect sample':q.answer;field.dispatchEvent(new window.Event('input'));$('owGameCheck').click();assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}
+  assert.match(host.textContent,/5 \/ 6/);assert.match(host.textContent,/Разбор по темам/);$('owGameSave').click();await waitFor(()=>$('owGameSave')?.textContent.includes('Сохранено'));const tr=state.writes.find(x=>x.row.metadata?.question_ids?.some(id=>id.startsWith('transform-')));assert.equal(tr.row.metadata.score,5);assert.equal(tr.row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  $('owRetryMixed').click();assert.match(host.textContent,/1\/1/);assert.ok($('owGameInput'));$('owGameQuit').click();
   // Vocabulary search, filtered deck, preview and save a rating through the real entry point.
   app.selectWorkspace('vocabulary');$('vocabEngineSearch').value='work';$('vocabEngineSearch').dispatchEvent(new window.Event('input'));await waitFor(()=>$('vocabResults').textContent.includes('из 1'));
   $('vocabDeck').click();assert.equal($('flashScope').value,'filtered');$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('flashLimit').value='5';$('flashLimit').dispatchEvent(new window.Event('change'));$('startFlash').click();assert.match($('flashStudio').textContent,/work/);$('flashReveal').click();const easy=$('flashStudio').querySelector('[data-flash-rate="easy"]');assert.match(easy.textContent,/4 дн/);easy.click();await waitFor(()=>$('flashStudio').textContent.includes('Сессия завершена'));assert.match($('flashStudio').textContent,/1Повторено/);const review=state.writes.find(x=>x.table==='rpg_vocabulary_progress');assert.equal(review.row.interval_days,4);assert.equal($('statXp').textContent,'430');

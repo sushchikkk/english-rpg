@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 11.5 — Sentence Forge
+
+- 24 original controlled sentence transformations: do/does, did, have/has, be, modals/future and verb patterns. Six mixed prompts per round, no choices or rule labels before submission, accepts common negative contractions.
+- Russian explanations and a breakdown by topic; retry unmatched responses or choose a fresh round. This compares controlled patterns against models rather than grading free writing. Training records remain unverified and award no XP.
+- Tests check varied round composition, accepted contractions and rejected double-marking, and the actual training UI, retry and journal persistence using a synthetic account.
+
 ## Release 11.4 — Writing Quest
 
 - Three original A2–B2 story and proposal missions, with word targets and optional planning prompts. The self-edit checklist appears only after writing the first draft.
