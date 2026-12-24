@@ -417,7 +417,7 @@ const chapterGuides=[
 {goal:'Поддерживать и расширять английский без конечной точки: история языка, редкие слова, специальные области и живые изменения.',outcome:'Самостоятельно исследуешь лексику, историю слов и разные варианты английского, строишь собственные проекты и продолжаешь развиваться.',routine:'Используй словари, корпуса и первоисточники; помечай дату, регистр, регион и надёжность каждого редкого слова.',checkpoint:'Самостоятельный проект на английском с исследованием, публичным объяснением и долгосрочным планом.'}
 ];
 function renderCampaignStage(ch,s,j){
- const topics=s[1].split(/;|,(?=\\s*[A-ZА-Я])/).map(x=>x.trim()).filter(x=>x.length>2);
+ const topics=s[1].split(/;|,/).map(x=>x.trim()).filter(x=>x.length>2);
  const safeTopics=topics.map(t=>'<li>'+escapeHtml(t.replace(/[.;]$/,''))+'</li>').join('');
  const practice=(s[4]||'Integrated skills').split('·').map(x=>x.trim()).filter(Boolean);
  const practiceHtml=practice.map(x=>'<span class="word-chip">'+escapeHtml(x)+'</span>').join('');
