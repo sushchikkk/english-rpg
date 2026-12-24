@@ -1,0 +1,72 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,dirname,resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {JSDOM} from 'jsdom';
+import {mixedGrammarBank,makeMixedRound} from '../mixed-grammar.js';
+import {campaignLessons} from '../campaign-content.js';
+import {foundationLessons} from '../foundation-expansion.js';
+import {worldAdventures} from '../world-adventures.js';
+import {worldSkillNodes} from '../world-skills-games.js';
+import {worldMicrodrills} from '../world-microdrills.js';
+
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function mockedDatabase(){
+ const user={id:'mock-user',email:'mock@example.invalid'};
+ const tables={rpg_profiles:[{user_id:user.id,xp:430,level:4,language_progress:27,completed_quests:[0,1,2],achievements:[],skill_progress:{grammar:30,vocabulary:30,speaking:20,listening:20,reading:20}}],rpg_vocabulary:[{id:1,word:'work',translation:'работать',part_of_speech:'verb',category:'Daily life',cefr:'A1',definition_en:'do a job',example:'I work every day.',example_translation:'Я работаю каждый день.'}]};
+ const writes=[];const state={tables,writes,user,failNextWrite:false,failNextRead:null,delay:5};
+ function query(table){let payload,kind='select',filters=[],one=false,start=0,end=9999;const obj={select(){return obj},eq(k,v){filters.push(r=>r[k]===v);return obj},in(k,vs){filters.push(r=>vs.includes(r[k]));return obj},not(){return obj},order(){return obj},range(s,e){start=s;end=e;return obj},limit(n){end=n-1;return obj},maybeSingle(){one=true;return obj},single(){one=true;return obj},insert(v){kind='insert';payload=v;return obj},upsert(v){kind='upsert';payload=v;return obj},delete(){kind='delete';return obj},then(resolve,reject){return new Promise(done=>setTimeout(()=>{if(kind!=='select'){if(state.failNextWrite){state.failNextWrite=false;done({error:{message:'test offline'}});return;}let r={id:writes.length+1,created_at:new Date().toISOString(),...payload};(tables[table]??=[]).push(r);writes.push({table,kind,row:r});done({data:r,error:null});}else{if(state.failNextRead===table){state.failNextRead=null;done({error:{message:'test read error'}});return;}const rows=(tables[table]||[]).filter(r=>filters.every(f=>f(r))).slice(start,end+1);done({data:one?rows[0]||null:rows,error:null});}},state.delay)).then(resolve,reject)}};return obj;}
+ const client={from:query,rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
+ return {state,client};
+}
+async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
+
+test('mixed grammar bank is balanced, unique, and gives ten questions without repeating the previous round',()=>{
+ assert.equal(mixedGrammarBank.length,48);assert.equal(new Set(mixedGrammarBank.map(q=>q.id)).size,48);assert.equal(new Set(mixedGrammarBank.map(q=>q.prompt)).size,48);
+ assert.equal(new Set(mixedGrammarBank.map(q=>q.topic)).size,8);
+ for(const q of mixedGrammarBank){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.equal(q.choices.filter(x=>x===q.answer).length,1);assert.ok(q.explanation.length>15);}
+ const one=makeMixedRound();const two=makeMixedRound(one.map(q=>q.id));assert.equal(one.length,10);assert.equal(new Set(one.map(q=>q.topic)).size,8);assert.equal(new Set(one.map(q=>q.id)).size,10);assert.ok(two.every(q=>!one.some(p=>q.id===p.id)));
+});
+
+test('campaign and world content reference integrity',()=>{
+ const lessons=[...campaignLessons,...foundationLessons],ids=new Set(lessons.map(l=>l.id));assert.equal(lessons.length,75);assert.equal(ids.size,75);assert.equal(new Set(lessons.map(l=>l.chapter)).size,8);assert.equal(lessons.filter(l=>l.boss).length,7);
+ assert.equal(worldAdventures.length,40);assert.equal(new Set(worldAdventures.map(q=>q.id)).size,40);assert.equal(worldAdventures.filter(q=>q.boss).length,10);
+ for(const q of [...lessons,...worldAdventures])for(const x of q.questions){assert.ok(x.prompt?.trim());assert.ok(x.choices.length>=2);assert.equal(new Set(x.choices).size,x.choices.length);}
+ assert.equal(worldSkillNodes.length,150);assert.equal(Object.keys(worldMicrodrills).length,150);for(const n of worldSkillNodes){assert.ok(ids.has(n.lessonId),n.id);const q=worldMicrodrills[n.id];assert.ok(q&&q.choices[q.answer]!==undefined,n.id);}
+});
+
+test('real entry point: mocked authentication, all navigation, journal writes, error recovery and mixed training',async()=>{
+ const html=await readFile(join(root,'index.html'),'utf8');const dom=new JSDOM(html,{url:'https://example.invalid/english-rpg/'});const {window}=dom;
+ for(const key of ['window','document','localStorage','location','history','navigator','FormData','Event','HTMLElement','URL','Blob','File','SpeechSynthesisUtterance']){if(key in window)Object.defineProperty(globalThis,key,{value:window[key],configurable:true,writable:true});}
+ // Node's URL class is compatible with import resolution; jsdom URL is used by app code only.
+ globalThis.alert=msg=>{throw Error('Unexpected alert: '+msg)};
+ window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
+ const {state,client}=mockedDatabase();globalThis.__rpgTestClient=client;globalThis.fetch=async input=>{const file=String(input).replace(/^\.\//,'');if(!['cmu-pronunciations.json','openrussian-reference.json'].includes(file))throw Error('Unexpected fetch: '+input);return {ok:true,json:async()=>JSON.parse(await readFile(join(root,file),'utf8'))};};
+ const tmp=await mkdtemp(join(tmpdir(),'rpg-test-'));
+ try{
+  const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/from ["']\.\/([^"']+)["']/g,(_,p)=>`from ${JSON.stringify(pathToFileURL(join(root,p.split('?')[0])).href+(p.includes('?')?'?'+p.split('?')[1]:''))}`).replace(/import \{ createClient \} from '[^']+';/,'const createClient=()=>globalThis.__rpgTestClient;');
+  const code=script+'\nexport {handleSession, syncAccount, selectWorkspace, loadLearningHub};';await writeFile(join(tmp,'app.mjs'),code);
+  const app=await import(pathToFileURL(join(tmp,'app.mjs')).href);const $=id=>document.getElementById(id);
+  await waitFor(()=>$('sync').textContent.includes('синхронизировано'));assert.equal($('app').hidden,false);assert.equal($('statXp').textContent,'430');
+  // Every section is reachable and renders using a synthetic account, never the real database.
+  for(const tab of document.querySelectorAll('[data-tab]')){tab.click();assert.equal($('view-'+tab.dataset.tab).hidden,false,tab.dataset.tab);}
+  app.selectWorkspace('academy');const lessonButton=[...document.querySelectorAll('[data-academy-open]')].find((b,i)=>i===1);assert.ok(lessonButton);lessonButton.click();const lessonId=lessonButton.dataset.academyOpen;const picked=$('academyExam').querySelector('input:not(:disabled)');assert.ok(picked,'open module expected');picked.click();assert.match($('answeredCount').textContent,/^1 \//);assert.equal(localStorage.getItem('rpg-last-lesson:'+state.user.id),lessonId);app.selectWorkspace('dashboard');assert.ok($('focusResume'));$('focusResume').click();assert.equal($('app').hidden,false);assert.equal($('academyExam').querySelector('input:checked')?.value,picked.value);assert.match($('answeredCount').textContent,/^1 \//);
+  await app.syncAccount();assert.equal($('academyExam').querySelector('input:checked')?.value,picked.value,'draft survives sync rerender');
+  app.selectWorkspace('journal');const form=$('sessionForm');form.elements.activity.value='Test grammar';form.elements.minutes.value='25';
+  const submit=f=>f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  state.delay=35;submit(form);submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(state.writes.filter(w=>w.table==='rpg_study_sessions').length,1);assert.equal(form.elements.activity.value,'');assert.match($('sessionRecords').textContent,/Test grammar/);assert.match(form.textContent,/Сохранено в облаке/);
+  const weekly=$('weeklyForm');weekly.elements.content.value='Test weekly review';submit(weekly);await waitFor(()=>weekly.getAttribute('aria-busy')===null);assert.equal(weekly.elements.content.value,'');assert.match($('allRecords').textContent,/Test weekly review/);
+  state.failNextWrite=true;form.elements.activity.value='Keep this draft';form.elements.minutes.value='10';submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(form.elements.activity.value,'Keep this draft');assert.match(form.textContent,/Текст оставлен/);
+  state.failNextRead='rpg_learning_records';submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(form.elements.activity.value,'');assert.match(form.textContent,/Запись сохранена/);assert.equal($('retrySync').hidden,false);await app.syncAccount();assert.equal($('retrySync').hidden,true);
+  // No hints before the answer. Full feedback, result, topic summary and targeted retry.
+  app.selectWorkspace('training');document.querySelector('[data-start-game=mixed]').click();const host=$('owGames');let seen=new Set();
+  for(let i=0;i<10;i++){let prompt=host.querySelector('.card h2').textContent;const q=mixedGrammarBank.find(q=>q.prompt===prompt);assert.ok(q);assert.ok(!seen.has(q.id));seen.add(q.id);assert.ok(!host.textContent.includes(q.topic));const choices=[...host.querySelectorAll('input[name=gameChoice]')];const pick=choices.find(c=>i===0?c.value!==q.answer:c.value===q.answer);pick.click();$('owGameCheck').click();assert.ok(host.textContent.includes(q.topic));assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}
+  assert.match(host.textContent,/9 \/ 10/);assert.match(host.textContent,/Разбор по темам/);assert.equal($('statXp').textContent,'430');$('owGameSave').click();await waitFor(()=>$('owGameSave')?.textContent.includes('Сохранено'));const record=state.writes.find(x=>x.row.metadata?.kind==='world_game');assert.equal(record.row.metadata.score,9);assert.equal(record.row.metadata.verified,false);assert.equal(record.row.metadata.question_ids.length,10);assert.equal(record.row.metadata.answered,10);
+  $('owRetryMixed').click();assert.match(host.textContent,/1\/1/);assert.equal(host.querySelectorAll('input[name=gameChoice]').length,4);
+  // Private form drafts must not leak to a different signed-in user.
+  form.elements.activity.value='Private draft';await app.handleSession(null);assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);
+ }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
+});
