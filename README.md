@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 11.6 — Reading Atlas
+
+- 12 new original texts and 48 comprehension questions from approximate A1 to C2 levels, including everyday narratives, fictional community projects, argument and inference. The reading room now has 19 texts; existing texts remain available.
+- Answer-specific Russian explanations for all new questions, a varied answer position, complete-response validation, and no stale score after changing an answer. Retell independently or save a completed comprehension check; neither is a certified CEFR result or XP.
+- Per-account, per-text browser drafts remember selections, checked state and retelling. Changing exercises and resetting questions preserves the retelling; saving an unchanged version is disabled. Journal writes retain prior results and use the existing authenticated record service.
+
 ## Release 11.5 — Sentence Forge
 
 - 24 original controlled sentence transformations: do/does, did, have/has, be, modals/future and verb patterns. Six mixed prompts per round, no choices or rule labels before submission, accepts common negative contractions.

@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
+import {additionalReading,scoreReading} from '../reading-expansion.js';
 import {transformBank,makeTransformRound,matchesTransform,transformReviewLessons} from '../sentence-transform.js';
 import {writingQuests,countWritingWords,normalizeWritingState,writingPacket} from '../writing-workshop.js';
 import {mixedGrammarBank,makeMixedRound} from '../mixed-grammar.js';
@@ -31,6 +32,11 @@ test('mixed grammar bank is balanced, unique, and gives ten questions without re
  assert.equal(new Set(mixedGrammarBank.map(q=>q.topic)).size,8);
  for(const q of mixedGrammarBank){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.equal(q.choices.filter(x=>x===q.answer).length,1);assert.ok(q.explanation.length>15);}
  const one=makeMixedRound();const two=makeMixedRound(one.map(q=>q.id));assert.equal(one.length,10);assert.equal(new Set(one.map(q=>q.topic)).size,8);assert.equal(new Set(one.map(q=>q.id)).size,10);assert.ok(two.every(q=>!one.some(p=>q.id===p.id)));
+});
+
+test('reading expansion has 12 distinct original passages and 48 valid questions',()=>{
+ assert.equal(additionalReading.length,12);assert.equal(new Set(additionalReading.map(r=>r.id)).size,12);assert.equal(new Set(additionalReading.map(r=>r.level)).size,6);
+ for(const r of additionalReading){assert.ok(r.text.length>200);assert.equal(r.questions.length,4);for(const q of r.questions){assert.equal(q[1].length,3);assert.equal(new Set(q[1]).size,3);assert.ok(q[1][q[2]]);assert.ok(q[3].length>5);}assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);assert.equal(scoreReading(r.questions,[null,0,0,0]),null);assert.equal(scoreReading(r.questions,[0,0,0,0]),r.questions.filter(q=>q[2]===0).length);}
 });
 
 test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
@@ -111,7 +117,16 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
   await app.handleSession(null);assert.equal($('writingDraft'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
+  // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
+  app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,19);
+  readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The red umbrella/);
+  submit($('readCheck'));assert.match($('readingResult').textContent,/Ответь на все/);assert.equal($('saveReadingStudio').disabled,true);
+  book.questions.forEach((q,i)=>document.querySelector('input[name=r'+i+'][value="'+q[2]+'"]').click());submit($('readCheck'));assert.match($('readingResult').textContent,/4\/4/);assert.equal($('readExplain0').hidden,false);assert.ok($('readExplain0').textContent.includes(book.questions[0][3]));
+  document.querySelector('input[name=r0][value="'+((book.questions[0][2]+1)%3)+'"]').click();assert.equal($('readingResult').textContent,'');assert.equal($('readExplain0').hidden,true);submit($('readCheck'));assert.match($('readingResult').textContent,/3\/4/);
+  $('readingRetell').value='Lea finds her umbrella at the café.';$('readingRetell').dispatchEvent(new window.Event('input'));readChoice.value='1';readChoice.dispatchEvent(new window.Event('change'));assert.equal($('readingRetell').value,'');readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingResult').textContent,/3\/4/);assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');
+  await app.syncAccount();assert.match($('readingResult').textContent,/3\/4/);state.failNextWrite=true;$('saveReadingStudio').click();await waitFor(()=>$('readSaved').textContent.includes('Ошибка сохранения'));assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');$('saveReadingStudio').click();await waitFor(()=>$('saveReadingStudio').textContent.includes('Эта версия в журнале'));const rr=state.writes.find(w=>w.row.metadata?.kind==='reading_studio');assert.equal(rr.row.metadata.score,3);assert.equal(rr.row.metadata.verified,false);assert.equal(rr.row.metadata.reader_id,book.id);assert.equal($('statXp').textContent,'430');
+  $('readRetry').click();assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');assert.equal($('readingResult').textContent,'');assert.equal($('readCheck').querySelectorAll('input:checked').length,0);
   // Private form drafts must not leak to a different signed-in user.
-  form.elements.activity.value='Private draft';await app.handleSession(null);assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);
+  form.elements.activity.value='Private draft';await app.handleSession(null);assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.equal($('readingRetell'),null);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
