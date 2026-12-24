@@ -31,7 +31,7 @@ h1{font-size:27px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15
 .learning-form{display:grid;gap:9px;margin:12px 0 20px}.learning-form input,.learning-form textarea,.learning-form select{width:100%;padding:11px 12px;border:1px solid var(--line);background:#0d1628;border-radius:11px;color:var(--text);font:inherit}.learning-form textarea{min-height:84px;resize:vertical}.record-list{display:grid;gap:9px;margin:12px 0}.record{padding:13px;border:1px solid var(--line);border-radius:13px;background:#14213a}.record h3{margin:0 0 6px}.record p{white-space:pre-wrap;color:var(--muted);font-size:13px;margin:6px 0}.record small{color:var(--muted)}.review-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.review-grid label{font-size:12px;color:var(--muted)}.review-grid select{display:block;margin-top:5px}@media(max-width:760px){.review-grid{grid-template-columns:repeat(2,1fr)}}
 
 .stage-detail{border:1px solid #2a3d59;border-radius:12px;margin:9px 0;background:#14213a;overflow:hidden}.stage-detail>summary{cursor:pointer;list-style:none;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:12px}.stage-detail>summary::-webkit-details-marker{display:none}.stage-detail>summary b{display:block;font-size:13px}.stage-detail>summary small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.stage-detail-body{padding:0 14px 15px;border-top:1px solid var(--line);font-size:13px;line-height:1.55}.stage-detail-body h5{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:14px 0 6px}.stage-intro{color:#d8e4f6}.topic-list{padding-left:22px;margin:6px 0;color:var(--muted)}.topic-list li{margin:4px 0}.chapter-guide{padding:14px;border:1px solid #385071;border-radius:12px;background:#172945;margin:4px 0 13px;font-size:13px}.chapter-guide p{margin:4px 0 10px;color:var(--muted)}.stage-checkpoint{padding:11px;border-left:3px solid var(--accent);background:#10263a;border-radius:8px;margin-top:12px;color:#c5d5e9;font-size:12px}
-</style>
+.achievement-tools{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:14px 0}.achievement-tools input,.achievement-tools select{width:100%;min-width:0;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#0d1628;color:var(--text)}.achievement-progress{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:16px;padding:14px 16px;margin:12px 0 22px;border:1px solid #344968;border-radius:15px;background:linear-gradient(110deg,#172b49,#17213a 65%,#282044)}.achievement-progress b{display:block;font-size:20px;color:var(--accent)}.achievement-progress small{font-size:11px;color:var(--muted)}.achievement-progress .bar{margin:0}.achievement-copy{min-width:0}.achievement-unlock{margin-top:9px;padding:7px 10px;font-size:11px;background:#203d52;border-color:#47718c}.achievement-earned{display:block;margin-top:8px}.achievement-grid .achievement{background:linear-gradient(145deg,#172943,#131d31);transition:transform .18s,border-color .18s}.achievement-grid .achievement:hover{transform:translateY(-2px);border-color:#5b7ba5}.achievement-grid .achievement.locked{opacity:.82}.tabs{position:sticky;top:0;z-index:5;backdrop-filter:blur(16px);background:#0d1424dd;padding:8px;border:1px solid #263957;border-radius:16px;overflow-x:auto;flex-wrap:nowrap}.tab{white-space:nowrap}.card{box-shadow:0 12px 36px #00000020}.stat,.profile-stat,.vocab-stat{background:linear-gradient(145deg,#192943,#131d31)}.chapter{transition:transform .18s,border-color .18s}.chapter:hover{transform:translateY(-2px);border-color:#55749d}@media(max-width:760px){.achievement-tools{grid-template-columns:1fr}.achievement-progress{grid-template-columns:1fr}}</style>
 </head>
 <body><div class="wrap">
 <header class="top"><div class="brand">✦ ENGLISH <span>RPG</span></div><div class="row"><span id="sync" class="status">● Не подключено</span><button id="logout" hidden>Выйти</button></div></header>
@@ -65,7 +65,7 @@ h1{font-size:27px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15
  <p class="notice">Интервалы — ориентир для повторения, а не экзаменационная оценка. Кнопки меняют только расписание слов и не начисляют XP.</p>
 </div>
 </section>
-<section id="view-achievements" hidden><div class="card"><div class="panel-head"><div><div class="eyebrow">Trophies & milestones</div><h1>Зал достижений</h1></div><span class="tag" id="achievementCount">5 открыто</span></div><p class="section-note">Открытые награды отражают уже выполненную работу. Закрытые — цели на будущие главы.</p><h2>Открытые достижения</h2><div id="unlockedAchievements" class="achievement-grid"></div><h2 style="margin-top:24px">Заблокированные достижения</h2><div id="lockedAchievements" class="achievement-grid"></div></div></section>
+<section id="view-achievements" hidden><div class="card"><div class="panel-head"><div><div class="eyebrow">Trophies & milestones</div><h1>Зал достижений</h1></div><span class="tag" id="achievementCount">5 открыто</span></div><p class="section-note">Отдельная награда за каждую учебную тему: грамматика, произношение, лексика, навыки и все переходы CEFR. Достижение открывается после реальной практики и подтверждения критерия — без фиктивных XP.</p><div class="achievement-tools"><input id="achievementSearch" type="search" placeholder="Найти тему или достижение…"><select id="achievementFilter"><option value="">Все категории</option><option value="topic">Учебные темы</option><option value="special">Особые достижения</option><option value="A0">A0–A1</option><option value="A1">A1–A2</option><option value="A2">A2–B1</option><option value="B1">B1–B2</option><option value="B2">B2–C1</option><option value="C1">C1–C2</option><option value="C2">C2 и далее</option><option value="Vocabulary Worlds">Тематическая лексика</option></select></div><div class="achievement-progress"><div><b id="achievementProgress">0 / 0</b><small>освоено учебных тем</small></div><div class="bar"><i id="achievementBar" style="width:0%"></i></div></div><h2>Открытые достижения</h2><div id="unlockedAchievements" class="achievement-grid"></div><h2 style="margin-top:24px">Все остальные достижения</h2><div id="lockedAchievements" class="achievement-grid"></div></div></section>
 <section id="view-skills" hidden><div class="grid"><section class="card"><div class="eyebrow">Character development</div><h1>Skill Tree</h1><p class="section-note">Каждый навык развивается отдельно. Проценты — ориентир прогресса, а не официальный CEFR-тест.</p><div class="skills" id="skillsFull"></div></section><section class="card"><h2>Пять ветвей мастерства</h2><p class="muted">Grammar — строить точные фразы.</p><p class="muted">Vocabulary — выбирать естественные слова и collocations.</p><p class="muted">Speaking — говорить свободно и аргументировать.</p><p class="muted">Listening — понимать живую речь и разные акценты.</p><p class="muted">Reading — читать от адаптированных текстов до оригинальной литературы.</p></section></div></section>
 <section id="view-character" hidden><div class="card"><div class="eyebrow">Your adventurer profile</div><h1>Персонаж</h1><p class="section-note">Твоя история обучения и текущая точка на пути к C2.</p><div class="profile-grid"><div class="profile-stat"><small class="muted">Текущий титул</small><b>A2+/B1− Pathfinder</b></div><div class="profile-stat"><small class="muted">Уровень RPG</small><b id="characterLevel">Level 4</b></div><div class="profile-stat"><small class="muted">Накоплено опыта</small><b id="characterXp">430 XP</b></div><div class="profile-stat"><small class="muted">Основная цель</small><b>C1 → C2 Legend</b></div></div><h2 style="margin-top:24px">Хронология приключения</h2><div id="timeline"></div></div></section>
 
@@ -277,7 +277,7 @@ const achievementCatalog=[
  {name:'C2 Legend',desc:'Достичь уверенного C2: понимать нюансы и свободно выражать сложные мысли.',icon:'👑',group:'Legendary'},
  {name:'World Without Borders',desc:'Использовать английский как полноценный язык жизни, работы и общения.',icon:'🌍',group:'Secret'}
 ];
-achievementCatalog.push(...deepCampaign.flatMap(ch=>ch.stages.map(s=>({name:s[3],desc:'Завершить миссию: '+s[2],icon:'🏅',group:ch.chapter}))));
+achievementCatalog.push(...deepCampaign.flatMap((ch,i)=>ch.stages.map((s,j)=>({name:s[3],desc:'Завершить миссию: '+s[2],icon:'🏅',group:ch.chapter,kind:'topic',topic:s[0],key:'campaign-'+i+'-'+j}))));
 
 
 
@@ -401,8 +401,8 @@ const vocabularyWorlds=[
 ];
 
 
-achievementCatalog.push(...levelRoadmap.flatMap(b=>b.units.map(u=>({name:u[3],desc:'Освоить тему '+u[0]+'. '+u[2],icon:'🏅',group:b.band}))));
-achievementCatalog.push(...vocabularyWorlds.map(v=>({name:v[2],desc:'Завершить тематическую коллекцию «'+v[0]+'»: слова, collocations, phrasal verbs и активное применение.',icon:'📚',group:'Vocabulary Worlds'})));
+achievementCatalog.push(...levelRoadmap.flatMap((b,i)=>b.units.map((u,j)=>({name:u[3],desc:'Освоить тему '+u[0]+'. '+u[2],icon:'🏅',group:b.band,kind:'topic',topic:u[0],key:'roadmap-'+i+'-'+j}))));
+achievementCatalog.push(...vocabularyWorlds.map((v,i)=>({name:v[2],desc:'Завершить тематическую коллекцию «'+v[0]+'»: слова, collocations, phrasal verbs и активное применение.',icon:'📚',group:'Vocabulary Worlds',kind:'topic',topic:v[0],key:'vocab-world-'+i})));
 
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function skillMarkup(p){return Object.entries(skillNames).map(([k,n])=>{let v=p.skill_progress?.[k]??0;return '<div><div class="skill-head"><b>'+n+'</b><span class="muted">'+v+'%</span></div><div class="bar"><i style="width:'+v+'%"></i></div></div>'}).join('');}
@@ -426,6 +426,32 @@ function renderCampaignStage(ch,s,j){
  return '<details class="stage-detail"><summary><span><b>'+escapeHtml(s[0])+'</b><small>'+escapeHtml(s[4])+' · открыть подробную программу</small></span><span class="tag">Тема '+String(j+1).padStart(2,'0')+'</span></summary><div class="stage-detail-body"><p class="stage-intro">'+escapeHtml(s[1])+'</p><h5>Что именно изучаем</h5><ul class="topic-list">'+safeTopics+'</ul><h5>Как проходит обучение</h5><ol class="topic-list">'+lessonSteps.map(x=>'<li>'+escapeHtml(x)+'</li>').join('')+'</ol><h5>Практика по навыкам</h5><div class="word-chips">'+practiceHtml+'</div><p><b>Итоговое испытание:</b> '+escapeHtml(s[2])+'</p><p class="loot">🏅 Персональное достижение: '+escapeHtml(s[3])+'</p><div class="stage-checkpoint"><b>Контекст главы:</b> '+escapeHtml(guide.goal)+'<br><b>Как понять, что тема усвоена:</b> можешь объяснить основную идею своими словами, распознать её в аудио/тексте и самостоятельно применить в новой ситуации без готового шаблона.</div></div></details>';
 }
 
+function achievedTopicKeys(){return new Set((learningRecords||[]).filter(r=>r.metadata?.kind==='topic_achievement').map(r=>r.metadata?.achievement_key).filter(Boolean));}
+function renderAchievements(){
+ const stored=profile?.achievements||[],names=stored.map(a=>typeof a==='string'?a:(a.name||a.title)),topicKeys=achievedTopicKeys();
+ const isUnlocked=a=>names.includes(a.name)||(a.kind==='topic'&&topicKeys.has(a.key));
+ const unlocked=achievementCatalog.filter(isUnlocked),locked=achievementCatalog.filter(a=>!isUnlocked(a));
+ const q=($('achievementSearch')?.value||'').trim().toLowerCase(),filter=$('achievementFilter')?.value||'';
+ const visible=a=>{const hay=(a.name+' '+a.desc+' '+a.group+' '+(a.topic||'')).toLowerCase();if(q&&!hay.includes(q))return false;if(!filter)return true;if(filter==='topic')return a.kind==='topic';if(filter==='special')return a.kind!=='topic';if(filter==='Vocabulary Worlds')return a.group==='Vocabulary Worlds';return a.group?.includes(filter)||a.group?.startsWith(filter);};
+ const card=(a,done)=>'<article class="achievement '+(done?'':'locked')+'"><div class="ico">'+(done?a.icon:(a.kind==='topic'?'🔒':'◇'))+'</div><div class="achievement-copy"><b>'+escapeHtml(a.name)+'</b><p>'+escapeHtml(a.desc)+'</p><small class="'+(done?'done':'muted')+'">'+escapeHtml(a.group)+(a.topic?' · '+escapeHtml(a.topic):'')+'</small>'+(a.kind==='topic'&&!done?'<button type="button" class="achievement-unlock" data-achievement="'+escapeHtml(a.key)+'">Подтвердить освоение</button>':done&&a.kind==='topic'?'<small class="done achievement-earned">✓ Критерий отмечен</small>':'')+'</div></article>';
+ $('unlockedAchievements').innerHTML=unlocked.filter(visible).map(a=>card(a,true)).join('')||'<p class="muted">В этой категории пока нет открытых наград.</p>';
+ $('lockedAchievements').innerHTML=locked.filter(visible).map(a=>card(a,false)).join('')||'<p class="muted">Все найденные достижения открыты.</p>';
+ const total=achievementCatalog.filter(a=>a.kind==='topic').length,done=achievementCatalog.filter(a=>a.kind==='topic'&&isUnlocked(a)).length;
+ $('achievementProgress').textContent=done+' / '+total;$('achievementBar').style.width=(total?done/total*100:0)+'%';
+ $('achievementCount').textContent=unlocked.length+' открыто · '+locked.length+' впереди';
+}
+async function completeTopicAchievement(key,button){
+ const item=achievementCatalog.find(a=>a.key===key&&a.kind==='topic');if(!item||button.disabled)return;
+ if(!confirm('Подтверждаешь, что действительно изучил(а) тему «'+item.topic+'» и выполнил(а) критерий? Это сохранит достижение, но не начислит XP.'))return;
+ button.disabled=true;button.textContent='Сохраняю…';
+ const row={user_id:user.id,record_type:'weekly_review',title:'Achievement · '+item.name,content:'Подтверждено освоение темы: '+item.topic+'. Критерий: '+item.desc,skill:null,status:'mastered',metadata:{kind:'topic_achievement',achievement_key:item.key,achievement_name:item.name,group:item.group,topic:item.topic}};
+ const {error}=await db.from('rpg_learning_records').insert(row);
+ if(error){button.disabled=false;button.textContent='Подтвердить освоение';alert('Не удалось сохранить достижение: '+error.message);return;}
+ await loadLearningHub();renderAchievements();
+}
+$('achievementSearch').addEventListener('input',renderAchievements);
+$('achievementFilter').addEventListener('change',renderAchievements);
+$('lockedAchievements').addEventListener('click',e=>{const b=e.target.closest('[data-achievement]');if(b)completeTopicAchievement(b.dataset.achievement,b);});
 function render(){
  const p=profile;const [lvl,name]=levelFor(p.xp||0);const done=Array.isArray(p.completed_quests)?p.completed_quests:[];
  $('progress').textContent=(p.language_progress??27)+'%';$('overallBar').style.width=(p.language_progress??27)+'%';
@@ -444,13 +470,7 @@ function render(){
 
  $('world').insertAdjacentHTML('beforeend','<section class="curriculum"><div><h2>Полная карта обучения · 61 микротема</h2><p class="section-note">Нажми на главу, чтобы открыть её миссии. Затем нажми на любую миссию: внутри — список подтем, логика урока, практика и критерий освоения.</p></div>'+deepCampaign.map((ch,i)=>'<details '+(i===1?'open':'')+'><summary><span><b>'+ch.chapter+'</b><small>'+ch.level+' · '+ch.stages.length+' миссий · '+(i===0?'фундамент':i===1?'текущий этап':'будущий регион')+'</small></span><span class="tag '+(i===1?'current':i===0?'complete':'locked')+'">'+(i===0?'В истории':i===1?'Текущая глава':'Roadmap')+'</span></summary><div class="curriculum-body"><div class="chapter-guide"><b>Задача главы</b><p>'+chapterGuides[i].goal+'</p><b>Результат на выходе</b><p>'+chapterGuides[i].outcome+'</p><b>Как заниматься</b><p>'+chapterGuides[i].routine+'</p><b>Финальная проверка</b><p>'+chapterGuides[i].checkpoint+'</p></div>'+ch.stages.map((s,j)=>renderCampaignStage(ch,s,j)).join('')+'</div></details>').join('')+'</section><div class="track-note"><b>Historical English Vault:</b> старые и исчезнувшие слова — отдельная коллекционная ветка, а не обязательный критерий C2. Сначала осваиваем современный английский, затем изучаем Old English, Middle English, Shakespearean English, archaic, obsolete, dialectal and rare vocabulary по историческим источникам.</div>');
 
- const stored=p.achievements||[];const names=stored.map(a=>typeof a==='string'?a:(a.name||a.title));
- const unlocked=achievementCatalog.filter(a=>names.includes(a.name));
- const locked=achievementCatalog.filter(a=>!names.includes(a.name));
- const achCard=(a,isLocked)=>'<article class="achievement '+(isLocked?'locked':'')+'"><div class="ico">'+(isLocked?'🔒':a.icon)+'</div><div><b>'+escapeHtml(a.name)+'</b><p>'+escapeHtml(a.desc)+'</p><small class="'+(isLocked?'muted':'done')+'">'+(isLocked?'Ещё впереди · '+a.group:'Получено · '+a.group)+'</small></div></article>';
- $('unlockedAchievements').innerHTML=unlocked.map(a=>achCard(a,false)).join('')||'<p class="muted">Пока нет открытых достижений.</p>';
- $('lockedAchievements').innerHTML=locked.map(a=>achCard(a,true)).join('');
- $('achievementCount').textContent=unlocked.length+' открыто · '+locked.length+' впереди';
+ renderAchievements();
  $('characterLevel').textContent='Level '+lvl+' · '+name;$('characterXp').textContent=(p.xp||0)+' XP';
  $('timeline').innerHTML='<div class="quest"><div><b>Prologue · First Steps</b><p>Начало пути и базовое знакомство с английским.</p></div><span class="done">В истории</span></div><div class="quest"><div><b>Chapter I · The Awakening</b><p>Грамматика, первые тесты, музыка, аудирование и speaking.</p></div><span class="tag current">Сейчас</span></div><div class="quest"><div><b>Chapter II · The Rising Path</b><p>Укрепление B1 и переход к самостоятельному B2.</p></div><span class="tag locked">Впереди</span></div><div class="quest"><div><b>Chapter III–V · The Mastery Trials</b><p>Сложные темы, естественная речь, C1 и C2.</p></div><span class="tag locked">Впереди</span></div>';
  document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>completeQuest(Number(b.dataset.q))));
@@ -471,7 +491,7 @@ function safeDate(s){return new Date(s).toLocaleString('ru-RU',{dateStyle:'short
 function recordCard(r){return '<article class="record"><h3>'+escapeHtml(r.title)+'</h3><small>'+escapeHtml(r.record_type)+' · '+safeDate(r.created_at)+'</small>'+(r.content?'<p>'+escapeHtml(r.content)+'</p>':'')+(r.correction?'<p><b>Feedback:</b> '+escapeHtml(r.correction)+'</p>':'')+(r.example?'<p><b>Examples:</b> '+escapeHtml(r.example)+'</p>':'')+(r.source?'<p><b>Source:</b> '+escapeHtml(r.source)+'</p>':'')+'</article>';}
 async function loadLearningHub(){
  const [a,b]=await Promise.all([
-  db.from('rpg_learning_records').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(150),
+  db.from('rpg_learning_records').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(500),
   db.from('rpg_study_sessions').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100)
  ]);
  if(a.error)throw a.error;if(b.error)throw b.error;learningRecords=a.data||[];studySessions=b.data||[];
@@ -479,6 +499,7 @@ async function loadLearningHub(){
  Object.entries(map).forEach(([type,id])=>$(id).innerHTML=learningRecords.filter(r=>r.record_type===type||type==='grammar'&&r.record_type==='mistake').slice(0,20).map(recordCard).join('')||'<p class="muted">Пока нет записей. Сохрани результат первого занятия.</p>');
  $('mistakeRecords').innerHTML=learningRecords.filter(r=>r.record_type==='mistake').slice(0,12).map(recordCard).join('')||'<p class="muted">Ошибки будут появляться здесь.</p>';
  $('allRecords').innerHTML=learningRecords.slice(0,40).map(recordCard).join('')||'<p class="muted">Учебная история пока пуста.</p>';
+ renderAchievements();
  $('sessionRecords').innerHTML=studySessions.slice(0,20).map(s=>'<article class="record"><h3>'+escapeHtml(s.activity)+'</h3><small>'+escapeHtml(s.skill)+' · '+s.minutes+' min · '+safeDate(s.created_at)+'</small><p>'+escapeHtml(s.reflection||'')+'</p></article>').join('')||'<p class="muted">Занятия пока не записаны.</p>';
 }
 async function saveLearningRecord(type,form){
