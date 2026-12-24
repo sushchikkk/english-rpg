@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
+import {writingQuests,countWritingWords,normalizeWritingState,writingPacket} from '../writing-workshop.js';
 import {mixedGrammarBank,makeMixedRound} from '../mixed-grammar.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
@@ -29,6 +30,15 @@ test('mixed grammar bank is balanced, unique, and gives ten questions without re
  assert.equal(new Set(mixedGrammarBank.map(q=>q.topic)).size,8);
  for(const q of mixedGrammarBank){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.equal(q.choices.filter(x=>x===q.answer).length,1);assert.ok(q.explanation.length>15);}
  const one=makeMixedRound();const two=makeMixedRound(one.map(q=>q.id));assert.equal(one.length,10);assert.equal(new Set(one.map(q=>q.topic)).size,8);assert.equal(new Set(one.map(q=>q.id)).size,10);assert.ok(two.every(q=>!one.some(p=>q.id===p.id)));
+});
+
+test('writing quest content and draft normalization',()=>{
+ assert.equal(writingQuests.length,3);assert.equal(new Set(writingQuests.map(q=>q.id)).size,3);
+ for(const q of writingQuests){assert.ok(q.min<q.max);assert.ok(q.prompt.length>100);assert.equal(q.checks.length,5);}
+ assert.equal(countWritingWords("I didn't find my second-hand bag."),6);
+ const q=writingQuests[0],s=normalizeWritingState({draft:'A story',revision:'Edited story',stage:'revision',checks:[0,0,9,-1,2]},q);
+ assert.deepEqual(s.checks,[0,2]);assert.equal(s.stage,'revision');assert.match(writingPacket(q,s),/Original draft.*A story/s);assert.match(writingPacket(q,s),/Edited story/);assert.match(writingPacket(q,s),/TWO most important/);
+ assert.equal(normalizeWritingState({stage:'revision'},q).stage,'draft');
 });
 
 test('campaign and world content reference integrity',()=>{
@@ -72,6 +82,20 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // Reference-only filtered decks cannot start, explain exclusion, and recover using the bilingual shortcut.
   $('vocabReset').click();$('vocabTranslation').value='english';$('vocabTranslation').dispatchEvent(new window.Event('change'));$('vocabDeck').click();assert.match($('flashAvailable').textContent,/Справочных без русского перевода: 1/);assert.equal($('startFlash').disabled,true);assert.equal($('flashBilingual').hidden,false);$('flashBilingual').click();assert.equal($('vocabTranslation').value,'bilingual');assert.equal($('flashMode').value,'mixed');assert.equal($('startFlash').disabled,false);
   $('vocabTranslation').value='learner';$('vocabTranslation').dispatchEvent(new window.Event('change'));assert.match($('vocabCards').textContent,/achieve/);assert.match($('vocabCards').textContent,/Учебный материал/);$('vocabDeck').click();$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('startFlash').click();assert.match($('flashStudio').textContent,/She achieved her goal/);assert.ok(!$('flashStudio').textContent.includes('достигать'));$('flashReveal').click();assert.match($('flashStudio').textContent,/достигать/);assert.match($('flashStudio').textContent,/Употребление/);$('endFlash').click();assert.equal($('statXp').textContent,'430');
+  // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
+  app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-grammar').hidden,false);assert.equal($('writingChecks'),null);
+  const draft="I did not know where the bag was. I asked the driver for help.";
+  $('writingDraft').value=draft;$('writingDraft').dispatchEvent(new window.Event('input'));assert.match($('writingCount').textContent,/14 слов/);
+  $('writingReview').click();assert.equal($('writingDraft').readOnly,true);assert.equal($('writingRevision').value,draft);
+  const revised="I did not know where my bag was. I asked the driver for help.";
+  $('writingRevision').value=revised;$('writingRevision').dispatchEvent(new window.Event('input'));$('writingChecks').querySelector('input').click();assert.match($('writingChecklistCount').textContent,/1\/5/);
+  $('writingResetChecks').click();assert.match($('writingChecklistCount').textContent,/0\/5/);assert.equal($('writingDraft').value,draft);assert.equal($('writingRevision').value,revised);
+  $('writingQuest').value='midnight-exhibition';$('writingQuest').dispatchEvent(new window.Event('change'));assert.equal($('writingDraft').value,'');
+  $('writingQuest').value='platform-three';$('writingQuest').dispatchEvent(new window.Event('change'));assert.equal($('writingRevision').value,revised);assert.equal($('writingDraft').value,draft);
+  $('writingCopy').click();await waitFor(()=>$('writingStatus').textContent.includes('Пакет'));assert.match($('writingPacket').value,/TWO most important/);assert.ok($('writingPacket').value.includes(revised));
+  state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
+  $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
+  await app.handleSession(null);assert.equal($('writingDraft'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Private form drafts must not leak to a different signed-in user.
   form.elements.activity.value='Private draft';await app.handleSession(null);assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
