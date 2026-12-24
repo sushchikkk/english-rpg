@@ -31,9 +31,25 @@ function levelFor(x){if(x>=19000)return[8,'C2 Legend'];if(x>=14000)return[7,'C1 
 function render(){const p=profile;const [lvl,name]=levelFor(p.xp||0);$('progress').textContent=(p.language_progress??27)+'%';$('overallBar').style.width=(p.language_progress??27)+'%';$('xpLine').textContent=`${p.xp||0} XP · Level ${lvl}`;$('level').textContent=String(lvl).padStart(2,'0');$('levelName').textContent=name;
 $('skills').innerHTML=Object.entries(skillNames).map(([k,n])=>{let v=p.skill_progress?.[k]??0;return `<div><div class="skill-head"><b>${n}</b><span class="muted">${v}%</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`}).join('');
 const done=Array.isArray(p.completed_quests)?p.completed_quests:[];$('quests').innerHTML=quests.map(([n,d,x],i)=>`<div class="quest"><div><b>${i+1}. ${n}</b><p>${d}</p></div><div class="row"><span class="reward">+${x} XP</span><button data-q="${i}" ${done.includes(i)?'disabled':''}>${done.includes(i)?'✓ Готово':'Завершить'}</button></div></div>`).join('');$('achievements').textContent=(p.achievements?.length?p.achievements.join(' · '):'Пока нет открытых достижений.');document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>completeQuest(Number(b.dataset.q))));}
-async function loadProfile(){let {data,error}=await db.from('rpg_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data){let fresh={user_id:user.id,xp:0,level:1,language_progress:27,skill_progress:{grammar:30,vocabulary:27,speaking:25,listening:24,reading:29},completed_quests:[],achievements:[]};let r=await db.from('rpg_profiles').insert(fresh).select().single();if(r.error)throw r.error;data=r.data;}profile=data;render();}
-async function save(){const [lvl]=levelFor(profile.xp||0);profile.level=lvl;profile.updated_at=new Date().toISOString();const {error}=await db.from('rpg_profiles').update({xp:profile.xp,level:profile.level,language_progress:profile.language_progress,skill_progress:profile.skill_progress,completed_quests:profile.completed_quests,achievements:profile.achievements,updated_at:profile.updated_at}).eq('user_id',user.id);if(error)throw error;render();$('sync').textContent='● Облако синхронизировано';}
-async function completeQuest(i){if(!confirm('Подтверждаешь, что миссия выполнена? XP будет добавлен в профиль.'))return;profile.completed_quests=[...(profile.completed_quests||[]),i];profile.xp=(profile.xp||0)+quests[i][2];try{await save()}catch(e){alert('Не удалось сохранить: '+e.message)}}
+async function loadProfile(){let {data,error}=await db.from('rpg_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data){let fresh={user_id:user.id};let r=await db.from('rpg_profiles').insert(fresh).select().single();if(r.error)throw r.error;data=r.data;}profile=data;render();}
+
+async function completeQuest(i){
+ const button=document.querySelector(`[data-q="${i}"]`);
+ if(!button||button.disabled)return;
+ if(!confirm('Подтверждаешь, что миссия выполнена? XP будет добавлен в профиль.'))return;
+ button.disabled=true;button.textContent='Сохраняю…';
+ try{
+  const {data,error}=await db.rpc('complete_rpg_quest',{p_quest_index:i});
+  if(error)throw error;
+  await loadProfile();
+  $('sync').textContent='● Облако синхронизировано';
+  if(data?.status==='already_completed')alert('Этот квест уже был засчитан. Повторные XP не начислены.');
+ }catch(e){
+  button.disabled=false;button.textContent='Завершить';
+  alert('Не удалось завершить квест: '+e.message);
+  console.error(e);
+ }
+}
 function show(){ $('auth').hidden=!!user;$('app').hidden=!user;$('logout').hidden=!user;$('sync').textContent=user?'● Подключение…':'● Не подключено';}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('authMsg').textContent='Отправляю ссылку…';let {error}=await db.auth.signInWithOtp({email:$('email').value,options:{emailRedirectTo:location.href}});$('authMsg').textContent=error?error.message:'Ссылка отправлена. Открой письмо и перейди по ссылке на этом устройстве.';});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();});
