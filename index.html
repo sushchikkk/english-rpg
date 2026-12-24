@@ -22,7 +22,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://uzkgxmxkgueszfqfjysm.supabase.co';
 const SUPABASE_KEY='sb_publishable_siTs2w4uELDdmL6YwgCOsA__iImaph2';
-const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false, persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const skillNames={grammar:'Grammar',vocabulary:'Vocabulary',speaking:'Speaking',listening:'Listening',reading:'Reading'};
 const quests=[['The Awakening','Participle Clauses: Having done / Having been done',50],['Vocabulary Hunt','Повтори старые выражения и освой 5–7 новых',70],['Listening Challenge','Музыкальный диктант, разбор и shadowing',60],['Speaking Quest','Диалог 10–15 минут о жизни за границей',80],['Reading Expedition','3–5 страниц, пересказ и вопросы',60],['Grammar Boss','Контрольная и анализ повторяющихся ошибок',80],['Weekly Review','Повтори материал и оцени пять навыков',50]];
@@ -37,5 +37,23 @@ async function completeQuest(i){if(!confirm('Подтверждаешь, что 
 function show(){ $('auth').hidden=!!user;$('app').hidden=!user;$('logout').hidden=!user;$('sync').textContent=user?'● Подключение…':'● Не подключено';}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('authMsg').textContent='Отправляю ссылку…';let {error}=await db.auth.signInWithOtp({email:$('email').value,options:{emailRedirectTo:location.href}});$('authMsg').textContent=error?error.message:'Ссылка отправлена. Открой письмо и перейди по ссылке на этом устройстве.';});
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();});
-db.auth.onAuthStateChange(async(_event,session)=>{user=session?.user||null;show();if(user){try{await loadProfile();$('sync').textContent='● Облако синхронизировано'}catch(e){$('sync').textContent='● Ошибка базы';alert('Ошибка загрузки профиля: '+e.message+' Проверь таблицу и RLS в Supabase.')}}});
+async function handleSession(session){user=session?.user||null;show();if(user){try{await loadProfile();$('sync').textContent='● Облако синхронизировано'}catch(e){$('sync').textContent='● Ошибка базы';$('authMsg').textContent='Ошибка загрузки профиля: '+e.message;console.error(e)}}}
+db.auth.onAuthStateChange((_event,session)=>{queueMicrotask(()=>handleSession(session));});
+async function initializeAuth(){
+ const url=new URL(location.href);
+ const code=url.searchParams.get('code');
+ if(code){
+  $('authMsg').textContent='Подтверждаю вход…';
+  const {data,error}=await db.auth.exchangeCodeForSession(code);
+  url.searchParams.delete('code');
+  history.replaceState({},document.title,url.pathname+url.search+url.hash);
+  if(error){$('authMsg').textContent='Не удалось завершить вход: '+error.message+' Попробуй запросить новую ссылку и открыть её в этом же браузере.';return;}
+  await handleSession(data.session);
+ }else{
+  const {data,error}=await db.auth.getSession();
+  if(error){$('authMsg').textContent='Ошибка проверки сессии: '+error.message;return;}
+  await handleSession(data.session);
+ }
+}
+initializeAuth().catch(e=>{$('authMsg').textContent='Ошибка авторизации: '+e.message;console.error(e)});
 </script></body></html>
