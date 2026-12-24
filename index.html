@@ -468,7 +468,7 @@ function examAwardTotal(){return examAttempts.reduce((n,a)=>n+(a.reward||0),0);}
 function renderAchievements(){
  const legacy=new Set((profile?.achievements||[]).map(x=>typeof x==='string'?x:(x.name||x.title||'')));
  const passed=examPasses(),catalog=achievementCatalog;
- const earned=a=>legacy.has(a.name)||legacy.has(a.key)||(a.key?.startsWith('campaign-')&&passed.has(a.key));
+ const earned=a=>a.key?(legacy.has(a.key)||(a.key.startsWith('campaign-')&&passed.has(a.key))):legacy.has(a.name);
  const q=($('achievementSearch').value||'').trim().toLowerCase(),f=$('achievementFilter').value;
  const matches=a=>(!q||[a.name,a.desc,a.topic,a.group].join(' ').toLowerCase().includes(q))&&(!f||f===a.group||f===a.kind||f==='special'&&!a.kind||String(a.group||'').includes(f)||(a.key?.startsWith('campaign-')&&lessonById(a.key)?.level.startsWith(f)));
  const card=a=>'<article class="achievement '+(earned(a)?'unlocked':'locked')+'"><div class="achievement-icon">'+e(a.icon||'🏅')+'</div><div><h3>'+e(a.name)+'</h3><small>'+e(a.group||'')+'</small><p>'+e(a.key?.startsWith('campaign-')?'Пройти объективную проверку миссии. Продуктивный навык оценивается отдельно.':a.desc)+'</p><span class="tag '+(earned(a)?'complete':'locked')+'">'+(earned(a)?'✓ Открыто':'🔒 Закрыто')+'</span></div></article>';
