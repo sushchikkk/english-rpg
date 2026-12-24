@@ -17,6 +17,8 @@ h1{font-size:27px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15
 @media(max-width:760px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.top{align-items:flex-start}.chapter{grid-template-columns:48px 1fr}.chapter-icon{width:44px;height:44px}.chapter>.tag{grid-column:2;justify-self:start}.achievement-grid,.profile-grid{grid-template-columns:1fr}}
 
 .curriculum{display:grid;gap:12px;margin-top:18px}.curriculum details{border:1px solid var(--line);border-radius:15px;background:#111d31;overflow:hidden}.curriculum summary{cursor:pointer;list-style:none;padding:15px;display:flex;justify-content:space-between;gap:12px;align-items:center}.curriculum summary::-webkit-details-marker{display:none}.curriculum summary b{display:block}.curriculum summary small{color:var(--muted)}.curriculum-body{padding:0 15px 15px}.stage{padding:12px 0;border-top:1px solid var(--line)}.stage h4{margin:0 0 5px;font-size:14px}.stage p{margin:4px 0;color:var(--muted);font-size:13px}.stage .loot{color:var(--gold);font-size:12px;font-weight:700}.stage .skillsline{font-size:11px;color:var(--accent)}.track-note{padding:13px;border:1px dashed #536b8e;border-radius:13px;color:var(--muted);font-size:13px;margin-top:14px}
+
+.levelmap{margin-top:16px}.levelmap details,.curriculum details{transition:border-color .2s}.levelmap summary,.curriculum summary{gap:16px}.curriculum summary small{display:block;max-width:760px}.curriculum-body{line-height:1.55}.stage{scroll-margin-top:20px}
 </style>
 </head>
 <body><div class="wrap">
@@ -161,6 +163,129 @@ const achievementCatalog=[
  {name:'World Without Borders',desc:'Использовать английский как полноценный язык жизни, работы и общения.',icon:'🌍',group:'Secret'}
 ];
 achievementCatalog.push(...deepCampaign.flatMap(ch=>ch.stages.map(s=>({name:s[3],desc:'Завершить миссию: '+s[2],icon:'🏅',group:ch.chapter}))));
+achievementCatalog.push(...levelRoadmap.flatMap(b=>b.units.map(u=>({name:u[3],desc:'Освоить тему '+u[0]+'. '+u[2],icon:'🏅',group:b.band}))));
+achievementCatalog.push(...vocabularyWorlds.map(v=>({name:v[2],desc:'Завершить тематическую коллекцию «'+v[0]+'»: слова, collocations, phrasal verbs и активное применение.',icon:'📚',group:'Vocabulary Worlds'}))));
+
+
+const levelRoadmap=[
+{band:'A0 → A1',name:'The First Spark',goal:'Понять самые простые фразы и общаться в предсказуемых ситуациях.',units:[
+['Alphabet & spelling','A–Z names, uppercase/lowercase, alphabet order, spelling names, email and postcode.','Spell 20 personal and everyday items.','Alphabet Keeper'],
+['Phonics & sound-letter links','Vowels, consonant sounds, CVC, silent-e, sh/ch/th/wh/ph, basic syllable awareness.','Read a short word list and record recurring sound confusions.','Phonics Scout'],
+['Numbers & practical details','0–1000, prices, phone numbers, dates, ordinal numbers, time, measurements.','Understand and say practical details in a role-play.','Number Navigator'],
+['Personal identity','Names, countries, nationalities, languages, age, family, jobs, basic personal information.','Introduce yourself and another person.','Identity Builder'],
+['Be / have / pronouns','I/you/he/she/it/we/they; am/is/are; have/has; possessive adjectives; basic contractions.','Describe yourself, family and possessions accurately.','Pronoun Protector'],
+['Nouns & determiners','Singular/plural; regular/irregular plurals; a/an; this/that/these/those; basic possessives.','Describe a room with accurate noun phrases.','Noun Tamer'],
+['Basic sentence patterns','Subject + verb + object; adjective position; there is/are; basic word order.','Write 15 simple statements and questions.','Word Order Apprentice'],
+['Survival questions','Yes/no questions; what/where/who/how old/how much; short answers; question intonation.','Ask and answer 12 personal questions.','Question Initiate'],
+['Everyday actions','Imperatives; can/can’t; basic present simple chunks; routines; likes/dislikes.','Explain a simple daily routine.','Routine Starter'],
+['First reading & listening','Signs, menus, forms, short messages, slow dialogues, names and numbers.','Extract key information from beginner audio and text.','First Signal']
+]},
+{band:'A1 → A2',name:'The Everyday Explorer',goal:'Самостоятельно справляться с обычными бытовыми ситуациями.',units:[
+['Present Simple control','Affirmative/negative/questions; do/does; third-person -s; frequency adverbs; routines.','Describe habits and ask follow-up questions.','Routine Commander'],
+['Present Continuous','Actions now; temporary situations; spelling -ing; present simple contrast.','Describe a picture and compare routine with now.','Now & Always'],
+['Past Simple foundations','Was/were; regular -ed; common irregular verbs; did/didn’t; ago/last/yesterday.','Tell a short story about last weekend.','Past Explorer'],
+['Future basics','Going to; will for offers/predictions; present continuous arrangements; time expressions.','Make a plan and explain arrangements.','Future Planner'],
+['Countability & quantity','Countable/uncountable; some/any; much/many; a lot of; few/little; containers.','Order food and discuss quantities.','Quantity Keeper'],
+['Articles & reference','A/an/the/zero basics; first mention; known things; jobs; places; meals and transport.','Edit a short description for article errors.','Article Apprentice'],
+['Comparisons & description','Comparatives/superlatives; as…as; too/enough; adjectives/adverbs; intensifiers.','Compare products, places and experiences.','Comparison Crafter'],
+['Modals for daily life','Can/could; must/mustn’t; have to; should; may/might (basic).','Give advice and explain rules.','Modal Helper'],
+['Prepositions & movement','Time/place prepositions; at/in/on; to/into/from/through/across; directions.','Explain a route and describe where things are.','Route Finder'],
+['Gerund & infinitive starter','Like/love/hate + -ing; want/need/plan + to; purpose infinitive; common patterns.','Talk about preferences and plans.','Verb Pattern Seeker'],
+['Linking ideas','And/but/because/so/when/before/after; basic relative who/which/that.','Write a connected 120-word story.','Sentence Connector'],
+['Practical communication','Shopping, cafés, travel, health basics, housing, transport, simple phone calls and messages.','Complete three real-life role-plays.','Everyday Adventurer']
+]},
+{band:'A2 → B1',name:'The Independent Pathfinder',goal:'Поддерживать разговор, рассказывать истории и объяснять причины.',units:[
+['Present perfect core','Ever/never; just/already/yet; for/since; been to/gone to; unfinished time.','Discuss experiences and unfinished periods.','Perfect Timekeeper'],
+['Past narrative system','Past Simple vs Past Continuous; when/while; used to; past habits and scene-setting.','Tell a 3-minute story with background and events.','Story Weaver'],
+['Future choices','Will/going to/present continuous; future time clauses; offers, promises and predictions.','Plan a journey with contingencies.','Future Strategist'],
+['Present perfect vs past simple','Finished time vs life experience; specific past time; recently/lately; how long.','Choose tense accurately in a personal interview.','Time Contrast Master'],
+['Modals & obligation','Must/have to/need to; should/ought to; may/might/could; prohibition and deduction basics.','Explain workplace or housing rules and give advice.','Obligation Keeper'],
+['Conditionals 0 and 1','Facts, likely future results, unless, when, as soon as, provided.','Discuss real consequences and plans.','Condition Trailblazer'],
+['Relative clauses','Defining who/which/that/where; relative pronouns; omission of object pronoun.','Describe people and places with detail.','Relative Ranger'],
+['Passive voice introduction','Present/past simple passive; agent with by; process descriptions.','Explain how a product or process is made.','Passive Pathfinder'],
+['Gerund / infinitive patterns','Enjoy doing; decide to do; stop doing/to do; remember/forget; try doing/to do.','Use common verb patterns in a narrative.','Verb Pattern Tactician'],
+['Reported speech basics','Say/tell; statements; pronoun and time changes; reported questions intro.','Retell a conversation accurately.','Message Messenger'],
+['Discourse & fluency','Actually, basically, anyway, by the way; fillers; turn-taking; clarification; paraphrase.','Sustain a 10-minute conversation.','Conversation Keeper'],
+['B1 integrated checkpoint','Grammatical range, 2–3 minute speaking, graded reading, authentic short audio, connected writing.','Meet B1 performance across five skills.','B1 Pathfinder']
+]},
+{band:'B1 → B2',name:'The Confident Communicator',goal:'Говорить гибко, аргументировать и понимать большую часть стандартной аутентичной речи.',units:[
+['Perfect continuous forms','Present perfect continuous; past perfect; past perfect continuous; duration and result.','Explain duration, sequence and cause in a story.','Aspect Alchemist'],
+['Advanced conditionals','Second/third/mixed conditionals; wish/if only; would rather; unless/provided.','Discuss regrets, hypotheticals and alternatives.','What-If Architect'],
+['Passive range','Passive across tenses; get-passive; have something done; reporting structures.','Write a process report and describe services.','Voice Architect'],
+['Reported speech & reporting verbs','Questions/commands; advise, warn, admit, deny, suggest, insist; backshift choices.','Summarise a disagreement using reporting verbs.','Narrative Reporter'],
+['Modal deduction & criticism','Must/might/can’t have; should have; needn’t have; was supposed to.','Infer what happened from evidence.','Evidence Judge'],
+['Participle clauses','Having done/been done; present/past participles; reduced clauses; dangling modifier awareness.','Compress a paragraph without losing clarity.','Participle Tactician'],
+['Complex noun phrases','Articles in detail; quantifiers; determiners; noun modifiers; compound nouns; of-phrases.','Edit a dense descriptive text.','Noun Phrase Engineer'],
+['Phrasal verbs & idioms','Separable/inseparable; transitive/intransitive; literal/idiomatic; particle meaning; register.','Use 25 phrasal verbs in contextual dialogue.','Phrasal Ranger'],
+['Argument & essay craft','Thesis, paragraph unity, evidence, concession, counterargument, cohesive devices.','Write a 250-word balanced essay.','Argument Smith'],
+['Listening to natural speech','Weak forms, assimilation, elision, linking, reductions, overlapping turns and note-taking.','Summarise an authentic 5-minute recording.','Connected Speech Hunter'],
+['Reading beyond the familiar','News, reviews, non-fiction, short stories; inference, tone, reference and cohesion.','Explain the writer’s stance and implied meaning.','Inference Reader'],
+['B2 integrated checkpoint','Spontaneous discussion, complex reading, authentic listening, formal writing and mediation.','Demonstrate stable B2 in all five skills.','B2 Gatebreaker']
+]},
+{band:'B2 → C1',name:'The Mastery Architect',goal:'Уверенно работать со сложными текстами, нюансами, стилем и абстрактными темами.',units:[
+['Inversion & emphasis','Never have I…; rarely; not only; little did; so/such; cleft sentences; fronting.','Use emphasis naturally in formal and spoken contexts.','Inversion Adept'],
+['Subjunctive & formal grammar','It is essential that…; suggest that; were I to; formal should; fixed subjunctive patterns.','Write a formal recommendation.','Subjunctive Scholar'],
+['Advanced modality & stance','Would, should, may well, be bound to, need hardly; degrees of certainty and distance.','Express calibrated certainty and tact.','Stance Controller'],
+['Nominalisation & information flow','Nominalisation; abstract nouns; complex modification; given/new information; cohesion.','Transform conversational prose into concise formal prose.','Academic Architect'],
+['Pragmatics & politeness','Face-saving, hedging, indirectness, disagreement, implicature, register and audience.','Navigate a sensitive discussion diplomatically.','Pragmatics Diplomat'],
+['Lexical precision','Near-synonyms, collocation constraints, connotation, idiomaticity, lexical bundles.','Defend word choices in a nuanced text.','Lexical Surgeon'],
+['Academic & professional English','Reports, proposals, executive summaries, meetings, presentations, negotiation, research language.','Produce a professional portfolio.','Professional Strategist'],
+['Advanced listening','Lectures, debates, rapid interviews, accent variation, irony, speaker stance and inference.','Synthesize a lecture and panel discussion.','Deep Listener'],
+['Literary & critical reading','Narrative perspective, symbolism, ambiguity, rhetoric, criticism and contextual interpretation.','Write a critical response supported by evidence.','Literary Cartographer'],
+['Research & synthesis','Source evaluation, paraphrase, synthesis, citation, bias, argument mapping.','Create a balanced brief from multiple sources.','Research Alchemist'],
+['C1 integrated checkpoint','Flexible spoken interaction, dense reading, fast listening, precise writing and mediation.','Meet C1 descriptors consistently.','C1 Ascendant']
+]},
+{band:'C1 → C2',name:'The Language Virtuoso',goal:'Понимать практически любые сложные формы английского и выражаться тонко и точно.',units:[
+['Implicature & subtext','What is meant vs said; irony; understatement; sarcasm; indirect criticism; humour.','Explain implied meaning in authentic dialogue.','Subtext Decoder'],
+['Rhetoric & stylistic control','Parallelism, antithesis, anaphora, framing, satire, persuasive rhythm and register shifts.','Deliver a sophisticated persuasive presentation.','Rhetoric Virtuoso'],
+['Rare lexical nuance','Low-frequency vocabulary, collocational restrictions, idiomatic shades, semantic prosody.','Use precise low-frequency vocabulary appropriately.','Lexicon Connoisseur'],
+['Dialect, sociolect & slang','Regional varieties, social language, code-switching, taboo, internet slang, age and group registers.','Interpret and adapt to varied speech communities.','Dialect Diplomat'],
+['Native-speed interaction','Overlap, interruptions, reductions, ellipsis, fast turn-taking, humour and allusions.','Follow and contribute to fast group discussion.','Sonic Virtuoso'],
+['Dense literature & specialist texts','Modern classics, specialist prose, legal/scientific/political writing, allusion and ambiguity.','Critically synthesize demanding texts.','Grand Bibliophile'],
+['Style imitation & transformation','Voice, rhythm, register, genre conventions, rhetorical effects, editing and rewriting.','Rewrite one idea in five distinct registers.','Style Shapeshifter'],
+['Expert mediation','Explain complex material to different audiences; cross-cultural mediation; nuance-preserving paraphrase.','Mediate a complex topic for specialist and general audiences.','Meaning Bridge'],
+['Historical English survey','Old/Middle/Early Modern English; spelling and sound change; archaic forms and historical dictionaries.','Annotate a historical passage with period labels.','Time Archivist'],
+['C2 integrated checkpoint','Unfamiliar topics, demanding texts, subtle humour, fast speech and stylistically precise output.','Demonstrate C2 performance across contexts.','C2 Legend']
+]},
+{band:'C2 → Lifelong Mastery',name:'The Infinite Archive',goal:'Расширять знания без искусственного потолка: история, редкость, специализация и живой язык.',units:[
+['Old English collection','Core vocabulary, inflections, cases, grammatical gender, runic/Latin script context and glosses.','Identify core forms in a guided Old English excerpt.','Old English Seeker'],
+['Middle English collection','Chaucer, spelling variation, dialects, inflectional change and historical pronunciation context.','Recognise common Middle English forms.','Chaucer’s Companion'],
+['Early Modern English','Shakespearean grammar, thou/thee/thy, verb endings, semantic shifts and historical context.','Interpret a short Early Modern passage.','Renaissance Reader'],
+['Archaic & obsolete words','Obsolete vs archaic vs rare vs historical; dated senses; evidence and dictionary labels.','Build a sourced 50-entry historical glossary.','Keeper of Lost Words'],
+['Etymology & word formation','Germanic/Latin/French/Greek roots; borrowing; semantic change; affix history; cognates.','Trace 20 words through their histories.','Etymology Detective'],
+['Corpus & dictionary research','Frequency, collocation, register labels, dated citations, corpus examples and dictionary comparison.','Write a mini word-history dossier.','Corpus Cartographer'],
+['Specialist language mastery','Choose domains: medicine, law, politics, technology, finance, arts, science or trades.','Build and use a 300-term specialist glossary.','Domain Master'],
+['Living English update','New words, internet language, changing meanings, global Englishes and current usage.','Maintain a reviewed living vocabulary collection.','Language Naturalist']
+]}
+];
+const vocabularyWorlds=[
+['Medicine & healthcare','body, symptoms, pain, appointment, GP, pharmacy, diagnosis, treatment, prescription, recovery, anatomy, emergency, chronic, dosage','Patient Advocate'],
+['Politics & government','election, vote, ballot, campaign, parliament, policy, law, rights, debate, coalition, constitution, legislation, diplomacy, ideology','Civic Analyst'],
+['Gaming & esports','quest, spawn, loot, respawn, cooldown, build, patch, server, matchmaking, ranked, latency, loadout, clutch, exploit','Game Strategist'],
+['Cooking & food','ingredients, recipe, chop, slice, simmer, boil, roast, bake, seasoning, texture, dough, garnish, leftovers, portion','Kitchen Alchemist'],
+['Travel & migration','booking, accommodation, itinerary, border, residence permit, registration, commute, luggage, layover, customs, relocation','World Explorer'],
+['Work & careers','shift, rota, payslip, gross, net, contract, probation, overtime, colleague, supervisor, interview, workload, promotion','Career Builder'],
+['Money & banking','budget, savings, rent, deposit, transfer, fee, interest, debt, refund, exchange rate, invoice, tax, balance, withdrawal','Finance Keeper'],
+['Technology & AI','device, software, hardware, update, bug, feature, privacy, encryption, prompt, model, dataset, automation, cloud, interface','Tech Tinkerer'],
+['Science & research','hypothesis, evidence, experiment, variable, data, theory, peer review, observation, sample, method, result, limitation','Curious Scientist'],
+['Psychology & emotions','mood, anxiety, confidence, habit, trigger, attachment, coping, bias, motivation, empathy, resilience, self-esteem','Mind Reader'],
+['Relationships & social life','trust, boundaries, compromise, argument, support, affection, awkward, considerate, reliable, misunderstanding, reconnect','Social Diplomat'],
+['Law & rights','lawyer, court, claim, evidence, witness, liability, contract, appeal, regulation, tenant, employer, consent, dispute','Justice Seeker'],
+['Environment & climate','emissions, renewable, waste, recycling, biodiversity, drought, flood, habitat, conservation, sustainable, carbon footprint','Earth Guardian'],
+['Music & entertainment','lyrics, verse, chorus, beat, bassline, producer, feature, tour, venue, release, streaming, genre, rehearsal','Sound Collector'],
+['Film & storytelling','plot, character arc, twist, foreshadowing, scene, dialogue, soundtrack, sequel, adaptation, pacing, perspective','Story Analyst'],
+['Sports & fitness','stamina, strength, warm-up, injury, recovery, referee, fixture, tournament, scoreline, technique, endurance','Arena Champion'],
+['Home & repairs','landlord, tenant, deposit, appliance, radiator, mould, leak, insulation, maintenance, utility bill, repair, furnished','Home Keeper'],
+['Fashion & shopping','fit, oversized, fabric, seam, lining, sole, discount, return, exchange, size chart, durable, second-hand','Style Curator'],
+['News & media literacy','headline, source, bias, claim, fact-check, editorial, coverage, misinformation, footage, statement, context','Truth Seeker'],
+['Nature & geography','coastline, valley, ridge, rainfall, wildlife, trail, altitude, landscape, current, tide, ecosystem','Pathfinder'],
+['Education & learning','syllabus, assignment, lecture, deadline, feedback, assessment, revise, memorise, fluency, proficiency, curriculum','Scholar'],
+['Business & economics','market, supply, demand, revenue, profit, loss, inflation, recession, investment, consumer, stakeholder','Market Sage'],
+['Religion, culture & society','custom, tradition, belief, ritual, heritage, community, identity, secular, ceremony, values, diversity','Culture Keeper'],
+['Internet & everyday slang','DM, feed, viral, low-key, legit, cringe, wholesome, flex, ghost, roast, vibe, trending','Street Linguist'],
+['Historical & literary English','archaic, obsolete, antiquated, thou, thee, henceforth, whilst, betwixt, ere, hither, thither, wherefore','Word Timekeeper']
+];
+
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function skillMarkup(p){return Object.entries(skillNames).map(([k,n])=>{let v=p.skill_progress?.[k]??0;return '<div><div class="skill-head"><b>'+n+'</b><span class="muted">'+v+'%</span></div><div class="bar"><i style="width:'+v+'%"></i></div></div>'}).join('');}
 function render(){
@@ -175,6 +300,10 @@ function render(){
  const upcoming=quests.map((q,i)=>({q,i})).filter(x=>!done.includes(x.i));
  $('quests').innerHTML='<h3 class="eyebrow">✓ Пройдено</h3>'+(completed.map(x=>questHtml(x.q,x.i)).join('')||'<p class="muted">Пока нет завершённых миссий.</p>')+'<h3 class="eyebrow" style="margin-top:18px">⚔️ Следующие шаги</h3>'+upcoming.slice(0,3).map(x=>questHtml(x.q,x.i)).join('');
  $('world').innerHTML=chapters.map((ch,i)=>'<article class="chapter '+ch.state+'"><div class="chapter-icon">'+ch.icon+'</div><div><h3>'+ch.name+'</h3><p><b>'+ch.region+'</b> · '+ch.level+'</p><p>'+ch.desc+'</p><div class="chapter-meta">'+ch.milestone+' · Boss Battle: '+ch.boss+(i===1?' · 6 миссий отмечено как пройденные':'')+'</div></div><span class="tag '+ch.state+'">'+(ch.state==='complete'?'✓ Завершено':ch.state==='current'?'Текущая глава':'🔒 Заблокировано')+'</span></article>').join('');
+ 
+ $('world').insertAdjacentHTML('beforeend','<section class="curriculum"><h2>CEFR Level-by-Level Skill Tree</h2><p class="section-note">Отдельные переходы между уровнями. Каждый узел — микромиссия, критерий выполнения и собственный трофей.</p>'+levelRoadmap.map((b,i)=>'<details '+(i===0?'':'')+'><summary><span><b>'+b.band+' · '+b.name+'</b><small>'+b.units.length+' учебных узлов · '+b.goal+'</small></span><span class="tag '+(i===0?'complete':i===2?'current':'locked')+'">'+(i===0?'Foundation':i===2?'Current target':'Roadmap')+'</span></summary><div class="curriculum-body">'+b.units.map((u,j)=>'<article class="stage"><h4>'+String(j+1).padStart(2,'0')+' · '+u[0]+'</h4><p>'+u[1]+'</p><p><b>Mastery check:</b> '+u[2]+'</p><p class="loot">🏅 Achievement: '+u[3]+'</p></article>').join('')+'</div></details>').join('')+'</section>');
+ $('world').insertAdjacentHTML('beforeend','<section class="curriculum"><h2>Vocabulary Worlds · тематические коллекции</h2><p class="section-note">Слова изучаются уровнями: сначала повседневное ядро, затем точные collocations, профессиональные термины и идиомы. Не зубрим огромные списки: каждое слово проходит путь узнавания, понимания и активного использования.</p>'+vocabularyWorlds.map((v,i)=>'<details><summary><span><b>'+String(i+1).padStart(2,'0')+' · '+v[0]+'</b><small>Starter → Intermediate → Advanced · тематический словарь</small></span><span class="tag">🔒 Collection</span></summary><div class="curriculum-body"><article class="stage"><h4>Starter vocabulary</h4><p>'+v[1].split(', ').slice(0,5).join(' · ')+'</p></article><article class="stage"><h4>Intermediate & collocations</h4><p>Расширение значений, verb+noun collocations, adjective+noun combinations, phrasal verbs и устойчивые выражения по теме.</p></article><article class="stage"><h4>Advanced & specialist language</h4><p>Точная терминология, register, нюансы, синонимы, аббревиатуры, идиомы и профессиональные контексты.</p><p class="loot">🏅 Collection achievement: '+v[2]+'</p></article><article class="stage"><h4>Collection quest</h4><p>Освоить 30 слов, 15 collocations, 5 phrasal verbs и применить их в речи или тексте.</p></article></div></details>').join('')+'</section>');
+
  $('world').insertAdjacentHTML('beforeend','<section class="curriculum"><div><h2>Полная карта обучения · 61 микротема</h2><p class="section-note">Каждая строка — отдельная учебная миссия с проверяемым результатом и персональным достижением.</p></div>'+deepCampaign.map((ch,i)=>'<details '+(i===1?'open':'')+'><summary><span><b>'+ch.chapter+'</b><small>'+ch.level+' · '+ch.stages.length+' миссий · '+(i===0?'фундамент':i===1?'текущий этап':'будущий регион')+'</small></span><span class="tag '+(i===1?'current':i===0?'complete':'locked')+'">'+(i===0?'В истории':i===1?'Текущая глава':'Roadmap')+'</span></summary><div class="curriculum-body">'+ch.stages.map((s,j)=>'<article class="stage"><h4>'+s[0]+'</h4><p>'+s[1]+'</p><p><b>Условие завершения:</b> '+s[2]+'</p><p class="skillsline">Навыки: '+s[4]+'</p><p class="loot">🏅 Достижение: '+s[3]+'</p></article>').join('')+'</div></details>').join('')+'</section><div class="track-note"><b>Historical English Vault:</b> старые и исчезнувшие слова — отдельная коллекционная ветка, а не обязательный критерий C2. Сначала осваиваем современный английский, затем изучаем Old English, Middle English, Shakespearean English, archaic, obsolete, dialectal and rare vocabulary по историческим источникам.</div>');
 
  const stored=p.achievements||[];const names=stored.map(a=>typeof a==='string'?a:(a.name||a.title));
