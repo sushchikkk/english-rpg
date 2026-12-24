@@ -163,8 +163,7 @@ const achievementCatalog=[
  {name:'World Without Borders',desc:'Использовать английский как полноценный язык жизни, работы и общения.',icon:'🌍',group:'Secret'}
 ];
 achievementCatalog.push(...deepCampaign.flatMap(ch=>ch.stages.map(s=>({name:s[3],desc:'Завершить миссию: '+s[2],icon:'🏅',group:ch.chapter}))));
-achievementCatalog.push(...levelRoadmap.flatMap(b=>b.units.map(u=>({name:u[3],desc:'Освоить тему '+u[0]+'. '+u[2],icon:'🏅',group:b.band}))));
-achievementCatalog.push(...vocabularyWorlds.map(v=>({name:v[2],desc:'Завершить тематическую коллекцию «'+v[0]+'»: слова, collocations, phrasal verbs и активное применение.',icon:'📚',group:'Vocabulary Worlds'}))));
+
 
 
 const levelRoadmap=[
@@ -285,6 +284,10 @@ const vocabularyWorlds=[
 ['Internet & everyday slang','DM, feed, viral, low-key, legit, cringe, wholesome, flex, ghost, roast, vibe, trending','Street Linguist'],
 ['Historical & literary English','archaic, obsolete, antiquated, thou, thee, henceforth, whilst, betwixt, ere, hither, thither, wherefore','Word Timekeeper']
 ];
+
+
+achievementCatalog.push(...levelRoadmap.flatMap(b=>b.units.map(u=>({name:u[3],desc:'Освоить тему '+u[0]+'. '+u[2],icon:'🏅',group:b.band}))));
+achievementCatalog.push(...vocabularyWorlds.map(v=>({name:v[2],desc:'Завершить тематическую коллекцию «'+v[0]+'»: слова, collocations, phrasal verbs и активное применение.',icon:'📚',group:'Vocabulary Worlds'})));
 
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function skillMarkup(p){return Object.entries(skillNames).map(([k,n])=>{let v=p.skill_progress?.[k]??0;return '<div><div class="skill-head"><b>'+n+'</b><span class="muted">'+v+'%</span></div><div class="bar"><i style="width:'+v+'%"></i></div></div>'}).join('');}
