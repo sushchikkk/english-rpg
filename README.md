@@ -2,6 +2,14 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 12.0 — English Universe
+
+- **English Universe:** a new account-aware daily route brings the next available campaign mission, real vocabulary review load and the lowest current skill signal into one mission-control screen. It opens the existing learning areas rather than duplicating or replacing their work.
+- **Time-aware planning:** choose a 5, 20, 60 or 180-minute route; the checklist deliberately does not grant XP, unlock lessons or make CEFR claims. It remains a truthful plan for work the learner actually completes.
+- **Skill constellation:** the five existing profile signals become an interactive map, with clear caveats that these values are learning indicators rather than an official language assessment.
+- **Private captain’s note:** an optional short reflection and session checklist are saved only in the browser, scoped to the signed-in account and current local day. They are not sent to Supabase, shared with anyone or used for grading.
+- **Compatibility:** campaign checkpoints, existing authenticated cloud progress, Vocabulary SRS, journals and every existing Open World screen remain unchanged. No schema migration, API key or paid service is required.
+
 ## Release 11.6 — Reading Atlas
 
 - 12 new original texts and 48 comprehension questions from approximate A1 to C2 levels, including everyday narratives, fictional community projects, argument and inference. The reading room now has 19 texts; existing texts remain available.
