@@ -43,7 +43,7 @@ h1{font-size:27px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15
 <section id="view-vocabulary" hidden>
 <div class="card">
  <div class="panel-head"><div><div class="eyebrow">Your personal word bank</div><h1>Vocabulary Engine</h1></div><span class="tag current" id="vocabSync">● Синхронизация</span></div>
- <p class="section-note">Лексическая база English RPG. Цель — 10 000 тщательно отобранных единиц: базовые слова, значения, устойчивые выражения, phrasal verbs, идиомы и профессиональная лексика. Существующие карточки и история повторений сохраняются.</p><div class="lexicon-plan"><div><b id="vocabTotal">125</b><small>Загружено сейчас</small></div><div><b>5 000</b><small>Core English · основной словарь</small></div><div><b>10 000</b><small>Общая цель · слова и выражения</small></div></div><p class="notice">Oxford 3000/5000 используем как учебный ориентир по частотности и CEFR, но не копируем защищённые словарные статьи. Новые записи должны иметь проверяемое происхождение и лицензию.</p>
+ <p class="section-note">Лексическая база English RPG. Цель — 10 000 тщательно отобранных единиц: базовые слова, значения, устойчивые выражения, phrasal verbs, идиомы и профессиональная лексика. Существующие карточки и история повторений сохраняются.</p><div class="lexicon-plan"><div><b id="vocabLoaded">125</b><small>Загружено сейчас</small></div><div><b>5 000</b><small>Core English · основной словарь</small></div><div><b>10 000</b><small>Общая цель · слова и выражения</small></div></div><p class="notice">Oxford 3000/5000 используем как учебный ориентир по частотности и CEFR, но не копируем защищённые словарные статьи. Новые записи должны иметь проверяемое происхождение и лицензию.</p>
  <div class="vocab-stats">
   <div class="vocab-stat"><b id="vocabTotal">125</b><small>Всего слов</small></div>
   <div class="vocab-stat"><b id="vocabNew">0</b><small>Новые</small></div>
@@ -96,7 +96,7 @@ function renderVocabulary(){
  const f=vocabFilters(),now=Date.now();
  const stats={new:0,due:0,mastered:0};
  vocabItems.forEach(w=>{const p=vocabProgress.get(w.id);if(!p)stats.new++;if(!p||new Date(p.due_at).getTime()<=now)stats.due++;if(p?.status==='mastered')stats.mastered++;});
- $('vocabTotal').textContent=vocabItems.length;$('vocabNew').textContent=stats.new;$('vocabDue').textContent=stats.due;$('vocabMastered').textContent=stats.mastered;
+ $('vocabTotal').textContent=vocabItems.length;$('vocabLoaded').textContent=vocabItems.length;$('vocabNew').textContent=stats.new;$('vocabDue').textContent=stats.due;$('vocabMastered').textContent=stats.mastered;
  const filtered=vocabItems.filter(w=>{
   const p=vocabProgress.get(w.id),status=p?.status||'new';
   const hay=[w.word,w.translation,w.definition_en,w.usage_note,w.category,w.example,w.example_translation,w.part_of_speech,w.register,w.dialect,(w.collocations||[]).join(' '),(w.synonyms||[]).join(' '),(w.antonyms||[]).join(' '),(w.topic_tags||[]).join(' ')].join(' ').toLowerCase();
