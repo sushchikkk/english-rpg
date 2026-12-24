@@ -1,0 +1,59 @@
+// Search, deck selection and scheduling are local, deterministic and independently testable.
+// The vocabulary and personal review state remain backed by the existing Supabase tables.
+export const normalizeWord=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ');
+const fieldNames=['word','translation','definition_en','usage_note','category','example','example_translation','part_of_speech','register','dialect','collocations','synonyms','antonyms','topic_tags','word_family'];
+const fieldText=v=>Array.isArray(v)?v.map(fieldText).join(' '):typeof v==='object'&&v?fieldText(v.word||v.form||v.text||''):String(v??'');
+const rank=w=>Number.isFinite(Number(w.frequency_rank))&&Number(w.frequency_rank)>0?Number(w.frequency_rank):9999999;
+const head=w=>normalizeWord(w.word);
+const dueTime=p=>p&&p.due_at?new Date(p.due_at).getTime():Infinity;
+const hasMeaning=w=>Boolean(String(w.translation||w.definition_en||'').trim());
+export function createVocabularySearch(words){
+ const index=words.map(w=>({w,head:head(w),translation:normalizeWord(w.translation),hay:normalizeWord(fieldNames.map(k=>fieldText(w[k])).join(' '))}));
+ return function search(filters={},progress=new Map(),now=Date.now()){
+  const q=normalizeWord(filters.q),terms=q.split(' ').filter(Boolean),out=[];
+  for(const entry of index){const {w,head,translation,hay}=entry,p=progress.get(w.id),status=p?.status||'new';if(q&&!terms.every(t=>hay.includes(t)))continue;
+   if(filters.category&&w.category!==filters.category)continue;
+   if(filters.level==='ungraded'&&w.cefr||filters.level&&filters.level!=='ungraded'&&w.cefr!==filters.level)continue;
+   if(filters.status==='due'&&(!p||!(dueTime(p)<=now)))continue;
+   if(filters.status&&filters.status!=='all'&&filters.status!=='due'&&status!==filters.status)continue;
+   if(filters.knowledge&&(p?.knowledge_state||'passive')!==filters.knowledge)continue;
+   if(filters.translation==='bilingual'&&!w.translation||filters.translation==='english'&&(w.translation||!w.definition_en))continue;
+   const relevance=!q?0:head===q?0:head.startsWith(q)?1:head.includes(q)?2:translation===q?3:translation.includes(q)?4:hay.includes(q)?5:6;
+   out.push({w,relevance,p});
+  }
+  const sort=filters.sort||'smart';out.sort((a,b)=>{if(sort==='alpha')return a.w.word.localeCompare(b.w.word)||Number(a.w.id)-Number(b.w.id);if(sort==='frequency')return rank(a.w)-rank(b.w)||a.w.word.localeCompare(b.w.word);if(sort==='due'||!q&&filters.status==='due')return dueTime(a.p)-dueTime(b.p)||rank(a.w)-rank(b.w)||a.w.word.localeCompare(b.w.word);
+   return a.relevance-b.relevance||((a.p?0:a.w.translation?1:2)-(b.p?0:b.w.translation?1:2))||rank(a.w)-rank(b.w)||a.w.word.localeCompare(b.w.word);
+  });return out.map(r=>r.w);
+ };
+}
+export function selectReviewDeck(words,progress,{mode='mixed',limit=10,now=Date.now()}={}){
+ const size=[5,10,20].includes(Number(limit))?Number(limit):10;
+ return words.filter(w=>{const p=progress.get(w.id);if(!hasMeaning(w))return false;if(p)return mode!=='new'&&dueTime(p)<=now;return mode!=='due'&&Boolean(w.translation);})
+  .sort((a,b)=>{const pa=progress.get(a.id),pb=progress.get(b.id);return (pa?0:1)-(pb?0:1)||(pa&&pb?dueTime(pa)-dueTime(pb):0)||rank(a)-rank(b)||a.word.localeCompare(b.word);}).slice(0,size);
+}
+export function scheduleReview(previous={},rating,now=Date.now()){
+ if(!['again','hard','good','easy'].includes(rating))throw Error('Unknown review rating');
+ const finite=(v,fallback)=>Number.isFinite(Number(v))&&v!=null?Number(v):fallback;
+ const reps=Math.max(0,Math.floor(finite(previous.repetitions,0))),prev=Math.max(0,finite(previous.interval_days,0)),ease=Math.max(1.3,Math.min(3.5,finite(previous.ease_factor,2.5))),lapses=Math.max(0,Math.floor(finite(previous.lapses,0)));
+ let nextReps=reps+1,interval=1,nextEase=ease,nextLapses=lapses;
+ if(rating==='again'){nextReps=0;interval=0;nextEase=Math.max(1.3,ease-.2);nextLapses=lapses+1;}
+ if(rating==='hard'){interval=Math.max(1,Math.round((prev||1)*1.2));nextEase=Math.max(1.3,ease-.15);}
+ if(rating==='good')interval=reps===0?1:reps===1?3:Math.max(1,Math.round((prev||3)*ease));
+ if(rating==='easy'){interval=reps===0?4:Math.max(4,Math.round((prev||3)*ease*1.3));nextEase=Math.min(3.5,ease+.15);}
+ interval=Math.min(365,interval);const delay=rating==='again'?600000:interval*86400000;
+ return {status:interval>=21?'mastered':nextReps<=1?'learning':'review',due_at:new Date(now+delay).toISOString(),interval_days:interval,ease_factor:Number(nextEase.toFixed(2)),repetitions:nextReps,lapses:nextLapses};
+}
+export const intervalLabel=interval=>interval===0?'10 мин':interval===1?'1 день':`${interval} дн.`;
+// Fetch a stable ordered public dictionary in bounded parallel batches, not 26 serial round trips.
+// Fall back to the original sequential loader if exact count is unavailable or changed in flight.
+export async function fetchDictionaryPages(fetchPage,fallback,{pageSize=500,maxConcurrent=4,onProgress=()=>{}}={}){
+ const first=await fetchPage(0,pageSize-1,true);if(first.error)throw first.error;
+ const count=first.count;if(!Number.isInteger(count)||count<0)return fallback();
+ const output=[...(first.data||[])];onProgress(output.length,count);
+ if(output.length!==Math.min(count,pageSize))return fallback();
+ for(let start=pageSize;start<count;start+=pageSize*maxConcurrent){
+  const jobs=[];for(let i=0;i<maxConcurrent&&start+i*pageSize<count;i++){const offset=start+i*pageSize;jobs.push(fetchPage(offset,offset+pageSize-1,false));}
+  const pages=await Promise.all(jobs);for(const p of pages){if(p.error)throw p.error;output.push(...(p.data||[]));}onProgress(output.length,count);
+ }
+ if(output.length!==count||new Set(output.map(w=>w.id)).size!==count)return fallback();return output;
+}

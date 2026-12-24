@@ -1,0 +1,39 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages} from '../vocabulary-engine.js';
+const now=Date.parse('2026-12-24T12:00:00Z');
+const words=[{id:1,word:'homework',translation:'домашнее задание',example:'Do your work.',frequency_rank:1},{id:2,word:'work',translation:'работать',frequency_rank:99},{id:3,word:'workplace',translation:'рабочее место',frequency_rank:4},{id:4,word:'rain',definition_en:'water from clouds',frequency_rank:3},{id:5,word:'look forward to',translation:'ждать с нетерпением',category:'Phrasal verbs',cefr:'B1',frequency_rank:5}];
+const date=delta=>new Date(now+delta).toISOString();
+const progress=new Map([[1,{status:'review',due_at:date(-7000)}],[2,{status:'learning',due_at:date(-1000)}],[3,{status:'review',due_at:date(60000)}]]);
+
+test('search prioritises exact headwords and supports Russian, translation and due filters',()=>{
+ const search=createVocabularySearch(words);
+ assert.deepEqual(search({q:'  Work '},progress,now).map(w=>w.id),[2,3,1]);
+ assert.deepEqual(search({q:'работать'},progress,now).map(w=>w.id),[2]);
+ assert.deepEqual(search({q:'look forward',level:'B1'},progress,now).map(w=>w.id),[5]);
+ assert.deepEqual(search({translation:'english'},progress,now).map(w=>w.id),[4]);
+ assert.deepEqual(search({status:'due'},progress,now).map(w=>w.id),[1,2]);
+ assert.deepEqual(search({sort:'alpha'},progress,now).map(w=>w.id),[1,5,4,2,3]);
+});
+test('review decks do not pull future reviews or untranslated new reference entries',()=>{
+ assert.deepEqual(selectReviewDeck(words,progress,{mode:'mixed',limit:5,now}).map(w=>w.id),[1,2,5]);
+ assert.deepEqual(selectReviewDeck(words,progress,{mode:'due',limit:5,now}).map(w=>w.id),[1,2]);
+ assert.deepEqual(selectReviewDeck(words,progress,{mode:'new',limit:5,now}).map(w=>w.id),[5]);
+ assert.deepEqual(selectReviewDeck(words.filter(w=>w.id===3),progress,{mode:'mixed',limit:5,now}),[]);
+});
+test('SRS previews and writes share the same bounded schedule, including lapse and first Easy',()=>{
+ const again=scheduleReview({repetitions:8,interval_days:40,ease_factor:2.5,lapses:2},'again',now);
+ assert.equal(again.interval_days,0);assert.equal(again.lapses,3);assert.equal(again.repetitions,0);assert.equal(again.due_at,date(600000));assert.equal(intervalLabel(again.interval_days),'10 мин');
+ assert.equal(scheduleReview({},'easy',now).interval_days,4);assert.equal(scheduleReview({},'good',now).interval_days,1);
+ assert.equal(scheduleReview({repetitions:1,interval_days:1},'good',now).interval_days,3);
+ assert.equal(scheduleReview({repetitions:2,interval_days:20,ease_factor:2.5},'good',now).status,'mastered');
+ assert.equal(scheduleReview({repetitions:30,interval_days:999,ease_factor:3.5},'easy',now).interval_days,365);
+ assert.throws(()=>scheduleReview({},'unknown',now));
+});
+test('parallel dictionary loading preserves order and falls back on missing or inconsistent counts',async()=>{
+ const rows=Array.from({length:12742},(_,i)=>({id:i+1}));let active=0,peak=0,calls=0,fallbacks=0;
+ const fetchPage=async(a,b,needCount)=>{calls++;active++;peak=Math.max(peak,active);await new Promise(r=>setTimeout(r,1));active--;return {data:rows.slice(a,b+1),count:needCount?rows.length:null};};
+ const result=await fetchDictionaryPages(fetchPage,()=>{fallbacks++;return rows;});assert.deepEqual(result,rows);assert.equal(calls,26);assert.equal(peak,4);assert.equal(fallbacks,0);
+ const missing=await fetchDictionaryPages(async()=>({data:rows.slice(0,500)}),()=>{fallbacks++;return rows;});assert.equal(missing.length,12742);assert.equal(fallbacks,1);
+ const mismatch=await fetchDictionaryPages(async(a,b,c)=>({data:a===500?[]:rows.slice(a,b+1),count:c?rows.length:null}),()=>{fallbacks++;return rows;});assert.equal(mismatch.length,12742);assert.equal(fallbacks,2);
+});

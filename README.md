@@ -2,6 +2,14 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 11.2 — Vocabulary Lab
+
+- Stable public dictionary loading in four parallel page requests at a time, with an exact-count and duplicate-ID integrity check and serial fallback. Existing review progress remains query-scoped to its owner.
+- Cached search index, exact English headword/prefix results first, Russian and English context search, sort by alphabet/frequency/due date, filter by translation availability, and mobile-friendly controls.
+- Custom 5/10/20-card decks for the complete dictionary or current filtered results, mixed/due/new modes, predicted SRS intervals on each rating, honest round summary; no XP granted for self-assessment.
+- Review scheduling uses a shared validated calculator, retains prior history, sets first Easy to four days, and caps newly scheduled long intervals at 365 days. Existing due dates are not rewritten.
+- Account isolation: clear prior journal/card views on logout or account changes and prevent vocabulary writes until personal review data is ready.
+
 ## Release 11.1 — Study Quality
 
 - **Grammar Lab · Mixed Challenge:** 48 original A2–B1+ questions spanning eight grammar areas, balanced ten-question rounds, shuffled choices, no topic hints before answering, detailed Russian explanations, a topic breakdown and links back to relevant lessons. Retry only incorrect answers or start a fresh round. This is formative practice, not XP or CEFR evidence.
@@ -18,6 +26,6 @@ npm ci
 npm test
 ```
 
-The tests validate the campaign and world content references, mixed grammar bank, and load the actual `index.html` entry point into a synthetic DOM with a mocked Supabase client. They exercise navigation, journal writes/duplicates/errors, local answer drafts and a complete mixed practice round. They do **not** make real user-account writes or prove a real authenticated browser session. Keep server-grading keys and privileged keys out of the frontend.
+The tests validate the campaign and world content references, mixed grammar bank, and load the actual `index.html` entry point into a synthetic DOM with a mocked Supabase client. They exercise navigation, journal writes/duplicates/errors, local answer drafts a complete mixed practice round, vocabulary search, filtered decks and a saved review. Separate tests check the scheduler, search ranking and 12,742-entry pagination using synthetic records. They do **not** make real user-account writes or prove a real authenticated browser session. Keep server-grading keys and privileged keys out of the frontend.
 
 Existing third-party dictionary sources retain their original attribution and separate licenses (`CMUDICT-LICENSE.txt`, `OPENRUSSIAN-LICENSE.txt`, `WORDNET-LICENSE.txt`).
