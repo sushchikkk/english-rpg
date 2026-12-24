@@ -12,7 +12,7 @@
 <section id="auth" class="card auth"><div class="eyebrow">Your journey starts here</div><h1>Войди в свой игровой мир</h1><p class="muted">Введи email — Supabase отправит ссылку для входа. Прогресс будет привязан к твоему аккаунту.</p><form id="loginForm"><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" required><button type="submit">Получить ссылку для входа</button></form><p id="authMsg" class="notice">Проверь почту после отправки ссылки.</p><p class="notice">Используется только публичный ключ Supabase. Доступ к профилю ограничен политиками RLS.</p></section>
 <main id="app" hidden>
 <div class="grid">
-<section class="card hero"><div><div class="eyebrow">Season 1 · The Awakening</div><div class="big" id="progress">27%</div><div class="muted">Путь к уверенному C1–C2 · текущая оценка A2+/B1−</div><div class="bar"><i id="overallBar" style="width:27%"></i></div><div class="xp" id="xpLine">0 XP · Level 1</div></div><div class="level"><small class="muted">CURRENT LEVEL</small><strong id="level">01</strong><span id="levelName">English Beginner</span></div></section>
+<section class="card hero"><div><div class="eyebrow">Season 1 · The Awakening</div><div class="big" id="progress">27%</div><div class="muted">Путь к уверенному C1–C2 · текущая оценка A2+/B1−</div><div class="bar"><i id="overallBar" style="width:27%"></i></div><div class="xp" id="xpLine">0 XP · Level 1</div><div class="xp" id="rankLine">Rank · A2+/B1− Pathfinder</div></div><div class="level"><small class="muted">CURRENT LEVEL</small><strong id="level">01</strong><span id="levelName">English Beginner</span></div></section>
 <section class="card"><h2>⚔️ Skill Tree</h2><div class="skills" id="skills"></div></section>
 <section class="card"><h2>📜 Quest Log</h2><div id="quests"></div><p class="notice">XP начисляется за завершённую работу. Не отмечай миссию, пока действительно её не выполнил.</p></section>
 <section class="card"><h2>🏆 Achievements</h2><div id="achievements" class="muted">Пока нет открытых достижений.</div></section>
@@ -25,12 +25,36 @@ const SUPABASE_KEY='sb_publishable_siTs2w4uELDdmL6YwgCOsA__iImaph2';
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{flowType:'pkce',detectSessionInUrl:false, persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const skillNames={grammar:'Grammar',vocabulary:'Vocabulary',speaking:'Speaking',listening:'Listening',reading:'Reading'};
-const quests=[['The Awakening','Participle Clauses: Having done / Having been done',50],['Vocabulary Hunt','Повтори старые выражения и освой 5–7 новых',70],['Listening Challenge','Музыкальный диктант, разбор и shadowing',60],['Speaking Quest','Диалог 10–15 минут о жизни за границей',80],['Reading Expedition','3–5 страниц, пересказ и вопросы',60],['Grammar Boss','Контрольная и анализ повторяющихся ошибок',80],['Weekly Review','Повтори материал и оцени пять навыков',50]];
+const quests=[
+ ['The Awakening','Participle Clauses: Having done / Having been done',50],
+ ['Grammar Foundations','Present Simple: am/is/are, do/does, negatives and questions',80],
+ ['Participle Trials','Серия тестов по Participle Clauses: от первых ошибок к уверенному результату',100],
+ ['Vocabulary Collector','Лексика из Harry Potter, Easy English и любимой музыки',70],
+ ['Listening: Music Hunter','Работа с живой речью, песнями, произношением и связной речью',70],
+ ['Speaking: Life Abroad','Разговорная практика о переезде, отношениях и самостоятельной жизни',60],
+ ['Reading Expedition','Прочитать 3–5 страниц, пересказать и разобрать выражения',60],
+ ['Grammar Boss','Смешанная контрольная B1: времена, артикли, модальные глаголы и предлоги',100],
+ ['Listening: No Subtitles','Понять короткий фрагмент фильма или видео без субтитров',90],
+ ['Speaking: Real-world Fluency','10–15 минут естественного диалога с аргументами и уточнениями',100],
+ ['Vocabulary in Context','Активно использовать 10 новых collocations и phrasal verbs',70],
+ ['Weekly Review','Проверить все пять навыков и обновить личную стратегию',60]
+];
 let user=null,profile=null;
-function levelFor(x){if(x>=19000)return[8,'C2 Legend'];if(x>=14000)return[7,'C1 Elite'];if(x>=10000)return[6,'English Master'];if(x>=7000)return[5,'Advanced Learner'];if(x>=4500)return[4,'Confident Speaker'];if(x>=2500)return[3,'Grammar Fighter'];if(x>=1000)return[2,'Language Explorer'];return[1,'English Beginner']}
-function render(){const p=profile;const [lvl,name]=levelFor(p.xp||0);$('progress').textContent=(p.language_progress??27)+'%';$('overallBar').style.width=(p.language_progress??27)+'%';$('xpLine').textContent=`${p.xp||0} XP · Level ${lvl}`;$('level').textContent=String(lvl).padStart(2,'0');$('levelName').textContent=name;
-$('skills').innerHTML=Object.entries(skillNames).map(([k,n])=>{let v=p.skill_progress?.[k]??0;return `<div><div class="skill-head"><b>${n}</b><span class="muted">${v}%</span></div><div class="bar"><i style="width:${v}%"></i></div></div>`}).join('');
-const done=Array.isArray(p.completed_quests)?p.completed_quests:[];$('quests').innerHTML=quests.map(([n,d,x],i)=>`<div class="quest"><div><b>${i+1}. ${n}</b><p>${d}</p></div><div class="row"><span class="reward">+${x} XP</span><button data-q="${i}" ${done.includes(i)?'disabled':''}>${done.includes(i)?'✓ Готово':'Завершить'}</button></div></div>`).join('');$('achievements').textContent=(p.achievements?.length?p.achievements.join(' · '):'Пока нет открытых достижений.');document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>completeQuest(Number(b.dataset.q))));}
+function levelFor(x){if(x>=2000)return[8,'C2 Legend'];if(x>=1400)return[7,'C1 Elite'];if(x>=950)return[6,'English Master'];if(x>=650)return[5,'Advanced Learner'];if(x>=400)return[4,'Confident Communicator'];if(x>=250)return[3,'Grammar Adventurer'];if(x>=100)return[2,'Language Explorer'];return[1,'English Beginner']}
+function render(){
+ const p=profile;const [lvl,name]=levelFor(p.xp||0);
+ $('progress').textContent=(p.language_progress??27)+'%';$('overallBar').style.width=(p.language_progress??27)+'%';
+ $('xpLine').textContent=(p.xp||0)+' XP · Level '+lvl;$('rankLine').textContent='Rank · A2+/B1− Pathfinder';
+ $('level').textContent=String(lvl).padStart(2,'0');$('levelName').textContent=name;
+ $('skills').innerHTML=Object.entries(skillNames).map(([k,n])=>{let v=p.skill_progress?.[k]??0;return '<div><div class="skill-head"><b>'+n+'</b><span class="muted">'+v+'%</span></div><div class="bar"><i style="width:'+v+'%"></i></div></div>'}).join('');
+ const done=Array.isArray(p.completed_quests)?p.completed_quests:[];
+ const completed=quests.map((q,i)=>({q,i})).filter(x=>done.includes(x.i));
+ const upcoming=quests.map((q,i)=>({q,i})).filter(x=>!done.includes(x.i));
+ const questHtml=x=>'<div class="quest"><div><b>'+(x.i+1)+'. '+x.q[0]+'</b><p>'+x.q[1]+'</p><small class="'+(done.includes(x.i)?'done':'muted')+'">'+(done.includes(x.i)?'✓ Пройдено ранее':'Основная миссия · впереди')+'</small></div><div class="row"><span class="reward">+'+x.q[2]+' XP</span>'+(done.includes(x.i)?'<span class="done">✓</span>':'<button data-q="'+x.i+'">Начать</button>')+'</div></div>';
+ $('quests').innerHTML='<h3 class="eyebrow">✓ Пройденные миссии</h3>'+(completed.map(questHtml).join('')||'<p class="muted">Пока нет завершённых миссий.</p>')+'<h3 class="eyebrow" style="margin-top:22px">⚔️ Главные миссии впереди</h3>'+upcoming.map(questHtml).join('');
+ $('achievements').innerHTML=(p.achievements?.length?p.achievements.map(a=>'<div class="quest"><div><b>🏅 '+(a.name||a.title||a)+'</b><p>'+(a.description||'Достижение за реальную учебную работу')+'</p></div><span class="done">Открыто</span></div>').join(''):'Пока нет открытых достижений.');
+ document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>completeQuest(Number(b.dataset.q))));
+}
 async function loadProfile(){let {data,error}=await db.from('rpg_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data){let fresh={user_id:user.id};let r=await db.from('rpg_profiles').insert(fresh).select().single();if(r.error)throw r.error;data=r.data;}profile=data;render();}
 
 async function completeQuest(i){
