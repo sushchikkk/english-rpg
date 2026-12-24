@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 11.3 — Context Vocabulary
+
+- 62 original Russian learner glosses, contextual English examples, Russian example translations, usage notes and natural word combinations for existing public dictionary records. They describe a selected sense rather than all senses; the existing English reference definition is retained.
+- The overlay checks the ID, headword, part of speech and exact definition before enrichment, never overwriting an existing translation, changing IDs or writing database records. CEFR levels remain unchanged. The new learner-translation filter isolates these cards, and review shows their English context before the answer.
+- Deck setup now reports total eligible, due, new bilingual, reference-only and future-scheduled counts, and explains shortened or empty filtered decks. A clear shortcut switches to all bilingual cards. Empty decks cannot be started.
+
 ## Release 11.2 — Vocabulary Lab
 
 - Stable public dictionary loading in four parallel page requests at a time, with an exact-count and duplicate-ID integrity check and serial fallback. Existing review progress remains query-scoped to its owner.

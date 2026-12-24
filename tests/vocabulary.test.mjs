@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages} from '../vocabulary-engine.js';
+import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from '../vocabulary-engine.js';
 const now=Date.parse('2026-12-24T12:00:00Z');
 const words=[{id:1,word:'homework',translation:'домашнее задание',example:'Do your work.',frequency_rank:1},{id:2,word:'work',translation:'работать',frequency_rank:99},{id:3,word:'workplace',translation:'рабочее место',frequency_rank:4},{id:4,word:'rain',definition_en:'water from clouds',frequency_rank:3},{id:5,word:'look forward to',translation:'ждать с нетерпением',category:'Phrasal verbs',cefr:'B1',frequency_rank:5}];
 const date=delta=>new Date(now+delta).toISOString();
@@ -36,4 +36,14 @@ test('parallel dictionary loading preserves order and falls back on missing or i
  const result=await fetchDictionaryPages(fetchPage,()=>{fallbacks++;return rows;});assert.deepEqual(result,rows);assert.equal(calls,26);assert.equal(peak,4);assert.equal(fallbacks,0);
  const missing=await fetchDictionaryPages(async()=>({data:rows.slice(0,500)}),()=>{fallbacks++;return rows;});assert.equal(missing.length,12742);assert.equal(fallbacks,1);
  const mismatch=await fetchDictionaryPages(async(a,b,c)=>({data:a===500?[]:rows.slice(a,b+1),count:c?rows.length:null}),()=>{fallbacks++;return rows;});assert.equal(mismatch.length,12742);assert.equal(fallbacks,2);
+});
+
+
+test('deck eligibility reports full totals, respects mode and excludes blank meanings',()=>{
+ const pool=[...words,{id:6,word:'empty',translation:' ',definition_en:' '},{id:7,word:'reference',definition_en:'a source'}];
+ const tracked=new Map(progress);tracked.set(4,{status:'review',due_at:date(-2000)});
+ const stats=reviewDeckStats(pool,tracked,{mode:'mixed',limit:5,now});
+ assert.deepEqual(stats,{due:3,fresh:1,untranslated:1,scheduled:1,missing:1,total:7,eligible:4,size:5,selected:4});
+ for(const mode of ['mixed','due','new'])assert.equal(reviewDeckStats(pool,tracked,{mode,limit:5,now}).selected,selectReviewDeck(pool,tracked,{mode,limit:5,now}).length);
+ assert.equal(reviewDeckStats([pool[6]],tracked,{mode:'new',now}).eligible,0);
 });

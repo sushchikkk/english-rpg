@@ -6,7 +6,8 @@ const fieldText=v=>Array.isArray(v)?v.map(fieldText).join(' '):typeof v==='objec
 const rank=w=>Number.isFinite(Number(w.frequency_rank))&&Number(w.frequency_rank)>0?Number(w.frequency_rank):9999999;
 const head=w=>normalizeWord(w.word);
 const dueTime=p=>p&&p.due_at?new Date(p.due_at).getTime():Infinity;
-const hasMeaning=w=>Boolean(String(w.translation||w.definition_en||'').trim());
+const hasTranslation=w=>Boolean(String(w.translation??'').trim());
+const hasMeaning=w=>hasTranslation(w)||Boolean(String(w.definition_en??'').trim());
 export function createVocabularySearch(words){
  const index=words.map(w=>({w,head:head(w),translation:normalizeWord(w.translation),hay:normalizeWord(fieldNames.map(k=>fieldText(w[k])).join(' '))}));
  return function search(filters={},progress=new Map(),now=Date.now()){
@@ -17,7 +18,7 @@ export function createVocabularySearch(words){
    if(filters.status==='due'&&(!p||!(dueTime(p)<=now)))continue;
    if(filters.status&&filters.status!=='all'&&filters.status!=='due'&&status!==filters.status)continue;
    if(filters.knowledge&&(p?.knowledge_state||'passive')!==filters.knowledge)continue;
-   if(filters.translation==='bilingual'&&!w.translation||filters.translation==='english'&&(w.translation||!w.definition_en))continue;
+   if(filters.translation==='bilingual'&&!hasTranslation(w)||filters.translation==='english'&&(hasTranslation(w)||!hasMeaning(w))||filters.translation==='learner'&&!w.learner_gloss)continue;
    const relevance=!q?0:head===q?0:head.startsWith(q)?1:head.includes(q)?2:translation===q?3:translation.includes(q)?4:hay.includes(q)?5:6;
    out.push({w,relevance,p});
   }
@@ -26,9 +27,17 @@ export function createVocabularySearch(words){
   });return out.map(r=>r.w);
  };
 }
+// Counts describe the complete pool, not just the first 5/10/20 cards.
+export function reviewDeckStats(words,progress,{mode='mixed',limit=10,now=Date.now()}={}){
+ const size=[5,10,20].includes(Number(limit))?Number(limit):10;
+ let due=0,fresh=0,untranslated=0,scheduled=0,missing=0;
+ for(const w of words){const p=progress.get(w.id);if(!hasMeaning(w)){missing++;continue;}if(p){if(dueTime(p)<=now)due++;else scheduled++;}else if(hasTranslation(w))fresh++;else untranslated++;}
+ const eligible=(mode==='new'?0:due)+(mode==='due'?0:fresh);
+ return {due,fresh,untranslated,scheduled,missing,total:words.length,eligible,size,selected:Math.min(size,eligible)};
+}
 export function selectReviewDeck(words,progress,{mode='mixed',limit=10,now=Date.now()}={}){
  const size=[5,10,20].includes(Number(limit))?Number(limit):10;
- return words.filter(w=>{const p=progress.get(w.id);if(!hasMeaning(w))return false;if(p)return mode!=='new'&&dueTime(p)<=now;return mode!=='due'&&Boolean(w.translation);})
+ return words.filter(w=>{const p=progress.get(w.id);if(!hasMeaning(w))return false;if(p)return mode!=='new'&&dueTime(p)<=now;return mode!=='due'&&hasTranslation(w);})
   .sort((a,b)=>{const pa=progress.get(a.id),pb=progress.get(b.id);return (pa?0:1)-(pb?0:1)||(pa&&pb?dueTime(pa)-dueTime(pb):0)||rank(a)-rank(b)||a.word.localeCompare(b.word);}).slice(0,size);
 }
 export function scheduleReview(previous={},rating,now=Date.now()){
