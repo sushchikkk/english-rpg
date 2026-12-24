@@ -2,6 +2,13 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.0 — Core Intelligence
+
+- Mastery Lab derives an adaptive 1/2/4/7/14/30/60/90-day queue from existing server exam attempts. Early retries cannot advance the interval. A missed answer resets it. Exam evidence is separate from spontaneous writing and speaking.
+- The error log shows recurring and corrected questions across detailed attempts. Where a matching practice bank exists, learners can try another sentence without seeing the model first. Ten new controlled Sentence Architecture exercises are available from the relevant Academy lessons.
+- Daily Adventure fills ten time presets from 5 to 180 minutes, including breaks and a resumable step timer. The legacy Evolution URL opens the integrated route. Checklist, note and timer are local to the account and day.
+- No migration. Exam results and the derived review queue use existing cloud history. Controlled practice does not award XP.
+
 ## Release 12.0 — English Universe
 
 - **English Universe:** a new account-aware daily route brings the next available campaign mission, real vocabulary review load and the lowest current skill signal into one mission-control screen. It opens the existing learning areas rather than duplicating or replacing their work.
