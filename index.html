@@ -20,6 +20,12 @@ h1{font-size:27px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15
 
 .levelmap{margin-top:16px}.levelmap details,.curriculum details{transition:border-color .2s}.levelmap summary,.curriculum summary{gap:16px}.curriculum summary small{display:block;max-width:760px}.curriculum-body{line-height:1.55}.stage{scroll-margin-top:20px}
 .word-chips{display:flex;flex-wrap:wrap;gap:7px}.word-chip{display:inline-flex;padding:5px 9px;border:1px solid #344968;border-radius:9px;background:#192943;color:#dceaff;font-size:12px}.vocab-world[hidden]{display:none}
+.vocab-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.vocab-stat{background:#15213a;border:1px solid var(--line);border-radius:13px;padding:12px}.vocab-stat b{display:block;font-size:23px}.vocab-stat small{color:var(--muted)}
+.vocab-toolbar{display:grid;grid-template-columns:2fr 1.2fr .8fr 1.2fr;gap:9px;margin:16px 0}.vocab-toolbar input,.vocab-toolbar select{min-width:0;width:100%;padding:11px 12px;border:1px solid var(--line);background:#0d1628;border-radius:11px;color:var(--text)}
+.vocab-results-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;color:var(--muted);font-size:13px}.vocab-results-head button{padding:7px 10px;font-size:12px}
+.vocab-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.vocab-card{background:#14213a;border:1px solid var(--line);border-radius:16px;padding:15px;min-width:0}.vocab-card h3{font-size:21px;margin:5px 0}.vocab-card .vocab-translation{font-size:15px;color:#dceaff;margin:5px 0}.vocab-card .vocab-example{font-size:13px;color:var(--muted);margin:10px 0 3px}.vocab-card .vocab-example-ru{font-size:12px;color:#8296b5;margin:0 0 9px}.vocab-card .vocab-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.vocab-card .vocab-actions button{font-size:12px;padding:7px 10px}.vocab-card .vocab-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:11px}.vocab-pill{padding:3px 7px;border-radius:7px;background:#203653;border:1px solid #344d6d}.vocab-card .translation-hidden{filter:blur(5px);user-select:none}.vocab-card .vocab-translation[hidden]{display:none}.vocab-card .vocab-translation{display:block}.vocab-card .vocab-review{border-top:1px solid var(--line);margin-top:11px;padding-top:10px}.vocab-card .vocab-review small{display:block;color:var(--muted);margin-bottom:7px}.vocab-card button[data-rating="again"]{border-color:#9c5967}.vocab-card button[data-rating="easy"]{border-color:#387e69}.vocab-empty{grid-column:1/-1;text-align:center;padding:35px;border:1px dashed #536b8e;border-radius:14px;color:var(--muted)}
+@media(max-width:760px){.vocab-toolbar{grid-template-columns:1fr 1fr}.vocab-toolbar input{grid-column:1/-1}.vocab-card-grid{grid-template-columns:1fr}.vocab-stats{grid-template-columns:repeat(2,1fr)}}
+
 </style>
 </head>
 <body><div class="wrap">
@@ -27,12 +33,33 @@ h1{font-size:27px;margin:8px 0}h2{font-size:19px;margin:0 0 14px}h3{font-size:15
 <section id="auth" class="card auth"><div class="eyebrow">Your journey starts here</div><h1>Войди в свой игровой мир</h1><p class="muted">Введи email — Supabase отправит ссылку для входа. Прогресс будет привязан к твоему аккаунту.</p><form id="loginForm"><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" required><button type="submit">Получить ссылку для входа</button></form><p id="authMsg" class="notice">Проверь почту после отправки ссылки.</p><p class="notice">Используется только публичный ключ Supabase. Доступ к профилю ограничен политиками RLS.</p></section>
 <main id="app" hidden>
 <section class="card hero"><div><div class="eyebrow">Your English adventure · World campaign</div><div class="big" id="progress">27%</div><div class="muted">От первых фраз до свободного английского · текущая оценка A2+/B1−</div><div class="bar"><i id="overallBar" style="width:27%"></i></div><div class="xp" id="xpLine">430 XP · Level 4</div><div class="xp" id="rankLine">Rank · A2+/B1− Pathfinder</div></div><div class="level"><small class="muted">CURRENT LEVEL</small><strong id="level">04</strong><span id="levelName">Confident Communicator</span></div></section>
-<nav class="tabs" aria-label="Разделы"><button class="tab active" data-tab="dashboard">⌂ Обзор</button><button class="tab" data-tab="campaign">🗺 Кампания</button><button class="tab" data-tab="achievements">🏅 Достижения</button><button class="tab" data-tab="skills">✦ Навыки</button><button class="tab" data-tab="character">♙ Персонаж</button></nav>
+<nav class="tabs" aria-label="Разделы"><button class="tab active" data-tab="dashboard">⌂ Обзор</button><button class="tab" data-tab="campaign">🗺 Кампания</button><button class="tab" data-tab="vocabulary">📚 Vocabulary</button><button class="tab" data-tab="achievements">🏅 Достижения</button><button class="tab" data-tab="skills">✦ Навыки</button><button class="tab" data-tab="character">♙ Персонаж</button></nav>
 <section id="view-dashboard">
 <div class="stats"><div class="stat"><b id="statXp">430</b><small>Всего XP</small></div><div class="stat"><b id="statDone">6</b><small>Миссий пройдено</small></div><div class="stat"><b id="statAchievements">5</b><small>Достижений</small></div><div class="stat"><b>7</b><small>Глав кампании</small></div><div class="stat"><b>A2+/B1−</b><small>Текущий ранг</small></div></div>
 <div class="grid"><section class="card"><div class="panel-head"><h2>⚔️ Активные миссии</h2><button data-goto="campaign">Вся кампания →</button></div><div id="quests"></div><p class="notice">XP начисляется только за действительно выполненную учебную работу.</p></section><section class="card"><h2>✦ Навыки персонажа</h2><div class="skills" id="skills"></div></section></div>
 </section>
 <section id="view-campaign" hidden><div class="card"><div class="panel-head"><div><div class="eyebrow">The long road</div><h1>Карта кампании: A0 → C2</h1></div><span class="tag current">Глава I · твоя текущая зона</span></div><p class="section-note">Каждая глава — новый регион мира. Сначала сюжетные миссии, затем испытание босса по пяти навыкам. Следующая глава открывается за реальные знания, а не только за накопленные XP.</p><div id="world" class="world"></div><div class="card" style="margin-top:16px;background:#111d31"><h2>Как устроен путь</h2><p class="muted">Main Quests двигают сюжет · Side Quests дают дополнительную практику · Boss Battles проверяют уровень целиком · Secret Quests открываются за особые достижения. Сейчас будущие главы показаны как roadmap: их миссии будут становиться доступными по мере прохождения, без фиктивного начисления XP.</p></div></div></section>
+<section id="view-vocabulary" hidden>
+<div class="card">
+ <div class="panel-head"><div><div class="eyebrow">Your personal word bank</div><h1>Vocabulary Engine</h1></div><span class="tag current" id="vocabSync">● Синхронизация</span></div>
+ <p class="section-note">125 слов из 25 тематических миров. Открывай перевод после своей попытки, слушай произношение и повторяй слова по интервальному алгоритму. Твой словарь сохраняется в облаке.</p>
+ <div class="vocab-stats">
+  <div class="vocab-stat"><b id="vocabTotal">125</b><small>Всего слов</small></div>
+  <div class="vocab-stat"><b id="vocabNew">0</b><small>Новые</small></div>
+  <div class="vocab-stat"><b id="vocabDue">0</b><small>Пора повторить</small></div>
+  <div class="vocab-stat"><b id="vocabMastered">0</b><small>Освоено</small></div>
+ </div>
+ <div class="vocab-toolbar">
+  <input id="vocabEngineSearch" type="search" placeholder="Поиск слова, перевода или примера…" aria-label="Поиск в словаре">
+  <select id="vocabCategory"><option value="">Все 25 тем</option></select>
+  <select id="vocabLevel"><option value="">Все уровни CEFR</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
+  <select id="vocabStatus"><option value="due">Пора повторить + новые</option><option value="all">Все слова</option><option value="new">Новые</option><option value="learning">Изучаю</option><option value="review">Повторение</option><option value="mastered">Освоенные</option></select>
+ </div>
+ <div class="vocab-results-head"><span id="vocabResults">Загружаю слова…</span><button id="vocabReset" type="button">Сбросить фильтры</button></div>
+ <div id="vocabCards" class="vocab-card-grid"><p class="muted">Загружаю твой словарь…</p></div>
+ <p class="notice">Интервалы — ориентир для повторения, а не экзаменационная оценка. Кнопки меняют только расписание слов и не начисляют XP.</p>
+</div>
+</section>
 <section id="view-achievements" hidden><div class="card"><div class="panel-head"><div><div class="eyebrow">Trophies & milestones</div><h1>Зал достижений</h1></div><span class="tag" id="achievementCount">5 открыто</span></div><p class="section-note">Открытые награды отражают уже выполненную работу. Закрытые — цели на будущие главы.</p><h2>Открытые достижения</h2><div id="unlockedAchievements" class="achievement-grid"></div><h2 style="margin-top:24px">Заблокированные достижения</h2><div id="lockedAchievements" class="achievement-grid"></div></div></section>
 <section id="view-skills" hidden><div class="grid"><section class="card"><div class="eyebrow">Character development</div><h1>Skill Tree</h1><p class="section-note">Каждый навык развивается отдельно. Проценты — ориентир прогресса, а не официальный CEFR-тест.</p><div class="skills" id="skillsFull"></div></section><section class="card"><h2>Пять ветвей мастерства</h2><p class="muted">Grammar — строить точные фразы.</p><p class="muted">Vocabulary — выбирать естественные слова и collocations.</p><p class="muted">Speaking — говорить свободно и аргументировать.</p><p class="muted">Listening — понимать живую речь и разные акценты.</p><p class="muted">Reading — читать от адаптированных текстов до оригинальной литературы.</p></section></div></section>
 <section id="view-character" hidden><div class="card"><div class="eyebrow">Your adventurer profile</div><h1>Персонаж</h1><p class="section-note">Твоя история обучения и текущая точка на пути к C2.</p><div class="profile-grid"><div class="profile-stat"><small class="muted">Текущий титул</small><b>A2+/B1− Pathfinder</b></div><div class="profile-stat"><small class="muted">Уровень RPG</small><b id="characterLevel">Level 4</b></div><div class="profile-stat"><small class="muted">Накоплено опыта</small><b id="characterXp">430 XP</b></div><div class="profile-stat"><small class="muted">Основная цель</small><b>C1 → C2 Legend</b></div></div><h2 style="margin-top:24px">Хронология приключения</h2><div id="timeline"></div></div></section>
@@ -60,6 +87,70 @@ const quests=[
  ['Weekly Review','Проверить все пять навыков и обновить личную стратегию',60]
 ];
 let user=null,profile=null;
+let vocabItems=[],vocabProgress=new Map(),vocabBusy=false;
+const vocabFilters=()=>({q:$('vocabEngineSearch')?.value.trim().toLowerCase()||'',category:$('vocabCategory')?.value||'',level:$('vocabLevel')?.value||'',status:$('vocabStatus')?.value||'due'});
+function vocabStatusOf(word){return vocabProgress.get(word.id)?.status||'new'}
+function vocabIsDue(word){const p=vocabProgress.get(word.id);return !p||new Date(p.due_at)<=new Date()}
+function renderVocabulary(){
+ const f=vocabFilters(),now=Date.now();
+ const stats={new:0,due:0,mastered:0};
+ vocabItems.forEach(w=>{const p=vocabProgress.get(w.id);if(!p)stats.new++;if(!p||new Date(p.due_at).getTime()<=now)stats.due++;if(p?.status==='mastered')stats.mastered++;});
+ $('vocabTotal').textContent=vocabItems.length;$('vocabNew').textContent=stats.new;$('vocabDue').textContent=stats.due;$('vocabMastered').textContent=stats.mastered;
+ const filtered=vocabItems.filter(w=>{
+  const p=vocabProgress.get(w.id),status=p?.status||'new';
+  const hay=[w.word,w.translation,w.category,w.example,w.example_translation,w.part_of_speech].join(' ').toLowerCase();
+  if(f.q&&!hay.includes(f.q))return false;
+  if(f.category&&w.category!==f.category)return false;
+  if(f.level&&w.cefr!==f.level)return false;
+  if(f.status==='due'&&p&&new Date(p.due_at)>new Date())return false;
+  if(f.status!=='all'&&f.status!=='due'&&status!==f.status)return false;
+  return true;
+ });
+ $('vocabResults').textContent=filtered.length+' из '+vocabItems.length+' слов';
+ if(!filtered.length){$('vocabCards').innerHTML='<div class="vocab-empty">Ничего не найдено. Попробуй изменить фильтры или поисковый запрос.</div>';return;}
+ $('vocabCards').innerHTML=filtered.map(w=>{
+  const p=vocabProgress.get(w.id),status=p?.status||'new',due=p?new Date(p.due_at):null;
+  const statusLabel={new:'Новое',learning:'Изучаю',review:'Повторение',mastered:'Освоено'}[status];
+  const dueLabel=!p?'Новое слово':due<=new Date()?'Пора повторить':'Следующее: '+due.toLocaleDateString('ru-RU');
+  return '<article class="vocab-card" data-word-card="'+w.id+'"><div class="vocab-meta"><span class="vocab-pill">'+escapeHtml(w.category)+'</span><span class="vocab-pill">'+escapeHtml(w.cefr)+'</span><span>'+escapeHtml(w.part_of_speech)+'</span></div><h3>'+escapeHtml(w.word)+'</h3><div class="vocab-meta"><span>'+statusLabel+'</span><span>·</span><span>'+dueLabel+'</span></div><div class="vocab-translation" hidden>'+escapeHtml(w.translation)+'</div><div class="vocab-actions"><button type="button" data-reveal="'+w.id+'">Показать перевод</button><button type="button" data-speak="'+w.id+'">🔊 Произношение</button></div><p class="vocab-example">'+escapeHtml(w.example)+'</p><p class="vocab-example-ru">'+escapeHtml(w.example_translation)+'</p><div class="vocab-review"><small>Насколько легко ты вспомнил значение?</small><div class="vocab-actions"><button type="button" data-rating="again" data-word="'+w.id+'">Again · забыл</button><button type="button" data-rating="hard" data-word="'+w.id+'">Hard · сложно</button><button type="button" data-rating="good" data-word="'+w.id+'">Good · вспомнил</button><button type="button" data-rating="easy" data-word="'+w.id+'">Easy · легко</button></div></div></article>';
+ }).join('');
+}
+async function loadVocabulary(){
+ $('vocabSync').textContent='● Загружаю…';
+ const [wordsRes,progressRes]=await Promise.all([
+  db.from('rpg_vocabulary').select('*').order('category').order('word'),
+  db.from('rpg_vocabulary_progress').select('*').eq('user_id',user.id)
+ ]);
+ if(wordsRes.error)throw wordsRes.error;if(progressRes.error)throw progressRes.error;
+ vocabItems=wordsRes.data||[];vocabProgress=new Map((progressRes.data||[]).map(p=>[p.word_id,p]));
+ const category=$('vocabCategory'),selected=category.value;
+ category.innerHTML='<option value="">Все 25 тем</option>'+[...new Set(vocabItems.map(w=>w.category))].map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('');
+ category.value=selected;
+ $('vocabSync').textContent='● Облако синхронизировано';renderVocabulary();
+}
+function speakVocabulary(id){
+ const w=vocabItems.find(x=>x.id===id);if(!w||!('speechSynthesis'in window))return;
+ window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(w.word);utterance.lang='en-US';utterance.rate=.88;window.speechSynthesis.speak(utterance);
+}
+async function reviewVocabulary(id,rating,button){
+ if(vocabBusy)return;const w=vocabItems.find(x=>x.id===id);if(!w)return;
+ const old=vocabProgress.get(id)||{repetitions:0,interval_days:0,ease_factor:2.5,lapses:0};
+ const reps=Number(old.repetitions||0),prev=Number(old.interval_days||0),ease=Number(old.ease_factor||2.5),lapses=Number(old.lapses||0);
+ let nextReps=reps,nextInterval=prev,nextEase=ease,nextLapses=lapses,status='learning',due;
+ if(rating==='again'){nextReps=0;nextInterval=0;nextEase=Math.max(1.3,ease-.2);nextLapses=lapses+1;due=new Date(Date.now()+10*60*1000);}
+ if(rating==='hard'){nextReps=reps+1;nextInterval=Math.max(1,Math.round((prev||1)*1.2));nextEase=Math.max(1.3,ease-.15);due=new Date(Date.now()+nextInterval*86400000);}
+ if(rating==='good'){nextReps=reps+1;nextInterval=reps===0?1:reps===1?3:Math.max(1,Math.round((prev||3)*ease));due=new Date(Date.now()+nextInterval*86400000);}
+ if(rating==='easy'){nextReps=reps+1;nextInterval=Math.max(4,Math.round((prev||3)*ease*1.3));nextEase=Math.min(3.5,ease+.15);due=new Date(Date.now()+nextInterval*86400000);}
+ status=nextInterval>=21?'mastered':nextReps<=1?'learning':'review';
+ const row={user_id:user.id,word_id:id,status,due_at:due.toISOString(),interval_days:nextInterval,ease_factor:Number(nextEase.toFixed(2)),repetitions:nextReps,lapses:nextLapses,last_reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+ vocabBusy=true;if(button){button.disabled=true;button.textContent='Сохраняю…';}
+ try{
+  const {data,error}=await db.from('rpg_vocabulary_progress').upsert(row,{onConflict:'user_id,word_id'}).select().single();
+  if(error)throw error;vocabProgress.set(id,data);renderVocabulary();
+ }catch(e){if(button){button.disabled=false;button.textContent='Повторить';}alert('Не удалось сохранить повторение: '+e.message);console.error(e);}
+ finally{vocabBusy=false;}
+}
+
 function levelFor(x){if(x>=2000)return[8,'C2 Legend'];if(x>=1400)return[7,'C1 Elite'];if(x>=950)return[6,'English Master'];if(x>=650)return[5,'Advanced Learner'];if(x>=400)return[4,'Confident Communicator'];if(x>=250)return[3,'Grammar Adventurer'];if(x>=100)return[2,'Language Explorer'];return[1,'English Beginner']}
 const chapters=[
  {name:'Prologue: First Steps',level:'A0 → A1',region:'The Starting Village',icon:'🏡',desc:'Алфавит, базовые фразы, знакомство с языком и первые простые диалоги.',state:'complete',milestone:'Историческая глава · фундамент заложен',boss:'The First Words Guardian'},
@@ -321,9 +412,17 @@ function render(){
  $('timeline').innerHTML='<div class="quest"><div><b>Prologue · First Steps</b><p>Начало пути и базовое знакомство с английским.</p></div><span class="done">В истории</span></div><div class="quest"><div><b>Chapter I · The Awakening</b><p>Грамматика, первые тесты, музыка, аудирование и speaking.</p></div><span class="tag current">Сейчас</span></div><div class="quest"><div><b>Chapter II · The Rising Path</b><p>Укрепление B1 и переход к самостоятельному B2.</p></div><span class="tag locked">Впереди</span></div><div class="quest"><div><b>Chapter III–V · The Mastery Trials</b><p>Сложные темы, естественная речь, C1 и C2.</p></div><span class="tag locked">Впереди</span></div>';
  document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>completeQuest(Number(b.dataset.q))));
 }
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['dashboard','campaign','achievements','skills','character'].forEach(id=>{$('view-'+id).hidden=id!==b.dataset.tab;});}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['dashboard','campaign','vocabulary','achievements','skills','character'].forEach(id=>{$('view-'+id).hidden=id!==b.dataset.tab;});}));
+
+['vocabEngineSearch','vocabCategory','vocabLevel','vocabStatus'].forEach(id=>$(id).addEventListener(id==='vocabEngineSearch'?'input':'change',renderVocabulary));
+$('vocabReset').addEventListener('click',()=>{$('vocabEngineSearch').value='';$('vocabCategory').value='';$('vocabLevel').value='';$('vocabStatus').value='due';renderVocabulary();});
+$('vocabCards').addEventListener('click',e=>{
+ const reveal=e.target.closest('[data-reveal]');if(reveal){const card=reveal.closest('.vocab-card'),translation=card.querySelector('.vocab-translation');translation.hidden=!translation.hidden;reveal.textContent=translation.hidden?'Показать перевод':'Скрыть перевод';return;}
+ const speak=e.target.closest('[data-speak]');if(speak){speakVocabulary(Number(speak.dataset.speak));return;}
+ const rating=e.target.closest('[data-rating]');if(rating){reviewVocabulary(Number(rating.dataset.word),rating.dataset.rating,rating);return;}
+});
 document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>document.querySelector('[data-tab="'+b.dataset.goto+'"]').click()));
-async function loadProfile(){let {data,error}=await db.from('rpg_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data){let fresh={user_id:user.id};let r=await db.from('rpg_profiles').insert(fresh).select().single();if(r.error)throw r.error;data=r.data;}profile=data;render();}
+async function loadProfile(){let {data,error}=await db.from('rpg_profiles').select('*').eq('user_id',user.id).maybeSingle();if(error)throw error;if(!data){let fresh={user_id:user.id};let r=await db.from('rpg_profiles').insert(fresh).select().single();if(r.error)throw r.error;data=r.data;}profile=data;render();await loadVocabulary();}
 
 async function completeQuest(i){
  const button=document.querySelector(`[data-q="${i}"]`);
