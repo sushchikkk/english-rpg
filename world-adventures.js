@@ -1636,7 +1636,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "What is known about the manuscript's location?",
+      "Which witness statement is not direct evidence of theft?",
+      "What would you investigate next, and why?"
+    ]
   },
   {
     "id": "raid-02",
@@ -1688,7 +1693,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "What alternative explanations could account for the signal?",
+      "How would switching off the cooling unit improve the test?",
+      "What wording would you use to avoid overstating the result?"
+    ]
   },
   {
     "id": "raid-03",
@@ -1740,7 +1750,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "Explain the transport problem in your own words.",
+      "What would you ask the ticket office?",
+      "Propose an alternative if you cannot catch the ferry."
+    ]
   },
   {
     "id": "raid-04",
@@ -1792,7 +1807,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "Confirm the new viewing date and time.",
+      "Ask three questions about the rent and bills.",
+      "Explain why you would wait until signing before making a payment."
+    ]
   },
   {
     "id": "raid-05",
@@ -1844,7 +1864,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "Retell what happened using Past Perfect and Past Simple.",
+      "Explain the misunderstanding without blaming the driver.",
+      "Suggest a specific improvement to the delivery procedure."
+    ]
   },
   {
     "id": "raid-06",
@@ -1896,7 +1921,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "Explain the ambiguous rule from both perspectives.",
+      "What evidence would help clarify it?",
+      "Propose a new wording that prevents future confusion."
+    ]
   },
   {
     "id": "raid-07",
@@ -1948,7 +1978,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "What is the strongest limitation of the pilot study?",
+      "Explain a competing explanation for the result.",
+      "Defend a study design that could address the limitation."
+    ]
   },
   {
     "id": "raid-08",
@@ -2000,7 +2035,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "What does the trial show, and what does it not show?",
+      "What outcome measures should be added?",
+      "Respond to a colleague who wants to expand immediately."
+    ]
   },
   {
     "id": "raid-09",
@@ -2052,7 +2092,12 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "Explain the pun in simple terms without changing its meaning.",
+      "How would a scholarly reader's needs differ from a theatre audience's?",
+      "Defend one adaptation and acknowledge its limitations."
+    ]
   },
   {
     "id": "raid-10",
@@ -2104,6 +2149,11 @@ export const worldAdventures=[
       ]
     ],
     "boss": true,
-    "reward": 25
+    "reward": 25,
+    "oral": [
+      "Describe the proposal and its unresolved funding issue.",
+      "How might the sample bias the consultation findings?",
+      "Respond to the objection that another consultation would cause unnecessary delay."
+    ]
   }
 ];
