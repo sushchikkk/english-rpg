@@ -36,7 +36,7 @@ export function normalizeUniverseState(value){
 }
 
 export function studyStreak(sessions=[],now=new Date()){
- const days=new Set(sessions.map(x=>localDay(x?.created_at)).filter(Boolean));
+ const days=new Set(sessions.filter(x=>x?.created_at && Number.isFinite(Date.parse(x.created_at)) && Date.parse(x.created_at)<=new Date(now).getTime()).map(x=>localDay(x.created_at)).filter(Boolean));
  let cursor=localDay(now),streak=0;
  while(days.has(cursor)){
   streak++;
@@ -103,6 +103,7 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
  let day='';
  let timer=null;
  let tick=null;
+ let generation=0;
  const key=()=>owner?`english-rpg:universe:${owner}:${day}`:'';
  const load=()=>{
   owner=getUser?.()?.id||null;
@@ -113,8 +114,10 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
    const saved=JSON.parse(localStorage.getItem(key())||'null');
    state=normalizeUniverseState(saved);
    const clock=saved?.timer;
-   if(clock && Number.isInteger(clock.limit) && clock.limit>0 && clock.limit<=1800
-    && Number.isInteger(clock.left) && Number.isFinite(clock.endsAt))timer=clock;
+   if(clock && typeof clock.id==='string' && clock.id.length>0 && clock.id.length<80
+    && Number.isInteger(clock.limit) && clock.limit>0 && clock.limit<=1800
+    && Number.isInteger(clock.left) && clock.left>=0 && clock.left<=clock.limit
+    && Number.isFinite(clock.endsAt) && clock.endsAt>=0)timer={...clock,title:typeof clock.title==='string'?clock.title.slice(0,200):''};
   }catch{state=initialUniverseState();}
  };
  const save=()=>{try{if(owner)localStorage.setItem(key(),JSON.stringify({...state,timer}));}catch{}};
@@ -123,7 +126,11 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
   if(!host)return;
   const uid=getUser?.()?.id||null;
   clearInterval(tick);
+  const renderGeneration=++generation;
   if(uid!==owner||day!==localDay())load();
+  // Old DOM handlers must never write a previous account or day.
+  const current=()=>renderGeneration===generation && uid===(getUser?.()?.id||null) && day===localDay();
+  const ensureCurrent=()=>{if(current())return true;if(renderGeneration===generation)render();return false;};
   const profile=getProfile?.()||{};
   const sessions=getSessions?.()||[];
   const missions=buildUniverseMissions({profile,nextLesson:getNextLesson?.()||null,vocabProgress:[...(getVocabProgress?.()||[])],sessions,records:getRecords?.()||[]});
@@ -150,12 +157,13 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
   });
   const clock=document.createElement('section');
   clock.className='academy-toolbar';
-  clock.innerHTML='<label for="universeTimerStep">Таймер шага</label><select id="universeTimerStep"></select><output id="universeClock" aria-live="off"></output><button type="button" id="universeTimerToggle"></button>';
+  clock.innerHTML='<label for="universeTimerStep">Таймер шага</label><select id="universeTimerStep"></select><output id="universeClock" aria-live="off"></output><button type="button" id="universeTimerToggle"></button><button type="button" id="universeTimerReset">Сбросить таймер</button>';
   host.querySelector('.universe-progress').after(clock);
   const step=clock.querySelector('select');
-  const toggle=clock.querySelector('button');
+  const toggle=clock.querySelector('#universeTimerToggle');
+  const reset=clock.querySelector('#universeTimerReset');
   const options=plan.filter(m=>m.id===timer?.id||!state.checked.includes(m.id));
-  if(timer&&!options.some(m=>m.id===timer.id))options.unshift({id:timer.id,title:'Текущий таймер'});
+  if(timer&&!options.some(m=>m.id===timer.id))options.unshift({id:timer.id,title:timer.title||'Текущий таймер (вне маршрута)'});
   step.innerHTML=options.map(m=>`<option value="${e(m.id)}">${e(m.title)}</option>`).join('');
   if(timer)step.value=timer.id;
   const paintClock=()=>{
@@ -164,31 +172,40 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
    const running=timer?.id===step.value && timer?.endsAt && left>0;
    clock.querySelector('output').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
    toggle.textContent=running?'Пауза':left===0?'Начать заново':timer?.id===step.value?'Продолжить':'Старт';
-   toggle.disabled=!selected&&(!timer||left===0);
+   toggle.disabled=!selected&&(!timer||left===0||timer.id!==step.value);
+   reset.disabled=!timer;
    step.disabled=!!running;
    return {selected,left,running};
   };
   step.onchange=paintClock;
   toggle.onclick=()=>{
+   if(!ensureCurrent()||toggle.disabled)return;
    const {selected,left,running}=paintClock();
    if(running)timer={...timer,left,endsAt:0};
    else{
     const limit=timer?.id===step.value&&left>0?timer.limit:selected.minutes*60;
     const seconds=left||limit;
-    timer={id:step.value,limit,left:seconds,endsAt:Date.now()+seconds*1000};
+    timer={id:step.value,title:selected?.title||timer?.title,limit,left:seconds,endsAt:Date.now()+seconds*1000};
    }
    save();
    paintClock();
   };
+  reset.onclick=()=>{if(!ensureCurrent())return;timer=null;save();render();host.querySelector('#universeTimerToggle')?.focus();};
   paintClock();
-  tick=setInterval(()=>{if(!host.isConnected||host.closest('[hidden]'))clearInterval(tick);else paintClock();},1000);
-  host.querySelectorAll('[data-universe-duration]').forEach(button=>button.onclick=()=>{state.minutes=Number(button.dataset.universeDuration);save();render();host.querySelector('[data-universe-duration="'+state.minutes+'"]')?.focus();});
-  host.querySelectorAll('[data-universe-check]').forEach(button=>button.onclick=()=>{const id=button.dataset.universeCheck;state.checked=state.checked.includes(id)?state.checked.filter(x=>x!==id):[...state.checked,id];save();render();});
+  const thisTick=setInterval(()=>{
+   if(!host.isConnected||renderGeneration!==generation){clearInterval(thisTick);return;}
+   if(host.closest('[hidden]'))return;
+   if(!current()){render();return;}
+   paintClock();
+  },1000);
+  tick=thisTick;
+  host.querySelectorAll('[data-universe-duration]').forEach(button=>button.onclick=()=>{if(!ensureCurrent())return;state.minutes=Number(button.dataset.universeDuration);save();render();host.querySelector('[data-universe-duration="'+state.minutes+'"]')?.focus();});
+  host.querySelectorAll('[data-universe-check]').forEach(button=>button.onclick=()=>{if(!ensureCurrent())return;const id=button.dataset.universeCheck;state.checked=state.checked.includes(id)?state.checked.filter(x=>x!==id):[...state.checked,id];save();render();});
   host.querySelectorAll('[data-universe-lesson]').forEach(button=>button.onclick=()=>goLesson?.(button.dataset.universeLesson));
   host.querySelectorAll('[data-universe-page]').forEach(button=>button.onclick=()=>goPage?.(button.dataset.universePage));
   const note=host.querySelector('#universeNote');
-  note?.addEventListener('input',()=>{state.note=note.value.slice(0,800);save();const status=host.querySelector('#universeNoteStatus');if(status)status.textContent='Сохранено на этом устройстве.';});
-  host.querySelector('[data-universe-clear]')?.addEventListener('click',()=>{state.note='';save();render();});
+  note?.addEventListener('input',()=>{if(!ensureCurrent())return;state.note=note.value.slice(0,800);save();const status=host.querySelector('#universeNoteStatus');if(status)status.textContent='Сохранено на этом устройстве.';});
+  host.querySelector('[data-universe-clear]')?.addEventListener('click',()=>{if(!ensureCurrent())return;state.note='';save();render();});
  };
- return {render,reset(){clearInterval(tick);owner=null;day='';timer=null;state=initialUniverseState();}};
+ return {render,reset(){clearInterval(tick);generation++;owner=null;day='';timer=null;state=initialUniverseState();}};
 }
