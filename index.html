@@ -175,6 +175,7 @@ import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
 import {additionalReading,scoreReading} from "./reading-expansion.js?v=11.6.0";
 import {additionalSpeaking,speakingCoachPacket} from "./speaking-expansion.js?v=1.0.0";
+import {flashCheckpointKey,reviewFingerprint,flashCheckpoint,restoreFlashCheckpoint} from "./flash-session.js?v=1";
 import {studioOptions,refreshStudioOption} from "./studio-selection.js?v=1";
 import {createWritingWorkshop} from "./writing-workshop.js?v=13.1.2";
 import {enrichLearnerVocabulary} from "./learner-glosses.js?v=11.3.0";
@@ -212,6 +213,7 @@ const quests=[
 let user=null,profile=null;
 let learningRecords=[],studySessions=[];
 let vocabItems=[],vocabProgress=new Map(),vocabBusy=null,vocabPage=1,vocabSearch=createVocabularySearch([]),vocabSearchTimer=null,vocabReady=false;
+const pendingVocabularyWrites=new Map();
 const vocabFilters=()=>({q:$('vocabEngineSearch')?.value||'',category:$('vocabCategory')?.value||'',level:$('vocabLevel')?.value||'',status:$('vocabStatus')?.value||'all',knowledge:$('vocabKnowledge')?.value||'',translation:$('vocabTranslation')?.value||'',sort:$('vocabSort')?.value||'smart'});
 function vocabStatusOf(word){return vocabProgress.get(word.id)?.status||'new'}
 function vocabIsDue(word){const p=vocabProgress.get(word.id);return !p||new Date(p.due_at)<=new Date()}
@@ -239,23 +241,25 @@ async function loadVocabulary(){
  $('vocabSync').textContent='● Загружаю словарь…';vocabReady=false;
  const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&sessionEpoch===epoch;
  try{
+ const pending=pendingVocabularyWrites.get(uid);if(pending)await pending;if(!current())return;
  const [words,progress]=await Promise.all([vocabItems.length?Promise.resolve(vocabItems):fetchDictionaryPages((a,b,count)=>db.from('rpg_vocabulary').select('*',count?{count:'exact'}:{}).order('id').range(a,b),()=>allRows('rpg_vocabulary',q=>q.order('id')),{onProgress:(loaded,total)=>{if(current())$('vocabSync').textContent='● Загрузка '+loaded.toLocaleString('ru-RU')+' / '+total.toLocaleString('ru-RU');}}),allRows('rpg_vocabulary_progress',q=>q.eq('user_id',uid).order('word_id'))]);
  if(!current())return;
  if(vocabItems!==words){vocabItems=enrichLearnerVocabulary(words);vocabSearch=createVocabularySearch(vocabItems);}vocabProgress=new Map(progress.map(p=>[p.word_id,p]));vocabReady=true;
  const category=$('vocabCategory'),selected=category.value;
  category.innerHTML='<option value="">Все темы</option>'+[...new Set(vocabItems.map(w=>w.category))].sort().map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('');
  category.value=selected;
- renderFlashStudio();renderDailyFocus();
+ resumeFlashCheckpoint();renderFlashStudio();renderDailyFocus();
  $('vocabSync').textContent='● '+vocabItems.length.toLocaleString('ru-RU')+' записей';renderVocabulary();
  }catch(e){if(current()){vocabReady=false;$('vocabSync').textContent='● Ошибка загрузки';$('vocabCards').textContent=e.message;}throw e;}
 }
+function vocabularyWriteToken(uid){let finish;const done=new Promise(resolve=>{finish=resolve;});pendingVocabularyWrites.set(uid,done);return {uid,release(){if(pendingVocabularyWrites.get(uid)===done)pendingVocabularyWrites.delete(uid);finish();}};}
 function speakVocabulary(id,accent='en-US'){
  const w=vocabItems.find(x=>x.id===id);if(!w||!('speechSynthesis'in window))return;
  window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(w.word);utterance.lang=accent;utterance.rate=.88;window.speechSynthesis.speak(utterance);
 }
 async function setVocabularyKnowledge(id,state,button){
  if(vocabBusy||!vocabReady||!user||!['active','passive'].includes(state))return false;
- const uid=user.id,token={uid};vocabBusy=token;
+ const uid=user.id,token=vocabularyWriteToken(uid);vocabBusy=token;
  const old=vocabProgress.get(id)||{user_id:uid,word_id:id,status:'new',due_at:new Date().toISOString(),interval_days:0,ease_factor:2.5,repetitions:0,lapses:0};
  const row={...old,user_id:uid,word_id:id,knowledge_state:state,updated_at:new Date().toISOString()};
  const label=button?.textContent;if(button){button.disabled=true;button.textContent='Сохраняю…';}
@@ -263,10 +267,10 @@ async function setVocabularyKnowledge(id,state,button){
   if(error)throw error;if(user?.id!==uid||vocabBusy!==token)return false;
   vocabProgress.set(id,data);renderVocabulary();renderDailyFocus();return true;
  }catch(err){if(user?.id===uid)alert('Не удалось сохранить тип знания: '+err.message);return false;}
- finally{if(vocabBusy===token)vocabBusy=null;if(button){button.disabled=false;button.textContent=label;}}
+ finally{if(vocabBusy===token)vocabBusy=null;token.release();if(button){button.disabled=false;button.textContent=label;}}
 }
 async function reviewVocabulary(id,rating,button){
- if(vocabBusy||!vocabReady||!user||!['again','hard','good','easy'].includes(rating))return false;const w=vocabItems.find(x=>x.id===id);if(!w)return false;const uid=user.id,token={uid};
+ if(vocabBusy||!vocabReady||!user||!['again','hard','good','easy'].includes(rating))return false;const w=vocabItems.find(x=>x.id===id);if(!w)return false;const uid=user.id,token=vocabularyWriteToken(uid);
  const old=vocabProgress.get(id)||{},now=Date.now();
  const row={user_id:uid,word_id:id,...scheduleReview(old,rating,now),knowledge_state:old.knowledge_state||'passive',last_reviewed_at:new Date(now).toISOString(),updated_at:new Date(now).toISOString()};
  const label=button?.textContent;vocabBusy=token;if(button){button.disabled=true;button.textContent='Сохраняю…';}
@@ -274,7 +278,7 @@ async function reviewVocabulary(id,rating,button){
   const {data,error}=await db.from('rpg_vocabulary_progress').upsert(row,{onConflict:'user_id,word_id'}).select().single();
   if(error)throw error;if(user?.id!==uid||vocabBusy!==token)return false;vocabProgress.set(id,data);renderVocabulary();renderDailyFocus();return true;
  }catch(e){if(user?.id===uid)alert('Не удалось сохранить повторение: '+e.message);console.error(e);}
- finally{if(vocabBusy===token)vocabBusy=null;if(button){button.disabled=false;button.textContent=label;}}
+ finally{if(vocabBusy===token)vocabBusy=null;token.release();if(button){button.disabled=false;button.textContent=label;}}
  return false;
 }
 
@@ -904,6 +908,29 @@ function renderSpeakingStudio(){
 window.addEventListener('pagehide',()=>speakingLeave?.());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)speakingLeave?.();});
 let flashQueue=[],flashIndex=0,flashShown=false,flashBusy=null,flashRun=0,flashRatings=[],flashScope='all',flashMode='mixed',flashLimit=10,flashEnded=false;
+let flashBaseline=new Map(),flashSkipped=0,flashRestored=false,flashStorageOK=true;
+function persistFlashCheckpoint(){
+ if(!user)return;try{
+ const key=flashCheckpointKey(user.id);
+ if(flashEnded||!flashQueue[flashIndex])localStorage.removeItem(key);
+ else localStorage.setItem(key,JSON.stringify(flashCheckpoint({pending:flashQueue.slice(flashIndex),baseline:flashBaseline,ratings:flashRatings,scope:flashScope,mode:flashMode,limit:flashLimit,skipped:flashSkipped})));
+ flashStorageOK=true;
+ }catch{flashStorageOK=false;}
+}
+function resumeFlashCheckpoint(){
+ if(!user||flashRestored||!vocabReady)return;flashRestored=true;
+ try{
+  const raw=JSON.parse(localStorage.getItem(flashCheckpointKey(user.id))||'null');
+  if(!raw)return;
+  const restored=restoreFlashCheckpoint(raw,vocabItems,vocabProgress);
+  if(!restored){localStorage.removeItem(flashCheckpointKey(user.id));return;}
+  flashQueue=restored.pending;flashBaseline=restored.baseline;flashRatings=restored.ratings;
+  flashScope=restored.scope;flashMode=restored.mode;flashLimit=restored.limit;flashSkipped=restored.skipped;
+  flashIndex=0;flashShown=false;flashEnded=!flashQueue.length;flashRun++;
+  persistFlashCheckpoint();
+ }catch{flashStorageOK=false;}
+}
+function flashResumeNote(){return '<p class="muted">'+(flashStorageOK?'Незавершённая сессия сохраняется в этом браузере для этого аккаунта.':'Локальное сохранение сессии недоступно; уже отправленные повторения остаются в облаке.')+(flashSkipped?' Пропущено карточек с изменённым расписанием: '+flashSkipped+'. Они не засчитаны в этой сессии.':'')+'</p>';}
 function flashPool(){return flashScope==='filtered'?vocabSearch(vocabFilters(),vocabProgress):vocabItems;}
 function flashCandidates(){return selectReviewDeck(flashPool(),vocabProgress,{mode:flashMode,limit:flashLimit});}
 function refreshFlashAvailability(){
@@ -918,16 +945,17 @@ function refreshFlashAvailability(){
  if(!stats.eligible)message+=' Измени режим или фильтры, чтобы начать.';
  label.textContent=message;start.disabled=!stats.eligible;if(shortcut)shortcut.hidden=flashScope!=='filtered'||stats.eligible>=flashLimit;
 }
-function startFlash(scope=flashScope){if(flashBusy||!vocabReady)return;flashScope=scope;flashQueue=flashCandidates();flashIndex=0;flashShown=false;flashRatings=[];flashRun++;flashEnded=false;renderFlashStudio();if(!flashQueue.length)$('flashStatus').textContent='В этой выборке нет подходящих карточек для текущего режима. Попробуй другие фильтры или режим.';}
+function startFlash(scope=flashScope){if(flashBusy||!vocabReady)return;flashScope=scope;flashQueue=flashCandidates();flashBaseline=new Map(flashQueue.map(w=>[w.id,reviewFingerprint(vocabProgress.get(w.id))]));flashSkipped=0;flashIndex=0;flashShown=false;flashRatings=[];flashRun++;flashEnded=false;persistFlashCheckpoint();renderFlashStudio();if(!flashQueue.length)$('flashStatus').textContent='В этой выборке нет подходящих карточек для текущего режима. Попробуй другие фильтры или режим.';}
 function flashSummary(){const counts=Object.fromEntries(['again','hard','good','easy'].map(k=>[k,flashRatings.filter(r=>r===k).length]));return '<div class="rpg-metrics"><div class="rpg-metric"><b>'+flashRatings.length+'</b><small>Повторено</small></div><div class="rpg-metric"><b>'+counts.again+'</b><small>Не вспомнил</small></div><div class="rpg-metric"><b>'+counts.hard+'</b><small>Сложно</small></div><div class="rpg-metric"><b>'+(counts.good+counts.easy)+'</b><small>Вспомнил / легко</small></div></div><p class="muted">Расписание каждой карточки сохранено. Результат — самооценка, без XP.</p>';}
 function renderFlashStudio(){
  const host=$('flashStudio');if(!host)return;const current=!flashEnded?flashQueue[flashIndex]:null;
- if(!current){const done=flashEnded||flashQueue.length&&flashIndex>=flashQueue.length;host.innerHTML='<div class="eyebrow">VOCABULARY · CUSTOM REVIEW</div><h2>'+ (done?'✓ Сессия завершена':'Тренировка на сегодня')+'</h2>'+(done&&flashRatings.length?flashSummary():'')+'<p class="rpg-note">Выбери объём и режим. В смешанной сессии сначала идут просроченные повторения, затем новые слова с переводом. Уже запланированные на будущее карточки не считаются просроченными.</p><div class="rpg-controls flash-options"><label>Источник<select id="flashScope"><option value="all">Весь словарь</option><option value="filtered">Текущая выборка словаря</option></select></label><label>Режим<select id="flashMode"><option value="mixed">Повторение + новые</option><option value="due">Только пора повторить</option><option value="new">Только новые</option></select></label><label>Карточки<select id="flashLimit"><option>5</option><option>10</option><option>20</option></select></label></div><p id="flashAvailable" class="muted" role="status" aria-live="polite"></p><button id="flashBilingual" type="button" hidden>Все двуязычные карточки · сбросить фильтры</button><button id="startFlash" type="button" '+(!vocabReady||!vocabItems.length?'disabled':'')+'>Начать тренировку</button><p class="muted" id="flashStatus" role="status"></p>';
+ if(!current){const done=flashEnded||flashQueue.length&&flashIndex>=flashQueue.length;host.innerHTML='<div class="eyebrow">VOCABULARY · CUSTOM REVIEW</div><h2>'+ (done?'✓ Сессия завершена':'Тренировка на сегодня')+'</h2>'+(done&&flashRatings.length?flashSummary():'')+flashResumeNote()+'<p class="rpg-note">Выбери объём и режим. В смешанной сессии сначала идут просроченные повторения, затем новые слова с переводом. Уже запланированные на будущее карточки не считаются просроченными.</p><div class="rpg-controls flash-options"><label>Источник<select id="flashScope"><option value="all">Весь словарь</option><option value="filtered">Текущая выборка словаря</option></select></label><label>Режим<select id="flashMode"><option value="mixed">Повторение + новые</option><option value="due">Только пора повторить</option><option value="new">Только новые</option></select></label><label>Карточки<select id="flashLimit"><option>5</option><option>10</option><option>20</option></select></label></div><p id="flashAvailable" class="muted" role="status" aria-live="polite"></p><button id="flashBilingual" type="button" hidden>Все двуязычные карточки · сбросить фильтры</button><button id="startFlash" type="button" '+(!vocabReady||!vocabItems.length?'disabled':'')+'>Начать тренировку</button><p class="muted" id="flashStatus" role="status"></p>';
   $('flashScope').value=flashScope;$('flashMode').value=flashMode;$('flashLimit').value=String(flashLimit);const update=()=>{flashScope=$('flashScope').value;flashMode=$('flashMode').value;flashLimit=Number($('flashLimit').value);refreshFlashAvailability();};['flashScope','flashMode','flashLimit'].forEach(id=>$(id).onchange=update);update();$('startFlash').onclick=()=>startFlash();$('flashBilingual').onclick=()=>{for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabTranslation').value='bilingual';flashMode='mixed';$('flashMode').value='mixed';applyVocabFilters();};return;}
  const preview=rating=>intervalLabel(scheduleReview(vocabProgress.get(current.id)||{},rating).interval_days);
- host.innerHTML='<div class="eyebrow">DAILY REVIEW · '+(flashIndex+1)+'/'+flashQueue.length+'</div><div class="bar"><i style="width:'+(100*flashIndex/flashQueue.length)+'%"></i></div><div class="flash-front"><h2>'+e(current.word)+'</h2><small>'+e(current.cefr||current.part_of_speech||'')+'</small>'+(current.learner_gloss?'<p class="muted">Учебное значение в контексте</p><p>'+e(current.example)+'</p>':'')+'<div class="academy-toolbar"><button id="flashAudio" type="button">🔊 Озвучить</button><button id="flashReveal" type="button" '+(flashShown?'disabled':'')+'>Показать значение</button></div></div>'+(flashShown?'<div class="flash-back"><h3>'+e(current.translation||current.definition_en||'Значение не заполнено')+'</h3><p>'+e(current.definition_en||'')+'</p><p>'+e(current.example||'')+'</p><p class="muted">'+e(current.example_translation||'')+'</p>'+(current.learner_gloss?'<p><b>Употребление:</b> '+e(current.usage_note)+'</p><p class="muted">'+current.collocations.map(e).join(' · ')+'</p>':'')+'</div><div class="academy-toolbar">'+[['again','Не вспомнил'],['hard','Сложно'],['good','Вспомнил'],['easy','Легко']].map(x=>'<button type="button" data-flash-rate="'+x[0]+'">'+x[1]+' · '+preview(x[0])+'</button>').join('')+'</div>':'')+'<p class="muted" id="flashStatus" role="status"></p><button id="endFlash" type="button">Завершить тренировку</button>';
- $('flashAudio').onclick=()=>speakText(current.word,.85);$('flashReveal').onclick=()=>{flashShown=true;renderFlashStudio();};$('endFlash').onclick=()=>{if(flashBusy)return;flashEnded=true;flashRun++;renderFlashStudio();};
- host.querySelectorAll('[data-flash-rate]').forEach(b=>b.onclick=async()=>{if(flashBusy)return;const run=flashRun,uid=user?.id,rating=b.dataset.flashRate,token={run};flashBusy=token;host.querySelectorAll('[data-flash-rate]').forEach(x=>x.disabled=true);$('endFlash').disabled=true;try{const ok=await reviewVocabulary(current.id,rating,null);if(flashRun!==run||user?.id!==uid)return;if(ok){flashRatings.push(rating);flashIndex++;flashShown=false;renderFlashStudio();}else{$('flashStatus').textContent='Не удалось сохранить повторение.';host.querySelectorAll('[data-flash-rate]').forEach(x=>x.disabled=false);$('endFlash').disabled=false;}}finally{if(flashBusy===token)flashBusy=null;}});
+ const totalCards=flashRatings.length+flashQueue.length-flashIndex;
+ host.innerHTML='<div class="eyebrow">DAILY REVIEW · '+(flashRatings.length+1)+'/'+totalCards+'</div><div class="bar"><i style="width:'+(100*flashRatings.length/totalCards)+'%"></i></div>'+flashResumeNote()+'<div class="flash-front"><h2>'+e(current.word)+'</h2><small>'+e(current.cefr||current.part_of_speech||'')+'</small>'+(current.learner_gloss?'<p class="muted">Учебное значение в контексте</p><p>'+e(current.example)+'</p>':'')+'<div class="academy-toolbar"><button id="flashAudio" type="button">🔊 Озвучить</button><button id="flashReveal" type="button" '+(flashShown?'disabled':'')+'>Показать значение</button></div></div>'+(flashShown?'<div class="flash-back"><h3>'+e(current.translation||current.definition_en||'Значение не заполнено')+'</h3><p>'+e(current.definition_en||'')+'</p><p>'+e(current.example||'')+'</p><p class="muted">'+e(current.example_translation||'')+'</p>'+(current.learner_gloss?'<p><b>Употребление:</b> '+e(current.usage_note)+'</p><p class="muted">'+current.collocations.map(e).join(' · ')+'</p>':'')+'</div><div class="academy-toolbar">'+[['again','Не вспомнил'],['hard','Сложно'],['good','Вспомнил'],['easy','Легко']].map(x=>'<button type="button" data-flash-rate="'+x[0]+'">'+x[1]+' · '+preview(x[0])+'</button>').join('')+'</div>':'')+'<p class="muted" id="flashStatus" role="status"></p><button id="endFlash" type="button">Завершить тренировку</button>';
+ $('flashAudio').onclick=()=>speakText(current.word,.85);$('flashReveal').onclick=()=>{flashShown=true;renderFlashStudio();};$('endFlash').onclick=()=>{if(flashBusy)return;flashEnded=true;flashRun++;persistFlashCheckpoint();renderFlashStudio();};
+ host.querySelectorAll('[data-flash-rate]').forEach(b=>b.onclick=async()=>{if(flashBusy)return;const run=flashRun,uid=user?.id,rating=b.dataset.flashRate,token={run};flashBusy=token;host.querySelectorAll('[data-flash-rate]').forEach(x=>x.disabled=true);$('endFlash').disabled=true;try{const ok=await reviewVocabulary(current.id,rating,null);if(flashRun!==run||user?.id!==uid)return;if(ok){flashRatings.push(rating);flashIndex++;flashShown=false;persistFlashCheckpoint();renderFlashStudio();}else{$('flashStatus').textContent='Не удалось сохранить повторение.';host.querySelectorAll('[data-flash-rate]').forEach(x=>x.disabled=false);$('endFlash').disabled=false;}}finally{if(flashBusy===token)flashBusy=null;}});
 }
 function renderDailyFocus(){
  const host=$('dailyFocus');if(!host||!profile)return;const next=nextCampaignLessons()[0],resume=rememberedLesson(),due=[...vocabProgress.values()].filter(p=>new Date(p.due_at)<=new Date()).length;
@@ -1253,7 +1281,7 @@ async function syncAccount(){
 $('retrySync').addEventListener('click',syncAccount);
 async function handleSession(session){
  const next=session?.user||null;if(next&&next.id===user?.id&&(sessionLoading===sessionEpoch||profile?.user_id===next.id))return;
- if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashEnded=false;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
+ if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashEnded=false;flashBaseline=new Map();flashSkipped=0;flashRestored=false;flashStorageOK=true;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
