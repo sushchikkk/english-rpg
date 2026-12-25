@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {examReview, questionHistory} from '../grammar-review.js';
 import {fillAdventure, planDurations, clockSeconds} from '../daily-adventure.js';
 import {buildUniverseMissions} from '../universe-engine.js';
-import {architectureExercises} from '../sentence-architecture.js';
+import {architectureExercises, architectureFocus} from '../sentence-architecture.js';
 import {campaignLessons} from '../campaign-content.js';
 
 const when = (day, hour=12) => new Date(2026, 0, day, hour).toISOString();
@@ -51,10 +51,40 @@ test('daily routes fill each preset with or without a campaign lesson', ()=>{
 });
 
 test('Sentence Architecture links unique exercises to real campaign lessons', ()=>{
- assert.equal(new Set(architectureExercises.map(item=>item.id)).size,10);
+ assert.equal(new Set(architectureExercises.map(item=>item.id)).size,28);
  for(const item of architectureExercises){
   assert.ok(campaignLessons.some(lesson=>lesson.id===item.lessonId));
   assert.match(item.answer,/[.?]$/);
   assert.ok(item.explanation.length>25);
  }
+});
+
+test('targeted practice covers real question errors and advanced constructions',()=>{
+ const expected=[['campaign-2-3','She asked where I ___.','reported-where'],
+ ['campaign-2-4','___ the email, she called me.','participle-perfect'],
+ ['campaign-4-0','___ informed of the change, we revised the plan.','participle-perfect-passive'],
+ ['campaign-3-0','Rarely ___ such a mistake.','inversion-rarely']];
+ for(const [lessonId,prompt,id] of expected){
+  assert.ok(campaignLessons.find(l=>l.id===lessonId).questions.some(q=>q.prompt===prompt));
+  assert.equal(architectureFocus(lessonId,prompt)?.id,'architecture-'+id);
+ }
+ assert.equal(architectureFocus('campaign-0-0',expected[0][1]),undefined);
+ for(const l of ['campaign-0-4','campaign-2-1','campaign-2-3','campaign-2-4','campaign-3-0','campaign-4-0','campaign-4-1']){
+  assert.ok(architectureExercises.filter(e=>e.lessonId===l).length>=1);
+ }
+});
+test('error history is chronological and rejects mismatched or future evidence',()=>{
+ const lesson={id:'a',questions:[{choices:['a','b']},{choices:['c','d']}]};
+ const history=[
+  {created_at:when(2),correct_flags:[false,true],selected_answers:[0,0]},
+  {created_at:when(4),correct_flags:[true,false],selected_answers:[1,0]},
+  {created_at:when(3),correct_flags:[false],selected_answers:[0]},
+  {created_at:when(6),correct_flags:[false,false],selected_answers:[0,0]},
+  {created_at:'invalid',correct_flags:[false,false],selected_answers:[0,0]}
+ ];
+ const [one,two]=questionHistory(lesson,history,Date.parse(when(5)));
+ assert.equal(one.unresolved,false);
+ assert.equal(one.mistakes,1);
+ assert.equal(two.unresolved,true);
+ assert.equal(two.mistakes,1);
 });

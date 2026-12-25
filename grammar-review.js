@@ -42,10 +42,15 @@ export function examReview(attempts, now = Date.now()) {
 }
 
 // Older attempts without flags are ignored. They cannot prove an error or its repair.
-export function questionHistory(lesson, attempts) {
+export function questionHistory(lesson, attempts, now = Date.now()) {
  const byIndex = new Map();
- for (const attempt of attempts) {
-  if (!Array.isArray(attempt.correct_flags)) continue;
+ // Sort a copy: only chronological, non-future attempts with the matching question count are evidence.
+ const history = attempts.filter(attempt => {
+  const date=Date.parse(attempt?.created_at);
+  return Number.isFinite(date) && date<=now && Array.isArray(attempt?.correct_flags)
+   && attempt.correct_flags.length===lesson.questions.length;
+ }).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+ for (const attempt of history) {
   attempt.correct_flags.forEach((correct, index) => {
    const question = lesson.questions[index];
    if (!question || typeof correct !== 'boolean') return;
@@ -57,7 +62,8 @@ export function questionHistory(lesson, attempts) {
    else {
     entry.mistakes++;
     if (entry.mistakes === 1) {
-     entry.answer = question.choices[attempt.selected_answers?.[index]];
+     const answer=attempt.selected_answers?.[index];
+     entry.answer = Number.isInteger(answer)&&answer>=0&&answer<question.choices.length?question.choices[answer]:undefined;
      entry.lastErrorAt = attempt.created_at;
     }
    }
