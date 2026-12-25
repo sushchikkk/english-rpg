@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {studioPracticeKey,studioPracticeStatus,localStudioStatus,studioOptions,refreshStudioOption} from '../studio-selection.js';
+const listen={name:'Message',level:'A1',text:'Good morning.'},speak={title:'Conversation',level:'B1'},read={id:'passage',name:'Passage',level:'C1',questions:[['Q',['A','B'],0],['Q2',['C','D'],1]]};
+test('local practice markers never assert mastery and detect edits after save',()=>{
+ const checked={attempt:'Good morning.',reference:listen.text,checked:true};
+ assert.equal(studioPracticeStatus('listening',listen,checked),'Проверено локально');
+ assert.equal(studioPracticeStatus('listening',listen,{...checked,lastSaved:JSON.stringify([listen.text,checked.attempt])}),'В журнале');
+ assert.equal(studioPracticeStatus('listening',listen,{...checked,attempt:'New draft',checked:false,lastSaved:JSON.stringify([listen.text,checked.attempt])}),'Черновик');
+ const reading={signature:JSON.stringify(read.questions.map(q=>[q[0],q[1]])),answers:[0,1],checked:true,retell:''};
+ assert.equal(studioPracticeStatus('reading',read,reading),'Проверено локально');
+ assert.equal(studioPracticeStatus('reading',read,{...reading,lastSaved:JSON.stringify(['',[0,1]])}),'В журнале');
+ assert.equal(studioPracticeStatus('reading',read,{...reading,answers:[0,null]}),'Черновик');
+ assert.equal(studioPracticeStatus('reading',read,{...reading,signature:'old'}),'Не начато');
+ const speaking={notes:'My notes',idx:1,elapsed:12,lastSaved:JSON.stringify([speak.title,'My notes',12])};
+ assert.equal(studioPracticeStatus('speaking',speak,speaking),'В журнале');
+ assert.equal(studioPracticeStatus('speaking',speak,{...speaking,elapsed:13}),'Черновик');
+ assert.equal(studioPracticeStatus('speaking',speak,{idx:1}),'Черновик');
+});
+test('grouped options retain original indices, selection and account-scoped local labels',()=>{
+ const dom=new JSDOM('<select></select>',{url:'https://example.test'}),storage=dom.window.localStorage,select=dom.window.document.querySelector('select');
+ const items=[{name:'Hard',level:'C1',text:'Hello'},{name:'Easy',level:'A1',text:'Hi'},{name:'Another',level:'C1',text:'Bye'}];
+ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+ storage.setItem(studioPracticeKey('listening','one',items[1]),JSON.stringify({attempt:'draft'}));
+ select.innerHTML=studioOptions(items,'listening','one',storage,escape);
+ assert.deepEqual([...select.querySelectorAll('optgroup')].map(g=>g.label),['A1','C1']);
+ assert.equal(select.value,'1');assert.match(select.selectedOptions[0].textContent,/Черновик/);
+ assert.equal(localStudioStatus(storage,'listening','two',items[1]),'Не начато');
+ storage.setItem(studioPracticeKey('listening','one',items[1]),'{bad');
+ refreshStudioOption(select,items,'listening','one',storage);assert.match(select.selectedOptions[0].textContent,/Статус недоступен/);
+ assert.equal(select.value,'1');assert.equal(select.options.length,3);dom.window.close();
+});

@@ -1,0 +1,42 @@
+// Local practice markers, not completion or mastery evidence.
+export function studioPracticeKey(kind,uid,item){
+ const id=kind==='speaking'?item.title:kind==='reading'?(item.id||item.name):item.name;
+ return 'rpg-'+(kind==='listening'?'dictation':kind)+'-v1:'+uid+':'+id;
+}
+const trimmed=value=>typeof value==='string'?value.trim():'';
+export function studioPracticeStatus(kind,item,raw){
+ const x=raw&&typeof raw==='object'?raw:{};let mark=null,hasDraft=false,checked=false;
+ if(kind==='listening'){
+  const attempt=trimmed(x.attempt);hasDraft=!!attempt;checked=hasDraft&&x.checked===true&&x.reference===item.text;
+  if(checked)mark=JSON.stringify([item.text,attempt]);
+ }else if(kind==='reading'){
+  const retell=trimmed(x.retell),signature=JSON.stringify(item.questions.map(q=>[q[0],q[1]]));
+  const answers=x.signature===signature&&Array.isArray(x.answers)?item.questions.map((q,i)=>Number.isInteger(x.answers[i])&&x.answers[i]>=0&&x.answers[i]<q[1].length?x.answers[i]:null):item.questions.map(()=>null);
+  checked=x.checked===true&&answers.every(v=>v!==null);
+  hasDraft=!!retell||answers.some(v=>v!==null);
+  if(hasDraft)mark=JSON.stringify([retell,checked?answers:null]);
+  // Never identify a saved version if the question set has changed.
+  if(x.signature!==signature)mark=null;
+ }else if(kind==='speaking'){
+  const notes=trimmed(x.notes),elapsed=Number.isInteger(x.elapsed)?Math.max(0,Math.min(600,x.elapsed)):0;
+  hasDraft=!!notes||elapsed>0||(Number.isInteger(x.idx)&&x.idx>0);
+  if(notes)mark=JSON.stringify([item.title,notes,elapsed]);
+ }
+ if(mark!==null&&x.lastSaved===mark)return 'В журнале';
+ if(checked)return 'Проверено локально';
+ return hasDraft?'Черновик':'Не начато';
+}
+export function localStudioStatus(storage,kind,uid,item){
+ try{return studioPracticeStatus(kind,item,JSON.parse(storage.getItem(studioPracticeKey(kind,uid,item))||'null'));}
+ catch{return 'Статус недоступен';}
+}
+export const studioOptionLabel=(item,status)=>item.level+' · '+(item.name||item.title)+' · '+status;
+export function studioOptions(items,kind,uid,storage,escape){
+ const groups=new Map();
+ items.forEach((item,index)=>{if(!groups.has(item.level))groups.set(item.level,[]);groups.get(item.level).push({item,index});});
+ return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([level,entries])=>'<optgroup label="'+escape(level)+'">'+entries.map(({item,index})=>'<option value="'+index+'"'+(index===1?' selected':'')+'>'+escape(studioOptionLabel(item,localStudioStatus(storage,kind,uid,item)))+'</option>').join('')+'</optgroup>').join('');
+}
+export function refreshStudioOption(selector,items,kind,uid,storage){
+ const index=Number(selector.value),item=items[index],option=Array.from(selector.options).find(o=>o.value===selector.value);
+ if(item&&option)option.textContent=studioOptionLabel(item,localStudioStatus(storage,kind,uid,item));
+}

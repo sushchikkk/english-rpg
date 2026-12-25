@@ -314,7 +314,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
-  assert.equal($('listenChoice').options.length,21);
+  assert.equal($('listenChoice').options.length,21);assert.ok($('listenChoice').querySelectorAll('optgroup').length>5);
   const initialListen=$('listenChoice').value;let listened;
   $('playDictation').click();assert.match($('listenAudioStatus').textContent,/Не удалось/);
   globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
@@ -336,10 +336,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
   const listenChoice=$('listenChoice'),originalChoice=listenChoice.value,dictation=$('dictationText');
   const attempt='Yesterday I was walking to the station.';
-  dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));
+  dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));assert.match(listenChoice.selectedOptions[0].textContent,/Черновик/);
   assert.equal($('dictationResult').textContent,'');assert.equal($('saveDictation').disabled,true);
   $('checkDictation').click();assert.match($('dictationResult').textContent,/Совпадение слов:/);
-  const currentFeedback=$('dictationResult').textContent;
+  assert.match(listenChoice.selectedOptions[0].textContent,/Проверено локально/);const currentFeedback=$('dictationResult').textContent;
   listenChoice.value='0';listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,'');assert.equal($('dictationResult').textContent,'');
   listenChoice.value=originalChoice;listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);
   await app.syncAccount();assert.equal($('dictationText'),dictation);assert.equal(dictation.value,attempt);
@@ -349,14 +349,14 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);
   await waitFor(()=>$('dictationSaved').textContent.includes('Ошибка сохранения'));assert.equal(dictation.value,attempt);assert.equal($('saveDictation').disabled,false);
   $('saveDictation').click();$('saveDictation').click();await app.syncAccount();
-  await waitFor(()=>$('saveDictation').textContent.includes('Эта версия в журнале'));assert.equal($('dictationText'),dictation);
+  await waitFor(()=>$('saveDictation').textContent.includes('Эта версия в журнале'));assert.equal($('dictationText'),dictation);assert.match(listenChoice.selectedOptions[0].textContent,/В журнале/);
   $('checkDictation').click();assert.equal($('saveDictation').disabled,true);
   const dictRows=state.writes.filter(w=>w.row.metadata?.kind==='dictation');assert.equal(dictRows.length,1);assert.equal(dictRows[0].row.content,attempt);assert.equal(dictRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
-  await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');
+  await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');assert.ok([...$('listenChoice').options].every(o=>o.textContent.endsWith('Не начато')));
   await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);
   // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
-  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,21);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
-  notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));$('speakNext').click();
+  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,21);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
+  notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));assert.match(speakingChoice.selectedOptions[0].textContent,/Черновик/);$('speakNext').click();
   $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.ok(!$('speakingPacket').value.includes(notes.value));
   $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
   const savedPrompt=$('speakingPrompt').textContent;
@@ -383,7 +383,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('speakingNotes').value,'');
   await app.handleSession({user:state.user});assert.equal($('speakingNotes').value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,true);assert.equal($('speakingPrompt').textContent,savedPrompt);
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
-  app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,31);
+  app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,31);assert.ok(readChoice.querySelectorAll('optgroup').length>5);
   readChoice.value='23';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The argument that outlived its purpose/);assert.equal($('readCheck').querySelectorAll('input[type=radio]').length,12);readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The red umbrella/);
   submit($('readCheck'));assert.match($('readingResult').textContent,/Ответь на все/);assert.equal($('saveReadingStudio').disabled,true);
   book.questions.forEach((q,i)=>document.querySelector('input[name=r'+i+'][value="'+q[2]+'"]').click());submit($('readCheck'));assert.match($('readingResult').textContent,/4\/4/);assert.equal($('readExplain0').hidden,false);assert.ok($('readExplain0').textContent.includes(book.questions[0][3]));
