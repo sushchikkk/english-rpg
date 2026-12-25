@@ -1,0 +1,109 @@
+import {addReviewDays} from './grammar-review.js';
+import {localDay} from './universe-engine.js';
+import {matchesTransform} from './sentence-transform.js';
+
+// Each pair tests the construction of its mapped campaign question in two new contexts.
+const variants = {
+ 'architecture-aux-base':[
+  ['The museum opens at nine. → Сделай общий вопрос.','Does the museum open at nine?','После does нужна начальная форма open.'],
+  ['Leo repairs bicycles. → Сделай общий вопрос.','Does Leo repair bicycles?','Окончание -s выражено в does. Сам глагол остаётся repair.']
+ ],
+ 'architecture-past-base':[
+  ['We took a taxi home. → Сделай общий вопрос.','Did we take a taxi home?','Did выражает прошлое, поэтому took меняется на take.'],
+  ['You paid for the tickets. → Сделай общий вопрос.','Did you pay for the tickets?','После did и подлежащего нужна форма pay.']
+ ],
+ 'architecture-progressive':[
+  ['Listen! The kettle is boiling. → Сделай общий вопрос из The kettle is boiling.','Is the kettle boiling?','Поставь is перед подлежащим. Boiling сохраняет форму.'],
+  ['The children are whispering. → Сделай общий вопрос.','Are the children whispering?','Перед множественным подлежащим поставь are.']
+ ],
+ 'architecture-passive':[
+  ['They built the pier in 1980. → Начни с The pier, убери исполнителя.','The pier was built in 1980.','Для Past Simple Passive нужны was и третья форма built.'],
+  ['Someone moved the piano yesterday. → Начни с The piano, убери исполнителя.','The piano was moved yesterday.','Прошедшее время выражает was, пассив — was + moved.']
+ ],
+ 'architecture-future-base':[
+  ['The phone is ringing. Предложи ответить: I + answer it. Используй will.','I will answer it.','Для решения в момент речи подходит will + V1.'],
+  ['The doorbell is ringing. Предложи открыть дверь: I + open the door. Используй will.','I will open the door.','Решение принято сейчас, поэтому will + open.']
+ ]
+};
+
+export function delayedQueue(errors, practice, now=Date.now()){
+ const today=localDay(now);
+ return errors.flatMap(error=>{
+  const pool=variants[error.focus?.id];
+  if(!pool)return [];
+  const id=[error.id,error.focus.id,error.lastErrorAt].join('|');
+  const prior=practice[id];
+  const reviewed=prior?.day&&prior.day<=today&&Number.isInteger(prior.count)&&prior.count>0;
+  const due=reviewed ? localDay(addReviewDays(new Date(prior.day+'T12:00:00').getTime(),1))
+   : localDay(addReviewDays(Date.parse(error.lastErrorAt),1));
+  const [prompt,answer,explanation]=pool[(reviewed?prior.count:0)%pool.length];
+  return [{id,due,status:reviewed&&prior.correct===true?'done':due<=today?'due':'upcoming',
+   prompt,answer,explanation,topic:error.focus.topic,lesson:error.l.title}];
+ }).sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
+}
+
+export function createDelayedGrammar(host,getOwner,escape){
+ let owner=null;
+ let practice={};
+ let active=null;
+ let errors=[];
+ let loaded=false;
+ const key=()=> 'english-rpg:grammar-recall:v1:'+owner;
+ function render(nextErrors,nextLoaded){
+  if(owner!==getOwner()){
+   owner=getOwner();
+   practice={};
+   active=null;
+   host.replaceChildren();
+   if(owner){
+    try{practice=JSON.parse(localStorage.getItem(key())||'{}')||{};}catch{}
+   }
+  }
+  errors=nextErrors;
+  loaded=nextLoaded;
+  const queue=loaded?delayedQueue(errors,practice):[];
+  if(active&&queue.some(item=>item.id===active.id&&(active.finished||item.status==='due')))return;
+  active=null;
+  const due=queue.filter(item=>item.status==='due');
+  const upcoming=queue.filter(item=>item.status==='upcoming');
+  const done=queue.filter(item=>item.status==='done').length;
+  host.innerHTML='<h2>Отложенная практика по ошибкам</h2><p class="muted">На следующий день после ошибки из кампании откроется новое предложение на ту же конструкцию. Результат хранится в этом браузере.</p>'
+   +(loaded?'<p>Доступно: '+due.length+' · Запланировано: '+upcoming.length+' · Выполнено: '+done+'</p>':'<p>Для подбора упражнений нужна история проверок.</p>')
+   +(due.length?'<button type="button" data-recall-start>Начать повторение</button>':'')
+   +(upcoming.length?'<p>Следующее повторение: <time datetime="'+upcoming[0].due+'">'+upcoming[0].due+'</time></p>':'')
+   +'<div data-recall-exercise></div>';
+  const start=host.querySelector('[data-recall-start]');
+  if(start)start.onclick=()=>{
+   if(owner!==getOwner())return;
+   const item=delayedQueue(errors,practice).find(row=>row.status==='due');
+   if(!item){render(errors,loaded);return;}
+   const task={id:item.id,finished:false};
+   active=task;
+   start.hidden=true;
+   const exercise=host.querySelector('[data-recall-exercise]');
+   exercise.innerHTML='<form class="learning-form"><p>'+escape(item.lesson)+'</p><label for="recallAnswer">'+escape(item.prompt)+'</label><input id="recallAnswer" maxlength="400" required autocomplete="off"><button type="submit">Проверить предложение</button><p role="status"></p><button type="button" hidden>Вернуться к очереди</button></form>';
+   const form=exercise.querySelector('form');
+   const input=form.querySelector('input');
+   const back=form.querySelector('[type=button]');
+   form.onsubmit=event=>{
+    event.preventDefault();
+    if(active!==task||owner!==getOwner()||task.finished||!input.value.trim())return;
+    const answer=input.value.replace(/\bI['’]ll\b/gi,'I will');
+    const correct=matchesTransform(item,answer);
+    task.finished=true;
+    practice[item.id]={correct,day:localDay(),count:(practice[item.id]?.count||0)+1};
+    let saved=true;
+    try{localStorage.setItem(key(),JSON.stringify(practice));}catch{saved=false;}
+    input.readOnly=true;
+    form.querySelector('[type=submit]').disabled=true;
+    form.querySelector('[role=status]').textContent=(correct?'Совпало. ':'Образец: '+item.answer+' ')+item.explanation
+     +(correct?'':' Завтра откроется другой вариант.')+(saved?'':' Результат сохранён до выхода из аккаунта.');
+    back.hidden=false;
+    back.focus();
+   };
+   back.onclick=()=>{if(owner===getOwner()){active=null;render(errors,loaded);}};
+   input.focus();
+  };
+ }
+ return {render,reset(){owner=null;active=null;practice={};host.replaceChildren();}};
+}

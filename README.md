@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.2 — Targeted Delayed Recall
+
+- Mastery Lab turns supported mistakes from server-graded campaign attempts into typed recall exercises available the next local calendar day. Ten original prompts cover five mapped constructions. A mismatch schedules a different prompt for the next day; a match closes that error episode until a new campaign mistake.
+- Practice outcomes are scoped to the current account and browser. Answer text is not retained. The campaign exam schedule, rewards, and server schema are unchanged.
+
 ## Release 13.1 — Cloud Adventure
 
 - Daily Adventure can explicitly save and restore the time budget, completed steps, and reflection for the signed-in account and local date. An older copy cannot silently overwrite a newer revision. Loading a cloud copy leaves a recoverable local draft; the step timer remains local.
