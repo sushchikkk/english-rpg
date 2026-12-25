@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.1 — Cloud Adventure
+
+- Daily Adventure can explicitly save and restore the time budget, completed steps, and reflection for the signed-in account and local date. An older copy cannot silently overwrite a newer revision. Loading a cloud copy leaves a recoverable local draft; the step timer remains local.
+- Monthly history shows saved time budgets and checked steps next to actual minutes from the study journal. The history view does not fetch the reflection text.
+- Apply `supabase/migrations/20261225000806_add_daily_adventure_plans.sql` before deploying this version to another Supabase project. The table grants authenticated users row-level access to their own plans and does not participate in XP or grading.
+
 ## Release 13.0 — Core Intelligence
 
 - Mastery Lab derives an adaptive 1/2/4/7/14/30/60/90-day queue from existing server exam attempts. Early retries cannot advance the interval. A missed answer resets it. Exam evidence is separate from spontaneous writing and speaking.

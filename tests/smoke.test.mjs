@@ -22,7 +22,41 @@ function mockedDatabase(){
  const tables={rpg_profiles:[{user_id:user.id,xp:430,level:4,language_progress:27,completed_quests:[0,1,2],achievements:[],skill_progress:{grammar:30,vocabulary:30,speaking:20,listening:20,reading:20}}],rpg_vocabulary:[{id:1,word:'work',translation:'работать',part_of_speech:'verb',category:'Daily life',cefr:'A1',definition_en:'do a job',example:'I work every day.',example_translation:'Я работаю каждый день.'},{id:3344,word:'achieve',part_of_speech:'verb',category:'Daily life',definition_en:'to gain with effort',translation:null},{id:9000,word:'rain',part_of_speech:'noun',category:'Daily life',definition_en:'water falling from clouds',translation:null}]};
  const writes=[];const state={tables,writes,user,failNextWrite:false,failNextRead:null,delay:5};
  function query(table){let payload,kind='select',filters=[],one=false,start=0,end=9999,needCount=false;const obj={select(_cols,options){needCount=options?.count==='exact';return obj},eq(k,v){filters.push(r=>r[k]===v);return obj},in(k,vs){filters.push(r=>vs.includes(r[k]));return obj},not(){return obj},order(){return obj},range(s,e){start=s;end=e;return obj},limit(n){end=n-1;return obj},maybeSingle(){one=true;return obj},single(){one=true;return obj},insert(v){kind='insert';payload=v;return obj},upsert(v){kind='upsert';payload=v;return obj},delete(){kind='delete';return obj},then(resolve,reject){return new Promise(done=>setTimeout(()=>{if(kind!=='select'){if(state.failNextWrite){state.failNextWrite=false;done({error:{message:'test offline'}});return;}let r={id:writes.length+1,created_at:new Date().toISOString(),...payload};(tables[table]??=[]).push(r);writes.push({table,kind,row:r});done({data:r,error:null});}else{if(state.failNextRead===table){state.failNextRead=null;done({error:{message:'test read error'}});return;}const all=(tables[table]||[]).filter(r=>filters.every(f=>f(r))),rows=all.slice(start,end+1);done({data:one?rows[0]||null:rows,error:null,count:needCount?all.length:null});}},state.delay)).then(resolve,reject)}};return obj;}
- const client={from:query,rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
+ function planQuery(){
+  const plans=(tables.rpg_daily_plans??=[]);
+  const filters=[];
+  let operation='read',payload,many=false;
+  const chain={
+   select:()=>chain,single:()=>chain,maybeSingle:()=>chain,
+   order(){many=true;return chain;},
+   gte(key,value){filters.push(row=>row[key]>=value);return chain;},
+   lt(key,value){filters.push(row=>row[key]<value);return chain;},
+   eq(key,value){filters.push(row=>row[key]===value);return chain;},
+   insert(value){operation='insert';payload=value;return chain;},
+   update(value){operation='update';payload=value;return chain;},
+   then(resolve,reject){
+    return pause(state.delay).then(()=>{
+     if(operation!=='read'&&state.failNextWrite){
+      state.failNextWrite=false;
+      return {error:{message:'test offline'}};
+     }
+     if(operation==='insert'){
+      if(plans.some(row=>row.user_id===payload.user_id&&row.day===payload.day))return {error:{code:'23505'}};
+      const row={...payload,revision:1};
+      plans.push(row);
+      return {data:structuredClone(row)};
+     }
+     const matched=plans.filter(row=>filters.every(matches=>matches(row)));
+     if(many)return {data:structuredClone(matched)};
+     const row=matched[0];
+     if(row&&operation==='update')Object.assign(row,payload);
+     return {data:row?structuredClone(row):null};
+    }).then(resolve,reject);
+   }
+  };
+  return chain;
+ }
+ const client={from:table=>table==='rpg_daily_plans'?planQuery():query(table),rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
  return {state,client};
 }
 async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
@@ -86,6 +120,38 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.ok([...universeHost.querySelectorAll('.universe-mission')].some(row=>row.textContent.includes('Перерыв')));
   $('universeTimerToggle').click();assert.equal($('universeTimerToggle').textContent,'Пауза');
   $('universeTimerToggle').click();assert.equal($('universeTimerToggle').textContent,'Продолжить');
+  $('universeNote').value='Первый черновик';
+  $('universeNote').dispatchEvent(new window.Event('input'));
+  universeHost.querySelector('[data-cloud-save]').click();
+  await waitFor(()=>$('universeCloud').textContent.includes('Облачная копия сохранена'));
+  const cloudPlan=state.tables.rpg_daily_plans[0];
+  assert.equal(cloudPlan.minutes,180);
+  assert.equal(cloudPlan.checked.length,1);
+  assert.equal(cloudPlan.note,'Первый черновик');
+  assert.equal(cloudPlan.timer,undefined);
+  cloudPlan.note='Из другого браузера';
+  cloudPlan.revision++;
+  $('universeNote').value='Местная правка';
+  $('universeNote').dispatchEvent(new window.Event('input'));
+  universeHost.querySelector('[data-cloud-save]').click();
+  await waitFor(()=>$('universeCloud').textContent.includes('другая версия'));
+  assert.equal(cloudPlan.note,'Из другого браузера');
+  assert.equal($('universeNote').value,'Местная правка');
+  universeHost.querySelector('[data-cloud-load]').click();
+  await waitFor(()=>$('universeNote').value==='Из другого браузера');
+  universeHost.querySelector('[data-cloud-undo]').click();
+  assert.equal($('universeNote').value,'Местная правка');
+  state.failNextWrite=true;
+  universeHost.querySelector('[data-cloud-save]').click();
+  await waitFor(()=>$('universeCloud').textContent.includes('Не удалось'));
+  assert.equal($('universeNote').value,'Местная правка');
+  universeHost.querySelector('[data-cloud-save]').click();
+  await waitFor(()=>$('universeCloud').textContent.includes('Облачная копия сохранена'));
+  assert.equal(cloudPlan.note,'Местная правка');
+  assert.equal(cloudPlan.revision,3);
+  $('universeHistoryForm').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  await waitFor(()=>$('universeSavedPlans').textContent.includes('план 180 мин'));
+  assert.ok(!$('universeSavedPlans').textContent.includes(cloudPlan.note));
   app.selectWorkspace('mastery');
   assert.match($('masteryErrors').textContent,/Просрочено/);
   app.selectWorkspace('academy');

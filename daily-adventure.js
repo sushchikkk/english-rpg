@@ -41,3 +41,10 @@ export function clockSeconds(timer, now = Date.now()) {
   ? Math.ceil((timer.endsAt - now) / 1000)
   : timer.left));
 }
+
+export function adventureMonthBounds(month) {
+ if(!/^20\d\d-(0[1-9]|1[0-2])$/.test(month))return null;
+ const [year,number]=month.split('-').map(Number);
+ const next=new Date(Date.UTC(year,number,1)).toISOString().slice(0,10);
+ return {start:month+'-01',end:next};
+}

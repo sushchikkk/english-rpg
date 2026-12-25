@@ -1,4 +1,5 @@
-import {clockSeconds, fillAdventure, planDurations} from './daily-adventure.js';
+import {adventureMonthBounds, clockSeconds, fillAdventure, planDurations} from './daily-adventure.js';
+import {readAdventure, readAdventureMonth, sameAdventure, saveAdventure} from './adventure-sync.js';
 
 const DAY=86400000;
 
@@ -31,7 +32,7 @@ export function normalizeUniverseState(value){
  const base=initialUniverseState();
  if(!value||typeof value!=='object')return base;
  const minutes=planDurations.includes(Number(value.minutes))?Number(value.minutes):base.minutes;
- const checked=Array.isArray(value.checked)?[...new Set(value.checked.filter(x=>typeof x==='string'&&x.length<80))]:[];
+ const checked=Array.isArray(value.checked)?[...new Set(value.checked.filter(x=>typeof x==='string'&&x.length<80))].slice(0,64):[];
  return {minutes,checked,note:typeof value.note==='string'?value.note.slice(0,800):''};
 }
 
@@ -97,22 +98,26 @@ export function durationPlan(missions,minutes){
  });
 }
 
-export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,getVocabProgress,getSessions,getRecords,goLesson,goPage}={}){
+export function createUniverse({$,e,db,getUser,getProfile,getNextLesson,getReview,getVocabProgress,getSessions,getRecords,goLesson,goPage}={}){
  let state=initialUniverseState();
  let owner=null;
  let day='';
  let timer=null;
  let tick=null;
  let generation=0;
+ let cloud={};
  const key=()=>owner?`english-rpg:universe:${owner}:${day}`:'';
  const load=()=>{
   owner=getUser?.()?.id||null;
   day=localDay();
   timer=null;
+  cloud={revision:null,backup:null,busy:false,message:'',month:day.slice(0,7)};
   if(!owner){state=initialUniverseState();return;}
   try{
    const saved=JSON.parse(localStorage.getItem(key())||'null');
    state=normalizeUniverseState(saved);
+   if(Number.isInteger(saved?.revision)&&saved.revision>0)cloud.revision=saved.revision;
+   if(saved?.backup&&typeof saved.backup==='object')cloud.backup=normalizeUniverseState(saved.backup);
    const clock=saved?.timer;
    if(clock && typeof clock.id==='string' && clock.id.length>0 && clock.id.length<80
     && Number.isInteger(clock.limit) && clock.limit>0 && clock.limit<=1800
@@ -120,7 +125,105 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
     && Number.isFinite(clock.endsAt) && clock.endsAt>=0)timer={...clock,title:typeof clock.title==='string'?clock.title.slice(0,200):''};
   }catch{state=initialUniverseState();}
  };
- const save=()=>{try{if(owner)localStorage.setItem(key(),JSON.stringify({...state,timer}));}catch{}};
+ const save=()=>{
+  try{
+   if(owner)localStorage.setItem(key(),JSON.stringify({...state,timer,revision:cloud.revision,backup:cloud.backup}));
+   return !!owner;
+  }catch{return false;}
+ };
+ const paintCloud=()=>{
+  const panel=$('universeCloud');
+  if(!panel)return;
+  panel.querySelector('[role=status]').textContent=cloud.message;
+  panel.querySelectorAll('button').forEach(button=>button.disabled=cloud.busy);
+  panel.querySelector('[data-cloud-undo]').hidden=!cloud.backup;
+ };
+
+ async function syncAdventure(mode){
+  if(!db||!owner||cloud.busy)return;
+  if(day!==localDay()){render();return;}
+  const scope={owner,day};
+  const request=cloud;
+  const isCurrent=()=>cloud===request&&getUser()?.id===scope.owner&&localDay()===scope.day;
+  request.busy=true;
+  request.message='Связываюсь с облаком…';
+  paintCloud();
+  let restored=false;
+  try{
+   if(mode==='save'){
+    const snapshot=normalizeUniverseState(state);
+    const result=await saveAdventure(db,scope,snapshot,request.revision,isCurrent);
+    if(!isCurrent())return;
+    if(result.conflict){
+     request.message='На другом устройстве есть другая версия. Чтобы сравнить, загрузи её. Текущий черновик можно будет вернуть.';
+    }else{
+     request.revision=result.revision;
+     save();
+     request.message=sameAdventure(snapshot,state)?'Облачная копия сохранена.':'Копия сохранена. Более свежие правки ещё на этом устройстве.';
+     if(request.historyOpen&&request.month===scope.day.slice(0,7))loadHistory(request.month);
+    }
+   }else{
+    const remote=await readAdventure(db,scope);
+    if(!isCurrent())return;
+    if(!remote){request.message='На эту дату облачной копии пока нет.';return;}
+    const incoming=normalizeUniverseState(remote);
+    if(!sameAdventure(state,incoming)){
+     request.backup=normalizeUniverseState(state);
+     state=incoming;
+     restored=true;
+    }
+    request.revision=remote.revision;
+    save();
+    request.message='Загружена облачная копия на сегодня.';
+   }
+  }catch{
+   if(isCurrent())request.message='Не удалось связаться с облаком. Можно продолжить в этом браузере и повторить синхронизацию позже.';
+  }finally{
+   request.busy=false;
+   if(isCurrent()){
+    if(restored)render();
+    else paintCloud();
+   }
+  }
+ }
+
+ function paintHistory(){
+  const host=$('universeSavedPlans');
+  if(!host)return;
+  const history=cloud.history;
+  const form=$('universeHistoryForm');
+  form.querySelector('button').disabled=!!history?.loading;
+  if(!history||history.loading||history.error){
+   host.textContent=history?.loading?'Загружаю планы…':history?.error?'Не удалось загрузить планы. Попробуй ещё раз.':'';
+   return;
+  }
+  const minutesByDay=new Map();
+  for(const entry of getSessions?.()??[]){
+   const day=localDay(entry.created_at);
+   minutesByDay.set(day,(minutesByDay.get(day)??0)+Math.max(0,Number(entry.minutes)||0));
+  }
+  host.innerHTML=history.rows.length
+   ? '<ul>'+history.rows.map(row=>'<li><time datetime="'+e(row.day)+'">'+e(row.day)+'</time> · план '+e(row.minutes)+' мин · отметок '+row.checked.length+' · в учебном журнале '+(minutesByDay.get(row.day)??0)+' мин</li>').join('')+'</ul>'
+   : 'За этот месяц облачных планов нет.';
+ }
+
+ async function loadHistory(month){
+  const bounds=adventureMonthBounds(month);
+  if(!bounds||!owner||cloud.history?.loading)return;
+  const request=cloud;
+  const uid=owner;
+  const isCurrent=()=>cloud===request&&getUser()?.id===uid;
+  request.month=month;
+  request.history={loading:true};
+  paintHistory();
+  try{
+   const rows=await readAdventureMonth(db,uid,bounds.start,bounds.end);
+   if(isCurrent())request.history={rows};
+  }catch{
+   if(isCurrent())request.history={error:true};
+  }
+  if(isCurrent())paintHistory();
+ }
  const render=()=>{
   const host=$?.('universeControl');
   if(!host)return;
@@ -204,8 +307,50 @@ export function createUniverse({$,e,getUser,getProfile,getNextLesson,getReview,g
   host.querySelectorAll('[data-universe-lesson]').forEach(button=>button.onclick=()=>goLesson?.(button.dataset.universeLesson));
   host.querySelectorAll('[data-universe-page]').forEach(button=>button.onclick=()=>goPage?.(button.dataset.universePage));
   const note=host.querySelector('#universeNote');
-  note?.addEventListener('input',()=>{if(!ensureCurrent())return;state.note=note.value.slice(0,800);save();const status=host.querySelector('#universeNoteStatus');if(status)status.textContent='Сохранено на этом устройстве.';});
+  note?.addEventListener('input',()=>{
+   if(!ensureCurrent())return;
+   state.note=note.value.slice(0,800);
+   const stored=save();
+   const status=host.querySelector('#universeNoteStatus');
+   if(status)status.textContent=stored?'Сохранено на этом устройстве.':'Браузер недоступен для сохранения. Можно сохранить в облаке.';
+  });
   host.querySelector('[data-universe-clear]')?.addEventListener('click',()=>{if(!ensureCurrent())return;state.note='';save();render();});
+  host.querySelector('.universe-hero p').textContent='Маршрут связывает кампанию, повторение слов и навыки, которым сейчас нужно больше внимания. Отмеченные шаги не начисляют XP.';
+  host.querySelector('.universe-log > p').textContent='Заметка сохраняется в этом браузере. Чтобы открыть её вместе с маршрутом на другом устройстве, сохрани облачную копию.';
+  if(db&&owner){
+   const panel=document.createElement('section');
+   panel.id='universeCloud';
+   panel.className='universe-panel';
+   panel.style.marginTop='16px';
+   panel.innerHTML='<h2>План на другом устройстве</h2><p class="muted">Облачная копия содержит выбранное время, отметки и заметку. Таймер относится к этому браузеру.</p><div class="row"><button type="button" data-cloud-save>Сохранить в облаке</button><button type="button" data-cloud-load>Загрузить из облака</button><button type="button" data-cloud-undo hidden>Вернуть местный черновик</button></div><p role="status"></p>';
+   host.append(panel);
+   panel.querySelector('[data-cloud-save]').onclick=()=>{if(ensureCurrent())syncAdventure('save');};
+   panel.querySelector('[data-cloud-load]').onclick=()=>{if(ensureCurrent())syncAdventure('load');};
+   panel.querySelector('[data-cloud-undo]').onclick=()=>{
+    if(!ensureCurrent()||!cloud.backup)return;
+    const before=state;
+    state=cloud.backup;
+    cloud.backup=before;
+    cloud.message='Вернулся местный черновик. Облачная копия обновится, если нажать «Сохранить в облаке».';
+    save();
+    render();
+   };
+   paintCloud();
+   const history=document.createElement('details');
+   history.open=!!cloud.historyOpen;
+   history.className='universe-panel';
+   history.style.marginTop='16px';
+   history.innerHTML='<summary>История сохранённых планов</summary><form id="universeHistoryForm" class="academy-toolbar"><label for="universeMonth">Месяц</label><input id="universeMonth" type="month" min="2000-01" max="2099-12" required><button type="submit">Показать</button></form><div id="universeSavedPlans" role="status"></div>';
+   host.append(history);
+   $('universeMonth').value=cloud.month;
+   history.ontoggle=()=>{
+    if(!history.isConnected||!ensureCurrent())return;
+    cloud.historyOpen=history.open;
+    if(history.open&&!cloud.history)loadHistory(cloud.month);
+   };
+   $('universeHistoryForm').onsubmit=event=>{event.preventDefault();if(ensureCurrent())loadHistory($('universeMonth').value);};
+   paintHistory();
+  }
  };
- return {render,reset(){clearInterval(tick);generation++;owner=null;day='';timer=null;state=initialUniverseState();}};
+ return {render,reset(){clearInterval(tick);generation++;owner=null;day='';timer=null;cloud={};state=initialUniverseState();}};
 }
