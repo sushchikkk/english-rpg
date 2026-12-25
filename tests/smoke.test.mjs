@@ -83,7 +83,7 @@ test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
 });
 
 test('writing quest content and draft normalization',()=>{
- assert.equal(writingQuests.length,10);assert.equal(new Set(writingQuests.map(q=>q.id)).size,10);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,10);
+ assert.equal(writingQuests.length,17);assert.equal(new Set(writingQuests.map(q=>q.id)).size,17);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,17);
  for(const level of ['A0–A1','A2','B1','B2','C1','C1–C2','C2+'])assert.ok(writingQuests.some(q=>q.level===level));
  for(const q of writingQuests){assert.ok(q.min<q.max);assert.ok(q.prompt.length>100);assert.equal(q.checks.length,5);}
  assert.equal(countWritingWords("I didn't find my second-hand bag."),6);
@@ -282,7 +282,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
   app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-writing').hidden,false);
   app.selectWorkspace('grammar');$('openWritingFromGrammar').click();assert.equal($('view-writing').hidden,false);
-  assert.equal($('writingChecks'),null);assert.equal($('writingQuest').options.length,10);assert.equal($('writingQuest').value,'platform-three');
+  assert.equal($('writingChecks'),null);assert.equal($('writingQuest').options.length,17);assert.equal($('writingQuest').value,'platform-three');
   const draft="I did not know where the bag was. I asked the driver for help.";
   $('writingDraft').value=draft;$('writingDraft').dispatchEvent(new window.Event('input'));assert.match($('writingCount').textContent,/14 слов/);
   $('writingReview').click();assert.equal($('writingDraft').readOnly,true);assert.equal($('writingRevision').value,draft);
