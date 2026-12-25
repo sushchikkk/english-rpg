@@ -16,8 +16,13 @@ export async function readAdventureMonth(db, owner, start, end) {
 }
 
 export function sameAdventure(a,b) {
- return !!a && !!b && a.minutes===b.minutes && a.note===b.note
-  && a.checked.length===b.checked.length && a.checked.every(mark=>b.checked.includes(mark));
+ if(!a||!b||a.minutes!==b.minutes||a.note!==b.note
+  ||!Array.isArray(a.checked)||!Array.isArray(b.checked))return false;
+ // A cloud row may contain duplicate marks (the schema permits them). Compare
+ // sets, not just array lengths and a one-way membership check: [a,a] is
+ // not equivalent to [a,b]. Otherwise a stale retry could silently lose b.
+ const left=new Set(a.checked),right=new Set(b.checked);
+ return left.size===right.size&&[...left].every(mark=>right.has(mark));
 }
 
 export async function saveAdventure(db, scope, snapshot, expectedRevision, isCurrent=()=>true) {

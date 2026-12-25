@@ -152,6 +152,16 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('universeHistoryForm').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
   await waitFor(()=>$('universeSavedPlans').textContent.includes('план 180 мин'));
   assert.ok(!$('universeSavedPlans').textContent.includes(cloudPlan.note));
+  // A malformed duplicate cloud mark is not equivalent to two different local marks.
+  const firstMark=cloudPlan.checked[0];
+  const nextMark=[...universeHost.querySelectorAll('[data-universe-check]')].find(button=>button.dataset.universeCheck!==firstMark);
+  assert.ok(nextMark);const secondMark=nextMark.dataset.universeCheck;nextMark.click();
+  cloudPlan.checked=[firstMark,firstMark];cloudPlan.revision++;
+  universeHost.querySelector('[data-cloud-save]').click();
+  await waitFor(()=>$('universeCloud').textContent.includes('другая версия'));
+  assert.deepEqual(cloudPlan.checked,[firstMark,firstMark]);
+  assert.equal([...universeHost.querySelectorAll('[data-universe-check]')].find(button=>button.dataset.universeCheck===secondMark).getAttribute('aria-pressed'),'true');
+  assert.equal($('statXp').textContent,'430');
   app.selectWorkspace('mastery');
   assert.match($('masteryErrors').textContent,/Просрочено/);
   app.selectWorkspace('academy');
