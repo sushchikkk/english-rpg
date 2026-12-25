@@ -174,6 +174,7 @@ import {createProductionHistory} from "./production-evidence.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
 import {additionalReading,scoreReading} from "./reading-expansion.js?v=11.6.0";
+import {additionalSpeaking,speakingCoachPacket} from "./speaking-expansion.js?v=1.0.0";
 import {createWritingWorkshop} from "./writing-workshop.js?v=13.1.1";
 import {enrichLearnerVocabulary} from "./learner-glosses.js?v=11.3.0";
 const chapterOrder=[0,7,1,2,3,4,5,6];
@@ -681,6 +682,8 @@ const speakingScenarios=[
  {level:'B2',title:'Returning a difficult purchase',turns:['Describe a problem with an item you bought.','What exactly did the seller promise?','The seller offers store credit instead of a refund. Is that acceptable to you?','Explain your preferred solution politely but firmly.','Summarise what was agreed and what remains unresolved.'],phrases:['It was advertised as…','My understanding was that…','That does not quite resolve…','Would it be possible to…?']},
  {level:'C1',title:'A proposal challenged',turns:['Present a proposal to improve a public space without increasing costs.','What assumptions does your proposal rely on?','A resident argues that the benefits will be uneven. Respond to that concern.','Describe a pilot which could test the proposal.','What evidence would cause you to revise or withdraw it?','Give a concise recommendation that acknowledges uncertainty.'],phrases:['The proposal rests on…','A legitimate concern is…','We could mitigate that by…','I would reconsider if…']},
  {level:'C2+',title:'A difficult editorial decision',turns:['A magazine is deciding whether to publish a story based on incomplete evidence. Summarise the dilemma.','Distinguish a reasonable inference from a claim that the evidence cannot establish.','A colleague argues that caution deprives readers of important information. Address the strongest version of that argument.','Propose a way to communicate uncertainty without burying the central finding.','Explain how your language would differ for an expert audience and a general audience.','Conclude with a defensible decision and its limits.'],phrases:['The evidence warrants…','It would be premature to conclude…','That objection carries weight insofar as…','A distinction must be drawn between…','The conclusion is provisional.']}
+,
+ ...additionalSpeaking
 ];
 async function saveStudioRecord(skill,title,content,metadata,feedback){
  if(!user)return false;const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&epoch===sessionEpoch;
@@ -811,7 +814,7 @@ function renderSpeakingStudio(){
  if(uid&&speakingOwner===uid&&host.querySelector('#speakingNotes'))return;
  resetSpeakingMedia();speakingOwner=uid;
  if(!uid){host.replaceChildren();return;}
- host.innerHTML='<div class="eyebrow">SPEAKING · ROLEPLAY</div><h2>Разговорная арена</h2><p class="rpg-note">'+speakingScenarios.length+' сценариев с последовательными вопросами. Это самостоятельная практика, а не живой AI-собеседник. Запись голоса только для прослушивания на этой странице; при уходе микрофон выключается, запись очищается.</p><div class="studio-body"><div class="rpg-controls"><select id="speakingChoice" aria-label="Ролевая ситуация">'+selectOptions(speakingScenarios)+'</select></div><div id="speakingPrompt" class="studio-text"></div><div class="academy-toolbar"><button type="button" id="speakPrev">←</button><button type="button" id="sayPrompt">🔊 Вопрос</button><button type="button" id="speakNext">Следующий вопрос →</button></div><details><summary>Useful phrases</summary><div id="speakPhrases"></div></details><div class="studio-timer" id="speakingClock">00:00</div><div class="academy-toolbar"><button type="button" id="startTimer">Начать / продолжить 10 минут</button><button type="button" id="stopTimer">Пауза</button></div><div class="academy-toolbar"><button type="button" id="recordVoice">● Записать голос</button><button type="button" id="stopVoice" disabled>■ Остановить запись</button></div><audio id="voicePlayback" controls hidden></audio><p id="voiceStatus" class="muted"></p><label for="speakingNotes" class="studio-label">Ответы, трудности, новые выражения</label><textarea id="speakingNotes" class="academy-note" maxlength="12000"></textarea><button type="button" id="saveSpeakingStudio">Сохранить заметки для разбора</button><p id="speakLocal" class="muted" role="status"></p><p id="speakSaved" class="muted" role="status"></p></div>';
+ host.innerHTML='<div class="eyebrow">SPEAKING · ROLEPLAY</div><h2>Разговорная арена</h2><p class="rpg-note">'+speakingScenarios.length+' сценариев с последовательными вопросами. Это самостоятельная практика, а не живой AI-собеседник. Запись голоса только для прослушивания на этой странице; при уходе микрофон выключается, запись очищается.</p><div class="studio-body"><div class="rpg-controls"><select id="speakingChoice" aria-label="Ролевая ситуация">'+selectOptions(speakingScenarios)+'</select></div><div id="speakingPrompt" class="studio-text"></div><div class="academy-toolbar"><button type="button" id="speakPrev">←</button><button type="button" id="sayPrompt">🔊 Вопрос</button><button type="button" id="speakNext">Следующий вопрос →</button></div><details><summary>Useful phrases</summary><div id="speakPhrases"></div></details><div class="studio-timer" id="speakingClock">00:00</div><div class="academy-toolbar"><button type="button" id="startTimer">Начать / продолжить 10 минут</button><button type="button" id="stopTimer">Пауза</button></div><div class="academy-toolbar"><button type="button" id="recordVoice">● Записать голос</button><button type="button" id="stopVoice" disabled>■ Остановить запись</button></div><audio id="voicePlayback" controls hidden></audio><p id="voiceStatus" class="muted"></p><label for="speakingNotes" class="studio-label">Ответы, трудности, новые выражения</label><textarea id="speakingNotes" class="academy-note" maxlength="12000"></textarea><div class="academy-toolbar"><button type="button" id="saveSpeakingStudio">Сохранить заметки для разбора</button><button type="button" id="speakingCoach">Сценарий живого диалога</button><button type="button" id="speakingReview">Пакет разбора заметок</button></div><div id="speakingExport" hidden><label class="studio-label" for="speakingPacket">Скопируй этот текст вручную в ChatGPT или преподавателю. Ничего не отправляется автоматически.</label><textarea class="academy-note" id="speakingPacket" readonly rows="7"></textarea></div><p id="speakLocal" class="muted" role="status"></p><p id="speakSaved" class="muted" role="status"></p></div>';
  const selector=$('speakingChoice'),notes=$('speakingNotes'),status=$('speakSaved'),local=$('speakLocal'),save=$('saveSpeakingStudio'),prev=$('speakPrev'),next=$('speakNext'),timerStart=$('startTimer'),timerStop=$('stopTimer'),clock=$('speakingClock'),record=$('recordVoice'),stopRecord=$('stopVoice'),playback=$('voicePlayback'),voiceStatus=$('voiceStatus');
  const current=()=>user?.id===uid&&notes.isConnected,visible=()=>current()&&!$('view-speaking').hidden&&!$('app').hidden;
  const chosen=()=>speakingScenarios[Number(selector.value)],lastKey='rpg-speaking-last:'+uid,key=()=> 'rpg-speaking-v1:'+uid+':'+chosen().title;
@@ -822,11 +825,13 @@ function renderSpeakingStudio(){
   selector.disabled=busy;notes.readOnly=busy;prev.disabled=busy||idx===0;next.disabled=busy||idx===chosen().turns.length-1;
   timerStart.disabled=busy||timer!==null;timerStop.disabled=busy||timer===null;clock.textContent=timeText();
   save.disabled=busy||notes.value.trim().length<10||lastSaved===mark();save.textContent=lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить заметки для разбора';
+  $('speakingCoach').disabled=busy;$('speakingReview').disabled=busy||!notes.value.trim();
   record.disabled=capturePending||!!recorder;stopRecord.disabled=!recorder;
   local.textContent=storageOK?'Заметки, вопрос и таймер сохраняются локально для этого аккаунта.':'Локальное сохранение недоступно. Скопируй заметки перед уходом.';
  }
  function persist(){if(!current())return;try{localStorage.setItem(lastKey,chosen().title);localStorage.setItem(key(),JSON.stringify({notes:notes.value,idx,elapsed,lastSaved}));storageOK=true;}catch{storageOK=false;}update();}
- function show(){const l=chosen();$('speakingPrompt').innerHTML='<div class="eyebrow">'+e(l.title)+' · '+(idx+1)+'/'+l.turns.length+'</div><h3>'+e(l.turns[idx])+'</h3>';$('speakPhrases').innerHTML=l.phrases.map(p=>'<p>'+e(p)+'</p>').join('');update();}
+ function clearExport(){$('speakingExport').hidden=true;$('speakingPacket').value='';}
+ function show(){const l=chosen();clearExport();$('speakingPrompt').innerHTML='<div class="eyebrow">'+e(l.title)+' · '+(idx+1)+'/'+l.turns.length+'</div><h3>'+e(l.turns[idx])+'</h3>';$('speakPhrases').innerHTML=l.phrases.map(p=>'<p>'+e(p)+'</p>').join('');update();}
  function stopTimer(){if(timer!==null){elapsed=Math.min(600,Math.max(0,Math.floor((Date.now()-started)/1000)));clearInterval(timer);timer=null;}persist();}
  function tick(){if(!current()){clearInterval(timer);timer=null;return;}elapsed=Math.min(600,Math.max(0,Math.floor((Date.now()-started)/1000)));if(elapsed>=600){clearInterval(timer);timer=null;voiceStatus.textContent='10 минут завершены. Запиши сложные моменты.';}persist();}
  function clearPlayback(){if(url){URL.revokeObjectURL(url);url=null;}playback.removeAttribute('src');playback.hidden=true;}
@@ -836,7 +841,7 @@ function renderSpeakingStudio(){
   try{if(old&&old.state!=='inactive')old.stop();}catch{}finally{stopTracks(oldStream);}
   clearPlayback();voiceStatus.textContent='';update();
  }
- function leave(){stopTimer();discardCapture();}
+ function leave(){stopTimer();discardCapture();clearExport();}
  speakingLeave=leave;
  function restore(){
   let data={};try{data=JSON.parse(localStorage.getItem(key())||'{}')||{};}catch{storageOK=false;}
@@ -855,7 +860,9 @@ function renderSpeakingStudio(){
  $('sayPrompt').onclick=()=>speakText(chosen().turns[idx],.9);
  timerStart.onclick=()=>{if(!current()||busy||timer!==null)return;if(elapsed>=600)elapsed=0;started=Date.now()-elapsed*1000;timer=setInterval(tick,1000);tick();};
  timerStop.onclick=stopTimer;
- notes.oninput=()=>{if(current()&&!busy){status.textContent='';persist();}};
+ notes.oninput=()=>{if(current()&&!busy){status.textContent='';clearExport();persist();}};
+ function showCoach(mode){if(!current()||busy||(mode==='review'&&!notes.value.trim()))return;const field=$('speakingPacket');field.value=speakingCoachPacket(chosen(),mode==='review'?notes.value:'',mode);$('speakingExport').hidden=false;field.focus();field.select();}
+ $('speakingCoach').onclick=()=>showCoach('dialogue');$('speakingReview').onclick=()=>showCoach('review');
  record.onclick=async()=>{
   if(!visible()||capturePending||recorder)return;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){voiceStatus.textContent='Запись не поддерживается браузером.';return;}

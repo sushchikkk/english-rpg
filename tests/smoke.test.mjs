@@ -355,10 +355,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');
   await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);
   // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
-  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,14);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
+  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,21);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
   notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));$('speakNext').click();
+  $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.ok(!$('speakingPacket').value.includes(notes.value));
+  $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
   const savedPrompt=$('speakingPrompt').textContent;
-  speakingChoice.value='0';speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'');
+  speakingChoice.value='0';speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'');assert.equal($('speakingExport').hidden,true);assert.equal($('speakingPacket').value,'');
   speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingPrompt').textContent,savedPrompt);
   $('startTimer').click();assert.equal($('startTimer').disabled,true);await app.syncAccount();assert.equal($('speakingNotes'),notes);assert.equal($('stopTimer').disabled,false);
   $('stopTimer').click();assert.equal($('startTimer').disabled,false);
