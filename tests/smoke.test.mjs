@@ -177,6 +177,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.ok(document.querySelector('[data-recall-exercise]').parentElement.textContent.includes('Запланировано: 1'));
   assert.equal($('statXp').textContent,'430');
   assert.match($('masteryErrors').textContent,/Просрочено/);
+  assert.match($('masteryEvidenceCounts').textContent,/Discovered: 1/);
+  assert.match($('masteryList').querySelector('[data-mastery-evidence="1"]').textContent,/самостоятельный ответ/);
   app.selectWorkspace('academy');
   document.querySelector('[data-academy-open="campaign-1-0"]').click();
   const practice=[...$('lessonMasteryStatus').querySelectorAll('button')].find(button=>button.textContent.includes('Sentence Architecture'));

@@ -58,11 +58,12 @@ export function delayedQueue(errors, practice, now=Date.now()){
    : localDay(addReviewDays(Date.parse(error.lastErrorAt),1));
   const [prompt,answer,explanation,alternatives=[]]=pool[(reviewed?prior.count:0)%pool.length];
   return [{id,due,status:streak===2?'done':due<=today?'due':'upcoming',streak,
-   prompt,answer,explanation,alternatives,focusId:error.focus.id,lesson:error.l.title}];
+   prompt,answer,explanation,alternatives,focusId:error.focus.id,lesson:error.l.title,lessonId:error.l.id,
+   completedOn:reviewed&&prior.streak===2&&prior.correct===true?prior.day:null,errorAt:error.lastErrorAt}];
  }).sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
 }
 
-export function createDelayedGrammar(host,getOwner,escape){
+export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
  let owner=null;
  let practice={};
  let active=null;
@@ -121,10 +122,15 @@ export function createDelayedGrammar(host,getOwner,escape){
      +(saved?'':' Результат доступен до выхода из аккаунта.');
     back.hidden=false;
     back.focus();
+    onChange();
    };
    back.onclick=()=>{if(owner===getOwner()){active=null;render(errors,loaded);}};
    input.focus();
   };
  }
- return {render,reset(){owner=null;active=null;practice={};host.replaceChildren();}};
+ return {
+  render,
+  evidence(){return loaded&&owner&&owner===getOwner()?delayedQueue(errors,practice):[];},
+  reset(){owner=null;active=null;practice={};errors=[];loaded=false;host.replaceChildren();}
+ };
 }

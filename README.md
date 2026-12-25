@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.5 — Mastery Evidence
+
+- Mastery Lab and Academy show lesson stages from recognizable evidence: explicit discovery, server exam history, typed delayed recall and full mixed grammar rounds.
+- Mastered requires that the latest exam attempt is perfect, that tracked errors have completed pairs of delayed variants, and that the learner answers the relevant topic correctly in a full mixed round on a different day. Automatic is reserved for evidence of spontaneous use and is not awarded by these activities.
+- Discovery and typed recall stay scoped to the current account and browser. The indicators make no changes to XP, exam grading or cloud storage.
+
 ## Release 13.4 — Writing & Speaking
 
 - Writing has its own workspace, with the original workshop accessible from Grammar, Dashboard and Daily Adventure.
