@@ -1,9 +1,11 @@
 import {addReviewDays} from './grammar-review.js';
 import {localDay} from './universe-engine.js';
 import {matchesTransform} from './sentence-transform.js';
+import {recallExpansion} from './delayed-grammar-expansion.js';
 
 // Each pair tests the construction of its mapped campaign question in two new contexts.
-const variants = {
+export const recallVariants = {
+ ...recallExpansion,
  'architecture-aux-base':[
   ['The museum opens at nine. → Сделай общий вопрос.','Does the museum open at nine?','После does нужна начальная форма open.'],
   ['Leo repairs bicycles. → Сделай общий вопрос.','Does Leo repair bicycles?','Окончание -s выражено в does. Сам глагол остаётся repair.']
@@ -26,19 +28,37 @@ const variants = {
  ]
 };
 
+function recallPasses(prior){
+ if(prior?.correct!==true)return 0;
+ // Preserve completed episodes recorded before the second recall was introduced.
+ return prior.streak===1?1:2;
+}
+
+export function matchesRecall(item,value){
+ const answer=value.replace(/\bI['’]ll\b/gi,'I will');
+ if(item.focusId==='architecture-relative-nondefining'){
+  const expected=item.answer.split(',');
+  const actual=answer.split(',');
+  return expected.length===actual.length
+   && expected.every((clause,i)=>matchesTransform({answer:clause},actual[i]));
+ }
+ return [item.answer,...item.alternatives].some(expected=>matchesTransform({answer:expected},answer));
+}
+
 export function delayedQueue(errors, practice, now=Date.now()){
  const today=localDay(now);
  return errors.flatMap(error=>{
-  const pool=variants[error.focus?.id];
+  const pool=recallVariants[error.focus?.id];
   if(!pool)return [];
   const id=[error.id,error.focus.id,error.lastErrorAt].join('|');
   const prior=practice[id];
   const reviewed=prior?.day&&prior.day<=today&&Number.isInteger(prior.count)&&prior.count>0;
-  const due=reviewed ? localDay(addReviewDays(new Date(prior.day+'T12:00:00').getTime(),1))
+  const streak=reviewed?recallPasses(prior):0;
+  const due=reviewed ? localDay(addReviewDays(new Date(prior.day+'T12:00:00').getTime(),streak===1?3:1))
    : localDay(addReviewDays(Date.parse(error.lastErrorAt),1));
-  const [prompt,answer,explanation]=pool[(reviewed?prior.count:0)%pool.length];
-  return [{id,due,status:reviewed&&prior.correct===true?'done':due<=today?'due':'upcoming',
-   prompt,answer,explanation,topic:error.focus.topic,lesson:error.l.title}];
+  const [prompt,answer,explanation,alternatives=[]]=pool[(reviewed?prior.count:0)%pool.length];
+  return [{id,due,status:streak===2?'done':due<=today?'due':'upcoming',streak,
+   prompt,answer,explanation,alternatives,focusId:error.focus.id,lesson:error.l.title}];
  }).sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
 }
 
@@ -67,7 +87,7 @@ export function createDelayedGrammar(host,getOwner,escape){
   const due=queue.filter(item=>item.status==='due');
   const upcoming=queue.filter(item=>item.status==='upcoming');
   const done=queue.filter(item=>item.status==='done').length;
-  host.innerHTML='<h2>Отложенная практика по ошибкам</h2><p class="muted">На следующий день после ошибки из кампании откроется новое предложение на ту же конструкцию. Результат хранится в этом браузере.</p>'
+  host.innerHTML='<h2>Отложенная практика по ошибкам</h2><p class="muted">Первое упражнение открывается на следующий день после ошибки в кампании. После верного ответа через три дня откроется второй вариант. Результаты хранятся в этом браузере.</p>'
    +(loaded?'<p>Доступно: '+due.length+' · Запланировано: '+upcoming.length+' · Выполнено: '+done+'</p>':'<p>Для подбора упражнений нужна история проверок.</p>')
    +(due.length?'<button type="button" data-recall-start>Начать повторение</button>':'')
    +(upcoming.length?'<p>Следующее повторение: <time datetime="'+upcoming[0].due+'">'+upcoming[0].due+'</time></p>':'')
@@ -88,16 +108,17 @@ export function createDelayedGrammar(host,getOwner,escape){
    form.onsubmit=event=>{
     event.preventDefault();
     if(active!==task||owner!==getOwner()||task.finished||!input.value.trim())return;
-    const answer=input.value.replace(/\bI['’]ll\b/gi,'I will');
-    const correct=matchesTransform(item,answer);
+    const correct=matchesRecall(item,input.value);
+    const streak=correct?item.streak+1:0;
     task.finished=true;
-    practice[item.id]={correct,day:localDay(),count:(practice[item.id]?.count||0)+1};
+    practice[item.id]={correct,streak,day:localDay(),count:(practice[item.id]?.count||0)+1};
     let saved=true;
     try{localStorage.setItem(key(),JSON.stringify(practice));}catch{saved=false;}
     input.readOnly=true;
     form.querySelector('[type=submit]').disabled=true;
     form.querySelector('[role=status]').textContent=(correct?'Совпало. ':'Образец: '+item.answer+' ')+item.explanation
-     +(correct?'':' Завтра откроется другой вариант.')+(saved?'':' Результат сохранён до выхода из аккаунта.');
+     +(correct?(streak===1?' Через три дня откроется второе упражнение.':' Оба повторения пройдены.'):' Завтра откроется другой вариант.')
+     +(saved?'':' Результат доступен до выхода из аккаунта.');
     back.hidden=false;
     back.focus();
    };

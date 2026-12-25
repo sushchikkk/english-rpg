@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {delayedQueue} from '../delayed-grammar.js';
+import {delayedQueue,matchesRecall,recallVariants} from '../delayed-grammar.js';
+import {campaignLessons} from '../campaign-content.js';
+import {foundationLessons} from '../foundation-expansion.js';
+import {architectureFocus} from '../sentence-architecture.js';
 
 const day=n=>new Date(2026,0,n,12);
 const mistake={id:'campaign-1-0:2',focus:{id:'architecture-aux-base',topic:'DO / DOES + V1'},
@@ -17,8 +20,33 @@ test('a mistake opens a new sentence the next day, and a mismatch rotates it aft
  const [retry]=delayedQueue([mistake],saved,day(12));
  assert.equal(retry.status,'due');
  assert.notEqual(retry.prompt,due.prompt);
- saved[due.id]={day:'2026-01-12',correct:true,count:2};
+ saved[due.id]={day:'2026-01-12',correct:true,streak:1,count:2};
+ assert.equal(delayedQueue([mistake],saved,day(14))[0].status,'upcoming');
+ assert.equal(delayedQueue([mistake],saved,day(15))[0].status,'due');
+ saved[due.id]={day:'2026-01-15',correct:true,streak:2,count:3};
  assert.equal(delayedQueue([mistake],saved,day(20))[0].status,'done');
  assert.equal(delayedQueue([{...mistake,lastErrorAt:day(19).toISOString()}],saved,day(20))[0].status,'due');
  assert.deepEqual(delayedQueue([{...mistake,focus:null}],saved,day(20)),[]);
+});
+
+test('all mapped campaign constructions have paired recall prompts and legacy completions stay closed',()=>{
+ const mapped=new Set([...campaignLessons,...foundationLessons].flatMap(lesson=>
+  lesson.questions.map(question=>architectureFocus(lesson.id,question.prompt)?.id??[]).flat()));
+ assert.equal(mapped.size,20);
+ assert.deepEqual(new Set(Object.keys(recallVariants)),mapped);
+ for(const pair of Object.values(recallVariants)){
+  assert.equal(pair.length,2);
+  assert.notEqual(pair[0][0],pair[1][0]);
+ }
+ const [due]=delayedQueue([mistake],{},day(11));
+ assert.equal(delayedQueue([mistake],{[due.id]:{day:'2026-01-11',correct:true,count:1}},day(20))[0].status,'done');
+});
+
+test('recall accepts authored alternatives but checks the position of relative clause commas',()=>{
+ const relative={...mistake,focus:{id:'architecture-relative-nondefining'}};
+ const [item]=delayedQueue([relative],{},day(11));
+ assert.equal(matchesRecall(item,'My aunt, who lives upstairs, teaches chemistry.'),true);
+ assert.equal(matchesRecall(item,'My aunt who lives, upstairs teaches, chemistry.'),false);
+ const [cleft]=delayedQueue([{...mistake,focus:{id:'architecture-cleft-subject'}}],{},day(11));
+ assert.equal(matchesRecall(cleft,'It was Ravi that fixed the printer.'),true);
 });

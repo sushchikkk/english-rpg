@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.3 — Spaced Recall
+
+- 30 original prompts extend delayed error practice to 20 campaign constructions, including reported speech, participles, conditionals, agreement and inversion.
+- A correct first recall schedules another variant after three calendar days. Two successful spaced recalls close the episode. A mismatch restarts the practice cycle and rotates the prompt for the next day. Already completed episodes from 13.2 retain their status.
+- The recall record is local practice evidence. It does not award XP or prove spontaneous writing or speaking ability.
+
 ## Release 13.2 — Targeted Delayed Recall
 
 - Mastery Lab turns supported mistakes from server-graded campaign attempts into typed recall exercises available the next local calendar day. Ten original prompts cover five mapped constructions. A mismatch schedules a different prompt for the next day; a match closes that error episode until a new campaign mistake.

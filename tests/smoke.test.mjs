@@ -174,6 +174,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match($('recallAnswer').closest('form').textContent,/Совпало/);
   $('recallAnswer').closest('form').querySelector('[type=button]').click();
   assert.equal(document.querySelector('[data-recall-start]'),null);
+  assert.ok(document.querySelector('[data-recall-exercise]').parentElement.textContent.includes('Запланировано: 1'));
   assert.equal($('statXp').textContent,'430');
   assert.match($('masteryErrors').textContent,/Просрочено/);
   app.selectWorkspace('academy');
