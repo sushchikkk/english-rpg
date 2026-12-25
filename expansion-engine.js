@@ -1,13 +1,24 @@
 // Ultimate Expansion: independent reverse lexicon and server-graded Arena.
+export const normalizeReference=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/ё/g,'е').replace(/[’‘]/g,"'").replace(/[‐‑–—]/g,'-').replace(/\s+/g,' ');
+export function createReferenceSearch(entries){
+ const index=entries.map(row=>({row,head:normalizeReference(row[0]),translations:row[2].map(normalizeReference)}));
+ const exactIndex=new Map();
+ for(const item of index){for(const key of new Set([item.head,...item.translations])){if(!exactIndex.has(key))exactIndex.set(key,[]);exactIndex.get(key).push(item.row);}}
+ return value=>{
+  const q=normalizeReference(value);if(!q)return {rows:[],exact:false};
+  const exact=exactIndex.get(q);if(exact)return {rows:exact,exact:true};
+  return {rows:index.filter(x=>x.head.startsWith(q)||x.translations.some(t=>t.startsWith(q))).map(x=>x.row),exact:false};
+ };
+}
 export function createExpansion(api){
  const {$,e,db,getUser,getLessons,getWords,goLesson,goPage}=api;
- let dictionary=null,lookup=null,loadPromise=null,arena=null,busy=false,epoch=0;
- const norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+ let dictionary=null,lookup=null,referenceSearch=null,loadPromise=null,arena=null,busy=false,epoch=0,searchVersion=0;
+ const norm=normalizeReference;
  const levels=[[0,'A0–A1'],[7,'A1–A2'],[1,'A2–B1'],[2,'B1–B2'],[3,'B2'],[4,'B2+–C1'],[5,'C1–C2'],[6,'C2+']];
  const label=c=>levels.find(x=>x[0]===Number(c))?.[1]||'—';
  async function loadDictionary(){
   if(dictionary)return dictionary;
-  if(!loadPromise)loadPromise=(async()=>{const r=await fetch('./openrussian-reference.json');if(!r.ok)throw Error('Справочник недоступен: '+r.status);const d=await r.json();if(!Array.isArray(d.entries)||d.license!=='CC BY-SA 4.0')throw Error('Формат справочника неверен');const m=new Map();for(const row of d.entries){if(!m.has(row[0]))m.set(row[0],[]);m.get(row[0]).push(row);}lookup=m;dictionary=d;return d;})().finally(()=>{loadPromise=null;});
+  if(!loadPromise)loadPromise=(async()=>{const r=await fetch('./openrussian-reference.json');if(!r.ok)throw Error('Справочник недоступен: '+r.status);const d=await r.json();if(!Array.isArray(d.entries)||d.license!=='CC BY-SA 4.0')throw Error('Формат справочника неверен');const m=new Map();for(const row of d.entries){const key=norm(row[0]);if(!m.has(key))m.set(key,[]);m.get(key).push(row);}lookup=m;referenceSearch=createReferenceSearch(d.entries);dictionary=d;return d;})().finally(()=>{loadPromise=null;});
   return loadPromise;
  }
  function rowsMarkup(rows){return rows.map(([word,pos,ru])=>'<article class="exp-dict-row"><div><b>'+e(word)+'</b><small>'+e(pos==='other'?'без уточнения':pos)+'</small></div><p>'+ru.map(e).join(' · ')+'</p></article>').join('');}
@@ -15,8 +26,13 @@ export function createExpansion(api){
   const host=$('reverseDictionary');if(!host)return;
   host.innerHTML='<div class="eyebrow">OPEN LEXICON · RU / EN</div><h2>Русско-английский справочник</h2><p class="rpg-note">Дополнительный индекс OpenRussian, автоматически развёрнутый из русско-английских словарных статей. Возможные переводы, не проверенные значения конкретной английской статьи. Не используется для начисления XP или автоматической проверки перевода.</p><div class="exp-search"><input type="search" id="reverseQuery" placeholder="Например: work, journey, путешествие" maxlength="100"><button type="button" id="reverseGo">Найти</button></div><div id="reverseResult" aria-live="polite"></div><p class="muted">Источник: <a href="https://en.openrussian.org/dictionary-data" target="_blank" rel="noopener noreferrer">OpenRussian</a> · <a href="./OPENRUSSIAN-LICENSE.txt" target="_blank" rel="noopener">CC BY-SA 4.0</a> · <a href="./openrussian-reference.json" download>Данные и происхождение</a></p>';
   $('reverseQuery').value=q;
-  const search=async()=>{const query=norm($('reverseQuery').value),r=$('reverseResult');if(!query){r.textContent='Введи английское или русское слово.';return;}r.textContent='Загрузка справочника…';try{const d=await loadDictionary();if(norm($('reverseQuery')?.value)!==query)return;const exact=d.entries.filter(x=>x[0]===query||x[2].some(v=>norm(v)===query));const found=exact.length?exact:d.entries.filter(x=>x[0].startsWith(query)||x[2].some(v=>norm(v).startsWith(query)));r.innerHTML='<p class="muted">'+found.length+' совпадений · показано '+Math.min(50,found.length)+' · '+(exact.length?'точные совпадения':'по началу слова')+'</p>'+rowsMarkup(found.slice(0,50))+(found.length?'':'<p>Нет совпадений.</p>');}catch(err){r.textContent=err.message;}};
-  $('reverseGo').onclick=search;$('reverseQuery').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();search();}};if(q)search();else $('reverseResult').textContent='21 265 английских поисковых ключей · возможные русские соответствия.';
+  const input=$('reverseQuery'),result=$('reverseResult');let found=null,limit=50;
+  const renderResults=()=>{if(!found)return;const {rows,exact}=found;result.innerHTML='<p class="muted">'+rows.length+' совпадений · показано '+Math.min(limit,rows.length)+' · '+(exact?'точные совпадения':'по началу слова')+'</p>'+rowsMarkup(rows.slice(0,limit))+(rows.length?'':'<p>Нет совпадений.</p>')+(rows.length>limit?'<button type="button" id="reverseMore">Показать ещё 50</button>':'');const more=$('reverseMore');if(more)more.onclick=()=>{limit+=50;renderResults();$('reverseMore')?.focus();};};
+  const search=async()=>{const query=norm(input.value),version=++searchVersion;found=null;limit=50;const current=()=>version===searchVersion&&$('reverseQuery')===input&&norm(input.value)===query;
+   if(!query){result.textContent='Введи английское или русское слово.';return;}result.textContent='Загрузка справочника…';
+   try{await loadDictionary();if(!current())return;found=referenceSearch(query);renderResults();}catch(err){if(current())result.textContent=err.message;}};
+  input.oninput=()=>{searchVersion++;found=null;result.textContent='Нажми «Найти» для поиска.';};
+  $('reverseGo').onclick=search;input.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();search();}};if(q)search();else result.textContent='Поиск по английским и русским соответствиям; ё и е считаются одинаковыми.';
  }
  function attachReference(host){
   if(!host)return;
@@ -47,7 +63,7 @@ export function createExpansion(api){
   const host=$('arenaHistory');if(!host)return;const u=getUser()?.id;if(!u){host.innerHTML='';return;}host.textContent='Загрузка истории…';
   try{const {data,error}=await db.from('rpg_arena_sessions').select('chapter,created_at,completed_at,score,correct_flags').eq('user_id',u).not('completed_at','is',null).order('completed_at',{ascending:false}).limit(50);if(error)throw error;if(getUser()?.id!==u)return;const rows=data||[];host.innerHTML='<div class="eyebrow">CHALLENGE HISTORY</div><h2>История испытаний</h2>'+rows.map(r=>'<article class="ultimate-row"><div><b>'+label(r.chapter)+'</b><small>'+new Date(r.completed_at).toLocaleString('ru-RU')+'</small></div><b>'+r.score+' / '+(r.correct_flags?.length||0)+'</b></article>').join('')+(rows.length?'':'<p class="muted">Пока нет завершённых испытаний.</p>');}catch(err){if(getUser()?.id===u)host.textContent=err.message;}
  }
- function reset(){epoch++;arena=null;busy=false;for(const id of ['arenaPanel','arenaHistory','reverseDictionary'])if($(id))$(id).innerHTML='';}
+ function reset(){epoch++;searchVersion++;arena=null;busy=false;for(const id of ['arenaPanel','arenaHistory','reverseDictionary'])if($(id))$(id).innerHTML='';}
  function openArena(){renderArena();renderHistory();}
  return {showReference,attachReference,openArena,reset};
 }
