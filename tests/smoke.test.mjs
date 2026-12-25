@@ -285,6 +285,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});app.selectWorkspace('vocabulary');
   assert.match($('flashStudio').textContent,/She achieved her goal/);assert.ok(!$('flashStudio').textContent.includes('достигать'));
   $('endFlash').click();assert.equal(localStorage.getItem(flashKey),null);assert.equal($('statXp').textContent,'430');
+  // Campaign practice retains the latest draft through a concurrent save and a cloud refresh.
+  app.selectWorkspace('academy');const lessonPractice=$('lessonDraft');
+  lessonPractice.value='A fictional campaign practice with enough detail.';lessonPractice.dispatchEvent(new window.Event('input'));
+  $('saveLessonDraft').click();assert.equal($('saveLessonDraft').disabled,true);
+  lessonPractice.value='A newer fictional campaign practice with different details.';lessonPractice.dispatchEvent(new window.Event('input'));
+  await app.syncAccount();await waitFor(()=>$('saveLessonDraft').disabled===false);
+  assert.equal($('lessonDraft').value,'A newer fictional campaign practice with different details.');
+  assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='campaign_practice').length,1);
+  $('saveLessonDraft').click();await waitFor(()=>$('saveLessonDraft').textContent.includes('Эта версия в журнале'));
+  const campaignPracticeRows=state.writes.filter(w=>w.row.metadata?.kind==='campaign_practice');
+  assert.equal(campaignPracticeRows.length,2);assert.equal(campaignPracticeRows[1].row.content,'A newer fictional campaign practice with different details.');
+  await app.syncAccount();assert.equal($('saveLessonDraft').disabled,true);assert.equal($('statXp').textContent,'430');
   // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
   app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-writing').hidden,false);
   app.selectWorkspace('grammar');$('openWritingFromGrammar').click();assert.equal($('view-writing').hidden,false);

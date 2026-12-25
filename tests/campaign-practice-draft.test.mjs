@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {createCampaignPracticeDrafts} from '../campaign-practice-draft.js';
+const lesson={id:'lesson1',skill:'Writing',title:'Story'};
+function fixture(){
+ const dom=new JSDOM('<main></main>',{url:'https://example.test'}),doc=dom.window.document;
+ const root=doc.querySelector('main'),storage=dom.window.localStorage;let uid='one',requests=[];
+ const controller=()=>createCampaignPracticeDrafts({storage,getUser:()=>({id:uid}),saveRecord:(...args)=>new Promise(resolve=>requests.push({args,resolve}))});
+ let current=controller();
+ function mount(l=lesson){
+  root.innerHTML='<textarea></textarea><button></button><span class="count"></span><span class="status"></span><span class="storage"></span>';
+  const fields={text:root.querySelector('textarea'),button:root.querySelector('button'),count:root.querySelector('.count'),status:root.querySelector('.status'),storageStatus:root.querySelector('.storage')};
+  current.mount(l,fields);return fields;
+ }
+ function type(fields,value){fields.text.value=value;fields.text.dispatchEvent(new dom.window.Event('input'));}
+ return {dom,storage,requests,mount,type,account:id=>{uid=id;},reload:()=>{current=controller();}};
+}
+test('in-flight practice save preserves edits, survives rerender and prevents resending acknowledged version',async()=>{
+ const f=fixture();try{
+  let view=f.mount();f.type(view,'First substantial fictional draft.');const pending=view.button.onclick();assert.equal(view.button.disabled,true);
+  f.type(view,'A newer substantial fictional draft.');view=f.mount();assert.equal(view.text.value,'A newer substantial fictional draft.');assert.equal(view.button.disabled,true);
+  f.requests[0].resolve(true);await pending;
+  assert.equal(view.button.disabled,false);assert.match(view.status.textContent,/Новый черновик/);
+  assert.equal(f.requests[0].args[2],'First substantial fictional draft.');
+  assert.equal(f.storage.getItem('english-rpg-draft:one:lesson1'),'A newer substantial fictional draft.');
+  const saving=view.button.onclick();f.requests[1].resolve(true);await saving;assert.equal(view.button.disabled,true);
+  f.reload();view=f.mount();assert.equal(view.text.value,'A newer substantial fictional draft.');assert.equal(view.button.disabled,true);
+  assert.equal(f.requests.length,2);
+ }finally{f.dom.window.close();}
+});
+test('failed save can be retried, and a late success does not update a second account',async()=>{
+ const f=fixture();try{
+  let view=f.mount();f.type(view,'First private fictional draft.');let pending=view.button.onclick();f.requests[0].resolve(false);await pending;
+  assert.match(view.status.textContent,/Черновик остался/);assert.equal(view.button.disabled,false);
+  pending=view.button.onclick();f.account('two');const other=f.mount();f.type(other,'Second private fictional draft.');
+  f.requests[1].resolve(true);await pending;
+  assert.equal(other.text.value,'Second private fictional draft.');assert.equal(other.button.disabled,false);assert.ok(!other.status.textContent.includes('✓'));
+  f.account('one');view=f.mount();assert.equal(view.text.value,'First private fictional draft.');assert.equal(view.button.disabled,true);
+  assert.equal(f.requests[1].args[3].kind,'campaign_practice');assert.equal(f.requests[1].args[3].verified,false);
+ }finally{f.dom.window.close();}
+});
