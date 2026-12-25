@@ -83,7 +83,8 @@ test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
 });
 
 test('writing quest content and draft normalization',()=>{
- assert.equal(writingQuests.length,3);assert.equal(new Set(writingQuests.map(q=>q.id)).size,3);
+ assert.equal(writingQuests.length,10);assert.equal(new Set(writingQuests.map(q=>q.id)).size,10);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,10);
+ for(const level of ['A0–A1','A2','B1','B2','C1','C1–C2','C2+'])assert.ok(writingQuests.some(q=>q.level===level));
  for(const q of writingQuests){assert.ok(q.min<q.max);assert.ok(q.prompt.length>100);assert.equal(q.checks.length,5);}
  assert.equal(countWritingWords("I didn't find my second-hand bag."),6);
  const q=writingQuests[0],s=normalizeWritingState({draft:'A story',revision:'Edited story',stage:'revision',checks:[0,0,9,-1,2]},q);
@@ -197,15 +198,28 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('vocabReset').click();$('vocabTranslation').value='english';$('vocabTranslation').dispatchEvent(new window.Event('change'));$('vocabDeck').click();assert.match($('flashAvailable').textContent,/Справочных без русского перевода: 1/);assert.equal($('startFlash').disabled,true);assert.equal($('flashBilingual').hidden,false);$('flashBilingual').click();assert.equal($('vocabTranslation').value,'bilingual');assert.equal($('flashMode').value,'mixed');assert.equal($('startFlash').disabled,false);
   $('vocabTranslation').value='learner';$('vocabTranslation').dispatchEvent(new window.Event('change'));assert.match($('vocabCards').textContent,/achieve/);assert.match($('vocabCards').textContent,/Учебный материал/);$('vocabDeck').click();$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('startFlash').click();assert.match($('flashStudio').textContent,/She achieved her goal/);assert.ok(!$('flashStudio').textContent.includes('достигать'));$('flashReveal').click();assert.match($('flashStudio').textContent,/достигать/);assert.match($('flashStudio').textContent,/Употребление/);$('endFlash').click();assert.equal($('statXp').textContent,'430');
   // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
-  app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-grammar').hidden,false);assert.equal($('writingChecks'),null);
+  app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-grammar').hidden,false);assert.equal($('writingChecks'),null);assert.equal($('writingQuest').options.length,10);assert.equal($('writingQuest').value,'platform-three');
   const draft="I did not know where the bag was. I asked the driver for help.";
   $('writingDraft').value=draft;$('writingDraft').dispatchEvent(new window.Event('input'));assert.match($('writingCount').textContent,/14 слов/);
   $('writingReview').click();assert.equal($('writingDraft').readOnly,true);assert.equal($('writingRevision').value,draft);
   const revised="I did not know where my bag was. I asked the driver for help.";
   $('writingRevision').value=revised;$('writingRevision').dispatchEvent(new window.Event('input'));$('writingChecks').querySelector('input').click();assert.match($('writingChecklistCount').textContent,/1\/5/);
+  $('writingRevision').value=revised+' Again.';$('writingRevision').dispatchEvent(new window.Event('input'));
+  assert.match($('writingChecklistCount').textContent,/0\/5/);assert.equal($('writingChecks').querySelector('input:checked'),null);
+  const localWriting=JSON.parse(localStorage.getItem('rpg-writing-v1:'+state.user.id+':platform-three'));
+  assert.deepEqual(localWriting.checks,[]);assert.equal(localWriting.draft,draft);
+  $('writingRevision').value=revised;$('writingRevision').dispatchEvent(new window.Event('input'));
+  $('writingChecks').querySelector('input').click();
   $('writingResetChecks').click();assert.match($('writingChecklistCount').textContent,/0\/5/);assert.equal($('writingDraft').value,draft);assert.equal($('writingRevision').value,revised);
   $('writingQuest').value='midnight-exhibition';$('writingQuest').dispatchEvent(new window.Event('change'));assert.equal($('writingDraft').value,'');
   $('writingQuest').value='platform-three';$('writingQuest').dispatchEvent(new window.Event('change'));assert.equal($('writingRevision').value,revised);assert.equal($('writingDraft').value,draft);
+  // A slow clipboard result must not claim that a previous revision is ready after an edit.
+  let finishCopy;Object.defineProperty(window.navigator,'clipboard',{value:{writeText:()=>new Promise(resolve=>{finishCopy=resolve;})},configurable:true});
+  $('writingCopy').click();assert.ok($('writingPacket').value.includes(revised));
+  $('writingRevision').value=revised+' Later.';$('writingRevision').dispatchEvent(new window.Event('input'));finishCopy();await pause(0);
+  assert.equal($('writingStatus').textContent,'');assert.equal($('writingExport').hidden,true);
+  $('writingRevision').value=revised;$('writingRevision').dispatchEvent(new window.Event('input'));
+  Object.defineProperty(window.navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true});
   $('writingCopy').click();await waitFor(()=>$('writingStatus').textContent.includes('Пакет'));assert.match($('writingPacket').value,/TWO most important/);assert.ok($('writingPacket').value.includes(revised));
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);

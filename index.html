@@ -171,7 +171,7 @@ import {matchesTransform,transformBank,transformReviewLessons} from "./sentence-
 import {architectureExercises,architectureFocus} from "./sentence-architecture.js";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
 import {additionalReading,scoreReading} from "./reading-expansion.js?v=11.6.0";
-import {createWritingWorkshop} from "./writing-workshop.js?v=11.4.0";
+import {createWritingWorkshop} from "./writing-workshop.js?v=13.1.1";
 import {enrichLearnerVocabulary} from "./learner-glosses.js?v=11.3.0";
 const chapterOrder=[0,7,1,2,3,4,5,6];
 const campaignLessons=[...baseCampaignLessons,...foundationLessons].map(l=>({...l,...(masteryContent[l.id]||{}),...(ultimateContent[l.id]||{})})).sort((a,b)=>chapterOrder.indexOf(a.chapter)-chapterOrder.indexOf(b.chapter)||a.position-b.position);

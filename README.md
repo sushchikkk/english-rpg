@@ -37,8 +37,8 @@ A static English-learning RPG with Supabase cloud progress. The production site 
 
 ## Release 11.4 — Writing Quest
 
-- Three original A2–B2 story and proposal missions, with word targets and optional planning prompts. The self-edit checklist appears only after writing the first draft.
-- Original and revised texts are kept separately in per-account, per-mission browser drafts; resetting checklist marks does not delete either text. The word count is an approximate measure of length, not a grammar assessment.
+- Ten original A0–C2+ messages, stories, articles, proposals and analytical writing missions, with word targets and optional planning prompts. The self-edit checklist appears only after writing the first draft.
+- Original and revised texts are kept separately in per-account, per-mission browser drafts; resetting checklist marks does not delete either text, and editing text invalidates stale checklist marks. The word count is an approximate measure of length, not a grammar assessment.
 - A manually shareable teacher packet includes the task, actual text, revision when present, and asks for targeted feedback on two significant errors. Optional journal saving uses existing authenticated grammar records, preserves drafts on failure and prevents repeat saves of an unchanged version in the same local draft.
 - No XP, CEFR score, automated grading, new paid service, or database migration. Tests cover local draft restoration, checklist reset, account switching, export, and journal write success/failure.
 
