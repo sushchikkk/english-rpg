@@ -273,7 +273,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('vocabReset').click();$('vocabTranslation').value='english';$('vocabTranslation').dispatchEvent(new window.Event('change'));$('vocabDeck').click();assert.match($('flashAvailable').textContent,/Справочных без русского перевода: 1/);assert.equal($('startFlash').disabled,true);assert.equal($('flashBilingual').hidden,false);$('flashBilingual').click();assert.equal($('vocabTranslation').value,'bilingual');assert.equal($('flashMode').value,'mixed');assert.equal($('startFlash').disabled,false);
   $('vocabTranslation').value='learner';$('vocabTranslation').dispatchEvent(new window.Event('change'));assert.match($('vocabCards').textContent,/achieve/);assert.match($('vocabCards').textContent,/Учебный материал/);$('vocabDeck').click();$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('startFlash').click();assert.match($('flashStudio').textContent,/She achieved her goal/);assert.ok(!$('flashStudio').textContent.includes('достигать'));$('flashReveal').click();assert.match($('flashStudio').textContent,/достигать/);assert.match($('flashStudio').textContent,/Употребление/);$('endFlash').click();assert.equal($('statXp').textContent,'430');
   // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
-  app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-grammar').hidden,false);assert.equal($('writingChecks'),null);assert.equal($('writingQuest').options.length,10);assert.equal($('writingQuest').value,'platform-three');
+  app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-writing').hidden,false);
+  app.selectWorkspace('grammar');$('openWritingFromGrammar').click();assert.equal($('view-writing').hidden,false);
+  assert.equal($('writingChecks'),null);assert.equal($('writingQuest').options.length,10);assert.equal($('writingQuest').value,'platform-three');
   const draft="I did not know where the bag was. I asked the driver for help.";
   $('writingDraft').value=draft;$('writingDraft').dispatchEvent(new window.Event('input'));assert.match($('writingCount').textContent,/14 слов/);
   $('writingReview').click();assert.equal($('writingDraft').readOnly,true);assert.equal($('writingRevision').value,draft);
@@ -298,7 +300,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('writingCopy').click();await waitFor(()=>$('writingStatus').textContent.includes('Пакет'));assert.match($('writingPacket').value,/TWO most important/);assert.ok($('writingPacket').value.includes(revised));
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
-  await app.handleSession(null);assert.equal($('writingDraft'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
+  assert.ok($('writingHistory').textContent.includes(revised));assert.match($('writingHistory').textContent,/Версия после правок/);
+  assert.ok(!$('speakingHistory').textContent.includes(revised));
+  await app.handleSession(null);assert.equal($('writingDraft'),null);assert.ok(!$('writingHistory').textContent.includes(revised));
+  await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');assert.ok(!$('writingHistory').textContent.includes(revised));
+  await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
   assert.equal($('listenChoice').options.length,14);
@@ -333,6 +339,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('saveSpeakingStudio').click();assert.equal(notes.readOnly,true);await waitFor(()=>$('speakSaved').textContent.includes('Ошибка сохранения'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,false);
   $('saveSpeakingStudio').click();$('saveSpeakingStudio').click();await waitFor(()=>$('saveSpeakingStudio').textContent.includes('Эта версия в журнале'));
   const speakRows=state.writes.filter(w=>w.row.metadata?.kind==='roleplay');assert.equal(speakRows.length,1);assert.equal(speakRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  assert.match($('speakingHistory').textContent,/Заметки к ролевому диалогу/);
+  assert.ok(!$('writingHistory').textContent.includes(notes.value));
   // Simulate delayed permission and delayed recorder stop. No real microphone or audio is used.
   let resolvePermission,requests=0,stops=0,recorders=[];
   const fakeStream=()=>({getTracks:()=>[{stop(){stops++;}}]});

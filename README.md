@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.4 — Writing & Speaking
+
+- Writing has its own workspace, with the original workshop accessible from Grammar, Dashboard and Daily Adventure.
+- Writing and Speaking each show relevant saved journal entries, with seven-day, 30-day and lifetime views. Writing counts saved revisions separately. Speaking distinguishes roleplay notes, oral defence notes and general conversation notes.
+- Existing authenticated journal records remain the source. These views do not rate language proficiency, persist microphone audio, change XP, or require database changes.
+
 ## Release 13.3 — Spaced Recall
 
 - 30 original prompts extend delayed error practice to 20 campaign constructions, including reported speech, participles, conditionals, agreement and inversion.

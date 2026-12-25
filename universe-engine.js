@@ -1,4 +1,4 @@
-import {adventureMonthBounds, clockSeconds, fillAdventure, planDurations} from './daily-adventure.js';
+import {adventureMonthBounds, clockSeconds, fillAdventure, planDurations} from './daily-adventure.js?v=13.4.0';
 import {readAdventure, readAdventureMonth, sameAdventure, saveAdventure} from './adventure-sync.js';
 
 const DAY=86400000;
