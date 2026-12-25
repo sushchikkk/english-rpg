@@ -68,8 +68,8 @@ test('mixed grammar bank is balanced, unique, and gives ten questions without re
  const one=makeMixedRound();const two=makeMixedRound(one.map(q=>q.id));assert.equal(one.length,10);assert.equal(new Set(one.map(q=>q.topic)).size,8);assert.equal(new Set(one.map(q=>q.id)).size,10);assert.ok(two.every(q=>!one.some(p=>q.id===p.id)));
 });
 
-test('reading expansion has 18 distinct original passages and 72 valid questions',()=>{
- assert.equal(additionalReading.length,18);assert.equal(new Set(additionalReading.map(r=>r.id)).size,18);assert.equal(new Set(additionalReading.map(r=>r.level)).size,8);
+test('reading expansion has 24 distinct original passages and 96 valid questions',()=>{
+ assert.equal(additionalReading.length,24);assert.equal(new Set(additionalReading.map(r=>r.id)).size,24);assert.equal(new Set(additionalReading.map(r=>r.level)).size,8);
  for(const r of additionalReading){assert.ok(r.text.length>150);assert.equal(r.questions.length,4);for(const q of r.questions){assert.equal(q[1].length,3);assert.equal(new Set(q[1]).size,3);assert.ok(q[1][q[2]]);assert.ok(q[3].length>5);}assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);assert.equal(scoreReading(r.questions,[null,0,0,0]),null);assert.equal(scoreReading(r.questions,[0,0,0,0]),r.questions.filter(q=>q[2]===0).length);}
 });
 
@@ -362,8 +362,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('speakingNotes').value,'');
   await app.handleSession({user:state.user});assert.equal($('speakingNotes').value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,true);assert.equal($('speakingPrompt').textContent,savedPrompt);
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
-  app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,25);
-  readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The red umbrella/);
+  app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,31);
+  readChoice.value='23';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The argument that outlived its purpose/);assert.equal($('readCheck').querySelectorAll('input[type=radio]').length,12);readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The red umbrella/);
   submit($('readCheck'));assert.match($('readingResult').textContent,/Ответь на все/);assert.equal($('saveReadingStudio').disabled,true);
   book.questions.forEach((q,i)=>document.querySelector('input[name=r'+i+'][value="'+q[2]+'"]').click());submit($('readCheck'));assert.match($('readingResult').textContent,/4\/4/);assert.equal($('readExplain0').hidden,false);assert.ok($('readExplain0').textContent.includes(book.questions[0][3]));
   document.querySelector('input[name=r0][value="'+((book.questions[0][2]+1)%3)+'"]').click();assert.equal($('readingResult').textContent,'');assert.equal($('readExplain0').hidden,true);submit($('readCheck'));assert.match($('readingResult').textContent,/3\/4/);
