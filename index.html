@@ -656,7 +656,14 @@ const speakingScenarios=[
  {level:'B2',title:'Films and technology',turns:['Should films prioritise entertainment or ideas?','Give an example from a film you have seen.','How might artificial intelligence change creative work?','Some argue that technology makes art less authentic. Do you agree?','Challenge your own argument.'],phrases:['What appeals to me is…','I can see the argument, but…','It depends on whether…','A counterexample would be…']},
  {level:'B2+–C1',title:'The four-day working week',turns:['What would be the benefits and drawbacks?','How would you distinguish productivity from hours worked?','What evidence would change your mind?','Consider a small business that cannot afford extra staff.','Propose a compromise and defend it.'],phrases:['To some extent…','The crucial distinction is…','That assumption may not hold if…','I would qualify that claim by…']},
  {level:'C1–C2',title:'Trust and uncertainty',turns:['What makes a source of information trustworthy?','Can excessive caution undermine public understanding?','When might confidence be justified despite incomplete evidence?','Respond to the claim that experts should always speak with certainty.','Draw a nuanced conclusion that accommodates opposing views.'],phrases:['I would be reluctant to infer…','The issue hinges on…','Admittedly… nevertheless…','We should distinguish between…']},
- {level:'C2+',title:'Explain a complex idea',turns:['Choose an unfamiliar technical or social topic and define it.','Explain it to a child without distorting the meaning.','Now explain it to a specialist.','Anticipate a sceptical objection and address it.','Summarise what was lost or gained in each explanation.'],phrases:['In plain terms…','A useful analogy would be…','Strictly speaking…','The limitation of that analogy is…']}
+ {level:'C2+',title:'Explain a complex idea',turns:['Choose an unfamiliar technical or social topic and define it.','Explain it to a child without distorting the meaning.','Now explain it to a specialist.','Anticipate a sceptical objection and address it.','Summarise what was lost or gained in each explanation.'],phrases:['In plain terms…','A useful analogy would be…','Strictly speaking…','The limitation of that analogy is…']},
+ {level:'A0–A1',title:'At a café',turns:['Good morning! What would you like to drink?','Would you like something to eat?','Do you want to sit inside or outside?','Ask me about the price.','Thank me and say goodbye.'],phrases:['I would like…','How much is it?','Inside, please.','Could I have…?']},
+ {level:'A2',title:'Asking for directions',turns:['Where are you trying to go?','Have you been there before?','There are two possible routes. Would you prefer a short walk or a bus ride?','The bus is late. What will you do?','Repeat the directions in your own words and ask one question.'],phrases:['How do I get to…?','Is it far from here?','Do I need to change buses?','Let me check…']},
+ {level:'A2–B1',title:'A second-hand discovery',turns:['What kind of clothes are you looking for today?','Tell me about a piece you have found. Why does it appeal to you?','The seller says it is the wrong size. What would you ask?','Compare it with another item you have seen.','Would you buy it, negotiate, or wait? Explain why.'],phrases:['I am looking for something…','Could I try it on?','It fits differently from…','Would you accept…?','I would rather wait.']},
+ {level:'B1–B2',title:'A weekend with visitors',turns:['A friend is visiting your town on a tight budget. What do you recommend?','Why would that place suit them?','They prefer indoor activities because it may rain. How would you change the plan?','A shop you wanted to visit is closed. Suggest an alternative.','Summarise the day and agree on a meeting time.'],phrases:['We could start by…','If the weather turns…','Another option would be…','It is worth checking whether…']},
+ {level:'B2',title:'Returning a difficult purchase',turns:['Describe a problem with an item you bought.','What exactly did the seller promise?','The seller offers store credit instead of a refund. Is that acceptable to you?','Explain your preferred solution politely but firmly.','Summarise what was agreed and what remains unresolved.'],phrases:['It was advertised as…','My understanding was that…','That does not quite resolve…','Would it be possible to…?']},
+ {level:'C1',title:'A proposal challenged',turns:['Present a proposal to improve a public space without increasing costs.','What assumptions does your proposal rely on?','A resident argues that the benefits will be uneven. Respond to that concern.','Describe a pilot which could test the proposal.','What evidence would cause you to revise or withdraw it?','Give a concise recommendation that acknowledges uncertainty.'],phrases:['The proposal rests on…','A legitimate concern is…','We could mitigate that by…','I would reconsider if…']},
+ {level:'C2+',title:'A difficult editorial decision',turns:['A magazine is deciding whether to publish a story based on incomplete evidence. Summarise the dilemma.','Distinguish a reasonable inference from a claim that the evidence cannot establish.','A colleague argues that caution deprives readers of important information. Address the strongest version of that argument.','Propose a way to communicate uncertainty without burying the central finding.','Explain how your language would differ for an expert audience and a general audience.','Conclude with a defensible decision and its limits.'],phrases:['The evidence warrants…','It would be premature to conclude…','That objection carries weight insofar as…','A distinction must be drawn between…','The conclusion is provisional.']}
 ];
 async function saveStudioRecord(skill,title,content,metadata,feedback){
  if(!user)return false;const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&epoch===sessionEpoch;
@@ -759,20 +766,96 @@ function renderReadingStudio(){
  };
  selector.onchange=show;show();
 }
-let speakingTimer=null,speakingRecorder=null,speakingStream=null,speakingUrl=null;
+let speakingOwner=null,speakingLeave=null;
+function resetSpeakingMedia(){speakingLeave?.();speakingLeave=null;speakingOwner=null;}
 function renderSpeakingStudio(){
- const host=$('speakStudio');host.innerHTML='<div class="eyebrow">SPEAKING · ROLEPLAY</div><h2>Разговорная арена</h2><p class="rpg-note">Сценарии с последовательными вопросами. Это самостоятельная практика, а не живой AI-собеседник. Запись голоса, если поддерживается, остаётся в этом браузере.</p><div class="studio-body"><div class="rpg-controls"><select id="speakingChoice" aria-label="Ролевая ситуация">'+selectOptions(speakingScenarios)+'</select></div><div id="speakingPrompt" class="studio-text"></div><div class="academy-toolbar"><button type="button" id="speakPrev">←</button><button type="button" id="sayPrompt">🔊 Вопрос</button><button type="button" id="speakNext">Следующий вопрос →</button></div><details><summary>Useful phrases</summary><div id="speakPhrases"></div></details><div class="studio-timer" id="speakingClock">00:00</div><div class="academy-toolbar"><button type="button" id="startTimer">Начать 10 минут</button><button type="button" id="stopTimer">Стоп</button></div><div class="academy-toolbar"><button type="button" id="recordVoice">● Записать голос</button><button type="button" id="stopVoice" disabled>■ Остановить запись</button></div><audio id="voicePlayback" controls hidden></audio><p id="voiceStatus" class="muted"></p><label for="speakingNotes" class="studio-label">Ответы, трудности, новые выражения</label><textarea id="speakingNotes" class="academy-note"></textarea><button type="button" id="saveSpeakingStudio">Сохранить заметки для разбора</button><p id="speakSaved" class="muted" role="status"></p></div>';
- let idx=0,started=0,elapsed=0,recordOwner=null;const chosen=()=>speakingScenarios[Number($('speakingChoice').value)];
- const stop=()=>{if(speakingTimer){clearInterval(speakingTimer);speakingTimer=null;}};
- const tick=()=>{elapsed=Math.floor((Date.now()-started)/1000);$('speakingClock').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');if(elapsed>=600){stop();$('voiceStatus').textContent='10 минут завершены. Запиши сложные моменты.';}};
- const show=()=>{const l=chosen();$('speakingPrompt').innerHTML='<div class="eyebrow">'+e(l.title)+' · '+(idx+1)+'/'+l.turns.length+'</div><h3>'+e(l.turns[idx])+'</h3>';$('speakPrev').disabled=idx===0;$('speakNext').disabled=idx===l.turns.length-1;$('speakPhrases').innerHTML=l.phrases.map(p=>'<p>'+e(p)+'</p>').join('');};
- $('speakingChoice').onchange=()=>{idx=0;show();};$('speakPrev').onclick=()=>{if(idx>0){idx--;show();}};$('speakNext').onclick=()=>{if(idx<chosen().turns.length-1){idx++;show();}};$('sayPrompt').onclick=()=>speakText(chosen().turns[idx],.9);
- $('startTimer').onclick=()=>{stop();started=Date.now();tick();speakingTimer=setInterval(tick,1000);};$('stopTimer').onclick=stop;
- $('recordVoice').onclick=async()=>{if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('voiceStatus').textContent='Запись не поддерживается браузером.';return;}if(speakingRecorder?.state==='recording')return;const uid=user?.id;try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});if(uid!==user?.id||$('view-speaking').hidden){stream.getTracks().forEach(t=>t.stop());return;}speakingStream=stream;recordOwner=uid;const recorder=new MediaRecorder(stream);speakingRecorder=recorder;const chunks=[];recorder.ondataavailable=ev=>{if(ev.data.size)chunks.push(ev.data);};recorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());if(speakingStream===stream)speakingStream=null;if(recordOwner!==user?.id||$('view-speaking').hidden||$('app').hidden){$('recordVoice').disabled=false;$('stopVoice').disabled=true;return;}if(speakingUrl)URL.revokeObjectURL(speakingUrl);speakingUrl=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType||'audio/webm'}));$('voicePlayback').src=speakingUrl;$('voicePlayback').hidden=false;$('recordVoice').disabled=false;$('stopVoice').disabled=true;$('voiceStatus').textContent='Запись готова к прослушиванию. Не загружалась в облако.';};recorder.start();$('recordVoice').disabled=true;$('stopVoice').disabled=false;$('voiceStatus').textContent='Идёт запись…';}catch(err){speakingStream?.getTracks().forEach(t=>t.stop());speakingStream=null;$('voiceStatus').textContent='Нет доступа к микрофону: '+err.message;}};
- $('stopVoice').onclick=()=>{if(speakingRecorder?.state==='recording')speakingRecorder.stop();};
- $('saveSpeakingStudio').onclick=async()=>{const v=$('speakingNotes').value.trim();if(v.length<10){$('speakSaved').textContent='Добавь заметки о разговоре.';return;}const btn=$('saveSpeakingStudio');btn.disabled=true;const ok=await saveStudioRecord('speaking','Roleplay · '+chosen().title,v,{kind:'roleplay',level:chosen().level,seconds:elapsed,review:'pending'},$('speakSaved'));if(!ok)btn.disabled=false;};show();
+ const host=$('speakStudio'),uid=user?.id||null;
+ if(uid&&speakingOwner===uid&&host.querySelector('#speakingNotes'))return;
+ resetSpeakingMedia();speakingOwner=uid;
+ if(!uid){host.replaceChildren();return;}
+ host.innerHTML='<div class="eyebrow">SPEAKING · ROLEPLAY</div><h2>Разговорная арена</h2><p class="rpg-note">'+speakingScenarios.length+' сценариев с последовательными вопросами. Это самостоятельная практика, а не живой AI-собеседник. Запись голоса только для прослушивания на этой странице; при уходе микрофон выключается, запись очищается.</p><div class="studio-body"><div class="rpg-controls"><select id="speakingChoice" aria-label="Ролевая ситуация">'+selectOptions(speakingScenarios)+'</select></div><div id="speakingPrompt" class="studio-text"></div><div class="academy-toolbar"><button type="button" id="speakPrev">←</button><button type="button" id="sayPrompt">🔊 Вопрос</button><button type="button" id="speakNext">Следующий вопрос →</button></div><details><summary>Useful phrases</summary><div id="speakPhrases"></div></details><div class="studio-timer" id="speakingClock">00:00</div><div class="academy-toolbar"><button type="button" id="startTimer">Начать / продолжить 10 минут</button><button type="button" id="stopTimer">Пауза</button></div><div class="academy-toolbar"><button type="button" id="recordVoice">● Записать голос</button><button type="button" id="stopVoice" disabled>■ Остановить запись</button></div><audio id="voicePlayback" controls hidden></audio><p id="voiceStatus" class="muted"></p><label for="speakingNotes" class="studio-label">Ответы, трудности, новые выражения</label><textarea id="speakingNotes" class="academy-note" maxlength="12000"></textarea><button type="button" id="saveSpeakingStudio">Сохранить заметки для разбора</button><p id="speakLocal" class="muted" role="status"></p><p id="speakSaved" class="muted" role="status"></p></div>';
+ const selector=$('speakingChoice'),notes=$('speakingNotes'),status=$('speakSaved'),local=$('speakLocal'),save=$('saveSpeakingStudio'),prev=$('speakPrev'),next=$('speakNext'),timerStart=$('startTimer'),timerStop=$('stopTimer'),clock=$('speakingClock'),record=$('recordVoice'),stopRecord=$('stopVoice'),playback=$('voicePlayback'),voiceStatus=$('voiceStatus');
+ const current=()=>user?.id===uid&&notes.isConnected,visible=()=>current()&&!$('view-speaking').hidden&&!$('app').hidden;
+ const chosen=()=>speakingScenarios[Number(selector.value)],lastKey='rpg-speaking-last:'+uid,key=()=> 'rpg-speaking-v1:'+uid+':'+chosen().title;
+ let idx=0,elapsed=0,started=0,timer=null,lastSaved='',busy=false,storageOK=true,stream=null,recorder=null,url=null,captureEpoch=0,capturePending=false;
+ const mark=()=>JSON.stringify([chosen().title,notes.value.trim(),elapsed]);
+ const timeText=()=>String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
+ function update(){
+  selector.disabled=busy;notes.readOnly=busy;prev.disabled=busy||idx===0;next.disabled=busy||idx===chosen().turns.length-1;
+  timerStart.disabled=busy||timer!==null;timerStop.disabled=busy||timer===null;clock.textContent=timeText();
+  save.disabled=busy||notes.value.trim().length<10||lastSaved===mark();save.textContent=lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить заметки для разбора';
+  record.disabled=capturePending||!!recorder;stopRecord.disabled=!recorder;
+  local.textContent=storageOK?'Заметки, вопрос и таймер сохраняются локально для этого аккаунта.':'Локальное сохранение недоступно. Скопируй заметки перед уходом.';
+ }
+ function persist(){if(!current())return;try{localStorage.setItem(lastKey,chosen().title);localStorage.setItem(key(),JSON.stringify({notes:notes.value,idx,elapsed,lastSaved}));storageOK=true;}catch{storageOK=false;}update();}
+ function show(){const l=chosen();$('speakingPrompt').innerHTML='<div class="eyebrow">'+e(l.title)+' · '+(idx+1)+'/'+l.turns.length+'</div><h3>'+e(l.turns[idx])+'</h3>';$('speakPhrases').innerHTML=l.phrases.map(p=>'<p>'+e(p)+'</p>').join('');update();}
+ function stopTimer(){if(timer!==null){elapsed=Math.min(600,Math.max(0,Math.floor((Date.now()-started)/1000)));clearInterval(timer);timer=null;}persist();}
+ function tick(){if(!current()){clearInterval(timer);timer=null;return;}elapsed=Math.min(600,Math.max(0,Math.floor((Date.now()-started)/1000)));if(elapsed>=600){clearInterval(timer);timer=null;voiceStatus.textContent='10 минут завершены. Запиши сложные моменты.';}persist();}
+ function clearPlayback(){if(url){URL.revokeObjectURL(url);url=null;}playback.removeAttribute('src');playback.hidden=true;}
+ function stopTracks(s){s?.getTracks().forEach(track=>track.stop());}
+ function discardCapture(){
+  captureEpoch++;capturePending=false;const old=recorder,oldStream=stream;recorder=null;stream=null;
+  try{if(old&&old.state!=='inactive')old.stop();}catch{}finally{stopTracks(oldStream);}
+  clearPlayback();voiceStatus.textContent='';update();
+ }
+ function leave(){stopTimer();discardCapture();}
+ speakingLeave=leave;
+ function restore(){
+  let data={};try{data=JSON.parse(localStorage.getItem(key())||'{}')||{};}catch{storageOK=false;}
+  notes.value=typeof data.notes==='string'?data.notes.slice(0,12000):'';
+  idx=Number.isInteger(data.idx)?Math.min(chosen().turns.length-1,Math.max(0,data.idx)):0;
+  elapsed=Number.isInteger(data.elapsed)?Math.min(600,Math.max(0,data.elapsed)):0;
+  lastSaved=typeof data.lastSaved==='string'?data.lastSaved:'';status.textContent='';show();
+ }
+ try{const id=localStorage.getItem(lastKey),i=speakingScenarios.findIndex(x=>x.title===id);if(i>=0)selector.value=String(i);}catch{storageOK=false;}
+ // A change event fires after the selector value changes. The previous scenario has already
+ // been persisted on every input/tick; pause before selecting via the saved previous index.
+ let selected=selector.value;
+ selector.onchange=()=>{if(!current()||busy)return;const target=selector.value;selector.value=selected;leave();selector.value=target;selected=target;restore();persist();};
+ prev.onclick=()=>{if(current()&&!busy&&idx>0){idx--;show();persist();}};
+ next.onclick=()=>{if(current()&&!busy&&idx<chosen().turns.length-1){idx++;show();persist();}};
+ $('sayPrompt').onclick=()=>speakText(chosen().turns[idx],.9);
+ timerStart.onclick=()=>{if(!current()||busy||timer!==null)return;if(elapsed>=600)elapsed=0;started=Date.now()-elapsed*1000;timer=setInterval(tick,1000);tick();};
+ timerStop.onclick=stopTimer;
+ notes.oninput=()=>{if(current()&&!busy){status.textContent='';persist();}};
+ record.onclick=async()=>{
+  if(!visible()||capturePending||recorder)return;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){voiceStatus.textContent='Запись не поддерживается браузером.';return;}
+  const token=++captureEpoch;capturePending=true;update();voiceStatus.textContent='Ожидаю разрешение на микрофон…';
+  let acquired=null;
+  try{
+   acquired=await navigator.mediaDevices.getUserMedia({audio:true});
+   if(!visible()||captureEpoch!==token){stopTracks(acquired);return;}
+   stream=acquired;const active=new window.MediaRecorder(acquired),chunks=[];recorder=active;capturePending=false;clearPlayback();
+   active.ondataavailable=ev=>{if(captureEpoch===token&&ev.data.size)chunks.push(ev.data);};
+   active.onstop=()=>{
+    stopTracks(acquired);
+    if(captureEpoch!==token||!current())return;
+    if(stream===acquired)stream=null;if(recorder===active)recorder=null;
+    if(visible()&&chunks.length){clearPlayback();url=URL.createObjectURL(new Blob(chunks,{type:active.mimeType||'audio/webm'}));playback.src=url;playback.hidden=false;voiceStatus.textContent='Запись готова к прослушиванию. Не загружалась в облако.';}
+    else voiceStatus.textContent='Запись завершена.';
+    update();
+   };
+   active.onerror=()=>{stopTracks(acquired);if(captureEpoch!==token||!current())return;discardCapture();voiceStatus.textContent='Ошибка записи. Попробуй снова.';};
+   active.start();voiceStatus.textContent='Идёт запись…';update();
+  }catch(err){
+   stopTracks(acquired);if(captureEpoch!==token||!current())return;
+   stream=null;recorder=null;capturePending=false;voiceStatus.textContent='Нет доступа к микрофону или записи: '+err.message;update();
+  }
+ };
+ stopRecord.onclick=()=>{const active=recorder;if(!active)return;try{if(active.state!=='inactive')active.stop();}catch{discardCapture();}finally{stopTracks(stream);}};
+ save.onclick=async()=>{
+  if(!current()||busy||save.disabled)return;
+  stopTimer();const scenario=chosen(),value=notes.value.trim(),seconds=elapsed,savedMark=mark();
+  busy=true;update();status.textContent='Сохраняю…';
+  try{const ok=await saveStudioRecord('speaking','Roleplay · '+scenario.title,value,{kind:'roleplay',level:scenario.level,seconds,review:'pending',verified:false},status);if(current()&&ok){lastSaved=savedMark;persist();}}
+  catch(err){if(current())status.textContent='Не удалось сохранить. Заметки остались.';}
+  finally{if(current()){busy=false;update();}}
+ };
+ restore();
 }
-function resetSpeakingMedia(){if(speakingTimer){clearInterval(speakingTimer);speakingTimer=null;}if(speakingRecorder?.state==='recording')speakingRecorder.stop();if(speakingStream)speakingStream.getTracks().forEach(t=>t.stop());speakingStream=null;if(speakingUrl){URL.revokeObjectURL(speakingUrl);speakingUrl=null;}if($('voicePlayback')){$('voicePlayback').removeAttribute('src');$('voicePlayback').hidden=true;}}
+window.addEventListener('pagehide',()=>speakingLeave?.());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)speakingLeave?.();});
 let flashQueue=[],flashIndex=0,flashShown=false,flashBusy=null,flashRun=0,flashRatings=[],flashScope='all',flashMode='mixed',flashLimit=10,flashEnded=false;
 function flashPool(){return flashScope==='filtered'?vocabSearch(vocabFilters(),vocabProgress):vocabItems;}
 function flashCandidates(){return selectReviewDeck(flashPool(),vocabProgress,{mode:flashMode,limit:flashLimit});}
@@ -979,7 +1062,7 @@ function render(){
 const pageTitles={"dashboard":"Обзор","openworld":"Приключения","skilltree":"Дерево навыков","training":"Мини-игры","inventory":"Инвентарь","analytics":"Аналитика Pro","campaign":"Кампания","academy":"Academy","grammar":"Grammar","vocabulary":"Vocabulary","speaking":"Speaking","listening":"Listening","reading":"Reading","skills":"Навыки","arena":"Challenge Arena","mastery":"Mastery Lab","achievements":"Достижения","character":"Персонаж","journal":"Учебный журнал"};
 pageTitles.universe='English Universe';
 const navPanel=document.querySelector('.tabs');
-function selectWorkspace(id){if(!pageTitles[id])return;if(id==='dashboard'&&profile)renderDailyFocus();document.querySelectorAll('[data-tab]').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});Object.keys(pageTitles).forEach(key=>{$('view-'+key).hidden=key!==id;});$('overviewHero').hidden=id!=='dashboard';$('workspaceTitle').textContent=pageTitles[id];navPanel.classList.remove('mobile-open');$('mobileNavToggle').setAttribute('aria-expanded','false');if(id!=='speaking'&&speakingRecorder?.state==='recording')speakingRecorder.stop();if(id==='vocabulary'&&!flashQueue.length)renderFlashStudio();if(id==='mastery')renderMastery();if(id==='arena')expansion.openArena();if(['openworld','skilltree','training','inventory','analytics'].includes(id))openWorld.openPage(id);if(id==='vocabulary'&&!$('reverseDictionary').innerHTML)expansion.showReference();if(id==='vocabulary'){if(!$('pronunciationLab').innerHTML)pronunciation.renderLab();pronunciation.load().then(()=>pronunciation.attachCards($('vocabCards'))).catch(err=>console.error(err));}if(window.scrollTo)window.scrollTo({top:0,behavior:'instant'});}
+function selectWorkspace(id){if(!pageTitles[id])return;const wasSpeaking=!$('view-speaking').hidden;if(id==='dashboard'&&profile)renderDailyFocus();document.querySelectorAll('[data-tab]').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});Object.keys(pageTitles).forEach(key=>{$('view-'+key).hidden=key!==id;});$('overviewHero').hidden=id!=='dashboard';$('workspaceTitle').textContent=pageTitles[id];navPanel.classList.remove('mobile-open');$('mobileNavToggle').setAttribute('aria-expanded','false');if(id!=='speaking'&&wasSpeaking)speakingLeave?.();if(id==='vocabulary'&&!flashQueue.length)renderFlashStudio();if(id==='mastery')renderMastery();if(id==='arena')expansion.openArena();if(['openworld','skilltree','training','inventory','analytics'].includes(id))openWorld.openPage(id);if(id==='vocabulary'&&!$('reverseDictionary').innerHTML)expansion.showReference();if(id==='vocabulary'){if(!$('pronunciationLab').innerHTML)pronunciation.renderLab();pronunciation.load().then(()=>pronunciation.attachCards($('vocabCards'))).catch(err=>console.error(err));}if(window.scrollTo)window.scrollTo({top:0,behavior:'instant'});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>selectWorkspace(b.dataset.tab)));
 $('mobileNavToggle').addEventListener('click',()=>{const open=navPanel.classList.toggle('mobile-open');$('mobileNavToggle').setAttribute('aria-expanded',String(open));});
 let compactMode=false;try{compactMode=localStorage.getItem('english-rpg-interface-density')==='compact';}catch{}
@@ -1071,8 +1154,8 @@ async function handleSession(session){
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- universe.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderSpeakingStudio();renderFlashStudio();}
- user=next;renderListeningStudio();renderReadingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
+ universe.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
+ user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
 async function initializeAuth(){

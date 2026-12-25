@@ -35,6 +35,12 @@ A static English-learning RPG with Supabase cloud progress. The production site 
 - Russian explanations and a breakdown by topic; retry unmatched responses or choose a fresh round. This compares controlled patterns against models rather than grading free writing. Training records remain unverified and award no XP.
 - Tests check varied round composition, accepted contractions and rejected double-marking, and the actual training UI, retry and journal persistence using a synthetic account.
 
+## Speaking Arena — roleplay safety and draft continuity
+
+- Fourteen roleplay scenarios across A0–C2+, with sequential questions, optional phrase prompts and a pause/resume ten-minute timer. These are independent speaking exercises, not a live conversational AI.
+- Local notes, scenario position, and elapsed time are scoped to the signed-in account and scenario. Saving locks the editor until the response and avoids unchanged duplicate saves.
+- Microphone requests are single-flight. Navigation, account switching or hiding the page stops the timer and recording, releases the microphone tracks and invalidates late permission/recorder callbacks. Recording playback remains in page memory only and is discarded on leaving. Synthetic tests exercise the race conditions without using a real microphone.
+
 ## Listening Lab — expanded dictation practice
 
 - Fourteen original texts spanning A0–C2+, with the existing browser voice playback, clear word-match feedback, and no claim of verified language proficiency.

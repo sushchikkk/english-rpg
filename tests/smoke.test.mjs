@@ -247,6 +247,30 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const dictRows=state.writes.filter(w=>w.row.metadata?.kind==='dictation');assert.equal(dictRows.length,1);assert.equal(dictRows[0].row.content,attempt);assert.equal(dictRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');
   await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);
+  // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
+  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,14);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
+  notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));$('speakNext').click();
+  const savedPrompt=$('speakingPrompt').textContent;
+  speakingChoice.value='0';speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'');
+  speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingPrompt').textContent,savedPrompt);
+  $('startTimer').click();assert.equal($('startTimer').disabled,true);await app.syncAccount();assert.equal($('speakingNotes'),notes);assert.equal($('stopTimer').disabled,false);
+  $('stopTimer').click();assert.equal($('startTimer').disabled,false);
+  state.failNextWrite=true;$('saveSpeakingStudio').click();assert.equal(notes.readOnly,true);await waitFor(()=>$('speakSaved').textContent.includes('Ошибка сохранения'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,false);
+  $('saveSpeakingStudio').click();$('saveSpeakingStudio').click();await waitFor(()=>$('saveSpeakingStudio').textContent.includes('Эта версия в журнале'));
+  const speakRows=state.writes.filter(w=>w.row.metadata?.kind==='roleplay');assert.equal(speakRows.length,1);assert.equal(speakRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  // Simulate delayed permission and delayed recorder stop. No real microphone or audio is used.
+  let resolvePermission,requests=0,stops=0,recorders=[];
+  const fakeStream=()=>({getTracks:()=>[{stop(){stops++;}}]});
+  Object.defineProperty(window.navigator,'mediaDevices',{value:{getUserMedia:()=>{requests++;return new Promise(resolve=>{resolvePermission=resolve;});}},configurable:true});
+  window.MediaRecorder=class{constructor(stream){this.stream=stream;this.state='inactive';recorders.push(this);}start(){this.state='recording';}stop(){this.state='inactive';}};
+  $('recordVoice').click();$('recordVoice').click();assert.equal(requests,1);
+  app.selectWorkspace('dashboard');app.selectWorkspace('speaking');resolvePermission(fakeStream());await pause(0);assert.equal(stops,1);assert.equal(recorders.length,0);assert.equal($('recordVoice').disabled,false);
+  $('recordVoice').click();resolvePermission(fakeStream());await waitFor(()=>recorders.length===1);assert.equal(recorders[0].state,'recording');
+  app.selectWorkspace('dashboard');assert.equal(recorders[0].state,'inactive');assert.ok(stops>=2);
+  app.selectWorkspace('speaking');$('recordVoice').click();resolvePermission(fakeStream());await waitFor(()=>recorders.length===2);recorders[0].onstop();assert.equal($('recordVoice').disabled,true);assert.equal(recorders[1].state,'recording');
+  await app.handleSession(null);assert.equal(recorders[1].state,'inactive');assert.equal($('speakingNotes'),null);recorders[1].onstop();
+  await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('speakingNotes').value,'');
+  await app.handleSession({user:state.user});assert.equal($('speakingNotes').value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,true);assert.equal($('speakingPrompt').textContent,savedPrompt);
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
   app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,19);
   readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The red umbrella/);
