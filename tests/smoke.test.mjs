@@ -21,7 +21,7 @@ function mockedDatabase(){
  const user={id:'mock-user',email:'mock@example.invalid'};
  const tables={rpg_profiles:[{user_id:user.id,xp:430,level:4,language_progress:27,completed_quests:[0,1,2],achievements:[],skill_progress:{grammar:30,vocabulary:30,speaking:20,listening:20,reading:20}}],rpg_vocabulary:[{id:1,word:'work',translation:'работать',part_of_speech:'verb',category:'Daily life',cefr:'A1',definition_en:'do a job',example:'I work every day.',example_translation:'Я работаю каждый день.'},{id:3344,word:'achieve',part_of_speech:'verb',category:'Daily life',definition_en:'to gain with effort',translation:null},{id:9000,word:'rain',part_of_speech:'noun',category:'Daily life',definition_en:'water falling from clouds',translation:null}]};
  const writes=[];const state={tables,writes,user,failNextWrite:false,failNextRead:null,delay:5};
- function query(table){let payload,kind='select',filters=[],one=false,start=0,end=9999,needCount=false;const obj={select(_cols,options){needCount=options?.count==='exact';return obj},eq(k,v){filters.push(r=>r[k]===v);return obj},in(k,vs){filters.push(r=>vs.includes(r[k]));return obj},not(){return obj},order(){return obj},range(s,e){start=s;end=e;return obj},limit(n){end=n-1;return obj},maybeSingle(){one=true;return obj},single(){one=true;return obj},insert(v){kind='insert';payload=v;return obj},upsert(v){kind='upsert';payload=v;return obj},delete(){kind='delete';return obj},then(resolve,reject){return new Promise(done=>setTimeout(()=>{if(kind!=='select'){if(state.failNextWrite){state.failNextWrite=false;done({error:{message:'test offline'}});return;}let r={id:writes.length+1,created_at:new Date().toISOString(),...payload};(tables[table]??=[]).push(r);writes.push({table,kind,row:r});done({data:r,error:null});}else{if(state.failNextRead===table){state.failNextRead=null;done({error:{message:'test read error'}});return;}const all=(tables[table]||[]).filter(r=>filters.every(f=>f(r))),rows=all.slice(start,end+1);done({data:one?rows[0]||null:rows,error:null,count:needCount?all.length:null});}},state.delay)).then(resolve,reject)}};return obj;}
+ function query(table){let payload,kind='select',filters=[],one=false,start=0,end=9999,needCount=false;const obj={select(_cols,options){needCount=options?.count==='exact';return obj},eq(k,v){filters.push(r=>r[k]===v);return obj},in(k,vs){filters.push(r=>vs.includes(r[k]));return obj},not(){return obj},order(){return obj},range(s,e){start=s;end=e;return obj},limit(n){end=n-1;return obj},maybeSingle(){one=true;return obj},single(){one=true;return obj},insert(v){kind='insert';payload=v;return obj},upsert(v){kind='upsert';payload=v;return obj},delete(){kind='delete';return obj},then(resolve,reject){return new Promise(done=>setTimeout(()=>{if(kind!=='select'){if(state.failNextWrite){state.failNextWrite=false;done({error:{message:'test offline'}});return;}let r={id:writes.length+1,created_at:new Date().toISOString(),...payload};const list=(tables[table]??=[]);if(kind==='upsert'&&table==='rpg_personal_items'){const i=list.findIndex(x=>x.user_id===r.user_id&&x.kind===r.kind&&x.item_key===r.item_key);if(i>=0)list.splice(i,1,r);else list.push(r);}else list.push(r);writes.push({table,kind,row:r});done({data:r,error:null});}else{if(state.failNextRead===table){state.failNextRead=null;done({error:{message:'test read error'}});return;}const all=(tables[table]||[]).filter(r=>filters.every(f=>f(r))),rows=all.slice(start,end+1);done({data:one?rows[0]||null:rows,error:null,count:needCount?all.length:null});}},state.delay)).then(resolve,reject)}};return obj;}
  function planQuery(){
   const plans=(tables.rpg_daily_plans??=[]);
   const filters=[];
@@ -199,6 +199,38 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('owPractice').value=writeText+' A revision.';$('owPractice').dispatchEvent(new window.Event('input'));assert.equal($('owSavePractice').disabled,false);
   await app.handleSession({user:{id:'quest-other',email:'quest@example.invalid'}});app.selectWorkspace('openworld');document.querySelector('[data-quest="'+raid.id+'"]').click();assert.equal($('owPractice').value,'');assert.equal($('owOralNotes').value,'');
   await app.handleSession({user:state.user});app.selectWorkspace('openworld');document.querySelector('[data-quest="'+raid.id+'"]').click();assert.equal($('owPractice').value,writeText+' A revision.');assert.equal($('owSavePractice').disabled,false);assert.equal($('owOralNotes').value,oralText);assert.equal($('owOralSave').disabled,true);assert.equal($('owOralQuestion').textContent,oralQuestion);
+  // Skill notes and drill evidence occupy the same row. Never overwrite one
+  // with a concurrent save of the other, or lose a draft during a redraw.
+  app.selectWorkspace('skilltree');const node=worldSkillNodes[0],node2=worldSkillNodes[1],micro=worldMicrodrills[node.id];
+  const openNode=id=>document.querySelector('[data-node="'+id+'"]').click();
+  openNode(node.id);
+  const noteText='Synthetic practice for this specific skill goal.';
+  $('owNodeNote').value=noteText;$('owNodeNote').dispatchEvent(new window.Event('input'));
+  openNode(node2.id);assert.equal($('owNodeNote').value,'');
+  openNode(node.id);assert.equal($('owNodeNote').value,noteText);
+  await app.syncAccount();assert.equal($('owNodeNote').value,noteText);
+  document.querySelector('input[name=owMicroAnswer][value="'+micro.answer+'"]').click();
+  state.failNextWrite=true;$('owMicroCheck').click();
+  assert.equal($('owNodeSave').disabled,true);assert.equal($('owNodeNote').readOnly,true);
+  app.selectWorkspace('dashboard');app.selectWorkspace('skilltree');assert.equal($('owMicroCheck').disabled,true);
+  await waitFor(()=>$('owMicroFeedback').textContent.includes('Не сохранено'));
+  assert.equal($('owNodeNote').value,noteText);assert.equal($('owMicroCheck').disabled,false);
+  $('owMicroCheck').click();$('owNodeSave').click();await app.syncAccount();
+  await waitFor(()=>$('owMicroFeedback').textContent.includes('Результат сохранён.'));
+  const skillWrites=()=>state.writes.filter(w=>w.row.kind==='skill_note'&&w.row.item_key===node.id);
+  assert.equal(skillWrites().length,1);assert.equal($('owNodeSave').disabled,false);
+  state.failNextWrite=true;$('owNodeSave').click();await waitFor(()=>$('owNodeStatus').textContent.includes('Ошибка сохранения'));assert.equal($('owNodeNote').value,noteText);assert.equal(skillWrites().length,1);
+  $('owNodeSave').click();$('owMicroCheck').click();openNode(node2.id);openNode(node.id);
+  assert.equal($('owNodeSave').disabled,true);await waitFor(()=>$('owNodeSave').textContent.includes('Работа сохранена'));
+  assert.equal(skillWrites().length,2);const skillRow=state.tables.rpg_personal_items.find(r=>r.kind==='skill_note'&&r.item_key===node.id);
+  assert.equal(skillRow.data.text,noteText);assert.equal(skillRow.data.drill.correct,true);assert.equal(skillRow.data.drill.verified,false);
+  $('owNodeNote').value=noteText+' Revised locally.';$('owNodeNote').dispatchEvent(new window.Event('input'));
+  await app.handleSession({user:{id:'skill-other',email:'skill@example.invalid'}});app.selectWorkspace('skilltree');openNode(node.id);assert.equal($('owNodeNote').value,'');
+  await app.handleSession({user:state.user});app.selectWorkspace('skilltree');openNode(node.id);assert.equal($('owNodeNote').value,noteText+' Revised locally.');
+  // A changed cloud version is shown as a conflict, not silently discarded.
+  skillRow.data.text='Revised on another synthetic device.';await app.syncAccount();
+  assert.equal($('owNodeNote').value,noteText+' Revised locally.');assert.match($('owNodeStatus').textContent,/Облачный текст изменился/);
+  assert.match($('owNodeSave').textContent,/Заменить облачную версию/);assert.equal($('owNodeConflict').hidden,false);assert.equal($('owNodeConflictText').textContent,'Revised on another synthetic device.');assert.equal($('statXp').textContent,'430');
   // No hints before the answer. Full feedback, result, topic summary and targeted retry.
   app.selectWorkspace('training');document.querySelector('[data-start-game=mixed]').click();const host=$('owGames');let seen=new Set();
   for(let i=0;i<10;i++){let prompt=host.querySelector('.card h2').textContent;const q=mixedGrammarBank.find(q=>q.prompt===prompt);assert.ok(q);assert.ok(!seen.has(q.id));seen.add(q.id);assert.ok(!host.textContent.includes(q.topic));const choices=[...host.querySelectorAll('input[name=gameChoice]')];const pick=choices.find(c=>i===0?c.value!==q.answer:c.value===q.answer);pick.click();$('owGameCheck').click();assert.ok(host.textContent.includes(q.topic));assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}

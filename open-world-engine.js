@@ -9,24 +9,27 @@ export function createOpenWorld(api){
  const E=v=>e(String(v??'')), uid=()=>getUser()?.id, norm=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?;:,]/g,'').trim().replace(/\s+/g,' ');
  const dateKey=v=>{const d=new Date(v);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
  const percent=(n,d)=>d?Math.round(n/d*100):0;
- let attempts=[],personal=[],arenaHistory=[],snapshots=[],loaded=false,analyticsLoaded=false,snapshotsLoaded=false,epoch=0,selectedArea='',selectedQuest=null,questDrafts=new Map(),game=null,busy=false,skillFilter='',skillQuery='',selectedNode=null,analyticsDays=365,styleBusy=false;
+ let attempts=[],personal=[],arenaHistory=[],snapshots=[],loaded=false,analyticsLoaded=false,snapshotsLoaded=false,epoch=0,selectedArea='',selectedQuest=null,questDrafts=new Map(),game=null,busy=false,skillFilter='',skillQuery='',selectedNode=null,skillDrafts=new Map(),personalWrites=new Map(),personalVersion=0,loadGeneration=0,analyticsDays=365,styleBusy=false;
  const quest=id=>worldAdventures.find(x=>x.id===id),lesson=id=>getLessons().find(x=>x.id===id),passed=id=>attempts.some(x=>x.quest_id===id&&x.score===3),latest=id=>attempts.find(x=>x.quest_id===id),evidence=id=>personal.find(x=>x.kind==='skill_note'&&x.item_key===id),note=id=>evidence(id)?.data?.text?evidence(id):null,appearance=()=>personal.find(x=>x.kind==='world_style'&&x.item_key==='equipped')?.data||{};
  const side=()=>worldAdventures.filter(q=>!q.boss&&passed(q.id)).length, raids=()=>worldAdventures.filter(q=>q.boss&&passed(q.id)).length, reward=()=>attempts.reduce((n,a)=>n+Number(a.reward||0),0), cleared=()=>new Set(getAttempts().filter(x=>x.passed).map(x=>x.exam_id));
  function bind(h,sel,fn){h.querySelectorAll(sel).forEach(b=>b.onclick=()=>fn(b));}
- function reset(){epoch++;attempts=[];personal=[];arenaHistory=[];snapshots=[];loaded=false;analyticsLoaded=false;snapshotsLoaded=false;selectedArea='';selectedQuest=null;questDrafts.clear();game=null;recentMixed=[];recentTransform=[];busy=false;styleBusy=false;skillFilter='';skillQuery='';selectedNode=null;for(const id of ['owWorld','owSkillTree','owGames','owInventory','owAnalytics','owDashboard','owCampaign','owCharacterStyle'])if($(id))$(id).innerHTML='';}
+ function reset(){epoch++;attempts=[];personal=[];arenaHistory=[];snapshots=[];loaded=false;analyticsLoaded=false;snapshotsLoaded=false;selectedArea='';selectedQuest=null;questDrafts.clear();game=null;recentMixed=[];recentTransform=[];busy=false;styleBusy=false;skillFilter='';skillQuery='';selectedNode=null;skillDrafts.clear();personalWrites.clear();personalVersion=0;loadGeneration++;for(const id of ['owWorld','owSkillTree','owGames','owInventory','owAnalytics','owDashboard','owCampaign','owCharacterStyle'])if($(id))$(id).innerHTML='';}
  async function load(){
-  const u=uid(),stamp=epoch;if(!u)return;
+  const u=uid(),stamp=epoch,version=personalVersion,generation=++loadGeneration;if(!u)return;
   try{
    const [a,p]=await Promise.all([loadRows('rpg_world_attempts',q=>q.eq('user_id',u).order('created_at',{ascending:false}).order('id',{ascending:false})),loadRows('rpg_personal_items',q=>q.eq('user_id',u).in('kind',['skill_note','world_style']).order('kind').order('item_key'))]);
-   if(stamp!==epoch||uid()!==u)return;attempts=a;personal=p;loaded=true;renderSummary();renderCharacterStyle();renderVisible();onWorldChange?.();
-  }catch(err){if(stamp===epoch){loaded=false;renderSummary();}throw err;}
+   if(stamp!==epoch||uid()!==u||generation!==loadGeneration)return;attempts=a;
+   // A read started before a completed local save must not undo that save.
+   const changed=[...personalWrites.values()].filter(x=>x.version>version).map(x=>x.row);
+   personal=p.filter(x=>!changed.some(y=>y.kind===x.kind&&y.item_key===x.item_key)).concat(changed);loaded=true;renderSummary();renderCharacterStyle();renderVisible();onWorldChange?.();
+  }catch(err){if(stamp===epoch&&generation===loadGeneration){loaded=false;renderSummary();renderVisible();}throw err;}
  }
  async function put(kind,id,data){
   if(!loaded||!uid())throw Error('Облачная история ещё не загружена.');
   const u=uid(),stamp=epoch,row={user_id:u,kind,item_key:id,data,updated_at:new Date().toISOString()};
   const {error}=await db.from('rpg_personal_items').upsert(row,{onConflict:'user_id,kind,item_key'});if(error)throw error;
   if(stamp!==epoch||uid()!==u)throw Error('Аккаунт изменился.');
-  personal=personal.filter(x=>x.kind!==kind||x.item_key!==id);personal.push(row);
+  personal=personal.filter(x=>x.kind!==kind||x.item_key!==id);personal.push(row);personalWrites.set(kind+':'+id,{row,version:++personalVersion});
  }
  const rows=(pairs)=>'<div class="ow-metrics">'+pairs.map(([v,k])=>'<div><strong>'+E(v)+'</strong><small>'+E(k)+'</small></div>').join('')+'</div>';
  function earnedAchievement(id){if(id==='ow-first')return side()>=1;if(id==='ow-raid')return raids()>=1;if(id==='ow-explorer')return side()>=10;if(id==='ow-all')return side()===30&&raids()===10;return false;}
@@ -146,12 +149,87 @@ export function createOpenWorld(api){
   const filter=()=>{skillQuery=$('owSkillQuery').value;skillFilter=$('owSkillFilter').value;const q=norm(skillQuery),f=skillFilter,host=$('owSkillNodes'),list=nodes.filter(n=>{const l=lesson(n.lessonId);return l&&(!f||branch(l)===f)&&norm([n.name,n.task,l.title,l.rule].join(' ')).includes(q);});host.innerHTML=getChapterOrder().map(c=>{const ns=list.filter(n=>lesson(n.lessonId)?.chapter===c);if(!ns.length)return '';const groups=[...new Set(ns.map(n=>n.lessonId))];return '<details class="ow-skill-region" '+(q||c===1?'open':'')+'><summary><b>'+E(lesson(ns[0].lessonId).level)+'</b><small>'+ns.length+' целей · '+ns.filter(n=>note(n.id)).length+' личных работ</small></summary><div class="ow-skill-branch">'+groups.map(id=>{const l=lesson(id),a=ns.filter(n=>n.lessonId===id);return '<article class="ow-skill-group"><div class="ow-skill-parent"><b>'+E(l.title)+'</b><small>'+E(branch(l))+' · '+(cleared().has(id)?'✓ Проверка модуля пройдена':lessonOpen(l)?'Доступно':'Проверка закрыта')+'</small></div><div class="ow-skill-children">'+a.map(n=>'<button type="button" class="ow-skill-node '+(note(n.id)?'practised':'')+'" data-node="'+n.id+'"><b>'+E(n.name)+'</b><small>'+ (note(n.id)?'✓ Личная работа сохранена':evidence(n.id)?.data?.drill?.correct===true?'✓ Микроупражнение верно':cleared().has(id)?'Связанный тест пройден':'◇ Цель изучения')+'</small></button>').join('')+'</div></article>';}).join('')+'</div></details>';}).join('')||'<p class="muted">Нет совпадений.</p>';bind(host,'[data-node]',b=>{selectedNode=b.dataset.node;renderSkillDetail();$('owSkillDetail').scrollIntoView?.({behavior:'smooth',block:'start'});});};
   $('owSkillQuery').oninput=filter;$('owSkillFilter').onchange=filter;filter();renderSkillDetail();
  }
+ // Keep unsaved work per account / goal. A remote change is never silently replaced
+ // by a draft based on an older cloud version.
+ function skillDraft(n){
+  const cloud=note(n.id)?.data?.text||'';
+  if(!skillDrafts.has(n.id)){
+   const d={text:cloud,base:cloud,dirty:false,selected:null,checked:false,busy:null,status:'',drillStatus:'',storageOK:true};
+   try{
+    const v=JSON.parse(localStorage.getItem('rpg-skill-draft:'+uid()+':'+n.id)||'null');
+    if(v&&typeof v.text==='string'&&typeof v.base==='string'){
+     d.text=v.text.slice(0,5000);d.base=v.base.slice(0,5000);d.dirty=d.text!==d.base;
+    }
+   }catch{d.storageOK=false;}
+   skillDrafts.set(n.id,d);
+  }
+  const d=skillDrafts.get(n.id);
+  if(!d.busy&&loaded){
+   if(!d.dirty||d.text.trim()===cloud){d.text=cloud;d.base=cloud;d.dirty=false;}
+  }
+  return d;
+ }
+ function persistSkill(n,d,u){
+  try{
+   const key='rpg-skill-draft:'+u+':'+n.id;
+   if(d.dirty)localStorage.setItem(key,JSON.stringify({text:d.text,base:d.base}));
+   else localStorage.removeItem(key);
+   d.storageOK=true;
+  }catch{d.storageOK=false;}
+ }
  function renderSkillDetail(){
   const h=$('owSkillDetail'),n=worldSkillNodes.find(x=>x.id===selectedNode);if(!h)return;if(!n){h.innerHTML='<p class="muted">Выбери микроцель, чтобы увидеть задание, связанный урок и сохранить собственную работу.</p>';return;}
-  const {l,a,checked,ok,open}=nodeStatus(n),saved=note(n.id)?.data?.text||'',drill=worldMicrodrills[n.id],prior=evidence(n.id)?.data?.drill,order=getLessons().filter(x=>branch(x)===branch(l)),i=order.findIndex(x=>x.id===l.id),prev=i>0?order[i-1]:null;
-  h.innerHTML='<article class="ow-node-detail"><div class="eyebrow">'+E(l.level)+' · '+E(branch(l))+'</div><h2>'+E(n.name)+'</h2><p>'+E(n.task)+'</p><p class="muted">Связанный модуль: '+E(l.title)+(a?' · последний результат '+a.score+'/'+a.total:' · нет результата')+'. '+(open?'Проверка доступна.':'Теория доступна, проверка пока закрыта.')+'</p>'+(prev?'<p class="muted">Рекомендуемый предыдущий модуль ветви: '+E(prev.title)+'</p>':'')+'<div class="academy-toolbar"><button id="owNodeLesson" type="button">Открыть урок →</button>'+(prev?'<button id="owNodePrevious" type="button">Предыдущая тема</button>':'')+'</div>'+(drill?'<fieldset class="rpg-question"><legend>'+E(drill.prompt)+'</legend>'+drill.choices.map((v,j)=>'<label class="rpg-choice"><input type="radio" name="owMicroAnswer" value="'+j+'"><span>'+E(v)+'</span></label>').join('')+'<button id="owMicroCheck" type="button">Проверить и сохранить тренировку</button><div class="practice-feedback" id="owMicroFeedback" role="status">'+(prior?'Последняя тренировка: '+(prior.correct?'верно':'с ошибкой'):'')+'</div><p class="muted">Один вопрос проверяет распознавание, не полное освоение. XP не начисляются.</p></fieldset>':'')+'<textarea id="owNodeNote" maxlength="5000" placeholder="Запиши выполненную практику или конкретную трудность"></textarea><button type="button" id="owNodeSave" '+(!loaded?'disabled':'')+'>Сохранить работу</button><p class="muted" id="owNodeStatus" role="status">'+(checked?'✓ Ранее сохранена личная работа. Не является независимой оценкой.':'Без XP и автоматической оценки уровня.')+'</p></article>';
-  $('owNodeNote').value=saved;if(drill)$('owMicroCheck').onclick=async()=>{const picked=h.querySelector('input[name="owMicroAnswer"]:checked'),fb=$('owMicroFeedback'),b=$('owMicroCheck');if(!picked){fb.textContent='Выбери вариант.';return;}const selected=Number(picked.value),correct=selected===drill.answer;fb.className='practice-feedback '+(correct?'good':'bad');fb.textContent=(correct?'✓ Верно. ':'Правильный вариант: '+drill.choices[drill.answer]+'. ')+drill.explanation;b.disabled=true;try{await put('skill_note',n.id,{...(evidence(n.id)?.data||{}),lesson_id:l.id,drill:{selected,correct,verified:false,at:new Date().toISOString()}});fb.textContent+=' · Результат сохранён.';}catch(err){fb.textContent+=' · Не сохранено: '+err.message;}finally{b.disabled=false;}};$('owNodeLesson').onclick=()=>goLesson(l.id);if(prev)$('owNodePrevious').onclick=()=>goLesson(prev.id);
-  $('owNodeSave').onclick=async()=>{const v=$('owNodeNote').value.trim(),b=$('owNodeSave'),s=$('owNodeStatus');if(v.length<15){s.textContent='Добавь конкретный результат практики.';return;}b.disabled=true;try{await put('skill_note',n.id,{...(evidence(n.id)?.data||{}),text:v,lesson_id:l.id});renderSkillTree();}catch(err){s.textContent=err.message;}finally{b.disabled=false;}};
+  const {l,a,open}=nodeStatus(n),d=skillDraft(n),drill=worldMicrodrills[n.id],prior=evidence(n.id)?.data?.drill,order=getLessons().filter(x=>branch(x)===branch(l)),i=order.findIndex(x=>x.id===l.id),prev=i>0?order[i-1]:null;
+  const u=uid(),stamp=epoch,current=()=>uid()===u&&epoch===stamp&&skillDrafts.get(n.id)===d,visible=()=>current()&&selectedNode===n.id&&h.isConnected&&$('owSkillDetail')===h;
+  h.innerHTML='<article class="ow-node-detail"><div class="eyebrow">'+E(l.level)+' · '+E(branch(l))+'</div><h2>'+E(n.name)+'</h2><p>'+E(n.task)+'</p><p class="muted">Связанный модуль: '+E(l.title)+(a?' · последний результат '+a.score+'/'+a.total:' · нет результата')+'. '+(open?'Проверка доступна.':'Теория доступна, проверка пока закрыта.')+'</p>'+(prev?'<p class="muted">Рекомендуемый предыдущий модуль ветви: '+E(prev.title)+'</p>':'')+'<div class="academy-toolbar"><button id="owNodeLesson" type="button">Открыть урок →</button>'+(prev?'<button id="owNodePrevious" type="button">Предыдущая тема</button>':'')+'</div>'+(drill?'<fieldset class="rpg-question"><legend>'+E(drill.prompt)+'</legend>'+drill.choices.map((v,j)=>'<label class="rpg-choice"><input type="radio" name="owMicroAnswer" value="'+j+'"><span>'+E(v)+'</span></label>').join('')+'<button id="owMicroCheck" type="button">Проверить и сохранить тренировку</button><button id="owMicroRetry" type="button" hidden>Повторить вопрос</button><div class="practice-feedback" id="owMicroFeedback" role="status"></div><p class="muted">Один вопрос проверяет распознавание, не полное освоение. XP не начисляются.</p></fieldset>':'')+'<label for="owNodeNote">Личная работа</label><textarea id="owNodeNote" maxlength="5000" placeholder="Запиши выполненную практику или конкретную трудность"></textarea><div class="academy-toolbar"><button type="button" id="owNodeSave">Сохранить работу</button><button type="button" id="owNodeCloud" hidden>Вернуть облачную версию</button></div><p class="muted" id="owNodeStatus" role="status"></p><details id="owNodeConflict" hidden><summary>Посмотреть текущую облачную версию</summary><p class="studio-text" id="owNodeConflictText"></p></details></article>';
+  const input=$('owNodeNote'),save=$('owNodeSave'),cloudButton=$('owNodeCloud'),status=$('owNodeStatus'),radios=[...h.querySelectorAll('input[name="owMicroAnswer"]')];
+  const cloud=()=>note(n.id)?.data?.text||'',conflict=()=>loaded&&d.dirty&&d.base!==cloud()&&d.text.trim()!==cloud();
+  function refresh(){
+   if(!visible()||!input.isConnected)return;
+   const pending=!!d.busy,changed=d.text.trim()!==cloud();
+   input.readOnly=pending;save.disabled=pending||!loaded||!u||!changed||d.text.trim().length<15;
+   save.textContent=d.busy==='note'?'Сохраняю…':conflict()?'Заменить облачную версию':!changed&&cloud()?'✓ Работа сохранена':'Сохранить работу';
+   cloudButton.hidden=!loaded||!d.dirty;cloudButton.disabled=pending;$('owNodeConflict').hidden=!conflict();$('owNodeConflictText').textContent=conflict()?cloud():'';
+   status.textContent=conflict()?'Облачный текст изменился. Черновик сохранён отдельно; выбери, какую версию оставить.':d.status||(!d.storageOK?'Не удалось сохранить локальный черновик. Скопируй текст перед уходом.':d.dirty?'Черновик хранится в браузере для этого аккаунта.':cloud()?'✓ Личная работа сохранена. Не является независимой оценкой.':'Без XP и автоматической оценки уровня.');
+   if(!drill)return;
+   const b=$('owMicroCheck'),retry=$('owMicroRetry'),fb=$('owMicroFeedback');
+   radios.forEach((radio,j)=>{radio.checked=d.selected===j;radio.disabled=pending||d.checked;});
+   b.disabled=pending||!loaded||!u||d.selected===null||d.checked&&!d.drillStatus.startsWith('Не сохранено');
+   b.textContent=d.busy==='drill'?'Сохраняю…':d.checked&&d.drillStatus.startsWith('Не сохранено')?'Повторить сохранение':'Проверить и сохранить тренировку';
+   retry.hidden=!d.checked;retry.disabled=pending;
+   fb.className='practice-feedback'+(d.checked?(d.selected===drill.answer?' good':' bad'):'');
+   fb.textContent=d.checked?((d.selected===drill.answer?'✓ Верно. ':'Правильный вариант: '+drill.choices[drill.answer]+'. ')+drill.explanation+' · '+d.drillStatus):(prior?'Последняя тренировка: '+(prior.correct?'верно':'с ошибкой'):'');
+  }
+  function rerender(){if(!current())return;if(!$('view-skilltree')?.hidden)renderSkillTree();}
+  input.value=d.text;input.oninput=()=>{if(!visible()||d.busy)return;d.text=input.value.slice(0,5000);d.dirty=d.text!==d.base;d.status='';persistSkill(n,d,u);refresh();};
+  cloudButton.onclick=()=>{if(!visible()||d.busy||!loaded)return;if(d.dirty&&!confirm('Заменить локальный черновик облачной версией?'))return;d.text=cloud();d.base=d.text;d.dirty=false;d.status='';persistSkill(n,d,u);input.value=d.text;refresh();};
+  $('owNodeLesson').onclick=()=>goLesson(l.id);if(prev)$('owNodePrevious').onclick=()=>goLesson(prev.id);
+  save.onclick=async()=>{
+   if(!visible()||d.busy||save.disabled)return;
+   if(conflict()&&!confirm('Облачная работа изменилась. Сохранить именно этот черновик поверх неё?'))return;
+   const value=d.text.trim();d.busy='note';d.status='Сохраняю…';refresh();
+   try{
+    await put('skill_note',n.id,{...(evidence(n.id)?.data||{}),text:value,lesson_id:l.id});
+    if(!current())return;
+    d.text=value;d.base=value;d.dirty=false;d.status='✓ Работа сохранена. XP не начислены.';persistSkill(n,d,u);
+   }catch(err){if(current())d.status='Ошибка сохранения: '+err.message+'. Черновик остался.';}
+   finally{if(current()){d.busy=null;rerender();}}
+  };
+  if(drill){
+   radios.forEach((radio,j)=>radio.onchange=()=>{if(visible()&&!d.busy&&!d.checked&&radio.checked){d.selected=j;refresh();}});
+   $('owMicroRetry').onclick=()=>{if(!visible()||d.busy)return;d.selected=null;d.checked=false;d.drillStatus='';refresh();};
+   const b=$('owMicroCheck');
+   b.onclick=async()=>{
+    if(!visible()||d.busy||b.disabled)return;
+    const selected=d.selected,correct=selected===drill.answer;d.checked=true;d.busy='drill';d.drillStatus='Сохраняю…';refresh();
+    try{
+     await put('skill_note',n.id,{...(evidence(n.id)?.data||{}),lesson_id:l.id,drill:{selected,correct,verified:false,at:new Date().toISOString()}});
+     if(current())d.drillStatus='Результат сохранён.';
+    }catch(err){if(current())d.drillStatus='Не сохранено: '+err.message;}
+    finally{if(current()){d.busy=null;rerender();}}
+   };
+  }
+  refresh();
  }
  function attachLesson(host,l){if(!host||!l)return;const ns=worldSkillNodes.filter(n=>n.lessonId===l.id);if(!ns.length)return;const before=$('lessonMasteryStatus');if(!before?.parentNode)return;const el=document.createElement('section');el.className='ow-inline-goals';el.innerHTML='<div class="eyebrow">SKILL GOALS</div><h3>Что закрепить после урока</h3>'+ns.map(n=>'<div class="ow-inline-node"><div><b>'+E(n.name)+'</b><p>'+E(n.task)+'</p></div><button type="button" data-inline-node="'+n.id+'">'+(note(n.id)?'✓ Работа':'Практика')+' →</button></div>').join('');before.parentNode.insertBefore(el,before);bind(el,'[data-inline-node]',b=>{selectedNode=b.dataset.inlineNode;goPage('skilltree');});}
  let recentMixed=[],recentTransform=[];
