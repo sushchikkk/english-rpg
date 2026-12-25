@@ -4,6 +4,7 @@ import {delayedQueue,matchesRecall,recallVariants} from '../delayed-grammar.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
 import {architectureFocus} from '../sentence-architecture.js';
+import {prioritizeAdventure} from '../daily-adventure.js';
 
 const day=n=>new Date(2026,0,n,12);
 const mistake={id:'campaign-1-0:2',focus:{id:'architecture-aux-base',topic:'DO / DOES + V1'},
@@ -49,4 +50,13 @@ test('recall accepts authored alternatives but checks the position of relative c
  assert.equal(matchesRecall(item,'My aunt who lives, upstairs teaches, chemistry.'),false);
  const [cleft]=delayedQueue([{...mistake,focus:{id:'architecture-cleft-subject'}}],{},day(11));
  assert.equal(matchesRecall(cleft,'It was Ravi that fixed the printer.'),true);
+});
+
+test('adaptive routes prioritize available recall and due vocabulary before new work',()=>{
+ const missions=[{id:'campaign:new'},{id:'vocabulary:due'},{id:'skill:reading'},
+  {id:'exam',action:'review'},{id:'recall',action:'recall'}];
+ assert.deepEqual(prioritizeAdventure(missions).map(item=>item.id),
+  ['recall','exam','vocabulary:due','campaign:new','skill:reading']);
+ const queue=delayedQueue([{...mistake,id:'a',mistakes:1},{...mistake,id:'b',mistakes:3}],{},day(11));
+ assert.deepEqual(queue.map(item=>item.sourceId),['b','a']);
 });

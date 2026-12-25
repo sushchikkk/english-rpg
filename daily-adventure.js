@@ -1,5 +1,10 @@
 export const planDurations = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180];
 
+export function prioritizeAdventure(missions){
+ const priority=mission=>mission.action==='recall'?0:mission.action==='review'?1:mission.id==='vocabulary:due'?2:3;
+ return [...missions].sort((a,b)=>priority(a)-priority(b));
+}
+
 const extraPractice = [
  {id:'listening-notes', title:'Аудирование по фрагментам', detail:'Первый проход — общий смысл. На втором запиши ключевые детали и сравни с текстом.', page:'listening', minutes:25},
  {id:'reading-evidence', title:'Чтение с доказательствами', detail:'Прочитай текст, ответь на вопросы и найди фразу, на которую опирается каждый ответ.', page:'reading', minutes:25},

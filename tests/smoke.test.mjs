@@ -167,13 +167,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.tables.rpg_exam_attempts=[{id:1,user_id:state.user.id,exam_id:'campaign-1-0',score:2,total:3,passed:false,reward:0,
    created_at:new Date(Date.now()-3*86400000).toISOString(),correct_flags:[true,true,false],selected_answers:[0,0,1]}];
   await app.syncAccount();
-  document.querySelector('[data-recall-start]').click();
+  app.selectWorkspace('universe');
+  const recommended=$('universeControl').querySelector('.universe-mission');
+  assert.match(recommended.textContent,/Отложенная практика: DO \/ DOES \+ V1/);
+  recommended.querySelector('[data-universe-recall]').click();
+  assert.equal($('view-mastery').hidden,false);
   assert.match($('recallAnswer').labels[0].textContent,/The museum opens/);
   $('recallAnswer').value='Does the museum open at nine?';
   $('recallAnswer').closest('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
   assert.match($('recallAnswer').closest('form').textContent,/Совпало/);
   $('recallAnswer').closest('form').querySelector('[type=button]').click();
   assert.equal(document.querySelector('[data-recall-start]'),null);
+  assert.equal($('universeControl').querySelector('[data-universe-recall]'),null);
   assert.ok(document.querySelector('[data-recall-exercise]').parentElement.textContent.includes('Запланировано: 1'));
   assert.equal($('statXp').textContent,'430');
   assert.match($('masteryErrors').textContent,/Просрочено/);

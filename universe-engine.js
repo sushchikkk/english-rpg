@@ -1,4 +1,4 @@
-import {adventureMonthBounds, clockSeconds, fillAdventure, planDurations} from './daily-adventure.js?v=13.4.0';
+import {adventureMonthBounds, clockSeconds, fillAdventure, planDurations, prioritizeAdventure} from './daily-adventure.js?v=13.6.0';
 import {readAdventure, readAdventureMonth, sameAdventure, saveAdventure} from './adventure-sync.js';
 
 const DAY=86400000;
@@ -98,7 +98,7 @@ export function durationPlan(missions,minutes){
  });
 }
 
-export function createUniverse({$,e,db,getUser,getProfile,getNextLesson,getReview,getVocabProgress,getSessions,getRecords,goLesson,goPage}={}){
+export function createUniverse({$,e,db,getUser,getProfile,getNextLesson,getReview,getRecall,getVocabProgress,getSessions,getRecords,goLesson,goPage,goRecall}={}){
  let state=initialUniverseState();
  let owner=null;
  let day='';
@@ -240,7 +240,14 @@ export function createUniverse({$,e,db,getUser,getProfile,getNextLesson,getRevie
   const review=getReview?.();
   if(review)missions.unshift({id:'review:'+review.id, kind:'grammar', icon:'◎', title:'Повтори: '+review.title,
    detail:review.reason, action:'review', page:'mastery', lessonId:review.id, minutes:15});
-  const plan=fillAdventure(missions,state.minutes);
+  const recall=getRecall?.();
+  if(recall){
+   const when=recall.due<day?'Просрочено':'На сегодня';
+   missions.unshift({id:'recall:'+recall.sourceId,kind:'grammar',icon:'◎',title:'Отложенная практика: '+recall.construction,
+    detail:when+' · '+recall.lesson+(recall.repeated>1?' · ошибок в вопросе: '+recall.repeated:''),
+    action:'recall',page:'mastery',minutes:5});
+  }
+  const plan=fillAdventure(prioritizeAdventure(missions),state.minutes);
   const checked=plan.filter(x=>state.checked.includes(x.id)).length;
   const skill=weakestSkill(profile), done=state.checked.length, total=plan.length||1;
   const average=Math.round(Object.values(profile.skill_progress||{}).reduce((sum,value)=>sum+Number(value||0),0)/5);
@@ -256,6 +263,12 @@ export function createUniverse({$,e,db,getUser,getProfile,getNextLesson,getRevie
    else if(mission.action==='review'){
     action.removeAttribute('data-universe-page');
     action.onclick=()=>goLesson(mission.lessonId);
+   }
+   else if(mission.action==='recall'){
+    action.removeAttribute('data-universe-page');
+    action.setAttribute('data-universe-recall','');
+    action.textContent='Начать повторение';
+    action.onclick=()=>{if(ensureCurrent())goRecall?.();};
    }
   });
   const clock=document.createElement('section');

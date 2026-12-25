@@ -59,8 +59,9 @@ export function delayedQueue(errors, practice, now=Date.now()){
   const [prompt,answer,explanation,alternatives=[]]=pool[(reviewed?prior.count:0)%pool.length];
   return [{id,due,status:streak===2?'done':due<=today?'due':'upcoming',streak,
    prompt,answer,explanation,alternatives,focusId:error.focus.id,lesson:error.l.title,lessonId:error.l.id,
+   sourceId:error.id, construction:error.focus.topic, repeated:error.mistakes??1,
    completedOn:reviewed&&prior.streak===2&&prior.correct===true?prior.day:null,errorAt:error.lastErrorAt}];
- }).sort((a,b)=>a.due.localeCompare(b.due)||a.id.localeCompare(b.id));
+ }).sort((a,b)=>a.due.localeCompare(b.due)||b.repeated-a.repeated||a.id.localeCompare(b.id));
 }
 
 export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
@@ -100,7 +101,7 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
    if(!item){render(errors,loaded);return;}
    const task={id:item.id,finished:false};
    active=task;
-   start.hidden=true;
+  start.hidden=true;
    const exercise=host.querySelector('[data-recall-exercise]');
    exercise.innerHTML='<form class="learning-form"><p>'+escape(item.lesson)+'</p><label for="recallAnswer">'+escape(item.prompt)+'</label><input id="recallAnswer" maxlength="400" required autocomplete="off"><button type="submit">Проверить предложение</button><p role="status"></p><button type="button" hidden>Вернуться к очереди</button></form>';
    const form=exercise.querySelector('form');
@@ -131,6 +132,21 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
  return {
   render,
   evidence(){return loaded&&owner&&owner===getOwner()?delayedQueue(errors,practice):[];},
+  nextDue(){
+   if(!loaded||!owner||owner!==getOwner())return null;
+   const due=delayedQueue(errors,practice).filter(item=>item.status==='due');
+   return (!active?.finished&&due.find(item=>item.id===active?.id))||due[0]||null;
+  },
+  openDue(){
+   if(!loaded||!owner||owner!==getOwner())return;
+   if(active&&!active.finished){
+    host.querySelector('#recallAnswer')?.focus();
+    return;
+   }
+   active=null;
+   render(errors,loaded);
+   host.querySelector('[data-recall-start]')?.click();
+  },
   reset(){owner=null;active=null;practice={};errors=[];loaded=false;host.replaceChildren();}
  };
 }

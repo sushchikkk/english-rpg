@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.6 — Adaptive Route
+
+- Daily Adventure puts available delayed grammar recall first, then course review and due vocabulary before new work. It shows the construction and why its exercise is due. Starting a recommended recall opens the practice form in Mastery Lab.
+- Repeated errors break ties between exercises with the same due date. The route refreshes on submission, taking an answered exercise out of today's recommendations until the next eligible date.
+
 ## Release 13.5 — Mastery Evidence
 
 - Mastery Lab and Academy show lesson stages from recognizable evidence: explicit discovery, server exam history, typed delayed recall and full mixed grammar rounds.
