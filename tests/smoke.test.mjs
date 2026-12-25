@@ -56,7 +56,7 @@ function mockedDatabase(){
   };
   return chain;
  }
- const client={from:table=>table==='rpg_daily_plans'?planQuery():query(table),rpc:async()=>({data:null,error:null}),auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
+ const client={from:table=>table==='rpg_daily_plans'?planQuery():query(table),rpc:async(name,args)=>{if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
  return {state,client};
 }
 async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
@@ -181,6 +181,24 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const weekly=$('weeklyForm');weekly.elements.content.value='Test weekly review';submit(weekly);await waitFor(()=>weekly.getAttribute('aria-busy')===null);assert.equal(weekly.elements.content.value,'');assert.match($('allRecords').textContent,/Test weekly review/);
   state.failNextWrite=true;form.elements.activity.value='Keep this draft';form.elements.minutes.value='10';submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(form.elements.activity.value,'Keep this draft');assert.match(form.textContent,/Текст оставлен/);
   state.failNextRead='rpg_learning_records';submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(form.elements.activity.value,'');assert.match(form.textContent,/Запись сохранена/);assert.equal($('retrySync').hidden,false);await app.syncAccount();assert.equal($('retrySync').hidden,true);
+  // Adventure drafts and journal writes are stable through navigation, refresh and account changes.
+  app.selectWorkspace('openworld');const raid=worldAdventures.find(q=>q.boss&&q.oral?.length);document.querySelector('[data-quest="'+raid.id+'"]').click();
+  const writeText='A synthetic written adventure response for testing.',oralText='A synthetic spoken adventure note with a concrete answer.';
+  $('owPractice').value=writeText;$('owPractice').dispatchEvent(new window.Event('input'));
+  $('owOralNotes').value=oralText;$('owOralNotes').dispatchEvent(new window.Event('input'));$('owOralNext').click();const oralQuestion=$('owOralQuestion').textContent;
+  state.failNextWrite=true;$('owSavePractice').click();app.selectWorkspace('dashboard');app.selectWorkspace('openworld');assert.equal($('owSavePractice').disabled,true);assert.equal($('owPractice').readOnly,true);
+  await waitFor(()=>$('owPracticeStatus').textContent.includes('Ошибка сохранения'));assert.equal($('owPractice').value,writeText);assert.equal($('owSavePractice').disabled,false);
+  $('owSavePractice').click();await app.syncAccount();$('owSavePractice').click();await waitFor(()=>$('owSavePractice').textContent.includes('Эта версия в журнале'));
+  assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='world_practice').length,1);assert.equal($('owPractice').value,writeText);
+  $('owOralSave').click();app.selectWorkspace('dashboard');app.selectWorkspace('openworld');assert.equal($('owOralSave').disabled,true);$('owOralSave').click();await waitFor(()=>$('owOralSave').textContent.includes('Эта версия в журнале'));
+  assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='world_oral').length,1);assert.equal($('owOralNotes').value,oralText);
+  const objective=$('owQuestForm');raid.questions.forEach((q,i)=>objective.querySelector('input[name=wq'+i+'][value="0"]').click());submit(objective);
+  assert.equal($('owQuestForm').querySelectorAll('input:not(:disabled)').length,0);app.selectWorkspace('dashboard');app.selectWorkspace('openworld');assert.equal($('owQuestForm').querySelectorAll('input:not(:disabled)').length,0);
+  await waitFor(()=>$('owSubmit')&&!$('owSubmit').disabled);assert.deepEqual(state.worldSubmitted,[0,0,0]);assert.match($('owQuestResult').textContent,/1\/3/);
+  assert.equal($('owQuestForm').querySelectorAll('input:checked').length,3);assert.equal($('statXp').textContent,'430');
+  $('owPractice').value=writeText+' A revision.';$('owPractice').dispatchEvent(new window.Event('input'));assert.equal($('owSavePractice').disabled,false);
+  await app.handleSession({user:{id:'quest-other',email:'quest@example.invalid'}});app.selectWorkspace('openworld');document.querySelector('[data-quest="'+raid.id+'"]').click();assert.equal($('owPractice').value,'');assert.equal($('owOralNotes').value,'');
+  await app.handleSession({user:state.user});app.selectWorkspace('openworld');document.querySelector('[data-quest="'+raid.id+'"]').click();assert.equal($('owPractice').value,writeText+' A revision.');assert.equal($('owSavePractice').disabled,false);assert.equal($('owOralNotes').value,oralText);assert.equal($('owOralSave').disabled,true);assert.equal($('owOralQuestion').textContent,oralQuestion);
   // No hints before the answer. Full feedback, result, topic summary and targeted retry.
   app.selectWorkspace('training');document.querySelector('[data-start-game=mixed]').click();const host=$('owGames');let seen=new Set();
   for(let i=0;i<10;i++){let prompt=host.querySelector('.card h2').textContent;const q=mixedGrammarBank.find(q=>q.prompt===prompt);assert.ok(q);assert.ok(!seen.has(q.id));seen.add(q.id);assert.ok(!host.textContent.includes(q.topic));const choices=[...host.querySelectorAll('input[name=gameChoice]')];const pick=choices.find(c=>i===0?c.value!==q.answer:c.value===q.answer);pick.click();$('owGameCheck').click();assert.ok(host.textContent.includes(q.topic));assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}
