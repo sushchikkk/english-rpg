@@ -35,6 +35,12 @@ A static English-learning RPG with Supabase cloud progress. The production site 
 - Russian explanations and a breakdown by topic; retry unmatched responses or choose a fresh round. This compares controlled patterns against models rather than grading free writing. Training records remain unverified and award no XP.
 - Tests check varied round composition, accepted contractions and rejected double-marking, and the actual training UI, retry and journal persistence using a synthetic account.
 
+## Listening Lab — expanded dictation practice
+
+- Fourteen original texts spanning A0–C2+, with the existing browser voice playback, clear word-match feedback, and no claim of verified language proficiency.
+- Per-account, per-text drafts and checked feedback are restored locally; edited attempts invalidate the previous score. Oversized attempts are rejected rather than silently truncated.
+- Saving a checked attempt locks controls until completion and avoids repeat journal saves of the same version; a failed write preserves the draft. Synthetic-account tests exercise the actual page, account switching, retries and synchronization. No XP or database migration.
+
 ## Release 11.4 — Writing Quest
 
 - Ten original A0–C2+ messages, stories, articles, proposals and analytical writing missions, with word targets and optional planning prompts. The self-edit checklist appears only after writing the first draft.

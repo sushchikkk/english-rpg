@@ -631,7 +631,14 @@ const listeningScripts=[
  {level:'B2',name:'Work from anywhere',text:'Working remotely can offer considerable flexibility, especially for people who have long commutes. However, the freedom to choose where to work does not necessarily mean employees have greater control over their time. Some find it difficult to switch off at the end of the day. The challenge, therefore, is to establish boundaries that preserve both productivity and personal wellbeing.'},
  {level:'B2+–C1',name:'The evidence problem',text:'The researchers were initially encouraged by the improvement in performance. On closer inspection, however, they noticed that the participants who had volunteered for the study were already unusually motivated. This does not invalidate the findings, but it does limit the conclusions that can reasonably be drawn. Further research involving a broader sample would help establish whether the effect can be reproduced.'},
  {level:'C1–C2',name:'An awkward success',text:'The committee described the agreement as a remarkable achievement, which was perhaps a rather generous interpretation of events. Although a compromise had finally been reached, several of the most contentious issues had simply been deferred. What appeared, at first glance, to be a decisive resolution was in fact a temporary arrangement whose success depended on the parties remaining willing to negotiate.'},
- {level:'C2+',name:'Language in context',text:'A dictionary can provide useful guidance on meaning, but it cannot anticipate every context in which a word might occur. Consider the apparently modest expression not bad, which may signal anything from lukewarm approval to genuine admiration. The listener must interpret the words in conjunction with tone, shared expectations and the circumstances of the interaction. This is precisely why learning isolated definitions is insufficient.'}
+ {level:'C2+',name:'Language in context',text:'A dictionary can provide useful guidance on meaning, but it cannot anticipate every context in which a word might occur. Consider the apparently modest expression not bad, which may signal anything from lukewarm approval to genuine admiration. The listener must interpret the words in conjunction with tone, shared expectations and the circumstances of the interaction. This is precisely why learning isolated definitions is insufficient.'},
+ {level:'A0–A1',name:'At the market',text:'Good morning. I am looking for a black jacket. This one is too small, but that one is perfect. How much is it? Ten euros? That is fine. I have a blue bag and a brown hat at home. I think the jacket will look good with them.'},
+ {level:'A2–B1',name:'A different route',text:'We were supposed to take the bus straight into town, but a message on the screen said that the next one had been cancelled. We asked someone at the station whether there was another way to get there. She suggested taking the train and walking the last ten minutes. In the end, we arrived earlier than we had expected.'},
+ {level:'B1–B2',name:'The record shop',text:'I had been looking for a particular album for months when a friend told me about a tiny shop behind the library. It did not have the record I wanted, but the owner offered to call me if another copy turned up. While I was there, I discovered two artists I had never heard of. I left without the album, yet the trip still felt worthwhile.'},
+ {level:'B2',name:'A project under pressure',text:'The volunteers expected to finish decorating the community centre by Friday. When the delivery arrived a day late, they had to decide which parts of the original plan could be postponed. Instead of asking everyone to work longer, the organiser divided the remaining tasks into smaller groups. Although the finished room looked different from the first proposal, it was ready in time for the opening.'},
+ {level:'B2+–C1',name:'An unexpected comparison',text:'Two neighbouring towns introduced similar schemes to encourage people to cycle to work. At first, the figures appeared to suggest that the cheaper scheme had been more effective. However, the towns differed in several important respects, including population density and the availability of public transport. Without taking these factors into account, it would be premature to attribute the difference solely to the schemes themselves.'},
+ {level:'C1–C2',name:'The price of convenience',text:'The proposal was presented as an obvious improvement to the existing system. It would certainly have reduced the amount of time people spent filling in forms. What had received far less attention was the possibility that some users would struggle to complete the new process without assistance. The apparent efficiency, therefore, might have been achieved partly by transferring work from one group of people to another.'},
+ {level:'C2+',name:'A careful distinction',text:'When an institution describes a decision as inevitable, it is worth asking whether the word refers to an actual constraint or merely to an unwillingness to consider alternatives. The distinction is subtle but consequential. Recognising that a course of action was strongly favoured does not amount to demonstrating that every other course was impossible. Yet the retrospective account often obscures precisely that difference, giving a contingent choice the appearance of necessity.'}
 ];
 const readingTexts=[...additionalReading,
  {level:'A0–A1',name:'The blue bag',text:'Tom has a blue bag. He takes it to school every day. One morning he cannot find it. He looks under his bed and next to the door. His sister says, “Look in the kitchen.” The bag is on a chair. Tom smiles and thanks her. Then he runs to the bus stop.',questions:[['Where is the bag?',['On a chair in the kitchen','Under the bed','At school'],0],['Who helps Tom?',['His teacher','His sister','His friend'],1]],words:['look for — искать','next to — рядом с','thank someone — благодарить']},
@@ -666,14 +673,62 @@ function alignWords(reference,attempt){
  while(i||j){if(i&&j&&d[i][j]===d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){parts.push({kind:a[i-1]===b[j-1]?'good':'bad',text:a[i-1]===b[j-1]?a[i-1]:b[j-1]+' → '+a[i-1]});i--;j--;}else if(i&&d[i][j]===d[i-1][j]+1){parts.push({kind:'missed',text:'[missing: '+a[i-1]+']'});i--;}else{parts.push({kind:'bad',text:'[extra: '+b[j-1]+']'});j--;}}
  return {score:Math.max(0,Math.round(100*(1-d[a.length][b.length]/Math.max(1,a.length)))),parts:parts.reverse()};
 }
+let listeningStudioOwner=null;
 function renderListeningStudio(){
- const host=$('listenStudio');host.innerHTML='<div class="eyebrow">LISTENING · DICTATION</div><h2>Аудиолаборатория</h2><p class="rpg-note">Оригинальные учебные тексты. Голос синтезируется браузером — это не запись носителя. Оригинал открывается после попытки.</p><div class="studio-body"><div class="rpg-controls"><select id="listenChoice" aria-label="Диктант">'+selectOptions(listeningScripts)+'</select><select id="listenSpeed" aria-label="Скорость"><option value=".75">0.75×</option><option value=".85" selected>0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option></select><select id="listenAccent" aria-label="Акцент"><option>en-GB</option><option>en-US</option></select></div><div class="academy-toolbar"><button type="button" id="playDictation">▶ Прослушать</button><button type="button" id="stopDictation">■ Стоп</button></div><label class="studio-label" for="dictationText">Запиши услышанное. Пропуски отметь [?].</label><textarea class="academy-note" id="dictationText" placeholder="Type what you hear…"></textarea><div class="academy-toolbar"><button type="button" id="checkDictation">Сравнить с оригиналом</button><button type="button" id="saveDictation" disabled>Сохранить результат</button></div><div id="dictationResult" class="studio-result" aria-live="polite"></div><p id="dictationSaved" class="muted" role="status"></p></div>';
- const chosen=()=>listeningScripts[Number($('listenChoice').value)];let last=null;
- const reset=()=>{last=null;$('saveDictation').disabled=true;$('dictationResult').innerHTML='';$('dictationSaved').textContent='';};
- $('listenChoice').onchange=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();$('dictationText').value='';reset();};
- $('dictationText').oninput=reset;$('playDictation').onclick=()=>speakText(chosen().text,Number($('listenSpeed').value),$('listenAccent').value);$('stopDictation').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();};
- $('checkDictation').onclick=()=>{const text=$('dictationText').value.trim();if(!text){$('dictationSaved').textContent='Сначала запиши свою попытку.';return;}last=alignWords(chosen().text,text);$('dictationResult').innerHTML='<h3>Совпадение слов: '+last.score+'%</h3><p class="rpg-note">Приблизительная оценка по расстоянию редактирования слов, без учёта пунктуации. Это не оценка CEFR.</p><p><b>Original:</b> '+e(chosen().text)+'</p><div>'+last.parts.map(p=>'<span class="studio-chip '+p.kind+'">'+e(p.text)+'</span>').join('')+'</div><p class="rpg-note">Зелёный — совпадение; красный — замена/лишнее; пунктир — пропуск. Повтори сложные фразы за голосом.</p>';$('saveDictation').disabled=false;};
- $('saveDictation').onclick=async()=>{if(!last)return;const l=chosen(),btn=$('saveDictation');btn.disabled=true;const ok=await saveStudioRecord('listening','Dictation · '+l.name,$('dictationText').value,{kind:'dictation',level:l.level,score:last.score,reference:l.text},$('dictationSaved'));if(!ok)btn.disabled=false;};
+ const host=$('listenStudio'),uid=user?.id||null;
+ // A routine refresh must not replace the live editor or unblock a save in flight.
+ if(uid&&listeningStudioOwner===uid&&host.querySelector('#dictationText'))return;
+ if('speechSynthesis' in window)window.speechSynthesis.cancel();
+ listeningStudioOwner=uid;
+ if(!uid){host.replaceChildren();return;}
+ host.innerHTML='<div class="eyebrow">LISTENING · DICTATION</div><h2>Аудиолаборатория</h2><p class="rpg-note">'+listeningScripts.length+' оригинальных учебных текстов · A0–C2+. Голос синтезируется браузером — это не запись носителя. Оригинал открывается после попытки.</p><div class="studio-body"><div class="rpg-controls"><select id="listenChoice" aria-label="Диктант">'+selectOptions(listeningScripts)+'</select><select id="listenSpeed" aria-label="Скорость"><option value=".75">0.75×</option><option value=".85" selected>0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option></select><select id="listenAccent" aria-label="Акцент"><option>en-GB</option><option>en-US</option></select></div><div class="academy-toolbar"><button type="button" id="playDictation">▶ Прослушать</button><button type="button" id="stopDictation">■ Стоп</button></div><label class="studio-label" for="dictationText">Запиши услышанное. Пропуски отметь [?].</label><textarea class="academy-note" id="dictationText" maxlength="4000" placeholder="Type what you hear…"></textarea><div class="academy-toolbar"><button type="button" id="checkDictation">Сравнить с оригиналом</button><button type="button" id="saveDictation" disabled>Сохранить результат</button></div><div id="dictationResult" class="studio-result" aria-live="polite"></div><p id="dictationLocal" class="muted" role="status"></p><p id="dictationSaved" class="muted" role="status"></p></div>';
+ const selector=$('listenChoice'),text=$('dictationText'),result=$('dictationResult'),save=$('saveDictation'),check=$('checkDictation'),status=$('dictationSaved'),local=$('dictationLocal');
+ const lastKey='rpg-dictation-last:'+uid,current=()=>user?.id===uid&&text.isConnected;
+ let last=null,lastSaved='',busy=false,storageOK=true;
+ const chosen=()=>listeningScripts[Number(selector.value)];
+ const key=()=> 'rpg-dictation-v1:'+uid+':'+chosen().name;
+ const mark=()=>JSON.stringify([chosen().text,text.value.trim()]);
+ function update(){
+  save.disabled=busy||!last||lastSaved===mark();save.textContent=last&&lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить результат';
+  selector.disabled=busy;text.readOnly=busy;check.disabled=busy;
+  local.textContent=storageOK?'Черновик хранится для этого аккаунта в этом браузере.':'Локальное сохранение недоступно. Скопируй черновик перед уходом.';
+ }
+ function persist(){
+  if(!current())return;
+  try{localStorage.setItem(lastKey,chosen().name);localStorage.setItem(key(),JSON.stringify({reference:chosen().text,attempt:text.value,checked:!!last,lastSaved}));storageOK=true;}catch{storageOK=false;}
+  update();
+ }
+ function reset(){last=null;result.replaceChildren();status.textContent='';update();}
+ function evaluate(){
+  const attempt=text.value.trim();
+  if(!attempt){status.textContent='Сначала запиши свою попытку.';return false;}
+  if(attempt.length>4000||wordsOf(attempt).length>500){status.textContent='Сократи попытку до 4000 символов и 500 слов. Текст не будет обрезан при оценке.';return false;}
+  last=alignWords(chosen().text,attempt);
+  result.innerHTML='<h3>Совпадение слов: '+last.score+'%</h3><p class="rpg-note">Приблизительная оценка по расстоянию редактирования слов, без учёта пунктуации. Это не оценка CEFR.</p><p><b>Original:</b> '+e(chosen().text)+'</p><div>'+last.parts.map(p=>'<span class="studio-chip '+p.kind+'">'+e(p.text)+'</span>').join('')+'</div><p class="rpg-note">Зелёный — совпадение; красный — замена/лишнее; пунктир — пропуск. Повтори сложные фразы за голосом.</p>';
+  status.textContent='';update();return true;
+ }
+ function restore(){
+  last=null;lastSaved='';result.replaceChildren();status.textContent='';
+  let draft={};try{draft=JSON.parse(localStorage.getItem(key())||'{}')||{};}catch{storageOK=false;}
+  text.value=typeof draft.attempt==='string'?draft.attempt.slice(0,4000):'';
+  if(draft.reference===chosen().text){lastSaved=typeof draft.lastSaved==='string'?draft.lastSaved:'';if(draft.checked===true)evaluate();}
+  update();
+ }
+ try{const id=localStorage.getItem(lastKey),i=listeningScripts.findIndex(x=>x.name===id);if(i>=0)selector.value=String(i);}catch{storageOK=false;}
+ selector.onchange=()=>{if(!current()||busy)return;if('speechSynthesis'in window)window.speechSynthesis.cancel();restore();persist();};
+ text.oninput=()=>{if(!current()||busy)return;reset();persist();};
+ $('playDictation').onclick=()=>speakText(chosen().text,Number($('listenSpeed').value),$('listenAccent').value);
+ $('stopDictation').onclick=()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();};
+ check.onclick=()=>{if(!current()||busy)return;if(evaluate())persist();};
+ save.onclick=async()=>{
+  if(!current()||busy||save.disabled||!last)return;
+  const l=chosen(),attempt=text.value.trim(),score=last.score,savedMark=mark();
+  busy=true;update();status.textContent='Сохраняю…';
+  try{const ok=await saveStudioRecord('listening','Dictation · '+l.name,attempt,{kind:'dictation',level:l.level,score,reference:l.text,verified:false},status);if(current()&&ok){lastSaved=savedMark;persist();}}
+  catch(err){if(current())status.textContent='Не удалось сохранить. Черновик остался.';}
+  finally{if(current()){busy=false;update();}}
+ };
+ restore();
 }
 function renderReadingStudio(){
  const host=$('readStudio'),uid=user?.id;if(!uid){host.replaceChildren();return;}
@@ -1016,8 +1071,8 @@ async function handleSession(session){
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- universe.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderListeningStudio();renderSpeakingStudio();renderFlashStudio();}
- user=next;renderReadingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
+ universe.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderSpeakingStudio();renderFlashStudio();}
+ user=next;renderListeningStudio();renderReadingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
 async function initializeAuth(){

@@ -224,6 +224,29 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
   await app.handleSession(null);assert.equal($('writingDraft'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
+  // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
+  app.selectWorkspace('listening');
+  assert.equal($('listenChoice').options.length,14);
+  const listenChoice=$('listenChoice'),originalChoice=listenChoice.value,dictation=$('dictationText');
+  const attempt='Yesterday I was walking to the station.';
+  dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));
+  assert.equal($('dictationResult').textContent,'');assert.equal($('saveDictation').disabled,true);
+  $('checkDictation').click();assert.match($('dictationResult').textContent,/Совпадение слов:/);
+  const currentFeedback=$('dictationResult').textContent;
+  listenChoice.value='0';listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,'');assert.equal($('dictationResult').textContent,'');
+  listenChoice.value=originalChoice;listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);
+  await app.syncAccount();assert.equal($('dictationText'),dictation);assert.equal(dictation.value,attempt);
+  dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('saveDictation').disabled,true);
+  dictation.value='a '.repeat(501);dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();assert.match($('dictationSaved').textContent,/500 слов/);assert.equal($('saveDictation').disabled,true);
+  dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();
+  state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);
+  await waitFor(()=>$('dictationSaved').textContent.includes('Ошибка сохранения'));assert.equal(dictation.value,attempt);assert.equal($('saveDictation').disabled,false);
+  $('saveDictation').click();$('saveDictation').click();await app.syncAccount();
+  await waitFor(()=>$('saveDictation').textContent.includes('Эта версия в журнале'));assert.equal($('dictationText'),dictation);
+  $('checkDictation').click();assert.equal($('saveDictation').disabled,true);
+  const dictRows=state.writes.filter(w=>w.row.metadata?.kind==='dictation');assert.equal(dictRows.length,1);assert.equal(dictRows[0].row.content,attempt);assert.equal(dictRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');
+  await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
   app.selectWorkspace('reading');const book=additionalReading[0],readChoice=$('readChoice');assert.equal(readChoice.options.length,19);
   readChoice.value='0';readChoice.dispatchEvent(new window.Event('change'));assert.match($('readingExercise').textContent,/The red umbrella/);
