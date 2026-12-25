@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {createUltimate} from '../ultimate-engine.js';
+
+const settle=()=>new Promise(r=>setTimeout(r,0));
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function setup(){
+ const dom=new JSDOM('<div id="ultimateCollection"></div><div id="ultimateTrainer"></div><div id="lesson"><div class="lesson-lexicon"></div></div>',{url:'https://example.test'});
+ const $=id=>dom.window.document.getElementById(id);
+ let user={id:'a'},rows=[],reads=[],writes=[],ratings=[];
+ const api={$,e:safe,getUser:()=>user,getWords:()=>[{id:1,word:'apple',translation:'яблоко'}],
+  loadRows:()=>new Promise(r=>reads.push(r)),
+  db:{from:table=>({upsert:row=>new Promise(r=>writes.push({table,row,finish:err=>{if(!err){rows=rows.filter(x=>x.user_id!==row.user_id||x.kind!==row.kind||x.item_key!==row.item_key);rows.push(row);}r({error:err?{message:'offline'}:null});}}))})},
+  review:(id,rating)=>new Promise(r=>ratings.push({id,rating,finish:r})),
+ };
+ const ultimate=createUltimate(api);ultimate.render();
+ const f=()=>$('ultimateAddWord'),field=k=>f().elements.namedItem(k);
+ const input=(el,v)=>{el.value=v;el.dispatchEvent(new dom.window.Event('input',{bubbles:true}));};
+ const submit=el=>el.dispatchEvent(new dom.window.Event('submit',{bubbles:true,cancelable:true}));
+ const startLoad=()=>ultimate.load(),finishLoad=async(data=rows.filter(x=>x.user_id===user.id))=>{reads.shift()(data);await settle();};
+ return {dom,$,f,field,input,submit,ultimate,writes,ratings,startLoad,finishLoad,change:id=>{ultimate.reset();user={id};ultimate.render();}};
+}
+test('collection saves one stable draft across sync and retry, never overwriting newer local writes with a stale load',async()=>{
+ const s=setup();try{
+ await Promise.all([s.startLoad(),s.finishLoad()]);
+ s.input(s.field('word'),'new phrase');s.input(s.field('translation'),'новая фраза');
+ const form=s.f(),pending=s.startLoad();
+ s.input(s.$('ultimateCollectionSearch'),'new');s.ultimate.render();assert.equal(s.f(),form);assert.equal(s.field('word').value,'new phrase');assert.equal(s.$('ultimateCollectionSearch').value,'new');
+ s.submit(form);s.submit(form);s.ultimate.render();assert.equal(s.writes.length,1);assert.equal(s.field('word').disabled,true);
+ s.writes[0].finish(true);await settle();assert.equal(s.field('word').value,'new phrase');assert.match(s.$('ultimateWordStatus').textContent,/Не удалось/);s.submit(form);
+ assert.equal(s.writes[1].row.item_key,s.writes[0].row.item_key);s.writes[1].finish(false);await settle();await s.finishLoad([]);await pending;
+ assert.equal(s.field('word').value,'');assert.match(s.$('ultimateCollectionList').textContent,/new phrase/);assert.match(s.$('ultimateWordStatus').textContent,/добавлена/);
+ s.input(s.field('word'),'private a');s.change('b');assert.equal(s.field('word').value,'');s.change('a');assert.equal(s.field('word').value,'private a');
+ s.$('ultimateWordClear').click();s.change('a');assert.equal(s.field('word').value,'');
+ }finally{s.dom.window.close();}
+});
+test('recall preserves typed answer and locks all ratings during save, with retry and account isolation',async()=>{
+ const s=setup();try{
+ s.$('ultimateStart').click();s.input(s.$('ultimateAnswer'),'apple');s.ultimate.render();assert.equal(s.$('ultimateAnswer').value,'apple');s.submit(s.$('ultimateRecall'));
+ const good=()=>s.dom.window.document.querySelector('[data-recall-rate="good"]');
+ good().click();s.ultimate.render();assert.equal(good().disabled,true);assert.equal(s.$('ultimateExit').disabled,true);
+ s.dom.window.document.querySelector('[data-recall-rate="easy"]').click();assert.equal(s.ratings.length,1);
+ s.ratings[0].finish(false);await settle();assert.match(s.$('ultimateRecallStatus').textContent,/не сохранено/);assert.equal(good().disabled,false);
+ good().click();s.ratings[1].finish(true);await settle();assert.match(s.$('ultimateTrainer').textContent,/1 \/ 1/);
+ s.$('ultimateRestart').click();s.$('ultimateStart').click();s.input(s.$('ultimateAnswer'),'secret');s.change('b');assert.equal(s.$('ultimateAnswer'),null);
+ }finally{s.dom.window.close();}
+});
+test('a late lesson save cannot write remaining words into another account',async()=>{
+ const s=setup();try{
+ await Promise.all([s.startLoad(),s.finishLoad()]);
+ s.ultimate.attachLesson(s.$('lesson'),{title:'Lesson',words:[['one','один'],['two','два']]});
+ s.$('lesson').querySelector('button').click();assert.equal(s.writes.length,1);s.change('b');await Promise.all([s.startLoad(),s.finishLoad()]);s.writes[0].finish(false);await settle();assert.equal(s.writes.length,1);assert.equal(s.writes[0].row.user_id,'a');
+ }finally{s.dom.window.close();}
+});
