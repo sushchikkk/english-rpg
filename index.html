@@ -737,8 +737,12 @@ function renderListeningStudio(){
  };
  restore();
 }
+let readingStudioOwner=null;
 function renderReadingStudio(){
- const host=$('readStudio'),uid=user?.id;if(!uid){host.replaceChildren();return;}
+ const host=$('readStudio'),uid=user?.id||null;
+ // Keep the live editor and save lock through a routine cloud refresh.
+ if(uid&&readingStudioOwner===uid&&host.querySelector('#readCheck'))return;
+ readingStudioOwner=uid;if(!uid){host.replaceChildren();return;}
  host.innerHTML='<div class="eyebrow">READING · ORIGINAL PRACTICE</div><h2>Читальный зал</h2><p class="rpg-note">'+readingTexts.length+' авторских учебных текстов · A0–C2+. Прочитай текст, ответь на вопросы без подсказок, изучи разбор и сохрани пересказ. Уровни ориентировочные, проверка не начисляет XP.</p><div class="rpg-controls"><select id="readChoice" aria-label="Текст">'+selectOptions(readingTexts)+'</select></div><div id="readingExercise" class="studio-body"></div>';
  const selector=$('readChoice'),lastKey='rpg-reading-last:'+uid;
  const defaultChoice=readingTexts.findIndex(x=>x.name==='The message at midnight');
@@ -760,11 +764,11 @@ function renderReadingStudio(){
   form.onsubmit=ev=>{ev.preventDefault();if(!current()||busy)return;evaluate();persist();};
   form.onchange=()=>{if(!current()||busy)return;clearFeedback();status.textContent='';persist();};
   retell.oninput=()=>{if(!current()||busy)return;status.textContent='';persist();};
-  retry.onclick=()=>{if(busy)return;form.reset();clearFeedback();status.textContent='';persist();};
+  retry.onclick=()=>{if(!current()||busy)return;form.reset();clearFeedback();status.textContent='';persist();};
   save.onclick=async()=>{if(!current()||busy||save.disabled)return;const value=retell.value.trim(),savedMark=mark(),checkedScore=score,answers=picked();busy=true;selector.disabled=true;retell.readOnly=true;form.querySelectorAll('input,button').forEach(x=>x.disabled=true);update();try{const ok=await saveStudioRecord('reading','Reading · '+l.name,value||'Проверка понимания: '+checkedScore+'/'+l.questions.length,{kind:'reading_studio',reader_id:l.id||null,level:l.level,score:checkedScore,total:l.questions.length,answers:checkedScore===null?null:answers,verified:false,review:value?'pending':null},status);if(ok&&current()){lastSaved=savedMark;persist();}}finally{if(current()){busy=false;selector.disabled=false;retell.readOnly=false;form.querySelectorAll('input,button').forEach(x=>x.disabled=false);update();}}};
   if(draft.signature===signature&&draft.checked)evaluate();update();
  };
- selector.onchange=show;show();
+ selector.onchange=()=>{if(user?.id===uid&&selector.isConnected&&!selector.disabled)show();};show();
 }
 let speakingOwner=null,speakingLeave=null;
 function resetSpeakingMedia(){speakingLeave?.();speakingLeave=null;speakingOwner=null;}
