@@ -622,7 +622,13 @@ function renderAcademy(){
 async function refreshExamAttempts(){
  const uid=user.id;try{const rows=await allRows('rpg_exam_attempts',q=>q.eq('user_id',uid).order('created_at',{ascending:false}).order('id',{ascending:false}));if(user?.id!==uid)return;examAttempts=rows;examLoaded=true;examError='';}catch(err){if(user?.id===uid){examLoaded=false;examError='Не удалось загрузить историю экзаменов: '+err.message;}throw err;}
 }
-function speakText(text,rate=.85,lang='en-GB'){if(!('speechSynthesis' in window)){alert('Озвучка не поддерживается этим браузером.');return false;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;speechSynthesis.speak(u);return true;}
+function speakText(text,rate=.85,lang='en-GB',onComplete){
+ const finish=typeof onComplete==='function'?onComplete:null;
+ if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){if(finish)finish(false);else alert('Озвучка не поддерживается этим браузером.');return false;}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;
+ if(finish){u.onend=()=>finish(true);u.onerror=()=>finish(false);}
+ speechSynthesis.speak(u);return true;}catch(err){if(finish){finish(false);return false;}throw err;}
+}
 function renderExamJournal(){const h=$('examHistory');if(!h)return;h.innerHTML=examAttempts.slice(0,50).map(a=>'<div class="rpg-history-row"><div><b>'+e(lessonById(a.exam_id)?.title||a.exam_id)+'</b><small style="display:block">'+e(safeDate(a.created_at))+' · '+a.score+'/'+a.total+'</small></div><span class="tag '+(a.passed?'complete':'locked')+'">'+(a.passed?'✓':'Повторить')+' · '+a.reward+' XP</span></div>').join('')||'<p class="muted">Проверок пока нет.</p>';}
 
 const listeningScripts=[

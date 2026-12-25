@@ -253,7 +253,20 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(host.textContent,/5 \/ 6/);assert.match(host.textContent,/Разбор по темам/);$('owGameSave').click();await waitFor(()=>$('owGameSave')?.textContent.includes('Сохранено'));const tr=state.writes.find(x=>x.row.metadata?.question_ids?.some(id=>id.startsWith('transform-')));assert.equal(tr.row.metadata.score,5);assert.equal(tr.row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   await waitFor(()=>$('owRetryMixed')&&!$('owRetryMixed').disabled);$('owRetryMixed').click();assert.match(host.textContent,/1\/1/);assert.ok($('owGameInput'));$('owGameQuit').click();
   // Vocabulary search, filtered deck, preview and save a rating through the real entry point.
-  app.selectWorkspace('vocabulary');$('vocabEngineSearch').value='work';$('vocabEngineSearch').dispatchEvent(new window.Event('input'));await waitFor(()=>$('vocabResults').textContent.includes('из 1'));
+  app.selectWorkspace('vocabulary');
+  $('pronunciationStart').click();$('pronunciationPlay').click();
+  assert.match($('pronunciationAudioStatus').textContent,/Не удалось/);
+  assert.ok([...document.querySelectorAll('[data-pair-choice]')].every(b=>b.disabled));
+  let utterance;
+  globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){utterance=u;}};
+  $('pronunciationPlay').click();assert.equal(utterance.lang,'en-US');
+  assert.ok([...document.querySelectorAll('[data-pair-choice]')].every(b=>b.disabled));
+  utterance.onend();assert.ok([...document.querySelectorAll('[data-pair-choice]')].every(b=>!b.disabled));
+  document.querySelector('[data-pair-choice]').click();assert.ok($('pronunciationNext'));
+  $('pronunciationRestart').click();
+  delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
+  $('vocabEngineSearch').value='work';$('vocabEngineSearch').dispatchEvent(new window.Event('input'));await waitFor(()=>$('vocabResults').textContent.includes('из 1'));
   $('vocabDeck').click();assert.equal($('flashScope').value,'filtered');$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('flashLimit').value='5';$('flashLimit').dispatchEvent(new window.Event('change'));$('startFlash').click();assert.match($('flashStudio').textContent,/work/);$('flashReveal').click();const easy=$('flashStudio').querySelector('[data-flash-rate="easy"]');assert.match(easy.textContent,/4 дн/);easy.click();await waitFor(()=>$('flashStudio').textContent.includes('Сессия завершена'));assert.match($('flashStudio').textContent,/1Повторено/);const review=state.writes.find(x=>x.table==='rpg_vocabulary_progress');assert.equal(review.row.interval_days,4);assert.equal($('statXp').textContent,'430');
   // Reference-only filtered decks cannot start, explain exclusion, and recover using the bilingual shortcut.
   $('vocabReset').click();$('vocabTranslation').value='english';$('vocabTranslation').dispatchEvent(new window.Event('change'));$('vocabDeck').click();assert.match($('flashAvailable').textContent,/Справочных без русского перевода: 1/);assert.equal($('startFlash').disabled,true);assert.equal($('flashBilingual').hidden,false);$('flashBilingual').click();assert.equal($('vocabTranslation').value,'bilingual');assert.equal($('flashMode').value,'mixed');assert.equal($('startFlash').disabled,false);
