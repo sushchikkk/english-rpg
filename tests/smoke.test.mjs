@@ -314,7 +314,26 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
-  assert.equal($('listenChoice').options.length,14);
+  assert.equal($('listenChoice').options.length,21);
+  const initialListen=$('listenChoice').value;let listened;
+  $('playDictation').click();assert.match($('listenAudioStatus').textContent,/Не удалось/);
+  globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
+  $('listenChoice').value='14';$('listenChoice').dispatchEvent(new window.Event('change'));
+  $('listenMode').value='segments';$('listenMode').dispatchEvent(new window.Event('change'));
+  assert.equal($('listenSegments').hidden,false);assert.equal($('listenPrev').disabled,true);
+  $('playDictation').click();assert.equal(listened.text,'Good afternoon.');assert.equal(listened.lang,'en-GB');
+  const stale=listened;$('listenNext').click();assert.match($('listenSegment').textContent,/2 \/ 7/);
+  $('playDictation').click();assert.equal(listened.text,'I need a new phone number.');
+  stale.onend();assert.match($('listenAudioStatus').textContent,/Воспроизведение/);
+  listened.onend();assert.match($('listenAudioStatus').textContent,/завершено/);
+  $('playDictation').click();const departed=listened;app.selectWorkspace('dashboard');departed.onend();
+  app.selectWorkspace('listening');assert.match($('listenAudioStatus').textContent,/Готов/);
+  $('listenMode').value='full';$('listenMode').dispatchEvent(new window.Event('change'));
+  $('playDictation').click();assert.match(listened.text,/Thank you for your help/);
+  $('stopDictation').click();listened.onend();assert.match($('listenAudioStatus').textContent,/Остановлено/);
+  $('listenChoice').value=initialListen;$('listenChoice').dispatchEvent(new window.Event('change'));
+  delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
   const listenChoice=$('listenChoice'),originalChoice=listenChoice.value,dictation=$('dictationText');
   const attempt='Yesterday I was walking to the station.';
   dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));
