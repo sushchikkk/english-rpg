@@ -1,4 +1,4 @@
-// Original formative A2–B1+ questions. Topic names are revealed only after an answer.
+// Original formative A2–B2 questions. Topic names are revealed only after an answer.
 // This bank deliberately doesn't participate in the server-graded XP system.
 const rows = [
  ['Present Simple / Continuous','My sister usually ___ the bus to work.','takes','is taking','take','has taken','Usually описывает привычку. С she глагол получает -s: takes.'],
@@ -48,7 +48,41 @@ const rows = [
  ['Verb patterns and participles','I’m looking forward to ___ you again.','seeing','see','to see','saw','В look forward to слово to — предлог, поэтому дальше V-ing.'],
  ['Verb patterns and participles','___ the report, Maya sent it to her manager.','Having finished','Having been finished','Have finishing','Was finished','Maya сама закончила отчёт до отправки: Having + V3.'],
  ['Verb patterns and participles','___ by the storm, the roof needed replacing.','Damaged','Damaging','Having damage','To damage','Крыша подверглась повреждению: пассивная сокращённая конструкция с V3.'],
- ['Verb patterns and participles','___ along the canal, I noticed a small café.','Walking','Walked by someone','Having walk','Was walking','Я сам шёл и одновременно заметил кафе: V-ing с общим подлежащим.']
+ ['Verb patterns and participles','___ along the canal, I noticed a small café.','Walking','Walked by someone','Having walk','Was walking','Я сам шёл и одновременно заметил кафе: V-ing с общим подлежащим.'],
+ // Additional contextual practice: retain the original question IDs and append new ones.
+ ['Present Simple / Continuous','This soup ___ a little too salty to me.','tastes','is tasting','taste','has taste','Taste описывает ощущение, а не действие дегустации: tastes.'],
+ ['Present Simple / Continuous','Sorry, you cannot use this computer. Someone ___ it at the moment.','is using','uses it','use','is used','Временное действие другого человека прямо сейчас: is using.'],
+ ['Present Simple / Continuous','What ___ this sign mean?','does','is','do','has','Mean — смысл, состояние; вопрос с единственным числом: does + sign + mean.'],
+ ['Present Simple / Continuous','I ___ of changing jobs, but I have not made a decision yet.','am thinking','think that','am thought','have think','Think of doing — обдумывать возможное действие; здесь процесс размышления.'],
+ ['Present Perfect / Past Simple','I ___ that film twice when it was in cinemas last year.','saw','have seen','see','have saw','Период last year закончился; действие происходило в нём: Past Simple.'],
+ ['Present Perfect / Past Simple','This is the first time I ___ a meal for ten people.','have cooked','had cook','has cooked','am cook','This is the first time связывает опыт с настоящим: have + V3.'],
+ ['Present Perfect / Past Simple','My phone works again. The technician ___ the battery and returned it to me yesterday.','replaced','has replaced','replaces','is replacing','Оба действия относятся к завершённому вчерашнему событию: replaced and returned.'],
+ ['Present Perfect / Past Simple','How many messages ___ you received since the meeting ended?','have','did','are','has','Since связывает момент в прошлом с настоящим; have you received.'],
+ ['Past Simple / Continuous / Perfect','When I entered the classroom, everyone ___ quietly.','was reading','were reading','has read','is reading','Everyone — грамматически единственное число; действие в процессе при моём входе.'],
+ ['Past Simple / Continuous / Perfect','We had already eaten by the time the food finally ___.','arrived','has arrived','had arrive','arriving','Past Perfect показывает более раннее действие; событие-ориентир приехало в Past Simple.'],
+ ['Past Simple / Continuous / Perfect','The ground was wet because it ___ heavily all night before we left.','had been raining','has been raining','rains','had raining','Длительный процесс до конкретного момента в прошлом: had been + V-ing.'],
+ ['Past Simple / Continuous / Perfect','As soon as I heard the alarm, I ___ out of bed.','got','had get','have got','was got','Два последовательных события в прошлом: heard, then got.'],
+ ['Future and plans','At this time tomorrow, I ___ on the train to Utrecht.','will be sitting','will sitting','will have sit','am sit','Будущий процесс в конкретное время: will be + V-ing.'],
+ ['Future and plans','By the time you arrive, I ___ preparing the room, so we can start immediately.','will have finished','will finished','will be finish','have finish','Завершение до будущего момента: will have + V3.'],
+ ['Future and plans','Please wait here until the manager ___ back.','comes','will comes','came','is come','После until в придаточном будущего времени — Present Simple.'],
+ ['Future and plans','We have agreed on a time and place. I ___ Leo at the station at six.','am meeting','meet yesterday','have met tomorrow','will meeting','Present Continuous подходит для конкретной согласованной встречи; остальные варианты грамматически неверны.'],
+ ['Articles and prepositions','I need ___ information about the new timetable.','some','an','a few','many','Information — неисчисляемое существительное; some information без a/an.'],
+ ['Articles and prepositions','She has been responsible ___ organising the event since March.','for','of','to','with','Устойчивое сочетание: responsible for + существительное или герундий.'],
+ ['Articles and prepositions','We arrived in Rotterdam ___ the end of the afternoon.','at','on','to','by of','At the end of — в конце конкретного периода; in the end означает «в итоге».'],
+ ['Articles and prepositions','He is ___ honest person, even when admitting a mistake costs him money.','an','a','some','one of','В honest буква h не произносится; артикль выбирается по первому звуку, поэтому an.'],
+ ['Modals and conditionals','You ___ have paid for the ticket. I had already bought one for you.','needn’t','mustn’t','can’t to','should to','Needn’t have + V3: действие было выполнено, хотя в нём не было необходимости.'],
+ ['Modals and conditionals','If we had checked the opening hours, we ___ the long walk for nothing.','would not have made','will not have made','did not make','would not made','Нереальное условие в прошлом: if + had V3, would have V3.'],
+ ['Modals and conditionals','If I had taken that course last year, I ___ qualified for the job now.','would be','would have been yesterday','will be','had been now','Смешанное условие: причина в прошлом, гипотетический результат сейчас — would + V1.'],
+ ['Modals and conditionals','You ___ have seen him at the office yesterday; he was abroad all week.','can’t','should','might definitely','need to','Can’t have + V3 — вывод о невозможности события в прошлом на основании фактов.'],
+ ['Passive voice','The machines ___ right now, so production has temporarily stopped.','are being inspected','are inspecting by staff','have inspected','will inspected','Пассивный процесс сейчас: are being + V3.'],
+ ['Passive voice','By the time the guests arrived, all the tables ___.','had been set','have set','had been setting by staff','were set them','Столы накрыли до другого момента в прошлом: had been + V3.'],
+ ['Passive voice','The manager asked for the damaged item ___ immediately.','to be replaced','to replace it','being replace','be replacing','Ask for + объект + to be + V3: предмет должен быть заменён.'],
+ ['Passive voice','The plan should ___ before anyone makes a final decision.','be discussed','discussed','be discussing by everyone','to be discussed','После should в пассиве: be + V3.'],
+ ['Verb patterns and participles','I remember ___ the front door before we left.','locking','to locking','lock','locked it','Remember doing — помнить уже совершённое действие; remember to do — не забыть сделать.'],
+ ['Verb patterns and participles','We stopped ___ some water because everyone was thirsty.','to buy','buy','to buying','bought','Stop to do — остановиться с целью сделать что-то; stop doing — прекратить действие.'],
+ ['Verb patterns and participles','___ about the change in advance, the passengers found another route.','Having been told','Having told them','Have been told','Being tell','Пассажиров предупредили до выбора маршрута: совершенный пассивный причастный оборот.'],
+ ['Verb patterns and participles','She avoided ___ a definite promise until she had checked the details.','making','to make','make','made','Avoid требует V-ing: avoided making.']
+
 ];
 export const mixedGrammarBank = rows.map(([topic,prompt,answer,...rest],i)=>({id:`mixed-${i+1}`,topic,prompt,answer,choices:[answer,...rest.slice(0,3)],explanation:rest[3]}));
 export function shuffled(items, random=Math.random){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
