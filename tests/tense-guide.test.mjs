@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {tenseGroups,tenseChoice,tenseNotebook,createTenseGuide} from '../tense-guide.js';
+import {campaignLessons} from '../campaign-content.js';
+test('tense decision aid distinguishes 12 tense/aspect combinations and three additional future forms',()=>{
+ const rows=tenseGroups.flatMap(g=>g.options.map(row=>tenseChoice(g.id,row[0])));
+ assert.equal(rows.length,15);assert.equal(new Set(rows.map(r=>r.name)).size,15);
+ assert.ok(rows.every(r=>r.formula&&r.example&&r.translation&&r.contrast));
+ assert.ok(rows.every(r=>!r.lessonId||campaignLessons.some(l=>l.id===r.lessonId)));
+ assert.match(tenseChoice('past','duration').formula,/had been \+ V-ing/);
+ assert.match(tenseChoice('future','result').formula,/will have \+ V3/);
+ assert.match(tenseChoice('present','result').contrast,/yesterday/);
+ assert.equal(tenseChoice('present','timetable'),null);
+ for(const r of rows)assert.ok(tenseNotebook().includes(r.name+' — '+r.formula));
+});
+test('tense reference updates dependent choices, resets, links only real lessons and offers copy fallback',async()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),visited=[];
+ createTenseGuide(host,id=>visited.push(id));
+ const q=s=>host.querySelector(s),time=q('[data-tense-time]'),meaning=q('[data-tense-meaning]'),result=q('[data-tense-result]');
+ assert.equal(meaning.disabled,true);
+ time.value='past';time.dispatchEvent(new dom.window.Event('change'));assert.equal(meaning.options.length,5);
+ meaning.value='duration';meaning.dispatchEvent(new dom.window.Event('change'));assert.match(result.textContent,/Past Perfect Continuous/);
+ result.querySelector('button').click();assert.deepEqual(visited,['campaign-2-0']);
+ time.value='future';time.dispatchEvent(new dom.window.Event('change'));assert.equal(meaning.value,'');assert.equal(meaning.options.length,8);
+ meaning.value='result';meaning.dispatchEvent(new dom.window.Event('change'));assert.match(result.textContent,/Future Perfect/);assert.equal(result.querySelector('button'),null);
+ q('[data-tense-reset]').click();assert.equal(meaning.disabled,true);assert.equal(time.value,'');
+ await q('[data-tense-copy]').onclick();assert.match(q('[data-tense-copy-status]').textContent,/выделен/);
+ assert.ok(q('[data-tense-notebook]').value.includes('Future Perfect Continuous'));assert.ok(q('[data-tense-notebook]').readOnly);
+ dom.window.close();
+});
