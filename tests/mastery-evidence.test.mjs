@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assessLesson,mixedLessonEvidence} from '../mastery-evidence.js';
-import {makeMixedRound} from '../mixed-grammar.js';
+import {makeMixedRound,mixedGrammarBank,legacyMixedReviewLessons,mixedReviewLessons} from '../mixed-grammar.js';
 
 const date=(day)=>new Date(2026,0,day,12).toISOString();
 const now=Date.parse(date(20));
@@ -34,9 +34,26 @@ test('mixed evidence requires the full bank round and a correct topic result',()
   topics[topic].correct++;
  }
  const row={created_at:date(9),metadata:{kind:'world_game',question_ids:round.map(q=>q.id),answered:10,total:10,topics}};
- assert.equal(mixedLessonEvidence([row],now).size,8);
+ assert.equal(mixedLessonEvidence([row],now).size,10);
  topics['Present Simple / Continuous'].correct=0;
  assert.equal(mixedLessonEvidence([row],now).has('campaign-1-0'),false);
  assert.equal(mixedLessonEvidence([{...row,metadata:{...row.metadata,question_ids:round.map(()=>round[0].id)}}],now).size,0);
  assert.equal(mixedLessonEvidence([{...row,created_at:date(21)}],now).size,0);
+});
+
+test('legacy eight-topic rounds remain valid after adding two new topics; incomplete hybrid rounds do not',()=>{
+ const old=mixedGrammarBank.slice(0,112),topics=Object.keys(legacyMixedReviewLessons);
+ const round=topics.map(topic=>old.find(q=>q.topic===topic));
+ round.push(...old.filter(q=>!round.includes(q)).slice(0,2));
+ const makeRow=questions=>{
+  const totals={};for(const {topic} of questions){totals[topic]??={correct:0,total:0};totals[topic].correct++;totals[topic].total++;}
+  return {created_at:date(9),metadata:{kind:'world_game',question_ids:questions.map(q=>q.id),answered:10,total:10,topics:totals}};
+ };
+ const evidence=mixedLessonEvidence([makeRow(round)],now);
+ assert.equal(evidence.size,8);for(const l of Object.values(legacyMixedReviewLessons))assert.ok(evidence.has(l));
+ const newTopics=Object.keys(mixedReviewLessons).filter(t=>!topics.includes(t));
+ const hybrid=[...round.slice(0,9),mixedGrammarBank.find(q=>q.topic===newTopics[0])];
+ assert.equal(mixedLessonEvidence([makeRow(hybrid)],now).size,0);
+ assert.equal(old.every(q=>topics.includes(q.topic)),true);
+ assert.equal(mixedGrammarBank.slice(112).every(q=>newTopics.includes(q.topic)),true);
 });

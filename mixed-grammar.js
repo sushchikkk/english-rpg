@@ -114,7 +114,35 @@ const rows = [
  ['Verb patterns and participles','I forgot ___ my umbrella before leaving the house, so I got wet.','to take','taking it','take','to taking','Forget to do означает забыть выполнить запланированное действие.'],
  ['Verb patterns and participles','The manager suggested ___ the meeting until everyone was available.','postponing','to postpone','postpone','postponed','Suggest + V-ing, а не suggest to do.'],
  ['Verb patterns and participles','___ the shop twice, I finally found the right address in an old message.','Having called','Having been called by','Have called','Was calling','Подлежащее I выполняет оба действия; звонки произошли раньше: having + V3.'],
- ['Verb patterns and participles','___ in a thick blanket, the child fell asleep immediately.','Wrapped','Wrapping a blanket','Having wrap','Was wrapped','Ребёнка завернули в одеяло: V3 описывает пассивное состояние.']
+ ['Verb patterns and participles','___ in a thick blanket, the child fell asleep immediately.','Wrapped','Wrapping a blanket','Having wrap','Was wrapped','Ребёнка завернули в одеяло: V3 описывает пассивное состояние.'],
+ ['Question structure and word order','___ your brother usually buy his clothes? At the market.','Where does','Where is','Where do','Where has','Вопрос о привычке: Where + does + подлежащее + начальная форма buy.'],
+ ['Question structure and word order','What time ___ the shop close yesterday?','did','does','was','has','Yesterday требует Past Simple; в вопросе did + close, не closes или closed.'],
+ ['Question structure and word order','Who ___ the last ticket? It was Nina.','bought','did bought','were buying','has buy','Who — подлежащее вопроса. В обычном вопросе к подлежащему дополнительный did не нужен.'],
+ ['Question structure and word order','Who ___ you invite to the concert last week?','did','was','does','have','Who здесь дополнение, а you — подлежащее. Для Past Simple нужен did + invite.'],
+ ['Question structure and word order','Why ___ you wearing a scarf indoors right now?','are','do','did','have','Wearing уже в форме V-ing, поэтому Present Continuous требует are перед подлежащим.'],
+ ['Question structure and word order','How many bags ___ she packed so far?','has','does','is','have','So far указывает на результат к настоящему моменту: has + she + packed.'],
+ ['Question structure and word order','When ___ we be able to collect the repaired bike?','will','do','are','have','Вопрос о будущей возможности: will + we + be able to.'],
+ ['Question structure and word order','Choose the correct neutral word order: ___.','I often listen to music on the bus','I listen often to music the bus on','Often I music listen to on the bus','I am often listen to music on the bus','Наречие частоты обычно ставится перед основным глаголом: I often listen.'],
+ ['Question structure and word order','Choose the correct sentence: ___.','She is always ready on time','She always ready is on time','She does always ready on time','She is ready always on the time','С глаголом be наречие частоты обычно ставится после него: is always ready.'],
+ ['Question structure and word order','How long ___ it take to get here by bus on weekdays?','does','is','has','do','It takes — обычный глагол. В вопросе Present Simple: does it take?'],
+ ['Question structure and word order','___ there any empty seats left in the waiting room?','Are','Do','Has','Does','В конструкции there are с множественным числом seats вопрос начинается с Are there...?'],
+ ['Question structure and word order','Which of these jackets ___ better with my boots?','fits','does fits','are fit','fit it','Вопрос к подлежащему: which of these jackets, в единственном числе fits.'],
+ ['Question structure and word order','Why ___ your friends not come to the exhibition last night?','did','were','have','does','Отрицательный вопрос в Past Simple: did + подлежащее + not + come.'],
+ ['Question structure and word order','Choose the correctly ordered question: ___.','How often does your neighbour visit the library?','How often your neighbour does visit the library?','How often does visit your neighbour the library?','How often do your neighbour visits the library?','Вопросительное выражение + does + подлежащее + начальная форма visit.'],
+ ['Reported speech and embedded questions','Could you tell me where ___?','the nearest bus stop is','is the nearest bus stop','does the nearest bus stop is','the nearest bus stop are','Во встроенном вопросе используется порядок утверждения: where + subject + be.'],
+ ['Reported speech and embedded questions','I wonder what time ___ yesterday.','the concert ended','did the concert end','ended the concert did','the concert end','В косвенном вопросе нет инверсии с did: what time the concert ended.'],
+ ['Reported speech and embedded questions','She asked whether ___ enough cash for the ticket.','I had','did I have','had I','I has','Whether вводит общий косвенный вопрос с обычным порядком слов: I had.'],
+ ['Reported speech and embedded questions','Do you know ___ the parcel has arrived yet?','whether','what','which of','how many','Встроенный вопрос «прибыла ли посылка» вводится whether или if; из вариантов подходит whether.'],
+ ['Reported speech and embedded questions','He told me ___ the door before leaving.','to lock','that lock','locking to','lock to','Tell + дополнение + to-infinitive передаёт просьбу или указание.'],
+ ['Reported speech and embedded questions','The guide warned us ___ the wet paint.','not to touch','to not touching','not touch to','that not touch','Отрицательная просьба: warn + us + not to + V1.'],
+ ['Reported speech and embedded questions','Yesterday Mia said: “I lost my phone before lunch.” Today I reported that Mia ___ her phone before lunch the previous day.','had lost','has lose','was lost','had lose','Прошедшее событие относительно сказанного вчера можно передать Past Perfect: had lost.'],
+ ['Reported speech and embedded questions','“I can help you with the boxes,” Max said. Later Max said that he ___ help me with the boxes.','could','can to','must to','was able','Could — обычный сдвиг can при пересказе в прошлом. После него help без to.'],
+ ['Reported speech and embedded questions','The clerk asked me ___ I wanted a receipt.','if','what','which','how many','Это вопрос да/нет: ask + if/whether + подлежащее + сказуемое.'],
+ ['Reported speech and embedded questions','Could you explain why ___ yesterday?','the meeting was cancelled','was the meeting cancelled','did the meeting cancelled','the meeting were cancelled','Косвенный вопрос сохраняет порядок утверждения и пассивную форму: the meeting was cancelled.'],
+ ['Reported speech and embedded questions','“Please send me the address,” Ana said. Ana asked me ___ her the address.','to send','send to','sending to','that send','Ask + me + to-infinitive передаёт просьбу: asked me to send.'],
+ ['Reported speech and embedded questions','I wanted to know how much ___.','the jacket cost','did the jacket cost','cost did the jacket','the jacket costing','How much в косвенном вопросе не требует did; cost — форма Past Simple.'],
+ ['Reported speech and embedded questions','He said ___ tired after the journey.','he was','was he','he were','that was he','Reported statement: said (that) + подлежащее + сказуемое. He was.'],
+ ['Reported speech and embedded questions','“Don’t wait for me,” Leo said. Leo told us ___ for him.','not to wait','don’t to wait','to waiting not','not wait to','Tell + us + not to + V1 передаёт отрицательное указание.']
 
 ];
 export const mixedGrammarBank = rows.map(([topic,prompt,answer,...rest],i)=>({id:`mixed-${i+1}`,topic,prompt,answer,choices:[answer,...rest.slice(0,3)],explanation:rest[3]}));
@@ -128,9 +156,14 @@ export function makeMixedRound(recent=[], random=Math.random){
  return shuffled(picked,random).map(q=>({...q,choices:shuffled(q.choices,random)}));
 }
 
-export const mixedReviewLessons={
+export const legacyMixedReviewLessons={
  'Present Simple / Continuous':'campaign-1-0','Present Perfect / Past Simple':'campaign-1-3',
  'Past Simple / Continuous / Perfect':'campaign-2-0','Future and plans':'campaign-1-2',
  'Articles and prepositions':'campaign-1-4','Modals and conditionals':'campaign-1-5',
  'Passive voice':'campaign-2-2','Verb patterns and participles':'campaign-2-4'
+};
+export const mixedReviewLessons={
+ ...legacyMixedReviewLessons,
+ 'Question structure and word order':'campaign-0-4',
+ 'Reported speech and embedded questions':'campaign-2-3'
 };

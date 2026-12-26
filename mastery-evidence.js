@@ -1,4 +1,4 @@
-import {mixedGrammarBank,mixedReviewLessons} from './mixed-grammar.js';
+import {mixedGrammarBank,mixedReviewLessons,legacyMixedReviewLessons} from './mixed-grammar.js?v=20261226-mixed10';
 import {localDay} from './universe-engine.js';
 
 export const masteryStages=['Не изучено','Discovered','Understood','Practiced','Mastered','Automatic'];
@@ -16,7 +16,9 @@ export function mixedLessonEvidence(records,now=Date.now()){
    const topic=mixedTopics.get(id);
    if(topic)totals.set(topic,(totals.get(topic)??0)+1);
   }
-  if(totals.size!==Object.keys(mixedReviewLessons).length
+  const covers=map=>totals.size===Object.keys(map).length&&Object.keys(map).every(topic=>totals.has(topic));
+  // Existing eight-topic rounds remain valid; new rounds must cover every current topic.
+  if((!covers(legacyMixedReviewLessons)&&!covers(mixedReviewLessons))
    ||[...totals.values()].reduce((sum,n)=>sum+n,0)!==10)continue;
   for(const [topic,total] of totals){
    const result=metadata.topics?.[topic];
