@@ -53,3 +53,35 @@ test('a late lesson save cannot write remaining words into another account',asyn
  s.$('lesson').querySelector('button').click();assert.equal(s.writes.length,1);s.change('b');await Promise.all([s.startLoad(),s.finishLoad()]);s.writes[0].finish(false);await settle();assert.equal(s.writes.length,1);assert.equal(s.writes[0].row.user_id,'a');
  }finally{s.dom.window.close();}
 });
+
+const custom=(key,word,translation,collection,example='',extra={})=>({user_id:'a',kind:'custom_word',item_key:key,updated_at:'2026-01-02T10:00:00Z',data:{word,translation,collection,example,...extra}});
+
+test('a filtered collection starts only its own bilingual cards, preserves context and never changes dictionary SRS for custom items',async()=>{
+ const s=setup();try{
+  const mode=direction=>s.dom.window.document.querySelector('[data-collection-mode="'+direction+'"]');
+  assert.equal(mode('ru-en').disabled,true);
+  const items=[custom('a','go on','продолжать','Lesson A','Please go on.'),custom('b','apple','яблоко','Lesson A','Eat an apple.',{id:1}),custom('c','go on','происходить','Lesson A'),custom('d','take off','взлетать','Lesson B'),custom('e','go on','продолжать','Lesson A')];
+  await Promise.all([s.startLoad(),s.finishLoad(items)]);
+  const filter=s.$('ultimateCollectionFilter');assert.equal(filter.options[1].textContent,'Lesson A (4)');filter.value='Lesson A';filter.dispatchEvent(new s.dom.window.Event('change'));
+  assert.match(s.$('ultimateCollectionList').textContent,/Please go on/);assert.doesNotMatch(s.$('ultimateCollectionList').textContent,/take off/);assert.match(s.$('ultimateCollectionPracticeStatus').textContent,/3 из 3/);
+  s.input(s.$('ultimateCollectionSearch'),'Eat an apple');assert.match(s.$('ultimateCollectionPracticeStatus').textContent,/1 из 1/);
+  mode('en-ru').click();assert.equal(s.dom.window.document.querySelector('.flash-front h2').textContent,'apple');assert.match(s.$('ultimateTrainer').textContent,/Lesson A/);assert.equal(mode('ru-en').disabled,true);
+  s.input(s.$('ultimateAnswer'),'яблоко');s.submit(s.$('ultimateRecall'));s.dom.window.document.querySelector('[data-recall-rate="good"]').click();await settle();
+  assert.match(s.$('ultimateTrainer').textContent,/1 \/ 1/);assert.equal(s.ratings.length,0);assert.equal(s.writes.length,0);assert.equal(mode('ru-en').disabled,false);
+  mode('ru-en').click();assert.equal(s.dom.window.document.querySelector('.flash-front h2').textContent,'яблоко');s.change('b');assert.equal(s.$('ultimateAnswer'),null);assert.doesNotMatch(s.$('ultimateCollectionList').textContent,/apple/);assert.equal(mode('ru-en').disabled,true);
+ }finally{s.dom.window.close();}
+});
+
+test('personal vocabulary includes all matching cards through pagination, counts and search',async()=>{
+ const s=setup();try{
+  const rows=Array.from({length:95},(_,i)=>custom('item'+i,'word '+String(i).padStart(3,'0'),'перевод '+i,'Study',i===94?'unique context':''));
+  await Promise.all([s.startLoad(),s.finishLoad(rows)]);
+  const list=s.$('ultimateCollectionList');assert.match(list.textContent,/40 из 95/);assert.equal(list.querySelectorAll('article').length,40);
+  s.$('ultimateCollectionMore').click();assert.match(list.textContent,/80 из 95/);s.ultimate.render();assert.equal(list.querySelectorAll('article').length,80);
+  s.$('ultimateCollectionMore').click();assert.match(list.textContent,/95 из 95/);assert.equal(list.querySelectorAll('article').length,95);
+  assert.equal(s.$('ultimateCollectionMore'),null);
+  s.input(s.$('ultimateCollectionSearch'),'unique context');assert.match(list.textContent,/1 из 1/);assert.match(list.textContent,/word 094/);assert.match(list.textContent,/unique context/);
+  s.input(s.$('ultimateCollectionSearch'),'missing');assert.match(list.textContent,/0 из 0/);assert.equal(s.dom.window.document.querySelector('[data-collection-mode="ru-en"]').disabled,true);
+  s.input(s.$('ultimateCollectionSearch'),'');assert.match(list.textContent,/40 из 95/);
+ }finally{s.dom.window.close();}
+});

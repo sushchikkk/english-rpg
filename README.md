@@ -7,6 +7,8 @@ A static English-learning RPG with Supabase cloud progress. The production site 
 - Attach a comment to the saved version of a Writing or Speaking exercise. Paste plain text or an `english-rpg-feedback-v1` JSON packet, preview it, then save it in the account's existing journal.
 - Each work version has one feedback field. A conditional update protects an existing or concurrently saved comment. Feedback is user-entered; no XP, certification or mastery grade is inferred.
 
+- Personal Vocabulary shows collection counts, searchable examples and every matching card through pagination. Start a ten-card bilingual recall round directly from the selected collection or search; custom cards do not change XP or dictionary SRS.
+
 ## Release 13.7 — Recall Sync
 
 - Mastery Lab can sync delayed recall outcomes across signed-in devices. Sync combines distinct episodes and keeps the later dated outcome. For same-day conflicts it keeps the outcome already stored in the cloud. Attempts and streaks are never added together.
