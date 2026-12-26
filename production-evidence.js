@@ -1,4 +1,5 @@
 import {localDay} from './universe-engine.js';
+import {parsePracticeFeedback} from './practice-feedback.js';
 
 const campaignSkills={grammar:'Grammar',listening:'Listening',speaking:'Speaking',reading:'Reading',vocabulary:'Vocabulary'};
 const kinds={
@@ -52,7 +53,7 @@ export function filterProductionEvidence(summary,{query='',kind='all'}={}){
   roleplays:entries.filter(entry=>entry.kind==='roleplay').length};
 }
 
-export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=()=>{}}={}){
+export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=()=>{},saveFeedback}={}){
  const campaign=skill==='campaign',byId=new Map(lessons.map(l=>[l.id,l]));
  let windowDays='all',query='',kind='all';
  let records=null,limit=8;
@@ -67,6 +68,58 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
  const filter=host.querySelector('[data-history-period]'),search=host.querySelector('[data-history-search]'),type=host.querySelector('[data-history-kind]');
  const countLine=host.querySelector('[data-history-count]'),output=host.querySelector('[data-production-output]');
  const renderedKeys=new WeakMap();
+ const editor=host.ownerDocument.createElement('form');
+ editor.className='learning-form';
+ editor.hidden=true;
+ editor.innerHTML='<h3>Добавить обратную связь</h3><p data-feedback-title></p><label>Комментарий или JSON <textarea maxlength="4000" required></textarea></label><details><summary>Формат JSON</summary><pre>{"format":"english-rpg-feedback-v1","comment":"Комментарий к работе","next_step":"Что попробовать дальше"}</pre></details><div class="row"><button type="submit">Предпросмотр</button><button type="button" data-feedback-save hidden>Сохранить</button><button type="button" data-feedback-close>Закрыть</button></div><p data-feedback-status role="status" style="white-space:pre-wrap"></p>';
+ if(saveFeedback)output.before(editor);
+ const feedbackInput=editor.querySelector('textarea'),feedbackSave=editor.querySelector('[data-feedback-save]');
+ const feedbackStatus=editor.querySelector('[data-feedback-status]');
+ let feedback=null;
+ function closeFeedback(){
+  feedback=null;editor.hidden=true;feedbackInput.value='';feedbackSave.hidden=true;
+  feedbackInput.disabled=false;feedbackSave.disabled=false;feedbackStatus.textContent='';
+ }
+ function openFeedback(row){
+  if(feedback?.busy)return;
+  if(feedback&&feedback.row.id!==row.id&&feedbackInput.value.trim()){
+   feedbackStatus.textContent='Сохрани или закрой текущий комментарий перед выбором другой работы.';
+   feedbackInput.focus();
+   return;
+  }
+  if(feedback?.row.id!==row.id)closeFeedback();
+  feedback??={row,busy:false,preview:null};
+  editor.hidden=false;
+  editor.querySelector('[data-feedback-title]').textContent=row.title;
+  feedbackInput.focus();
+ }
+ editor.querySelector('[data-feedback-close]').onclick=()=>{if(!feedback?.busy)closeFeedback();};
+ feedbackInput.oninput=()=>{if(feedback){feedback.preview=null;feedbackSave.hidden=true;feedbackStatus.textContent='';}};
+ editor.onsubmit=event=>{
+  event.preventDefault();
+  if(!feedback||feedback.busy)return;
+  try{
+   feedback.preview=parsePracticeFeedback(feedbackInput.value);
+   feedbackStatus.textContent=feedback.preview;
+   feedbackSave.hidden=false;
+  }catch(error){feedbackStatus.textContent=error.message;}
+ };
+ feedbackSave.onclick=async()=>{
+  const task=feedback;
+  if(!task?.preview||task.busy)return;
+  task.busy=true;feedbackInput.disabled=true;feedbackSave.disabled=true;
+  feedbackStatus.textContent='Сохраняю…';
+  try{
+   const saved=await saveFeedback(task.row,task.preview);
+   if(saved&&feedback===task){
+    closeFeedback();
+    countLine.textContent='Комментарий сохранён в журнале.';
+   }else if(feedback===task)feedbackStatus.textContent='Комментарий остался в форме.';
+  }catch(error){if(feedback===task)feedbackStatus.textContent=error.message||'Не удалось сохранить комментарий.';}
+  finally{
+   if(feedback===task){task.busy=false;feedbackInput.disabled=false;feedbackSave.disabled=false;}
+  }
+ };
  function render(preserve=false){
   const openKeys=new Set(),active=host.ownerDocument.activeElement,activeDetails=active?.closest?.('details.record');
   const focusKey=preserve&&activeDetails?renderedKeys.get(activeDetails):null;
@@ -81,7 +134,7 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
   const displayed=summary.entries.slice(0,limit);
   output.innerHTML='<div class="rpg-metrics"><div class="rpg-metric"><b>'+summary.entries.length+'</b><small>Сохранено записей</small></div><div class="rpg-metric"><b>'+summary.days+'</b><small>Дней с записями</small></div><div class="rpg-metric"><b>'+count+'</b><small>'+description+'</small></div></div>'
    +(displayed.length?'<div class="record-list">'+displayed.map(({row,label,day,revised},i)=>
-    '<details class="record"><summary>'+escape(row.title)+' · <time datetime="'+day+'">'+day+'</time></summary><small>'+label+(revised?' · Версия после правок':'')+(row.metadata?.review==='pending'?' · Ожидает разбора':'')+'</small><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(row.content)+'</p>' +(row.correction?'<p><b>Сохранённый комментарий:</b> '+escape(row.correction)+'</p>':'')+(campaign&&byId.has(row.metadata?.lesson_id)?'<button type="button" data-campaign-work="'+i+'">Вернуться к уроку</button>':'')+'</details>'
+    '<details class="record"><summary>'+escape(row.title)+' · <time datetime="'+day+'">'+day+'</time></summary><small>'+label+(revised?' · Версия после правок':'')+(row.metadata?.review==='pending'&&!row.correction?' · Ожидает разбора':'')+'</small><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escape(row.content)+'</p>' +(row.correction?'<p style="white-space:pre-wrap;overflow-wrap:anywhere"><b>Сохранённый комментарий:</b> '+escape(row.correction)+'</p>':'')+(saveFeedback&&row.id!=null&&!row.correction?'<button type="button" data-add-feedback="'+i+'">Добавить комментарий</button>':'')+(campaign&&byId.has(row.metadata?.lesson_id)?'<button type="button" data-campaign-work="'+i+'">Вернуться к уроку</button>':'')+'</details>'
    ).join('')+'</div>':'<p class="muted">'+(base.entries.length?'По этим фильтрам ничего не найдено.':'За выбранный период записей пока нет.')+'</p>')
    +(summary.entries.length>limit?'<button type="button" data-production-more>Показать ещё</button>':'')
    +'<p class="muted">Эти показатели отражают сохранённую практику. Оценка качества речи и письма проводится отдельно.</p>';
@@ -92,6 +145,9 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
    if(focusKey===key)elem.querySelector('summary')?.focus({preventScroll:true});
   });
   output.querySelectorAll('[data-campaign-work]').forEach(button=>button.onclick=()=>{const id=displayed[Number(button.dataset.campaignWork)]?.row.metadata?.lesson_id;if(byId.has(id))goLesson(id);});
+  output.querySelectorAll('[data-add-feedback]').forEach(button=>button.onclick=()=>{
+   if(output.contains(button))openFeedback(displayed[Number(button.dataset.addFeedback)].row);
+  });
   const more=output.querySelector('[data-production-more]');
   if(more)more.onclick=()=>{limit+=8;render(true);(output.querySelector('[data-production-more]')??output.querySelector('details:last-child summary'))?.focus();};
  }
@@ -104,6 +160,6 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
  render();
  return {
   update(rows){records=rows;render(true);},
-  reset(){records=null;clearFilters();}
+  reset(){records=null;closeFeedback();clearFilters();}
  };
 }

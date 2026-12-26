@@ -154,7 +154,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>13.7 · Recall Sync</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>13.8 · Practice Feedback</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -172,7 +172,8 @@ import {architectureExercises,architectureFocus} from "./sentence-architecture.j
 import {createDelayedGrammar} from "./delayed-grammar.js?v=13.7.0";
 import {createExamJournal} from "./exam-journal.js?v=1";
 import {renderExternalStudyLedger} from "./external-study-ledger.js?v=1";
-import {createProductionHistory} from "./production-evidence.js";
+import {createProductionHistory} from "./production-evidence.js?v=13.8.0";
+import {savePracticeFeedback} from "./practice-feedback.js";
 import {createTenseGuide} from "./tense-guide.js";
 import {createSmallWordsGuide} from "./small-words-guide.js";
 import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
@@ -1409,12 +1410,24 @@ universeTab.addEventListener('click',()=>universe.render());
 const examJournal=createExamJournal($('examHistory'),campaignLessons,escapeHtml,goLesson);
 const campaignPracticeDrafts=createCampaignPracticeDrafts({storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},getUser:()=>user,saveRecord:saveStudioRecord});
 const writingWorkshop=createWritingWorkshop({host:$('writingWorkshop'),getUser:()=>user,saveRecord:saveStudioRecord,goJournal:()=>selectWorkspace('journal')});
+async function attachPracticeFeedback(row,comment){
+ const owner=user?.id,epoch=sessionEpoch;
+ if(!owner||!learningRecords.some(record=>record.id===row.id&&record.user_id===owner))return false;
+ const current=()=>user?.id===owner&&sessionEpoch===epoch;
+ const saved=await savePracticeFeedback(db,owner,row,comment,current);
+ if(!saved||!current())return false;
+ learningRecords=learningRecords.map(record=>record.id===row.id?{...record,correction:comment}:record);
+ writingHistory.update(learningRecords);
+ speakingHistory.update(learningRecords);
+ try{await loadLearningHub();}catch{if(current())showSync('● Комментарий сохранён. История обновится при повторной загрузке.',true);}
+ return current();
+}
 function mountProductionHistory(skill){
  const panel=document.createElement('section');
  panel.id=skill+'History';
  panel.className='card mastery-library';
  $('view-'+skill).append(panel);
- return createProductionHistory(panel,skill,escapeHtml);
+ return createProductionHistory(panel,skill,escapeHtml,{saveFeedback:attachPracticeFeedback});
 }
 const writingHistory=mountProductionHistory('writing'),speakingHistory=mountProductionHistory('speaking');
 const campaignWorkHistory=createProductionHistory($('campaignWorkHistory'),'campaign',escapeHtml,{lessons:campaignLessons,goLesson});
