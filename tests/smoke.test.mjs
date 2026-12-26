@@ -427,7 +427,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
-  assert.equal($('listenChoice').options.length,21);assert.ok($('listenChoice').querySelectorAll('optgroup').length>5);
+  assert.equal($('listenChoice').options.length,29);assert.ok($('listenChoice').querySelectorAll('optgroup').length>5);
   const initialListen=$('listenChoice').value;let listened;
   $('playDictation').click();assert.match($('listenAudioStatus').textContent,/Не удалось/);
   globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
@@ -445,6 +445,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('listenMode').value='full';$('listenMode').dispatchEvent(new window.Event('change'));
   $('playDictation').click();assert.match(listened.text,/Thank you for your help/);
   $('stopDictation').click();listened.onend();assert.match($('listenAudioStatus').textContent,/Остановлено/);
+  $('listenChoice').value=initialListen;$('listenChoice').dispatchEvent(new window.Event('change'));
+  // New practical A0–A1 message and advanced lecture are playable without exposing the transcript.
+  $('listenChoice').value='21';$('listenChoice').dispatchEvent(new window.Event('change'));
+  assert.equal($('dictationText').value,'');assert.equal($('dictationResult').textContent,'');
+  $('playDictation').click();assert.match(listened.text,/I'm at the supermarket now/);listened.onend();
+  $('listenChoice').value='28';$('listenChoice').dispatchEvent(new window.Event('change'));
+  $('playDictation').click();assert.match(listened.text,/retrospect/);listened.onend();
   $('listenChoice').value=initialListen;$('listenChoice').dispatchEvent(new window.Event('change'));
   delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
   const listenChoice=$('listenChoice'),originalChoice=listenChoice.value,dictation=$('dictationText');
