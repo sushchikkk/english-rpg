@@ -529,6 +529,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match($('journalExternalStudy').textContent,/Imported mock practice/);
   assert.match($('journalExternalStudy').textContent,/25 XP/);
   assert.doesNotMatch($('journalExternalStudy').textContent,/Other account practice/);
+  const ledgerSource=$('journalExternalStudy').querySelector('select[aria-label="Источник начисления"]');ledgerSource.value='Notion';ledgerSource.dispatchEvent(new window.Event('change'));
+  assert.match($('journalExternalStudy').textContent,/Нет начислений с выбранными фильтрами/);assert.match($('journalExternalStudy').textContent,/25 XP/);
+  await app.loadLearningHub();assert.equal($('journalExternalStudy').querySelector('select[aria-label="Источник начисления"]').value,'Notion');
+  const currentLedgerSource=$('journalExternalStudy').querySelector('select[aria-label="Источник начисления"]');currentLedgerSource.value='all';currentLedgerSource.dispatchEvent(new window.Event('change'));assert.match($('journalExternalStudy').textContent,/Imported mock practice/);
   assert.equal(state.writes.length,importBefore);assert.equal($('statXp').textContent,'430');
   // Private form drafts must not leak to a different signed-in user.
   form.elements.activity.value='Private draft';await app.handleSession(null);assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.equal($('readingRetell'),null);assert.equal($('readPacket'),null);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.doesNotMatch($('journalExternalStudy').textContent,/Imported mock practice/);assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);await app.handleSession({user:state.user});assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');assert.equal($('readingResult').textContent,'');

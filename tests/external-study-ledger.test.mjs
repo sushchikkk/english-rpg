@@ -21,3 +21,22 @@ test('ledger uses private record data as text and resets to an empty account wit
  renderExternalStudyLedger(host,[]);assert.doesNotMatch(host.textContent,/Secret/);assert.match(host.textContent,/Пока нет/);
  dom.window.close();
 });
+test('ledger filters completed rewards by date/source and pages all entries without changing the overall total',()=>{
+ const dom=new JSDOM('<div id="ledger"></div>'),host=dom.window.document.getElementById('ledger');
+ const entries=Array.from({length:25},(_,i)=>({...row((i%2?'chat:':'notion:')+i,i%2?'ChatGPT':'Notion',10,{lesson_date:i<15?'2026-03-04':'2026-03-05'}),title:'Practice '+i}));
+ const change=(selector,value)=>{const input=host.querySelector(selector);input.value=value;input.dispatchEvent(new dom.window.Event('change'));};
+ const buttons=()=>[...host.querySelectorAll('button')];
+ const cards=()=>[...host.querySelectorAll('.record h3')].map(x=>x.textContent);
+ renderExternalStudyLedger(host,entries,'one');
+ assert.match(host.textContent,/250 XP/);assert.equal(cards().length,10);
+ const first=cards();assert.equal(buttons()[0].disabled,true);buttons()[1].click();assert.equal(cards().length,10);assert.ok(cards().every(x=>!first.includes(x)));
+ buttons()[1].click();assert.equal(cards().length,5);assert.equal(buttons()[1].disabled,true);
+ change('select[aria-label="Дата занятия"]','2026-03-04');assert.match(host.textContent,/По фильтру: 150 XP/);assert.equal(cards().length,10);
+ change('select[aria-label="Источник начисления"]','Notion');assert.match(host.textContent,/По фильтру: 80 XP/);assert.equal(cards().length,8);assert.ok(cards().every(x=>Number(x.split(' ')[1])%2===0));assert.match(host.textContent,/250 XP/);
+ const old=host.querySelector('select[aria-label="Дата занятия"]');
+ renderExternalStudyLedger(host,entries,'one');assert.equal(host.querySelector('select[aria-label="Дата занятия"]').value,'2026-03-04');assert.equal(host.querySelector('select[aria-label="Источник начисления"]').value,'Notion');
+ old.value='all';old.dispatchEvent(new dom.window.Event('change'));assert.match(host.textContent,/По фильтру: 80 XP/);
+ renderExternalStudyLedger(host,[row('chat:unique','ChatGPT',50)],'two');assert.equal(host.querySelector('select[aria-label="Дата занятия"]').value,'all');assert.equal(host.querySelector('select[aria-label="Источник начисления"]').value,'all');assert.match(host.textContent,/По фильтру: 50 XP/);assert.doesNotMatch(host.textContent,/Practice \d/);
+ host.textContent='Загружаю данные аккаунта…';renderExternalStudyLedger(host,entries,'two');assert.equal(cards().length,10);
+ dom.window.close();
+});
