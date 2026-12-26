@@ -5,11 +5,11 @@ import {createUltimate} from '../ultimate-engine.js';
 
 const settle=()=>new Promise(r=>setTimeout(r,0));
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function setup(){
+function setup(words=[{id:1,word:'apple',translation:'яблоко'}]){
  const dom=new JSDOM('<div id="ultimateCollection"></div><div id="ultimateTrainer"></div><div id="lesson"><div class="lesson-lexicon"></div></div>',{url:'https://example.test'});
  const $=id=>dom.window.document.getElementById(id);
  let user={id:'a'},rows=[],reads=[],writes=[],ratings=[];
- const api={$,e:safe,getUser:()=>user,getWords:()=>[{id:1,word:'apple',translation:'яблоко'}],
+ const api={$,e:safe,getUser:()=>user,getWords:()=>words,
   loadRows:()=>new Promise(r=>reads.push(r)),
   db:{from:table=>({upsert:row=>new Promise(r=>writes.push({table,row,finish:err=>{if(!err){rows=rows.filter(x=>x.user_id!==row.user_id||x.kind!==row.kind||x.item_key!==row.item_key);rows.push(row);}r({error:err?{message:'offline'}:null});}}))})},
   review:(id,rating)=>new Promise(r=>ratings.push({id,rating,finish:r})),
@@ -83,5 +83,23 @@ test('personal vocabulary includes all matching cards through pagination, counts
   s.input(s.$('ultimateCollectionSearch'),'unique context');assert.match(list.textContent,/1 из 1/);assert.match(list.textContent,/word 094/);assert.match(list.textContent,/unique context/);
   s.input(s.$('ultimateCollectionSearch'),'missing');assert.match(list.textContent,/0 из 0/);assert.equal(s.dom.window.document.querySelector('[data-collection-mode="ru-en"]').disabled,true);
   s.input(s.$('ultimateCollectionSearch'),'');assert.match(list.textContent,/40 из 95/);
+ }finally{s.dom.window.close();}
+});
+
+test('forgotten vocabulary is counted honestly, partial results retain only rated cards, difficult retry does not reschedule SRS',async()=>{
+ const s=setup([{id:1,word:'apple',translation:'яблоко'},{id:2,word:'peach',translation:'персик'}]);try{
+  s.$('ultimateStart').click();
+  const clue=s.dom.window.document.querySelector('.flash-front h2').textContent;
+  s.$('ultimateForgot').click();assert.match(s.$('ultimateTrainer').textContent,/Ответ раскрыт без проверки/);
+  const rating=s.dom.window.document.querySelectorAll('[data-recall-rate]');assert.equal(rating.length,1);assert.equal(rating[0].dataset.recallRate,'again');
+  rating[0].click();assert.equal(s.ratings.length,1);assert.equal(s.ratings[0].rating,'again');s.ratings[0].finish(true);await settle();
+  assert.notEqual(s.dom.window.document.querySelector('.flash-front h2').textContent,clue);
+  s.input(s.$('ultimateAnswer'),'unfinished');
+  s.$('ultimateExit').click();let summary=s.$('ultimateTrainer').textContent;
+  assert.match(summary,/досрочно/);assert.match(summary,/0 \/ 1/);assert.match(summary,/Проверено 1 из 2/);assert.match(summary,/1 сложных/);assert.match(summary,/Не было ответа/);assert.doesNotMatch(summary,/unfinished/);
+  s.$('ultimateRetryHard').click();assert.equal(s.dom.window.document.querySelector('.flash-front h2').textContent,clue);assert.match(s.$('ultimateTrainer').textContent,/Повтор без изменения SRS/);
+  s.input(s.$('ultimateAnswer'),clue==='яблоко'?'apple':'peach');s.submit(s.$('ultimateRecall'));s.dom.window.document.querySelector('[data-recall-rate="good"]').click();await settle();
+  assert.equal(s.ratings.length,1);assert.equal(s.writes.length,0);assert.match(s.$('ultimateTrainer').textContent,/1 \/ 1/);assert.match(s.$('ultimateTrainer').textContent,/интервалы SRS не изменены/);assert.equal(s.$('ultimateRetryHard'),null);
+  s.change('b');assert.doesNotMatch(s.$('ultimateTrainer').textContent,/Твой ответ:/);
  }finally{s.dom.window.close();}
 });

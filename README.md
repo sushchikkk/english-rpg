@@ -7,6 +7,8 @@ A static English-learning RPG with Supabase cloud progress. The production site 
 - Export a chosen saved Writing or Speaking entry from its history card. The editable preview copies to the clipboard or downloads as TXT after an explicit click. It contains the chosen work and a feedback request with the JSON format understood by the journal.
 - Speaking packets identify the evidence as written notes. Saved comments, account identifiers, other journal entries and account metadata are not added to the packet.
 
+- Typed vocabulary recall now supports an explicit forgotten-word reveal, preserves rated results when finishing early, and allows a focused retry of difficult cards. Retries are practice-only and never change SRS twice or award XP.
+
 ## Release 13.8 — Practice Feedback
 
 - Attach a comment to the saved version of a Writing or Speaking exercise. Paste plain text or an `english-rpg-feedback-v1` JSON packet, preview it, then save it in the account's existing journal.
