@@ -25,19 +25,43 @@ const rows=[
  ['Verb patterns','He enjoyed the film. → Замени the film на действие «смотреть фильм» (watch + the film).','He enjoyed watching the film.','Enjoy + V-ing: watching. Не enjoy to watch.'],
  ['Verb patterns','They decided on a visit to the museum. → Перестрой оборот после decided, используя visit как глагол.','They decided to visit the museum.','Decide + to-infinitive: to visit. Не decided visiting.'],
  ['Verb patterns','Sara avoided the discussion. → Замени the discussion на действие «обсуждать проблему» (discuss + the problem).','Sara avoided discussing the problem.','Avoid + V-ing. Discuss употребляется без дополнительного about.'],
- ['Verb patterns','I finished the report. → Замени the report на действие «писать отчёт» (write + the report).','I finished writing the report.','Finish + V-ing: writing (без конечной e).']
+ ['Verb patterns','I finished the report. → Замени the report на действие «писать отчёт» (write + the report).','I finished writing the report.','Finish + V-ing: writing (без конечной e).'],
+ ['Do / does','Mira usually carries a notebook. → Спроси, что она обычно носит (начни с What, сохрани usually).','What does Mira usually carry?','После does форма carries возвращается к carry; usually стоит перед основным глаголом.'],
+ ['Do / does','The neighbours use this entrance. → Сделай отрицание.','The neighbours do not use this entrance.','С множественным подлежащим используется do not + V1.'],
+ ['Did / Past Simple','Omar wrote the address on a card. → Сделай общий вопрос.','Did Omar write the address on a card?','Did выражает прошлое; write остаётся начальной формой.'],
+ ['Did / Past Simple','The visitors understood the instructions. → Сделай отрицание.','The visitors did not understand the instructions.','После did not нужно understand, не understood.'],
+ ['Have / has + V3','Nora has chosen a green coat. → Сделай общий вопрос.','Has Nora chosen a green coat?','Has переставляется перед подлежащим, chosen остаётся третьей формой.'],
+ ['Have / has + V3','We have received the tickets. → Сделай отрицание.','We have not received the tickets.','Have not + V3; не добавляй do или did.'],
+ ['Be / Continuous','The workers were painting the window frames. → Сделай общий вопрос.','Were the workers painting the window frames?','В Past Continuous were ставится перед подлежащим; painting сохраняется.'],
+ ['Be / Continuous','The station is crowded. → Сделай отрицание.','The station is not crowded.','Be уже сказуемое, поэтому is + not; does не нужен.'],
+ ['Will / modal verbs','You must leave the keys at reception. → Сделай отрицание с запретом (сохрани must).','You must not leave the keys at reception.','Must not выражает запрет, а не отсутствие необходимости.'],
+ ['Will / modal verbs','We could change the reservation. → Сделай общий вопрос.','Could we change the reservation?','Could переносится перед подлежащим, change остаётся V1.'],
+ ['Verb patterns','Nina hopes for a visit to the gallery. → Перестрой оборот после hopes, используя visit как глагол.','Nina hopes to visit the gallery.','Hope + to-infinitive: hopes to visit.'],
+ ['Verb patterns','They suggested a walk along the river. → Перестрой оборот после suggested, используя walk как глагол.','They suggested walking along the river.','Suggest + V-ing, без to перед глаголом.'],
+ ['Embedded questions','Where is the nearest pharmacy? → Начни с Could you tell me; сохрани остальную информацию.','Could you tell me where the nearest pharmacy is?','В косвенном вопросе подлежащее стоит перед is, а не после него.'],
+ ['Embedded questions','What time did the concert end? → Начни с Do you know; сохрани прошлое время.','Do you know what time the concert ended?','После what time во встроенном вопросе обычный порядок слов. Did исчезает, end превращается в ended.'],
+ ['Embedded questions','Has the parcel arrived? → Начни с I wonder; используй if или whether.','I wonder if the parcel has arrived.','В общем косвенном вопросе if/whether + подлежащее + has + V3.',['I wonder whether the parcel has arrived.']],
+ ['Embedded questions','Why are the lights flashing? → Начни с Do you know; сохрани время и слова вопроса.','Do you know why the lights are flashing?','Внутри косвенного вопроса the lights are flashing, без инверсии are the lights.'],
+ ['Embedded questions','Does the library open on Sunday? → Начни с Could you tell me; используй if или whether.','Could you tell me if the library opens on Sunday?','Does исчезает во встроенном вопросе; основному глаголу возвращается -s.',['Could you tell me whether the library opens on Sunday?']],
+ ['Embedded questions','Who invited the artist? → Начни с Do you know.','Do you know who invited the artist?','Who является подлежащим; invited остаётся в Past Simple без did.'],
+ ['Participle clauses','After Mira had checked the figures, she sent the file. → Начни с Having; сохрани Mira в главной части вместо she.','Having checked the figures, Mira sent the file.','Mira сама проверила цифры до отправки файла: having + V3.'],
+ ['Participle clauses','The coat was damaged by rain, so it needed repair. → Начни с Damaged; в главной части используй the coat вместо it.','Damaged by rain, the coat needed repair.','Damaged — V3, потому что пальто подверглось действию дождя.'],
+ ['Participle clauses','While Leo was crossing the bridge, he noticed a boat. → Начни с Crossing; в главной части используй Leo вместо he.','Crossing the bridge, Leo noticed a boat.','Leo одновременно пересекал мост и заметил лодку: V-ing.'],
+ ['Participle clauses','After the parcel had been weighed, it was sent to Berlin. → Начни с Having been; в главной части используй the parcel вместо it.','Having been weighed, the parcel was sent to Berlin.','Having been + V3 обозначает действие, которое уже совершили над посылкой.'],
+ ['Participle clauses','The children were excited by the news, so they ran outside. → Начни с Excited; в главной части используй the children вместо they.','Excited by the news, the children ran outside.','Excited описывает состояние детей под воздействием новости.'],
+ ['Participle clauses','After I had finished my shift, I called my friend. → Начни с Having; сохрани главную часть.','Having finished my shift, I called my friend.','Один субъект выполняет оба действия; смена закончилась раньше звонка.']
 ];
-export const transformBank=rows.map(([topic,prompt,answer,explanation],i)=>({id:'transform-'+(i+1),topic,prompt,answer,explanation}));
+export const transformBank=rows.map(([topic,prompt,answer,explanation,alternatives=[]],i)=>({id:'transform-'+(i+1),topic,prompt,answer,explanation,alternatives}));
 export function normalizeTransform(value){
  return String(value??'').normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[.!?;:,]/g,'').trim().replace(/\s+/g,' ')
  .replace(/\bwon't\b/g,'will not').replace(/\bcan't\b/g,'can not').replace(/\bcannot\b/g,'can not')
- .replace(/\b(did|do|does|has|have|is|are|was|were|should|could|would)n't\b/g,'$1 not')
+ .replace(/\b(did|do|does|has|have|is|are|was|were|should|could|would|must)n't\b/g,'$1 not')
  .replace(/\bi'm not\b/g,'i am not');
 }
-export function matchesTransform(q,value){return normalizeTransform(q.answer)===normalizeTransform(value);}
+export function matchesTransform(q,value){return [q.answer,...(q.alternatives||[])].some(answer=>normalizeTransform(answer)===normalizeTransform(value));}
 export function makeTransformRound(recent=[],random=Math.random){
  const seen=new Set(recent),groups=new Map();
  for(const q of transformBank){if(!groups.has(q.topic))groups.set(q.topic,[]);groups.get(q.topic).push(q);}
  return shuffled([...groups.values()].map(group=>shuffled(group.filter(q=>!seen.has(q.id)),random)[0]||shuffled(group,random)[0]),random);
 }
-export const transformReviewLessons={'Do / does':'campaign-1-0','Did / Past Simple':'campaign-1-1','Have / has + V3':'campaign-1-3','Be / Continuous':'campaign-1-0','Will / modal verbs':'campaign-1-2','Verb patterns':'campaign-1-8'};
+export const transformReviewLessons={'Do / does':'campaign-1-0','Did / Past Simple':'campaign-1-1','Have / has + V3':'campaign-1-3','Be / Continuous':'campaign-1-0','Will / modal verbs':'campaign-1-2','Verb patterns':'campaign-1-8','Embedded questions':'campaign-2-3','Participle clauses':'campaign-2-4'};

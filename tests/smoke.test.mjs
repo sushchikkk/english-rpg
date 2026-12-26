@@ -80,11 +80,19 @@ test('reading expansion has 24 distinct original passages and 96 valid questions
 });
 
 test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
- assert.equal(transformBank.length,24);assert.equal(new Set(transformBank.map(q=>q.id)).size,24);
- const round=makeTransformRound(),next=makeTransformRound(round.map(q=>q.id));assert.equal(round.length,6);assert.equal(new Set(round.map(q=>q.topic)).size,6);assert.ok(next.every(q=>!round.some(x=>x.id===q.id)));
+ assert.equal(transformBank.length,48);assert.equal(new Set(transformBank.map(q=>q.id)).size,48);
+ const round=makeTransformRound(),next=makeTransformRound(round.map(q=>q.id));assert.equal(round.length,8);assert.equal(new Set(round.map(q=>q.topic)).size,8);for(const topic of new Set(transformBank.map(q=>q.topic)))assert.equal(transformBank.filter(q=>q.topic===topic).length,6);assert.ok(next.every(q=>!round.some(x=>x.id===q.id)));
  const q=transformBank.find(x=>x.answer==='Nina did not find a silver coin yesterday.');
  assert.ok(matchesTransform(q,"Nina didn’t find a silver coin yesterday!"));assert.ok(!matchesTransform(q,"Nina didn't found a silver coin yesterday"));
  assert.ok(matchesTransform(transformBank.find(x=>x.answer==='I will not send the parcel today.'),"I won't send the parcel today."));
+ const embedded=transformBank.find(x=>x.answer==='I wonder if the parcel has arrived.');
+ assert.ok(matchesTransform(embedded,'I wonder whether the parcel has arrived.'));
+ assert.ok(!matchesTransform(embedded,'I wonder whether has the parcel arrived.'));
+ const passive=transformBank.find(x=>x.answer.startsWith('Having been weighed'));
+ assert.ok(matchesTransform(passive,'Having been weighed, the parcel was sent to Berlin.'));
+ assert.ok(!matchesTransform(passive,'Having weighed, the parcel was sent to Berlin.'));
+ assert.ok(matchesTransform(transformBank.find(x=>x.answer==='You must not leave the keys at reception.'),"You mustn't leave the keys at reception."));
+
  for(const item of transformBank){assert.ok(item.prompt.includes('→'));assert.ok(item.explanation);assert.ok(matchesTransform(item,item.answer));assert.ok(campaignLessons.some(l=>l.id===transformReviewLessons[item.topic]));}
 });
 
@@ -286,8 +294,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await waitFor(()=>$('owRetryMixed')&&!$('owRetryMixed').disabled);$('owRetryMixed').click();assert.match(host.textContent,/1\/1/);assert.equal(host.querySelectorAll('input[name=gameChoice]').length,4);
   $('owGameQuit').click();document.querySelector('[data-start-game=transform]').click();
   let transformationSeen=new Set();
-  for(let i=0;i<6;i++){const q=transformBank.find(q=>q.prompt===host.querySelector('.card h2').textContent);assert.ok(q);assert.ok(!transformationSeen.has(q.id));transformationSeen.add(q.id);assert.equal(host.querySelectorAll('input[name=gameChoice]').length,0);assert.ok(!host.textContent.includes(q.explanation));const field=$('owGameInput');field.value=i===0?'Incorrect sample':q.answer;field.dispatchEvent(new window.Event('input'));$('owGameCheck').click();assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}
-  assert.match(host.textContent,/5 \/ 6/);assert.match(host.textContent,/Разбор по темам/);$('owGameSave').click();await waitFor(()=>$('owGameSave')?.textContent.includes('Сохранено'));const tr=state.writes.find(x=>x.row.metadata?.question_ids?.some(id=>id.startsWith('transform-')));assert.equal(tr.row.metadata.score,5);assert.equal(tr.row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  for(let i=0;i<8;i++){const q=transformBank.find(q=>q.prompt===host.querySelector('.card h2').textContent);assert.ok(q);assert.ok(!transformationSeen.has(q.id));transformationSeen.add(q.id);assert.equal(host.querySelectorAll('input[name=gameChoice]').length,0);assert.ok(!host.textContent.includes(q.explanation));const field=$('owGameInput');field.value=i===0?'Incorrect sample':q.answer;field.dispatchEvent(new window.Event('input'));$('owGameCheck').click();assert.ok(host.textContent.includes(q.explanation));$('owGameCheck').click();}
+  assert.match(host.textContent,/7 \/ 8/);assert.match(host.textContent,/Разбор по темам/);$('owGameSave').click();await waitFor(()=>$('owGameSave')?.textContent.includes('Сохранено'));const tr=state.writes.find(x=>x.row.metadata?.question_ids?.some(id=>id.startsWith('transform-')));assert.equal(tr.row.metadata.score,7);assert.equal(tr.row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   await waitFor(()=>$('owRetryMixed')&&!$('owRetryMixed').disabled);$('owRetryMixed').click();assert.match(host.textContent,/1\/1/);assert.ok($('owGameInput'));$('owGameQuit').click();
   // Vocabulary search, filtered deck, preview and save a rating through the real entry point.
   app.selectWorkspace('vocabulary');
