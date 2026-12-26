@@ -106,7 +106,23 @@ export const writingQuests=[
   {title:'Museum proposal',text:'The museum proposes preserving the mural in place and adding digital testimony from former residents. The testimony would be collected through an open call; the proposal does not explain how to reach people who no longer live in the city.'}],
   prompt:'Write a critical editorial examining how these three sources complicate the mural’s public meaning. Avoid assuming that archival silence proves a particular intention. Weigh the proposed interpretation against its limits and articulate a competing approach, with an explicit argument about whose voices might still be absent.',
   plan:['Frame the interpretive conflict and compare the sources.','Distinguish intentions, records and later meanings.','Evaluate the proposal and defend an alternative without flattening the disagreement.'],
-  checks:['Я синтезировал три источника, не приписывая им несуществующих утверждений.','Я не спутал отсутствие зафиксированной консультации с доказательством её отсутствия.','Я проверил точность лексики, регистра, модальности и сложных связок.','Альтернативный подход учитывает проблему недоступных голосов и собственные ограничения.','Текст имеет последовательный самостоятельный тезис, а не просто пересказ.']}
+  checks:['Я синтезировал три источника, не приписывая им несуществующих утверждений.','Я не спутал отсутствие зафиксированной консультации с доказательством её отсутствия.','Я проверил точность лексики, регистра, модальности и сложных связок.','Альтернативный подход учитывает проблему недоступных голосов и собственные ограничения.','Текст имеет последовательный самостоятельный тезис, а не просто пересказ.']},
+ {id:'timeline-lost-library-pass',level:'A2–B1',title:'Time Quest · The Lost Library Pass',min:120,max:160,
+  timeline:[['Monday, 09:00','Visit to the library; pass in jacket pocket'],['Monday, 11:00–12:00','Coffee with a friend; jacket on chair'],['Monday, 12:15','Discovery: no pass'],['Tuesday, now','Message from café: pass found; it is still there']],
+  prompt:'Write a message to a friend about this fictional incident. Explain the main events, the activity in progress before you noticed the problem, and why the earlier events matter now. Finish with your plan to collect the pass and ask whether your friend can join you. Include all the milestones without simply copying the notes.',
+  plan:['Choose a clear starting point for the story.','Connect the earlier events to the discovery.','Move from the past to the current situation and your next plan.'],
+  checks:['У читателя есть ясная последовательность событий; прошедшие события не перескакивают во время сообщения без причины.','Я различил завершённое действие, фон и то, что произошло ещё раньше.','Я связал найденный пропуск с настоящим моментом, а будущий план не описал как факт прошлого.','Я проверил вспомогательные глаголы и формы после них, включая вопрос другу.','Все четыре этапа отражены в связном сообщении, а не в списке.']},
+ {id:'timeline-market-opening',level:'B1',title:'Time Quest · The Market Opens Tomorrow',min:150,max:200,
+  timeline:[['Three weeks ago','Community market project: start'],['Yesterday, 18:00','Power cut during preparations; some decorations already complete'],['Today, now','Two stalls ready; others still unfinished'],['Tomorrow, 08:00','Expected work in progress: setting up the entrance'],['Tomorrow, 10:00','Deadline: all stalls ready; opening at 11 if inspection successful']],
+  prompt:'You are a volunteer at an imaginary community market. Write one update for a friend who has been away since the project started. Describe the background, what went wrong yesterday, what is ready now, and the expected situation tomorrow at eight and by ten. Explain what will happen if the inspection is delayed. Keep the report natural and coherent instead of turning it into isolated grammar examples.',
+  plan:['Introduce the project and describe yesterday’s interruption.','Explain the result so far and the work that remains.','Describe the two different future checkpoints and the possible inspection delay.'],
+  checks:['Я выбрал основное время для рассказа о вчерашнем дне.','Я понятно показал длительность проекта, фон и завершённые действия до отключения света.','Я связал достигнутый результат с настоящим и не смешал его с готовностью к завтрашнему сроку.','В прогнозе различаются процесс в 08:00 и результат к 10:00; условие о будущем оформлено корректно.','События логично связаны, вспомогательные глаголы, already/still и at/by проверены.']},
+ {id:'timeline-studio-documentary',level:'B1–B2',title:'Time Quest · The Documentary Deadline',min:180,max:230,
+  timeline:[['Last spring','Start of a documentary project'],['Friday, 14:00','Interview in progress; sound recording failure; most footage already collected'],['Now','Replacement interview arranged; editing ongoing; full payment not yet received'],['Next Wednesday, 16:00','Scheduled review session'],['Next Friday, 18:00','Target: completed film; six months of work by this point'],['After Friday','Public screening only if final approval arrives']],
+  prompt:'Write a progress report for the fictional documentary project’s producer. Explain why Friday’s problem did not ruin the project, what has changed since then, what the team expects to be doing next Wednesday, and what should be finished by Friday. Mention how long the project will have been running at that point, and explain the conditions for the screening. Distinguish your forecasts from guarantees.',
+  plan:['Explain the background and earlier setback.','Report the present result, ongoing work and unresolved issue.','Set out future milestones, duration and the conditional screening.'],
+  checks:['Я не потерял точку отсчёта у действий, которые происходили до пятничной проблемы.','Я различил нынешний результат, продолжающийся процесс и незавершённый платёж.','Готовность к сроку и длительность до будущего момента выражены разными конструкциями, если этого требует смысл.','Согласование времён, формы после have/be и условие будущего проверены; прогноз не выдан за гарантию.','Хронология, причины и ограничения ясны получателю; отчёт имеет связные абзацы.']}
+
 ];
 export function countWritingWords(value){return (String(value).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}
 const empty=()=>({draft:'',revision:'',stage:'draft',checks:[],lastSaved:''});
@@ -125,10 +141,11 @@ export function writingStateLabel(s){
  return 'Не начато';
 }
 export function writingPacket(q,s){
- return ['Writing quest: '+q.title+' ('+q.level+')',...(q.source?.length?['Read the fictional source material:\n'+q.source.map(x=>x.title+'\n'+x.text).join('\n\n')]:[]),q.prompt,'Target: '+q.min+'–'+q.max+' words.',
+ return ['Writing quest: '+q.title+' ('+q.level+')',...(q.source?.length?['Read the fictional source material:\n'+q.source.map(x=>x.title+'\n'+x.text).join('\n\n')]:[]),...(q.timeline?.length?['Fictional timeline (notes, not model sentences):\n'+q.timeline.map(([time,event])=>time+' — '+event).join('\n')]:[]),q.prompt,'Target: '+q.min+'–'+q.max+' words.',
   'Original draft ('+countWritingWords(s.draft)+' words):\n'+s.draft.trim(),
   ...(s.stage==='revision'?['My revised version ('+countWritingWords(s.revision)+' words):\n'+s.revision.trim()]:[]),
   ...(q.source?.length?['Also assess whether I accurately used the supplied source material, distinguish supported claims from invented or overstated ones, and point out any missing required information. Do not demand verbatim copying; reward accurate paraphrase.']:[]),
+  ...(q.timeline?.length?['Check whether time references stay coherent when the story changes from background to events, present results, future processes or deadlines. Do not penalise a different natural tense if the meaning remains accurate.']:[]),
   'Please evaluate the version I submitted, consider the original only for comparison, and tell me whether I fulfilled the task. Identify the TWO most important recurring grammar errors with examples from my text, the corrected form and a short explanation in Russian. If fewer than two are present, do not invent errors: discuss one useful language improvement instead. Distinguish a grammar error from a stylistic preference. Do not rewrite the entire text before explaining. Suggest one focused follow-up exercise. Do not assign XP or claim a verified CEFR level.'].join('\n\n');
 }
 export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
@@ -158,7 +175,7 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   if(!owner){host.replaceChildren();return;}
   const q=quest,inReview=state.stage==='revision';
   host.innerHTML='<div class="eyebrow">WRITING QUEST · A0–C2+</div><h2>Письменное приключение</h2><p class="rpg-note">Один цельный текст, затем самостоятельная редактура. Не смотри подсказки до первого черновика.</p>'+
-   '<label for="writingQuest">Выбери историю · '+writingQuests.length+' заданий</label><select id="writingQuest"></select><p class="muted">Статусы показывают черновики в этом браузере, а не оценку навыка. Последняя выбранная история открывается снова после входа.</p><h3 id="writingTitle"></h3><div id="writingSource" class="writing-review" hidden></div><p id="writingPrompt"></p><p class="muted" id="writingTarget"></p>'+
+   '<label for="writingQuest">Выбери историю · '+writingQuests.length+' заданий</label><select id="writingQuest"></select><p class="muted">Статусы показывают черновики в этом браузере, а не оценку навыка. Последняя выбранная история открывается снова после входа.</p><h3 id="writingTitle"></h3><div id="writingSource" class="writing-review" hidden></div><div id="writingTimeline" class="writing-review" hidden></div><p id="writingPrompt"></p><p class="muted" id="writingTarget"></p>'+
    '<details><summary>План текста (без готовых предложений)</summary><ol id="writingPlan"></ol></details>'+
    '<label for="writingDraft">01 · Первый черновик</label><textarea id="writingDraft" class="academy-note" maxlength="20000" rows="8" placeholder="Write your story in English…"></textarea><p class="muted" id="writingCount"></p>'+
    '<button type="button" id="writingReview">'+(inReview?'Редактировать первый черновик (версия сохранится)':'Закончил черновик → самопроверка')+'</button>'+
@@ -170,6 +187,13 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
    const source=find('writingSource');source.hidden=false;
    const h=document.createElement('h3');h.textContent='00 · Прочитай источники (вымышленный сценарий)';source.append(h);
    for(const item of q.source){const title=document.createElement('h4'),body=document.createElement('p');title.textContent=item.title;body.textContent=item.text;body.style.whiteSpace='pre-line';source.append(title,body);}
+  }
+  if(q.timeline?.length){
+   const timeline=find('writingTimeline');timeline.hidden=false;
+   const h=document.createElement('h3');h.textContent='00 · Хронология событий (без готовых предложений)';
+   const list=document.createElement('ol');
+   for(const [time,event] of q.timeline){const li=document.createElement('li'),label=document.createElement('b');label.textContent=time;li.append(label,document.createTextNode(' — '+event));list.append(li);}
+   timeline.append(h,list);
   }
   find('writingPrompt').textContent=q.prompt;find('writingTarget').textContent='Цель: '+q.min+'–'+q.max+' слов.';
   q.plan.forEach(text=>{const li=document.createElement('li');li.textContent=text;find('writingPlan').append(li);});

@@ -76,3 +76,25 @@ test('source materials render for selected quest, survive revision, and do not l
   uid='other';panel.setAccount(uid);assert.ok($('writingSource').hidden);assert.equal($('writingDraft').value,'');
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('time quests present fictional timelines without answers, preserve drafts and include chronology in coaching',async()=>{
+ const quests=writingQuests.filter(q=>q.timeline?.length);
+ assert.deepEqual(quests.map(q=>q.id),['timeline-lost-library-pass','timeline-market-opening','timeline-studio-documentary']);
+ for(const q of quests){assert.ok(q.timeline.length>=4);assert.ok(q.timeline.every(([time,note])=>time&&note));assert.equal(q.plan.length,3);assert.equal(q.checks.length,5);const packet=writingPacket(q,{draft:'My draft',stage:'draft'});assert.match(packet,/Fictional timeline/);assert.match(packet,/different natural tense/);assert.match(packet,/Do not assign XP/);for(const [time,note] of q.timeline){assert.ok(packet.includes(time));assert.ok(packet.includes(note));}}
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='time-owner',record=null;const host=document.getElementById('workshop'),$=id=>document.getElementById(id);
+ try{
+  const panel=createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async(...args)=>{record=args;return true;},goJournal:()=>{}});
+  panel.setAccount(uid);assert.ok($('writingTimeline').hidden);
+  const select=id=>{$('writingQuest').value=id;$('writingQuest').dispatchEvent(new dom.window.Event('change'));};
+  select('timeline-market-opening');assert.equal($('writingTimeline').hidden,false);assert.equal($('writingTimeline').querySelectorAll('li').length,5);assert.match($('writingTimeline').textContent,/Tomorrow, 08:00/);assert.equal($('writingChecks'),null);
+  $('writingDraft').value='My own draft.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  $('writingReview').click();assert.ok($('writingChecks'));assert.equal($('writingTimeline').querySelectorAll('li').length,5);
+  await $('writingSave').onclick();assert.equal(record[3].verified,false);assert.equal(record[3].quest_id,'timeline-market-opening');assert.match(record[2],/Tomorrow, 10:00/);
+  select('timeline-studio-documentary');assert.equal($('writingDraft').value,'');assert.doesNotMatch($('writingTimeline').textContent,/Power cut/);
+  select('timeline-market-opening');assert.equal($('writingDraft').value,'My own draft.');
+  select('platform-three');assert.ok($('writingTimeline').hidden);assert.equal($('writingTimeline').textContent,'');
+  uid='other';panel.setAccount(uid);select('timeline-market-opening');assert.equal($('writingDraft').value,'');
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
