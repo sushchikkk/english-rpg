@@ -41,3 +41,38 @@ test('new writing quests supply individual prompts and honest coaching instructi
   assert.ok(packet.includes(q.prompt));
  }
 });
+
+test('source-based missions span six levels and include source context in the coaching packet',()=>{
+ const missions=writingQuests.filter(q=>q.source?.length);
+ assert.equal(missions.length,6);
+ assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+']);
+ for(const q of missions){
+  assert.ok(q.source.every(x=>x.title&&x.text.length>100));
+  const packet=writingPacket(q,{draft:'My response',stage:'draft'});
+  for(const item of q.source){assert.ok(packet.includes(item.title));assert.ok(packet.includes(item.text));}
+  assert.match(packet,/accurately used the supplied source material/);
+  assert.match(packet,/Do not assign XP/);
+  assert.ok(packet.includes(q.prompt));
+ }
+ assert.doesNotMatch(writingPacket(writingQuests[0],{draft:'My response',stage:'draft'}),/supplied source material/);
+});
+
+test('source materials render for selected quest, survive revision, and do not leak across quests',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'});
+ const oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='source-owner',record=null;
+ const host=document.getElementById('workshop'),$=id=>document.getElementById(id);
+ try{
+  const panel=createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async(...args)=>{record=args;return true;},goJournal:()=>{}});
+  panel.setAccount(uid);assert.ok($('writingSource').hidden);
+  $('writingQuest').value='source-platform-change';$('writingQuest').dispatchEvent(new dom.window.Event('change'));
+  assert.equal($('writingSource').hidden,false);assert.equal($('writingSource').querySelectorAll('h4').length,2);
+  assert.match($('writingSource').textContent,/platform 6/);
+  $('writingDraft').value='My response to the announcement.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  $('writingReview').click();assert.match($('writingSource').textContent,/platform 6/);
+  await $('writingSave').onclick();assert.equal(record[3].verified,false);assert.match(record[2],/platform 6/);
+  $('writingQuest').value='platform-three';$('writingQuest').dispatchEvent(new dom.window.Event('change'));assert.ok($('writingSource').hidden);assert.equal($('writingSource').textContent,'');
+  uid='other';panel.setAccount(uid);assert.ok($('writingSource').hidden);assert.equal($('writingDraft').value,'');
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
