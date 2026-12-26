@@ -170,6 +170,7 @@ import {examReview,questionHistory,reviewPriority} from "./grammar-review.js?v=1
 import {matchesTransform,transformBank,transformReviewLessons} from "./sentence-transform.js";
 import {architectureExercises,architectureFocus} from "./sentence-architecture.js";
 import {createDelayedGrammar} from "./delayed-grammar.js?v=13.6.0";
+import {createExamJournal} from "./exam-journal.js?v=1";
 import {createProductionHistory} from "./production-evidence.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
@@ -670,7 +671,7 @@ function renderAcademy(){
    profile=p;examNeedsSync.delete(uid);render();
   }catch(err){
    if(!committed)examOutcomes.set(k,{kind:'error',message:'Не удалось завершить: '+err.message+'. Ответы остались в форме; проверь историю при сомнении.'});
-   else if(currentAccount())showSync('● Частичная синхронизация',true);
+   else if(currentAccount()){renderExamJournal();showSync('● Частичная синхронизация',true);}
   }finally{
    if(pendingExams.get(uid)===token)pendingExams.delete(uid);release();
    if(user?.id===uid){const selected=lessonById(selectedLesson);if(selected)displayExamOutcome(selected);}
@@ -693,7 +694,7 @@ function speakText(text,rate=.85,lang='en-GB',onComplete){
  if(finish){u.onend=()=>finish(true);u.onerror=()=>finish(false);}
  speechSynthesis.speak(u);return true;}catch(err){if(finish){finish(false);return false;}throw err;}
 }
-function renderExamJournal(){const h=$('examHistory');if(!h)return;h.innerHTML=examAttempts.slice(0,50).map(a=>'<div class="rpg-history-row"><div><b>'+e(lessonById(a.exam_id)?.title||a.exam_id)+'</b><small style="display:block">'+e(safeDate(a.created_at))+' · '+a.score+'/'+a.total+'</small></div><span class="tag '+(a.passed?'complete':'locked')+'">'+(a.passed?'✓':'Повторить')+' · '+a.reward+' XP</span></div>').join('')||'<p class="muted">Проверок пока нет.</p>';}
+function renderExamJournal(){examJournal.update(examAttempts,examLoaded,examError);}
 
 const listeningScripts=[
  {level:'A0–A1',name:'First morning',text:'Hi, my name is Alex. I live in a small town. I work in a café near the station. Every morning I get up at seven, have breakfast and walk to work. I like my job because I meet new people every day. On Saturdays I usually visit my sister.'},
@@ -1342,7 +1343,7 @@ async function handleSession(session){
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
+ universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();examJournal.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
@@ -1387,6 +1388,7 @@ masteryEvidencePanel.innerHTML='<h2>Ступени освоения</h2><p id="m
 delayedGrammarPanel.before(masteryEvidencePanel);
 universeTab.addEventListener('click',()=>universe.render());
 
+const examJournal=createExamJournal($('examHistory'),campaignLessons,escapeHtml,goLesson);
 const campaignPracticeDrafts=createCampaignPracticeDrafts({storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},getUser:()=>user,saveRecord:saveStudioRecord});
 const writingWorkshop=createWritingWorkshop({host:$('writingWorkshop'),getUser:()=>user,saveRecord:saveStudioRecord,goJournal:()=>selectWorkspace('journal')});
 function mountProductionHistory(skill){

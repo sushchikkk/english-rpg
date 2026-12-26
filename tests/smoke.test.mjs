@@ -219,6 +219,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});app.selectWorkspace('academy');assert.match($('examFeedback').textContent,/Пока недостаточно/);
   assert.equal($('submitExam').disabled,true);assert.equal($('newExamAttempt').disabled,false);assert.equal(state.examSubmissions.length,3);
   $('newExamAttempt').click();state.delay=5;
+  app.selectWorkspace('journal');assert.match($('examHistoryCount').textContent,/3 из 3 попыток/);
+  $('examHistoryResult').value='perfect';$('examHistoryResult').dispatchEvent(new window.Event('change'));assert.match($('examHistoryCount').textContent,/0 из 3/);
+  $('examHistoryClear').click();const historyEntry=$('examHistoryRows').querySelector('details');historyEntry.open=true;historyEntry.querySelector('button').click();assert.equal($('view-academy').hidden,false);
 
   app.selectWorkspace('journal');const form=$('sessionForm');form.elements.activity.value='Test grammar';form.elements.minutes.value='25';
   const submit=f=>f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
