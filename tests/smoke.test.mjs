@@ -341,6 +341,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});app.selectWorkspace('vocabulary');
   assert.match($('flashStudio').textContent,/She achieved her goal/);assert.ok(!$('flashStudio').textContent.includes('достигать'));
   $('endFlash').click();assert.equal(localStorage.getItem(flashKey),null);assert.equal($('statXp').textContent,'430');
+  // Reverse recall must not expose the English answer or audio before reveal.
+  $('flashDirection').value='ru-en';$('flashDirection').dispatchEvent(new window.Event('change'));$('startFlash').click();
+  assert.match($('flashStudio').textContent,/достигать/);assert.doesNotMatch($('flashStudio').textContent,/achieve/i);assert.equal($('flashAudio'),null);
+  const guess=$('flashGuess');guess.value='achive';guess.dispatchEvent(new window.Event('input'));guess.focus();
+  await app.syncAccount();assert.equal($('flashGuess').value,'achive');assert.equal(document.activeElement,$('flashGuess'));
+  assert.equal(JSON.parse(localStorage.getItem(flashKey)).direction,'ru-en');assert.doesNotMatch(localStorage.getItem(flashKey),/achive/);
+  $('flashReveal').click();assert.match($('flashStudio').textContent,/Твой ответ: achive/);assert.match($('flashStudio').textContent,/achieve/);assert.ok($('flashAudio'));
+  await app.handleSession(null);await app.handleSession({user:state.user});app.selectWorkspace('vocabulary');
+  assert.match($('flashStudio').textContent,/достигать/);assert.doesNotMatch($('flashStudio').textContent,/achieve/i);assert.equal($('flashGuess').value,'');assert.equal($('flashAudio'),null);
+  $('endFlash').click();assert.equal(localStorage.getItem(flashKey),null);assert.equal($('statXp').textContent,'430');
+
   // Campaign practice retains the latest draft through a concurrent save and a cloud refresh.
   app.selectWorkspace('academy');const lessonPractice=$('lessonDraft');
   lessonPractice.value='A fictional campaign practice with enough detail.';lessonPractice.dispatchEvent(new window.Event('input'));
