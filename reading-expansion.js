@@ -197,6 +197,23 @@ const entries=[
 // Rotate the correct answer position without exposing it in the UI.
 export const additionalReading=entries.map(([level,name,text,questions,words],i)=>({id:'reader-'+(i+1),level,name,text,
  questions:questions.map(([prompt,answer,b,c,explanation],j)=>{const shift=(i+j)%3,choices=[answer,b,c];return [prompt,[...choices.slice(3-shift),...choices.slice(0,3-shift)],shift,explanation];}),words}));
+// Display order is independent of the canonical answer indexes used by scoring and the journal.
+export function validReadingChoiceOrder(questions,order){
+ return Array.isArray(order)&&order.length===questions.length&&questions.every((q,i)=>{
+  const row=order[i],n=q[1].length;
+  return Array.isArray(row)&&row.length===n&&new Set(row).size===n&&row.every(v=>Number.isInteger(v)&&v>=0&&v<n);
+ });
+}
+export function makeReadingChoiceOrder(questions,previous=null,rng=Math.random){
+ const old=validReadingChoiceOrder(questions,previous)?previous:null;
+ return questions.map((q,i)=>{
+  const row=q[1].map((_,j)=>j);
+  for(let j=row.length-1;j>0;j--){const k=Math.floor(rng()*(j+1));[row[j],row[k]]=[row[k],row[j]];}
+  // A retry must not reuse an identical display arrangement when it can change.
+  if(old&&row.length>1&&row.every((v,j)=>v===old[i][j]))row.push(row.shift());
+  return row;
+ });
+}
 export function scoreReading(questions,answers){
  if(!Array.isArray(answers)||answers.length!==questions.length||answers.some((a,i)=>!Number.isInteger(a)||a<0||a>=questions[i][1].length))return null;
  return answers.reduce((n,a,i)=>n+Number(a===questions[i][2]),0);
