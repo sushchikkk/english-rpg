@@ -8,7 +8,7 @@ export function mixedLessonEvidence(records,now=Date.now()){
  const evidence=new Map();
  for(const {metadata,created_at} of records){
   const timestamp=Date.parse(created_at);
-  if(!Number.isFinite(timestamp)||timestamp>now||metadata?.kind!=='world_game')continue;
+  if(!Number.isFinite(timestamp)||timestamp>now||metadata?.kind!=='world_game'||metadata.partial===true||metadata.round_mode==='retry')continue;
   const ids=metadata.question_ids;
   if(!Array.isArray(ids)||ids.length!==10||new Set(ids).size!==10||metadata.answered!==10||metadata.total!==10)continue;
   const totals=new Map();

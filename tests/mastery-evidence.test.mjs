@@ -35,6 +35,8 @@ test('mixed evidence requires the full bank round and a correct topic result',()
  }
  const row={created_at:date(9),metadata:{kind:'world_game',question_ids:round.map(q=>q.id),answered:10,total:10,topics}};
  assert.equal(mixedLessonEvidence([row],now).size,10);
+ assert.equal(mixedLessonEvidence([{...row,metadata:{...row.metadata,round_mode:'retry'}}],now).size,0);
+ assert.equal(mixedLessonEvidence([{...row,metadata:{...row.metadata,partial:true}}],now).size,0);
  topics['Present Simple / Continuous'].correct=0;
  assert.equal(mixedLessonEvidence([row],now).has('campaign-1-0'),false);
  assert.equal(mixedLessonEvidence([{...row,metadata:{...row.metadata,question_ids:round.map(()=>round[0].id)}}],now).size,0);
