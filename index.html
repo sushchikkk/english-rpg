@@ -139,8 +139,8 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
   <select id="vocabStatus" aria-label="Статус изучения"><option value="all">Все слова</option><option value="due">Пора повторить · изученные</option><option value="new">Новые</option><option value="learning">Изучаю</option><option value="review">Повторение</option><option value="mastered">Освоенные</option></select><select id="vocabKnowledge" aria-label="Активная и пассивная лексика"><option value="">Active + Passive</option><option value="active">Active vocabulary</option><option value="passive">Passive vocabulary</option></select>
  <select id="vocabTranslation" aria-label="Наличие перевода"><option value="">Все значения</option><option value="bilingual">С русским переводом</option><option value="english">Только English definition</option><option value="learner">Новые учебные переводы</option></select><select id="vocabSort" aria-label="Сортировка слов"><option value="smart">Умная сортировка</option><option value="alpha">A–Z</option><option value="frequency">По частотности</option><option value="due">По сроку повторения</option></select>
  </div>
- <div class="vocab-results-head"><span id="vocabResults" role="status" aria-live="polite">Загружаю слова…</span><div class="row"><button id="vocabDeck" type="button" disabled>Тренировать эту выборку</button><button id="vocabReset" type="button">Сбросить фильтры</button></div></div>
- <div id="vocabCards" class="vocab-card-grid"><p class="muted">Загружаю твой словарь…</p></div>
+ <div class="vocab-results-head"><span id="vocabResults" tabindex="-1" role="status" aria-live="polite">Загружаю слова…</span><div class="row"><button id="vocabDeck" type="button" disabled>Тренировать эту выборку</button><button id="vocabReset" type="button">Сбросить фильтры</button></div></div>
+ <p id="vocabWriteStatus" class="muted" role="status"></p><div id="vocabCards" class="vocab-card-grid"><p class="muted">Загружаю твой словарь…</p></div>
  <p class="notice">Интервалы — ориентир для повторения, а не экзаменационная оценка. Кнопки меняют только расписание слов и не начисляют XP.</p>
 </div>
 </section>
@@ -173,6 +173,7 @@ import {createDelayedGrammar} from "./delayed-grammar.js?v=13.6.0";
 import {createExamJournal} from "./exam-journal.js?v=1";
 import {createProductionHistory} from "./production-evidence.js";
 import {createTenseGuide} from "./tense-guide.js";
+import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-mixed10";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
 import {additionalReading,scoreReading} from "./reading-expansion.js?v=11.6.0";
@@ -220,16 +221,17 @@ const pendingVocabularyWrites=new Map();
 const vocabFilters=()=>({q:$('vocabEngineSearch')?.value||'',category:$('vocabCategory')?.value||'',level:$('vocabLevel')?.value||'',status:$('vocabStatus')?.value||'all',knowledge:$('vocabKnowledge')?.value||'',translation:$('vocabTranslation')?.value||'',sort:$('vocabSort')?.value||'smart'});
 function vocabStatusOf(word){return vocabProgress.get(word.id)?.status||'new'}
 function vocabIsDue(word){const p=vocabProgress.get(word.id);return !p||new Date(p.due_at)<=new Date()}
-function renderVocabulary(){
+function renderVocabulary({more=false,fallbackFocus=null}={}){
+ const host=$('vocabCards'),snapshot=captureVocabularyCards(host,fallbackFocus),restore=()=>restoreVocabularyCards(host,snapshot,{more,result:$('vocabResults'),focusAllowed:!$('view-vocabulary').hidden&&!$('app').hidden});
  const f=vocabFilters(),now=Date.now();
  const stats={new:0,due:0,mastered:0};
- vocabItems.forEach(w=>{const p=vocabProgress.get(w.id);if(!p)stats.new++;if(p&&new Date(p.due_at).getTime()<=now)stats.due++;if(p?.status==='mastered')stats.mastered++;});
+ vocabItems.forEach(w=>{const p=vocabProgress.get(w.id);if(!p||p.status==='new')stats.new++;if(p&&new Date(p.due_at).getTime()<=now)stats.due++;if(p?.status==='mastered')stats.mastered++;});
  $('translatedCount').textContent=vocabItems.filter(w=>!!w.translation).length.toLocaleString('ru-RU');$('activeCount').textContent=[...vocabProgress.values()].filter(p=>p.knowledge_state==='active').length.toLocaleString('ru-RU');
  $('vocabTotal').textContent=vocabItems.length;$('vocabLoaded').textContent=vocabItems.length;$('vocabNew').textContent=stats.new;$('vocabDue').textContent=stats.due;$('vocabMastered').textContent=stats.mastered;
  const filtered=vocabSearch(f,vocabProgress,now);
  $('vocabResults').textContent='Показано '+Math.min(filtered.length,vocabPage*24)+' из '+filtered.length+' найденных слов';
  $('vocabDeck').disabled=!filtered.length||!vocabReady;refreshFlashAvailability();
- if(!filtered.length){$('vocabCards').innerHTML='<div class="vocab-empty">'+(vocabItems.length?'Ничего не найдено. Попробуй изменить фильтры или поисковый запрос.':'Словарь ещё загружается.')+'</div>';return;}
+ if(!filtered.length){$('vocabCards').innerHTML='<div class="vocab-empty">'+(vocabItems.length?'Ничего не найдено. Попробуй изменить фильтры или поисковый запрос.':'Словарь ещё загружается.')+'</div>';restore();return;}
  const visible=filtered.slice(0,vocabPage*24);
  $('vocabCards').innerHTML=visible.map(w=>{
   const p=vocabProgress.get(w.id),status=p?.status||'new',due=p?new Date(p.due_at):null;
@@ -237,11 +239,12 @@ function renderVocabulary(){
   const dueLabel=!p?'Новое слово':due<=new Date()?'Пора повторить':'Следующее: '+due.toLocaleDateString('ru-RU');
   const knowledge=p?.knowledge_state||'passive';const family=Array.isArray(w.word_family)?w.word_family.map(x=>typeof x==='string'?x:(x.word||x.form||'')).filter(Boolean):[];return '<article class="vocab-card" data-word-card="'+w.id+'"><div class="vocab-meta"><span class="vocab-pill">'+escapeHtml(w.category)+'</span><span class="vocab-pill">'+escapeHtml(w.cefr||'CEFR не указан')+'</span><span>'+escapeHtml(w.part_of_speech)+'</span>'+(w.register?'<span class="vocab-pill">'+escapeHtml(w.register)+'</span>':'')+'</div><h3>'+escapeHtml(w.word)+'</h3><div class="vocab-meta"><span>'+statusLabel+'</span><span>·</span><span>'+dueLabel+'</span><span>· '+(knowledge==='active'?'Active':'Passive')+'</span></div><div class="vocab-translation" hidden>'+(w.learner_gloss?'<small>Учебное значение в примере · не все значения</small><br>':'')+escapeHtml(w.translation||'Русский перевод пока не добавлен. См. английское определение.')+'</div><div class="vocab-actions"><button type="button" data-reveal="'+w.id+'" aria-expanded="false">Показать перевод</button><button type="button" data-speak="'+w.id+'" data-accent="en-US">🔊 US</button><button type="button" data-speak="'+w.id+'" data-accent="en-GB">🔊 UK</button></div>'+(w.definition_en?'<p class="vocab-example"><b>Definition:</b> '+escapeHtml(w.definition_en)+'</p>':'')+'<p class="vocab-example">'+escapeHtml(w.example)+'</p><p class="vocab-example-ru">'+escapeHtml(w.example_translation)+'</p>'+(w.ipa_uk||w.ipa_us||w.ipa?'<p class="vocab-meta">IPA · UK '+escapeHtml(w.ipa_uk||w.ipa||'—')+' · US '+escapeHtml(w.ipa_us||w.ipa||'—')+'</p>':'')+(w.collocations?.length?'<div class="vocab-collocations"><small>Natural collocations</small><div>'+w.collocations.map(c=>'<span class="word-chip">'+escapeHtml(c)+'</span>').join('')+'</div></div>':'')+'<details class="vocab-detail"><summary>Полная словарная карточка</summary>'+(w.learner_gloss?'<p><b>Учебный материал:</b> оригинальные перевод, пример и пояснение English RPG. Английское справочное определение и идентификатор сохранены.</p>':'')+(w.usage_note?'<p><b>Usage:</b> '+escapeHtml(w.usage_note)+'</p>':'')+(w.synonyms?.length?'<p><b>Synonyms:</b> '+w.synonyms.map(escapeHtml).join(', ')+'</p>':'')+(w.antonyms?.length?'<p><b>Antonyms:</b> '+w.antonyms.map(escapeHtml).join(', ')+'</p>':'')+(family.length?'<p><b>Word family:</b> '+family.map(escapeHtml).join(', ')+'</p>':'')+(w.dialect?'<p><b>Dialect:</b> '+escapeHtml(w.dialect)+'</p>':'')+(w.topic_tags?.length?'<p><b>Topics:</b> '+w.topic_tags.map(escapeHtml).join(', ')+'</p>':'')+(w.frequency_rank?'<p><b>Frequency rank:</b> '+w.frequency_rank+'</p>':'')+(w.source?'<p><b>Source:</b> '+escapeHtml(w.source)+' · '+escapeHtml(w.source_license||'license not specified')+'</p>':'<p>Для этой записи ещё не заполнены дополнительные словарные данные.</p>')+'</details><div class="vocab-knowledge"><button type="button" data-knowledge="active" data-word="'+w.id+'" '+(!vocabReady?'disabled':'')+' class="'+(knowledge==='active'?'selected':'')+'">Я могу использовать</button><button type="button" data-knowledge="passive" data-word="'+w.id+'" '+(!vocabReady?'disabled':'')+' class="'+(knowledge==='passive'?'selected':'')+'">Пока только узнаю</button></div><div class="vocab-review"><small>Насколько легко ты вспомнил значение?</small><div class="vocab-actions"><button type="button" data-rating="again" data-word="'+w.id+'" '+(!vocabReady?'disabled':'')+'>Again · забыл</button><button type="button" data-rating="hard" data-word="'+w.id+'" '+(!vocabReady?'disabled':'')+'>Hard · сложно</button><button type="button" data-rating="good" data-word="'+w.id+'" '+(!vocabReady?'disabled':'')+'>Good · вспомнил</button><button type="button" data-rating="easy" data-word="'+w.id+'" '+(!vocabReady?'disabled':'')+'>Easy · легко</button></div></div></article>';
  }).join('')+(filtered.length>visible.length?'<div class="vocab-empty"><button type="button" data-vocab-more>Показать ещё 24 слова</button></div>':'');
- ultimate.attachCards($('vocabCards'));expansion.attachReference($('vocabCards'));pronunciation.attachCards($('vocabCards'));
+ ultimate.attachCards(host);expansion.attachReference(host);pronunciation.attachCards(host);setVocabularyWriteControls(host,vocabReady,!!vocabBusy);restore();
 }
 async function allRows(table,build){const result=[];for(let start=0;;start+=500){const res=await build(db.from(table).select('*')).range(start,start+499);if(res.error)throw res.error;result.push(...(res.data||[]));if((res.data||[]).length<500)return result;}}
 async function loadVocabulary(){
- $('vocabSync').textContent='● Загружаю словарь…';vocabReady=false;
+ const fallbackFocus=vocabularyFocus($('vocabCards'));
+ $('vocabSync').textContent='● Загружаю словарь…';vocabReady=false;setVocabularyWriteControls($('vocabCards'),false,!!vocabBusy);
  const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&sessionEpoch===epoch;
  try{
  const pending=pendingVocabularyWrites.get(uid);if(pending)await pending;if(!current())return;
@@ -252,7 +255,7 @@ async function loadVocabulary(){
  category.innerHTML='<option value="">Все темы</option>'+[...new Set(vocabItems.map(w=>w.category))].sort().map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('');
  category.value=selected;
  resumeFlashCheckpoint();renderFlashStudio();renderDailyFocus();
- $('vocabSync').textContent='● '+vocabItems.length.toLocaleString('ru-RU')+' записей';renderVocabulary();
+ $('vocabSync').textContent='● '+vocabItems.length.toLocaleString('ru-RU')+' записей';renderVocabulary({fallbackFocus});
  }catch(e){if(current()){vocabReady=false;$('vocabSync').textContent='● Ошибка загрузки';$('vocabCards').textContent=e.message;}throw e;}
 }
 function vocabularyWriteToken(uid){let finish;const done=new Promise(resolve=>{finish=resolve;});pendingVocabularyWrites.set(uid,done);return {uid,release(){if(pendingVocabularyWrites.get(uid)===done)pendingVocabularyWrites.delete(uid);finish();}};}
@@ -262,26 +265,26 @@ function speakVocabulary(id,accent='en-US'){
 }
 async function setVocabularyKnowledge(id,state,button){
  if(vocabBusy||!vocabReady||!user||!['active','passive'].includes(state))return false;
- const uid=user.id,token=vocabularyWriteToken(uid);vocabBusy=token;
+ const uid=user.id,epoch=sessionEpoch,token=vocabularyWriteToken(uid),focus=vocabularyFocus($('vocabCards'),button);vocabBusy=token;
  const old=vocabProgress.get(id)||{user_id:uid,word_id:id,status:'new',due_at:new Date().toISOString(),interval_days:0,ease_factor:2.5,repetitions:0,lapses:0};
  const row={...old,user_id:uid,word_id:id,knowledge_state:state,updated_at:new Date().toISOString()};
- const label=button?.textContent;if(button){button.disabled=true;button.textContent='Сохраняю…';}
+ const label=button?.textContent;if(button){button.textContent='Сохраняю…';$('vocabWriteStatus').textContent='Сохраняю отметку…';}setVocabularyWriteControls($('vocabCards'),vocabReady,true);
  try{const {data,error}=await db.from('rpg_vocabulary_progress').upsert(row,{onConflict:'user_id,word_id'}).select().single();
   if(error)throw error;if(user?.id!==uid||vocabBusy!==token)return false;
-  vocabProgress.set(id,data);renderVocabulary();renderDailyFocus();return true;
- }catch(err){if(user?.id===uid)alert('Не удалось сохранить тип знания: '+err.message);return false;}
- finally{if(vocabBusy===token)vocabBusy=null;token.release();if(button){button.disabled=false;button.textContent=label;}}
+  vocabProgress.set(id,data);vocabBusy=null;renderVocabulary({fallbackFocus:focus});$('vocabWriteStatus').textContent='✓ Отметка сохранена.';renderDailyFocus();return true;
+ }catch(err){if(user?.id===uid&&sessionEpoch===epoch)$('vocabWriteStatus').textContent='Не удалось сохранить отметку. Попробуй ещё раз.';return false;}
+ finally{if(vocabBusy===token)vocabBusy=null;token.release();if(user?.id===uid&&sessionEpoch===epoch){setVocabularyWriteControls($('vocabCards'),vocabReady,!!vocabBusy);if(button?.isConnected){button.textContent=label;if(document.activeElement===document.body&&!$('view-vocabulary').hidden)button.focus({preventScroll:true});}}}
 }
 async function reviewVocabulary(id,rating,button){
- if(vocabBusy||!vocabReady||!user||!['again','hard','good','easy'].includes(rating))return false;const w=vocabItems.find(x=>x.id===id);if(!w)return false;const uid=user.id,token=vocabularyWriteToken(uid);
+ if(vocabBusy||!vocabReady||!user||!['again','hard','good','easy'].includes(rating))return false;const w=vocabItems.find(x=>x.id===id);if(!w)return false;const uid=user.id,epoch=sessionEpoch,token=vocabularyWriteToken(uid),focus=vocabularyFocus($('vocabCards'),button);
  const old=vocabProgress.get(id)||{},now=Date.now();
  const row={user_id:uid,word_id:id,...scheduleReview(old,rating,now),knowledge_state:old.knowledge_state||'passive',last_reviewed_at:new Date(now).toISOString(),updated_at:new Date(now).toISOString()};
- const label=button?.textContent;vocabBusy=token;if(button){button.disabled=true;button.textContent='Сохраняю…';}
+ const label=button?.textContent;vocabBusy=token;if(button){button.textContent='Сохраняю…';$('vocabWriteStatus').textContent='Сохраняю повторение…';}setVocabularyWriteControls($('vocabCards'),vocabReady,true);
  try{
   const {data,error}=await db.from('rpg_vocabulary_progress').upsert(row,{onConflict:'user_id,word_id'}).select().single();
-  if(error)throw error;if(user?.id!==uid||vocabBusy!==token)return false;vocabProgress.set(id,data);renderVocabulary();renderDailyFocus();return true;
- }catch(e){if(user?.id===uid)alert('Не удалось сохранить повторение: '+e.message);console.error(e);}
- finally{if(vocabBusy===token)vocabBusy=null;token.release();if(button){button.disabled=false;button.textContent=label;}}
+  if(error)throw error;if(user?.id!==uid||vocabBusy!==token)return false;vocabProgress.set(id,data);vocabBusy=null;renderVocabulary({fallbackFocus:focus});if(button)$('vocabWriteStatus').textContent='✓ '+w.word+': следующее повторение '+new Date(data.due_at).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});renderDailyFocus();return true;
+ }catch(e){if(user?.id===uid&&sessionEpoch===epoch&&button)$('vocabWriteStatus').textContent='Не удалось сохранить повторение. Попробуй ещё раз.';console.error(e);}
+ finally{if(vocabBusy===token)vocabBusy=null;token.release();if(user?.id===uid&&sessionEpoch===epoch){setVocabularyWriteControls($('vocabCards'),vocabReady,!!vocabBusy);if(button?.isConnected){button.textContent=label;if(document.activeElement===document.body&&!$('view-vocabulary').hidden)button.focus({preventScroll:true});}}}
  return false;
 }
 
@@ -1264,7 +1267,7 @@ $('vocabEngineSearch').addEventListener('input',()=>{clearTimeout(vocabSearchTim
 $('vocabReset').addEventListener('click',()=>{for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';applyVocabFilters();});
 $('vocabDeck').addEventListener('click',()=>{if(!flashBusy&&(flashEnded||!flashQueue[flashIndex])){flashScope='filtered';renderFlashStudio();}$('flashStudio').scrollIntoView({behavior:'smooth',block:'start'});});
 $('vocabCards').addEventListener('click',e=>{
- if(e.target.closest('[data-vocab-more]')){vocabPage++;renderVocabulary();return;}const reveal=e.target.closest('[data-reveal]');if(reveal){const card=reveal.closest('.vocab-card'),translation=card.querySelector('.vocab-translation');translation.hidden=!translation.hidden;reveal.setAttribute('aria-expanded',String(!translation.hidden));reveal.textContent=translation.hidden?'Показать перевод':'Скрыть перевод';return;}
+ if(e.target.closest('[data-vocab-more]')){vocabPage++;renderVocabulary({more:true});return;}const reveal=e.target.closest('[data-reveal]');if(reveal){const card=reveal.closest('.vocab-card'),translation=card.querySelector('.vocab-translation');translation.hidden=!translation.hidden;reveal.setAttribute('aria-expanded',String(!translation.hidden));reveal.textContent=translation.hidden?'Показать перевод':'Скрыть перевод';return;}
  const speak=e.target.closest('[data-speak]');if(speak){speakVocabulary(Number(speak.dataset.speak),speak.dataset.accent||'en-US');return;}
  const knowledge=e.target.closest('[data-knowledge]');if(knowledge){setVocabularyKnowledge(Number(knowledge.dataset.word),knowledge.dataset.knowledge,knowledge);return;}
  const rating=e.target.closest('[data-rating]');if(rating){reviewVocabulary(Number(rating.dataset.word),rating.dataset.rating,rating);return;}
@@ -1342,7 +1345,7 @@ async function handleSession(session){
  const next=session?.user||null;if(next&&next.id===user?.id&&(sessionLoading===sessionEpoch||profile?.user_id===next.id))return;
  if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashEnded=false;flashBaseline=new Map();flashSkipped=0;flashRestored=false;flashStorageOK=true;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards'])$(id).textContent='Загружаю данные аккаунта…';
- for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';
+ for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
  universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
