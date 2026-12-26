@@ -56,7 +56,13 @@ function mockedDatabase(){
   };
   return chain;
  }
- const client={from:table=>table==='rpg_daily_plans'?planQuery():query(table),rpc:async(name,args)=>{if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
+ const client={from:table=>table==='rpg_daily_plans'?planQuery():query(table),rpc:async(name,args)=>{if(name==='submit_campaign_exam'){
+ state.examSubmissions=(state.examSubmissions||[]);state.examSubmissions.push({id:args.p_exam_id,answers:[...args.p_answers]});
+ await pause(state.delay);
+ if(state.failExam){state.failExam=false;return {data:null,error:{message:'test offline'}};}
+ const total=args.p_answers.length,row={id:1000+state.examSubmissions.length,user_id:user.id,exam_id:args.p_exam_id,created_at:new Date().toISOString(),score:0,total,passed:false,reward:0};
+ (tables.rpg_exam_attempts??=[]).push(row);return {data:{score:0,total,passed:false,reward:0,correct:args.p_answers.map(()=>false)},error:null};
+ }if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
  return {state,client};
 }
 async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
@@ -194,6 +200,26 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('statXp').textContent,'430');
   app.selectWorkspace('academy');const lessonButton=[...document.querySelectorAll('[data-academy-open]')].find((b,i)=>i===1);assert.ok(lessonButton);lessonButton.click();const lessonId=lessonButton.dataset.academyOpen;const picked=$('academyExam').querySelector('input:not(:disabled)');assert.ok(picked,'open module expected');picked.click();assert.match($('answeredCount').textContent,/^1 \//);assert.equal(localStorage.getItem('rpg-last-lesson:'+state.user.id),lessonId);app.selectWorkspace('dashboard');assert.ok($('focusResume'));$('focusResume').click();assert.equal($('app').hidden,false);assert.equal($('academyExam').querySelector('input:checked')?.value,picked.value);assert.match($('answeredCount').textContent,/^1 \//);
   await app.syncAccount();assert.equal($('academyExam').querySelector('input:checked')?.value,picked.value,'draft survives sync rerender');
+  // Exam submissions lock answers and remain single-flight through navigation/refresh.
+  const submitExamForm=()=>$('academyExam').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  const fillExam=()=>[...$('academyExam').querySelectorAll('fieldset')].forEach(field=>field.querySelector('input').click());
+  fillExam();state.failExam=true;state.delay=25;submitExamForm();submitExamForm();assert.equal($('submitExam').disabled,true);assert.ok([...$('academyExam').querySelectorAll('input')].every(x=>x.disabled));
+  await waitFor(()=>$('examFeedback').textContent.includes('Не удалось завершить'));assert.equal(state.examSubmissions.length,1);assert.equal($('submitExam').disabled,false);assert.ok($('academyExam').querySelector('input:checked'));
+  state.failNextRead='rpg_exam_attempts';submitExamForm();assert.equal($('submitExam').disabled,true);
+  await waitFor(()=>$('examFeedback').textContent.includes('Попытка записана сервером'));
+  assert.equal(state.examSubmissions.length,2);assert.equal($('newExamAttempt').disabled,true);assert.equal($('retrySync').hidden,false);
+  await app.syncAccount();assert.match($('examFeedback').textContent,/Пока недостаточно/);
+  assert.equal($('submitExam').disabled,true);assert.equal($('newExamAttempt').disabled,false);
+  submitExamForm();assert.equal(state.examSubmissions.length,2);
+  document.querySelector('[data-academy-open="campaign-1-0"]').click();document.querySelector('[data-academy-open="'+lessonId+'"]').click();assert.match($('examFeedback').textContent,/Пока недостаточно/);
+  $('newExamAttempt').click();assert.equal($('academyExam').querySelectorAll('input:checked').length,0);assert.equal($('submitExam').disabled,false);assert.equal($('statXp').textContent,'430');
+  fillExam();state.delay=60;submitExamForm();assert.equal(state.examSubmissions.length,3);
+  await app.handleSession(null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});
+  assert.ok(!$('examFeedback').textContent.includes('Пока недостаточно'));
+  await app.handleSession({user:state.user});app.selectWorkspace('academy');assert.match($('examFeedback').textContent,/Пока недостаточно/);
+  assert.equal($('submitExam').disabled,true);assert.equal($('newExamAttempt').disabled,false);assert.equal(state.examSubmissions.length,3);
+  $('newExamAttempt').click();state.delay=5;
+
   app.selectWorkspace('journal');const form=$('sessionForm');form.elements.activity.value='Test grammar';form.elements.minutes.value='25';
   const submit=f=>f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
   state.delay=35;submit(form);submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(state.writes.filter(w=>w.table==='rpg_study_sessions').length,1);assert.equal(form.elements.activity.value,'');assert.match($('sessionRecords').textContent,/Test grammar/);assert.match(form.textContent,/Сохранено в облаке/);

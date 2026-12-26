@@ -537,7 +537,34 @@ const chapterGuides=[
 
 
 chapterGuides.push(foundationGuide);
-let examAttempts=[],examLoaded=false,examError='',selectedLesson='campaign-1-0',examBusy=false;
+let examAttempts=[],examLoaded=false,examError='',selectedLesson='campaign-1-0';
+const pendingExams=new Map(),examNeedsSync=new Set(),examOutcomes=new Map();
+const examOutcomeKey=(uid,lesson)=>uid+':'+lesson.id;
+function examBlocked(uid=user?.id){return !uid||pendingExams.has(uid)||examNeedsSync.has(uid)||sessionLoading===sessionEpoch;}
+function updateExamControls(){
+ const form=$('academyExam'),lesson=lessonById(selectedLesson),uid=user?.id;if(!form||!lesson||!uid)return;
+ if(form.dataset.lesson!==lesson.id||form.dataset.owner!==uid)return;
+ const outcome=examOutcomes.get(examOutcomeKey(uid,lesson)),confirmed=outcome?.kind==='confirmed',blocked=!lessonOpen(lesson)||examBlocked(uid);
+ form.querySelectorAll('input[type="radio"]').forEach(r=>r.disabled=blocked||confirmed);
+ $('submitExam').disabled=blocked||confirmed;
+ $('newExamAttempt').hidden=!confirmed;$('newExamAttempt').disabled=blocked;
+ form.setAttribute('aria-busy',String(pendingExams.has(uid)));
+}
+function displayExamOutcome(lesson){
+ const uid=user?.id,form=$('academyExam'),fb=$('examFeedback');if(!uid||!form||form.dataset.lesson!==lesson.id||form.dataset.owner!==uid)return;
+ const outcome=examOutcomes.get(examOutcomeKey(uid,lesson));
+ if(outcome?.kind==='confirmed'){
+  const d=outcome.result;
+  if(Array.isArray(d?.correct)&&d.correct.length===lesson.questions.length){
+   lesson.questions.forEach((_,i)=>{const q=$('examQuestion'+i);q?.classList.add(d.correct[i]?'correct':'incorrect');const radio=q?.querySelector('input[value="'+outcome.answers[i]+'"]');if(radio)radio.checked=true;});
+   updateExamIndicator(form,lesson);
+  }
+  fb.className='rpg-result';fb.textContent=examNeedsSync.has(uid)?'✓ Попытка записана сервером. Обнови профиль, прежде чем начинать новую попытку.':(Number.isFinite(d?.score)&&Number.isFinite(d?.total)?(d.passed?'✓ Проверка пройдена':'Пока недостаточно')+' · '+d.score+'/'+d.total+' · '+(d.reward?'+'+d.reward+' XP':'Без новых XP')+'\n'+(d.passed?'Результат сохранён. Переходи к практике.':'Повтори правило и вопросы с красной рамкой.'):'✓ Попытка подтверждена сервером. Результат смотри в истории.');
+ }else if(outcome?.kind==='error'){fb.className='rpg-result';fb.textContent=outcome.message;}
+ else if(pendingExams.get(uid)?.lessonId===lesson.id){fb.className='rpg-result';fb.textContent='Проверяю…';}
+ updateExamControls();
+}
+
 const passedExam=id=>examAttempts.some(x=>x.exam_id===id&&x.passed);
 const examPasses=()=>new Set(examAttempts.filter(x=>x.passed).map(x=>x.exam_id));
 const foundationExempt=()=>Array.isArray(profile?.completed_quests)&&profile.completed_quests.length>0||campaignLessons.some(l=>l.chapter>=1&&l.chapter<=6&&passedExam(l.id));
@@ -618,18 +645,46 @@ function renderAcademy(){
  $('academyList').innerHTML=campaignLessons.filter(x=>x.chapter===l.chapter).map(x=>'<button type="button" class="academy-item '+(x.id===l.id?'active':'')+'" data-academy-open="'+x.id+'"><b>'+(passedExam(x.id)?'✓ ':lessonOpen(x)?'◇ ':'🔒 ')+e(x.title)+'</b><small>'+e(x.skill)+' · '+x.questions.length+' вопросов</small></button>').join('');
  $('academyList').querySelectorAll('[data-academy-open]').forEach(b=>b.onclick=()=>{selectedLesson=b.dataset.academyOpen;rememberLesson(selectedLesson);renderAcademy();});
  const lockText=!examLoaded?'История проверок ещё не загружена.':!chapterOpen(l.chapter)?'Для получения XP пройди контрольную битву предыдущей главы.':l.boss&&!open?'Сначала пройди все обычные проверки этой главы.':'';
- $('academyContent').innerHTML='<div class="rpg-lesson-head"><div><div class="eyebrow">'+e(ch.chapter)+' · '+e(l.level)+'</div><h2>'+e(l.title)+'</h2><p class="muted">'+e(l.skill)+' · '+e(ch.stages[l.position][1])+'</p></div><span class="tag '+(passed?'complete':open?'current':'locked')+'">'+(passed?'✓ Проверка пройдена':open?'Доступна':'🔒 Только теория')+'</span></div><div class="academy-toolbar"><span class="academy-pill">'+l.questions.length+' вопросов</span><span class="academy-pill">'+l.reward+' XP · однократно</span><span class="academy-pill">Порог '+Math.ceil(l.questions.length*.8)+'/'+l.questions.length+'</span></div><h3 class="rpg-section-label">01 · Правило</h3><div class="academy-rule">'+e(l.rule)+'</div><h3 class="rpg-section-label">02 · Пример в контексте</h3><div class="academy-example">'+e(l.example)+'</div><button type="button" id="lessonSpeak">🔊 Озвучить английский пример</button>'+expandedLessonMarkup(l)+formativeMarkup(l)+'<div id="lessonMasteryStatus"></div><h3 class="rpg-section-label">03 · Контрольная проверка</h3><p class="rpg-note">Ответы проверяет сервер. Результат мини-теста не означает полного освоения темы или уровня CEFR.</p>'+(last?'<p class="rpg-note">Последняя попытка: '+last.score+'/'+last.total+' · '+(last.passed?'пройдена':'требуется повторение')+'</p>':'')+(lockText?'<div class="rpg-result">'+e(lockText)+'</div>':'')+'<form id="academyExam">'+l.questions.map((q,i)=>'<fieldset class="rpg-question" id="examQuestion'+i+'"><legend>'+String(i+1).padStart(2,'0')+' · '+e(q.prompt)+'</legend>'+q.choices.map((v,j)=>'<label class="rpg-choice"><input type="radio" name="q'+i+'" value="'+j+'" required '+(!open?'disabled':'')+'><span>'+e(v)+'</span></label>').join('')+'</fieldset>').join('')+'<button type="submit" id="submitExam" '+(!open||examBusy?'disabled':'')+'>Проверить и сохранить результат</button><div id="examFeedback" role="status" aria-live="polite"></div></form><h3 class="rpg-section-label">04 · Практика в реальной жизни</h3><div class="academy-rule">'+e(l.challenge)+'</div><p class="rpg-note">'+(l.skill.includes('Writing')||l.skill==='Grammar'?'Следуй объёму задания: на A1–A2 обычно 80–120 слов, на A2–B2 — 150–250. На начальном этапе достаточно коротких предложений.':'Сохрани пересказ, запись услышанного или собственные ответы для последующей оценки.')+'</p><textarea id="lessonDraft" class="academy-note" placeholder="Write your answer or practice notes…"></textarea><div class="academy-toolbar"><button type="button" id="saveLessonDraft">Сохранить работу</button><small id="draftCount" class="muted">0 слов</small></div><p id="practiceStorage" class="muted"></p><p id="draftStatus" role="status" class="muted"></p><h3 class="rpg-section-label">05 · Навигация</h3><div class="academy-toolbar"><button type="button" id="prevLesson">← Предыдущая</button><button type="button" id="nextLesson">Следующая →</button></div>';
+ $('academyContent').innerHTML='<div class="rpg-lesson-head"><div><div class="eyebrow">'+e(ch.chapter)+' · '+e(l.level)+'</div><h2>'+e(l.title)+'</h2><p class="muted">'+e(l.skill)+' · '+e(ch.stages[l.position][1])+'</p></div><span class="tag '+(passed?'complete':open?'current':'locked')+'">'+(passed?'✓ Проверка пройдена':open?'Доступна':'🔒 Только теория')+'</span></div><div class="academy-toolbar"><span class="academy-pill">'+l.questions.length+' вопросов</span><span class="academy-pill">'+l.reward+' XP · однократно</span><span class="academy-pill">Порог '+Math.ceil(l.questions.length*.8)+'/'+l.questions.length+'</span></div><h3 class="rpg-section-label">01 · Правило</h3><div class="academy-rule">'+e(l.rule)+'</div><h3 class="rpg-section-label">02 · Пример в контексте</h3><div class="academy-example">'+e(l.example)+'</div><button type="button" id="lessonSpeak">🔊 Озвучить английский пример</button>'+expandedLessonMarkup(l)+formativeMarkup(l)+'<div id="lessonMasteryStatus"></div><h3 class="rpg-section-label">03 · Контрольная проверка</h3><p class="rpg-note">Ответы проверяет сервер. Результат мини-теста не означает полного освоения темы или уровня CEFR.</p>'+(last?'<p class="rpg-note">Последняя попытка: '+last.score+'/'+last.total+' · '+(last.passed?'пройдена':'требуется повторение')+'</p>':'')+(lockText?'<div class="rpg-result">'+e(lockText)+'</div>':'')+'<form id="academyExam">'+l.questions.map((q,i)=>'<fieldset class="rpg-question" id="examQuestion'+i+'"><legend>'+String(i+1).padStart(2,'0')+' · '+e(q.prompt)+'</legend>'+q.choices.map((v,j)=>'<label class="rpg-choice"><input type="radio" name="q'+i+'" value="'+j+'" required '+(!open||examBlocked()?'disabled':'')+'><span>'+e(v)+'</span></label>').join('')+'</fieldset>').join('')+'<button type="submit" id="submitExam" '+(!open||examBlocked()?'disabled':'')+'>Проверить и сохранить результат</button><button type="button" id="newExamAttempt" hidden>Начать новую попытку</button><div id="examFeedback" role="status" aria-live="polite"></div></form><h3 class="rpg-section-label">04 · Практика в реальной жизни</h3><div class="academy-rule">'+e(l.challenge)+'</div><p class="rpg-note">'+(l.skill.includes('Writing')||l.skill==='Grammar'?'Следуй объёму задания: на A1–A2 обычно 80–120 слов, на A2–B2 — 150–250. На начальном этапе достаточно коротких предложений.':'Сохрани пересказ, запись услышанного или собственные ответы для последующей оценки.')+'</p><textarea id="lessonDraft" class="academy-note" placeholder="Write your answer or practice notes…"></textarea><div class="academy-toolbar"><button type="button" id="saveLessonDraft">Сохранить работу</button><small id="draftCount" class="muted">0 слов</small></div><p id="practiceStorage" class="muted"></p><p id="draftStatus" role="status" class="muted"></p><h3 class="rpg-section-label">05 · Навигация</h3><div class="academy-toolbar"><button type="button" id="prevLesson">← Предыдущая</button><button type="button" id="nextLesson">Следующая →</button></div>';
  setupLessonOverview(l);setupFormative(l);renderLessonMastery(l);ultimate.attachLesson($('academyContent'),l);setupTranslationPractice(l);openWorld.attachLesson($('academyContent'),l);
  campaignPracticeDrafts.mount(l,{text:$('lessonDraft'),count:$('draftCount'),button:$('saveLessonDraft'),status:$('draftStatus'),storageStatus:$('practiceStorage')});
  $('lessonSpeak').onclick=()=>speakText(l.example.split(' — ')[0],.85);
  $('academyContent').querySelectorAll('[data-lesson-example]').forEach(b=>b.onclick=()=>speakText(l.examples[Number(b.dataset.lessonExample)][0],.85));
  $('academyContent').querySelectorAll('[data-lesson-word]').forEach(b=>b.onclick=()=>speakText(l.words[Number(b.dataset.lessonWord)][0],.85));
 
- $('academyExam').onsubmit=async ev=>{ev.preventDefault();if(!open||examBusy)return;const fd=new FormData(ev.currentTarget),answers=l.questions.map((_,i)=>Number(fd.get('q'+i)));if(l.questions.some((_,i)=>!fd.has('q'+i)))return;const btn=$('submitExam'),feedback=$('examFeedback'),uid=user.id,epoch=sessionEpoch;let committed=false;const currentAccount=()=>user?.id===uid&&sessionEpoch===epoch;examBusy=true;btn.disabled=true;feedback.className='rpg-result';feedback.textContent='Проверяю…';try{const {data,error}=await db.rpc('submit_campaign_exam',{p_exam_id:l.id,p_answers:answers});if(error)throw error;committed=true;if(!currentAccount())return;clearExamDraft(uid,l);await refreshExamAttempts();if(!currentAccount())return;const {data:p,error:pe}=await db.from('rpg_profiles').select('*').eq('user_id',uid).single();if(pe)throw pe;if(!currentAccount())return;profile=p;render();if(selectedLesson===l.id){l.questions.forEach((_,i)=>{const q=$('examQuestion'+i);q?.classList.add(data.correct[i]?'correct':'incorrect');const radio=q?.querySelector('input[value="'+answers[i]+'"]');if(radio)radio.checked=true;});updateExamIndicator($('academyExam'),l);const fb=$('examFeedback');fb.className='rpg-result';fb.textContent=(data.passed?'✓ Проверка пройдена':'Пока недостаточно')+' · '+data.score+'/'+data.total+' · '+(data.reward?'+'+data.reward+' XP':'Без новых XP')+'\n'+(data.passed?'Результат сохранён. Переходи к практике.':'Повтори правило и вопросы с красной рамкой.');}}catch(err){if(!currentAccount())return;if(committed){feedback.textContent='✓ Попытка записана сервером, но профиль не обновился. Повтори загрузку, не сдавай тот же тест заново.';showSync('● Частичная синхронизация',true);}else feedback.textContent='Не удалось завершить: '+err.message;}finally{examBusy=false;const current=$('submitExam');if(current)current.disabled=(committed&&$('retrySync').hidden===false)||!lessonOpen(lessonById(selectedLesson));}};
+ $('academyExam').onsubmit=async ev=>{
+  ev.preventDefault();const form=ev.currentTarget,uid=user?.id,epoch=sessionEpoch;
+  if(!uid||!form.isConnected||form.dataset.owner!==uid||form.dataset.lesson!==l.id||!lessonOpen(l)||examBlocked(uid)||examOutcomes.get(examOutcomeKey(uid,l))?.kind==='confirmed')return;
+  const fd=new FormData(form);if(l.questions.some((_,i)=>!fd.has('q'+i)))return;
+  const answers=l.questions.map((_,i)=>Number(fd.get('q'+i)));
+  if(answers.some((v,i)=>!Number.isInteger(v)||v<0||v>=l.questions[i].choices.length))return;
+  const k=examOutcomeKey(uid,l),currentAccount=()=>user?.id===uid&&sessionEpoch===epoch;
+  let release,committed=false;const done=new Promise(resolve=>{release=resolve;});const token={done,lessonId:l.id};
+  pendingExams.set(uid,token);examOutcomes.delete(k);displayExamOutcome(l);
+  try{
+   const {data,error}=await db.rpc('submit_campaign_exam',{p_exam_id:l.id,p_answers:answers});if(error)throw error;
+   committed=true;clearExamDraft(uid,l);examOutcomes.set(k,{kind:'confirmed',result:data,answers});examNeedsSync.add(uid);
+   if(!currentAccount())return;
+   await refreshExamAttempts();if(!currentAccount())return;
+   const {data:p,error:pe}=await db.from('rpg_profiles').select('*').eq('user_id',uid).single();if(pe)throw pe;if(!currentAccount())return;
+   profile=p;examNeedsSync.delete(uid);render();
+  }catch(err){
+   if(!committed)examOutcomes.set(k,{kind:'error',message:'Не удалось завершить: '+err.message+'. Ответы остались в форме; проверь историю при сомнении.'});
+   else if(currentAccount())showSync('● Частичная синхронизация',true);
+  }finally{
+   if(pendingExams.get(uid)===token)pendingExams.delete(uid);release();
+   if(user?.id===uid){const selected=lessonById(selectedLesson);if(selected)displayExamOutcome(selected);}
+  }
+ };
+ $('newExamAttempt').onclick=()=>{
+  const uid=user?.id,form=$('academyExam');if(!uid||form.dataset.owner!==uid||form.dataset.lesson!==l.id||examBlocked(uid)||!lessonOpen(l))return;
+  examOutcomes.delete(examOutcomeKey(uid,l));clearExamDraft(uid,l);form.reset();form.querySelectorAll('fieldset').forEach(q=>q.classList.remove('correct','incorrect'));$('examFeedback').textContent='';updateExamIndicator(form,l);updateExamControls();
+ };
+ displayExamOutcome(l);
  const idx=campaignLessons.indexOf(l);$('prevLesson').disabled=idx===0;$('nextLesson').disabled=idx===campaignLessons.length-1;$('prevLesson').onclick=()=>goLesson(campaignLessons[idx-1].id);$('nextLesson').onclick=()=>goLesson(campaignLessons[idx+1].id);
 }
 async function refreshExamAttempts(){
- const uid=user.id;try{const rows=await allRows('rpg_exam_attempts',q=>q.eq('user_id',uid).order('created_at',{ascending:false}).order('id',{ascending:false}));if(user?.id!==uid)return;examAttempts=rows;examLoaded=true;examError='';}catch(err){if(user?.id===uid){examLoaded=false;examError='Не удалось загрузить историю экзаменов: '+err.message;}throw err;}
+ const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&sessionEpoch===epoch;try{const rows=await allRows('rpg_exam_attempts',q=>q.eq('user_id',uid).order('created_at',{ascending:false}).order('id',{ascending:false}));if(!current())return;examAttempts=rows;examLoaded=true;examError='';}catch(err){if(current()){examLoaded=false;examError='Не удалось загрузить историю экзаменов: '+err.message;}throw err;}
 }
 function speakText(text,rate=.85,lang='en-GB',onComplete){
  const finish=typeof onComplete==='function'?onComplete:null;
@@ -1013,8 +1068,8 @@ function setupLessonOverview(l){
  const content=$('academyContent'),titles=[...content.querySelectorAll('.rpg-section-label')],links=titles.filter(h=>/^(01|03|04|05)/.test(h.textContent));
  if(links.length){const nav=document.createElement('div');nav.className='lesson-jump';links.forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({block:'start',behavior:'smooth'});nav.appendChild(b);});const first=links[0];first.parentNode.insertBefore(nav,first);}
  const form=$('academyExam');if(!form)return;const box=document.createElement('div');box.className='lesson-check-progress';box.innerHTML='<small id="answeredCount">0 / '+l.questions.length+' ответов</small><div class="bar"><i id="answeredBar" style="width:0%"></i></div>';form.prepend(box);
- const uid=user?.id,sig=examDraftSignature(l);if(uid&&lessonOpen(l)){try{const d=JSON.parse(localStorage.getItem(examDraftKey(uid,l))||'null');if(d?.signature===sig&&Array.isArray(d.answers)&&d.answers.length===l.questions.length){d.answers.forEach((v,i)=>{if(Number.isInteger(v)&&v>=0&&v<l.questions[i].choices.length){const radio=form.querySelector('input[name="q'+i+'"][value="'+v+'"]');if(radio)radio.checked=true;}});}}catch{}}
- const update=()=>{updateExamIndicator(form,l);if(uid!==user?.id||!uid||!lessonOpen(l))return;const answers=l.questions.map((_,i)=>{const picked=form.querySelector('input[name="q'+i+'"]:checked');return picked?Number(picked.value):null;});try{localStorage.setItem(examDraftKey(uid,l),JSON.stringify({signature:sig,answers}));}catch{}const feedback=$('examFeedback');if(feedback?.textContent&&feedback.classList.contains('rpg-result')&&!examBusy){feedback.textContent='Ответы изменены. Это новая попытка.';form.querySelectorAll('fieldset').forEach(q=>q.classList.remove('correct','incorrect'));}};
+ const uid=user?.id,sig=examDraftSignature(l);form.dataset.lesson=l.id;form.dataset.owner=uid||'';if(uid&&lessonOpen(l)){try{const d=JSON.parse(localStorage.getItem(examDraftKey(uid,l))||'null');if(d?.signature===sig&&Array.isArray(d.answers)&&d.answers.length===l.questions.length){d.answers.forEach((v,i)=>{if(Number.isInteger(v)&&v>=0&&v<l.questions[i].choices.length){const radio=form.querySelector('input[name="q'+i+'"][value="'+v+'"]');if(radio)radio.checked=true;}});}}catch{}}
+ const update=()=>{if(uid!==user?.id||!uid||!form.isConnected||!lessonOpen(l)||examBlocked(uid))return;updateExamIndicator(form,l);if(examOutcomes.get(examOutcomeKey(uid,l))?.kind==='error')examOutcomes.delete(examOutcomeKey(uid,l));const answers=l.questions.map((_,i)=>{const picked=form.querySelector('input[name="q'+i+'"]:checked');return picked?Number(picked.value):null;});try{localStorage.setItem(examDraftKey(uid,l),JSON.stringify({signature:sig,answers}));}catch{}const feedback=$('examFeedback');if(feedback?.textContent&&feedback.classList.contains('rpg-result')&&!examBlocked(uid)){feedback.textContent='Ответы изменены. Это новая попытка.';form.querySelectorAll('fieldset').forEach(q=>q.classList.remove('correct','incorrect'));}};
  form.addEventListener('change',update);updateExamIndicator(form,l);
 }
 
@@ -1257,11 +1312,12 @@ $('weeklyForm').addEventListener('submit',ev=>submitJournalForm(ev,'rpg_learning
 
 async function loadProfile(){
  const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&sessionEpoch===epoch;
+ const pending=pendingExams.get(uid);if(pending)await pending.done;if(!current())return;
  let {data,error}=await db.from('rpg_profiles').select('*').eq('user_id',uid).maybeSingle();if(error)throw error;if(!current())return;
  if(!data){let r=await db.from('rpg_profiles').insert({user_id:uid}).select().single();if(r.error)throw r.error;data=r.data;}
  if(!current())return;profile=data;
  let examOk=true;try{await refreshExamAttempts();}catch(err){examOk=false;console.error(err);}
- if(!current())return;if(!chapterOpen(lessonById(selectedLesson)?.chapter))selectedLesson=campaignLessons.find(l=>l.chapter===activeChapter())?.id||campaignLessons[0].id;
+ if(!current())return;if(examOk)examNeedsSync.delete(uid);if(!chapterOpen(lessonById(selectedLesson)?.chapter))selectedLesson=campaignLessons.find(l=>l.chapter===activeChapter())?.id||campaignLessons[0].id;
  render();renderListeningStudio();renderReadingStudio();renderSpeakingStudio();renderFlashStudio();$('app').hidden=false;
  if(location.hash==='#universe'&&$('view-universe').hidden)universeTab.click();
  const results=await Promise.allSettled([loadVocabulary(),loadLearningHub(),ultimate.load(),openWorld.load()]);
@@ -1274,10 +1330,10 @@ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('authMsg
 $('logout').addEventListener('click',async()=>{await db.auth.signOut();});
 let sessionLoading=null,sessionEpoch=0;
 async function syncAccount(){
- if(!user||sessionLoading===sessionEpoch)return;const epoch=sessionEpoch;sessionLoading=epoch;showSync('● Подключение…');
+ if(!user||sessionLoading===sessionEpoch)return;const epoch=sessionEpoch;sessionLoading=epoch;showSync('● Подключение…');updateExamControls();
  try{const fullyLoaded=await loadProfile();if(sessionEpoch===epoch)showSync(fullyLoaded?'● Облако синхронизировано':'● Частичная синхронизация',!fullyLoaded);}
  catch(err){if(sessionEpoch===epoch){showSync('● Ошибка базы',true);$('authMsg').textContent='Ошибка загрузки профиля: '+err.message;}console.error(err);}
- finally{if(sessionLoading===epoch)sessionLoading=null;}
+ finally{if(sessionLoading===epoch){sessionLoading=null;updateExamControls();}}
 }
 $('retrySync').addEventListener('click',syncAccount);
 async function handleSession(session){
