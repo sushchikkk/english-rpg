@@ -422,10 +422,15 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('dictationResult').textContent,'');assert.equal($('saveDictation').disabled,true);
   $('checkDictation').click();assert.match($('dictationResult').textContent,/Совпадение слов:/);
   assert.match(listenChoice.selectedOptions[0].textContent,/Проверено локально/);const currentFeedback=$('dictationResult').textContent;
+  assert.match($('dictationBreakdown').textContent,/Пропуски: [1-9]/);const replay=$('dictationFocus').querySelector('button');assert.ok(replay);
+  globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+  globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
+  replay.click();assert.equal($('listenMode').value,'segments');assert.match($('listenSegment').textContent,new RegExp('Предложение '+(Number(replay.dataset.dictationSegment)+1)));assert.ok(listened.text.length>10);const replayed=listened;replayed.onend();assert.match($('listenAudioStatus').textContent,/завершено/);
+  delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
   listenChoice.value='0';listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,'');assert.equal($('dictationResult').textContent,'');
   listenChoice.value=originalChoice;listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);
   await app.syncAccount();assert.equal($('dictationText'),dictation);assert.equal(dictation.value,attempt);
-  dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('saveDictation').disabled,true);
+  dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('dictationFocus'),null);replay.click();assert.equal(listened,replayed);assert.equal($('saveDictation').disabled,true);
   dictation.value='a '.repeat(501);dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();assert.match($('dictationSaved').textContent,/500 слов/);assert.equal($('saveDictation').disabled,true);
   dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();
   state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);

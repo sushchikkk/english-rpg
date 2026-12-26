@@ -177,6 +177,7 @@ import {createSmallWordsGuide} from "./small-words-guide.js";
 import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-mixed10";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
+import {wordsOf,splitDictation,alignWords} from "./dictation-review.js?v=1";
 import {additionalReading,scoreReading,readingCoachPacket} from "./reading-expansion.js?v=11.7.0";
 import {additionalSpeaking,speakingCoachPacket} from "./speaking-expansion.js?v=1.0.0";
 import {createCampaignPracticeDrafts} from "./campaign-practice-draft.js?v=1";
@@ -759,15 +760,6 @@ async function saveStudioRecord(skill,title,content,metadata,feedback){
 }
 const studioStorage={getItem:key=>localStorage.getItem(key)};
 const selectOptions=(xs,kind,uid)=>studioOptions(xs,kind,uid,studioStorage,e);
-function wordsOf(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z0-9]+(?:'[a-z]+)?/g)||[];}
-function alignWords(reference,attempt){
- const a=wordsOf(reference),b=wordsOf(attempt).slice(0,500),d=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
- for(let i=0;i<=a.length;i++)d[i][0]=i;for(let j=0;j<=b.length;j++)d[0][j]=j;
- for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
- const parts=[];let i=a.length,j=b.length;
- while(i||j){if(i&&j&&d[i][j]===d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){parts.push({kind:a[i-1]===b[j-1]?'good':'bad',text:a[i-1]===b[j-1]?a[i-1]:b[j-1]+' → '+a[i-1]});i--;j--;}else if(i&&d[i][j]===d[i-1][j]+1){parts.push({kind:'missed',text:'[missing: '+a[i-1]+']'});i--;}else{parts.push({kind:'bad',text:'[extra: '+b[j-1]+']'});j--;}}
- return {score:Math.max(0,Math.round(100*(1-d[a.length][b.length]/Math.max(1,a.length)))),parts:parts.reverse()};
-}
 let listeningStudioOwner=null,listeningLeave=null;
 function renderListeningStudio(){
  const host=$('listenStudio'),uid=user?.id||null;
@@ -783,7 +775,7 @@ function renderListeningStudio(){
  let segment=0,audioEpoch=0,playing=false;
  const mode=$('listenMode'),audioStatus=$('listenAudioStatus'),segmentBar=$('listenSegments'),prev=$('listenPrev'),next=$('listenNext');
  const chosen=()=>listeningScripts[Number(selector.value)];
- const segments=()=>chosen().text.split(/(?<=[.!?])\s+/).filter(Boolean);
+ const segments=()=>splitDictation(chosen().text);
  function updateSegments(){const count=segments().length;segment=Math.min(segment,count-1);segmentBar.hidden=mode.value!=='segments';$('listenSegment').textContent='Предложение '+(segment+1)+' / '+count;prev.disabled=segment===0;next.disabled=segment===count-1;}
  function stopAudio(message='Остановлено.',force=false){audioEpoch++;const wasPlaying=playing;playing=false;if((wasPlaying||force)&&'speechSynthesis' in window)window.speechSynthesis.cancel();audioStatus.textContent=message;}
  listeningLeave=()=>stopAudio('Готов к прослушиванию.');
@@ -816,6 +808,19 @@ function renderListeningStudio(){
   if(attempt.length>4000||wordsOf(attempt).length>500){status.textContent='Сократи попытку до 4000 символов и 500 слов. Текст не будет обрезан при оценке.';return false;}
   last=alignWords(chosen().text,attempt);
   result.innerHTML='<h3>Совпадение слов: '+last.score+'%</h3><p class="rpg-note">Приблизительная оценка по расстоянию редактирования слов, без учёта пунктуации. Это не оценка CEFR.</p><p><b>Original:</b> '+e(chosen().text)+'</p><div>'+last.parts.map(p=>'<span class="studio-chip '+p.kind+'">'+e(p.text)+'</span>').join('')+'</div><p class="rpg-note">Зелёный — совпадение; красный — замена/лишнее; пунктир — пропуск. Повтори сложные фразы за голосом.</p>';
+  const summary=document.createElement('p');summary.className='rpg-note';summary.id='dictationBreakdown';
+  summary.textContent='Пропуски: '+last.counts.missing+' · Замены: '+last.counts.replaced+' · Лишние: '+last.counts.extra;result.append(summary);
+  const target=document.createElement('div');target.id='dictationFocus';target.className='writing-review';result.append(target);
+  const heading=document.createElement('h3');heading.textContent='Повтори сложные предложения';target.append(heading);
+  const hint=document.createElement('p');hint.className='rpg-note';hint.textContent=last.focus.length?'Предложения по числу расхождений (приблизительно). Прослушай, повтори вслух и попробуй записать заново.':'Нет расхождений по словам. Попробуй более сложный диктант или скорость 1×.';target.append(hint);
+  const evaluated=last;
+  for(const item of last.focus){
+   const row=document.createElement('div');row.className='academy-toolbar';
+   const label=document.createElement('span');label.textContent='№'+(item.index+1)+' · '+item.total+' расхожд. · '+item.text;
+   const button=document.createElement('button');button.type='button';button.dataset.dictationSegment=String(item.index);button.textContent='▶ Повторить №'+(item.index+1);
+   button.onclick=()=>{if(!current()||!button.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');mode.value='segments';segment=item.index;updateSegments();playAudio();};
+   row.append(label,button);target.append(row);
+  }
   status.textContent='';update();return true;
  }
  function restore(){
