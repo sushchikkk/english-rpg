@@ -128,6 +128,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await waitFor(()=>$('sync').textContent.includes('синхронизировано'));assert.equal($('app').hidden,false);assert.equal($('statXp').textContent,'430');
   // Every section is reachable and renders using a synthetic account, never the real database.
   for(const tab of document.querySelectorAll('[data-tab]')){tab.click();assert.equal($('view-'+tab.dataset.tab).hidden,false,tab.dataset.tab);}
+  // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
+  app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
+  assert.ok(sw&&$('view-grammar').contains(sw));
+  const sg=sw.querySelector('[data-sw-group]'),sc=sw.querySelector('[data-sw-choice]');
+  sg.value='time';sg.dispatchEvent(new window.Event('change'));sc.value='deadline';sc.dispatchEvent(new window.Event('change'));
+  assert.match(sw.querySelector('[data-sw-result]').textContent,/by \/ until/);
+  assert.equal(state.writes.length,writesBeforeGuide);assert.equal($('statXp').textContent,'430');
   app.selectWorkspace('universe');assert.equal($('view-universe').hidden,false);assert.match($('universeControl').textContent,/MISSION CONTROL/);
   const universeHost=$('universeControl'),longRoute=universeHost.querySelector('[data-universe-duration="60"]');longRoute.click();assert.equal(universeHost.querySelector('[data-universe-duration="60"]').getAttribute('aria-pressed'),'true');
   const universeCheck=universeHost.querySelector('[data-universe-check]');universeCheck.click();assert.match(universeHost.textContent,/Готово 1 из/);

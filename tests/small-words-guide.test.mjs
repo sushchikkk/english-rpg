@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {campaignLessons} from '../campaign-content.js';
+import {smallWordGroups,getSmallWord,smallWordNotebook,createSmallWordsGuide} from '../small-words-guide.js';
+test('small words reference covers 30 distinct meaning-based cases, with real campaign lessons',()=>{
+ const rows=smallWordGroups.flatMap(g=>g.rows.map(r=>getSmallWord(g.id,r[0])));
+ assert.equal(rows.length,30);
+ assert.equal(new Set(rows.map(r=>r.group+'/'+r.id)).size,rows.length);
+ assert.ok(rows.every(r=>r.form&&r.example&&r.translation&&r.contrast));
+ assert.ok(rows.every(r=>campaignLessons.some(l=>l.id===r.lessonId)));
+ assert.match(getSmallWord('articles','new').contrast,/an hour/);
+ assert.match(getSmallWord('time','deadline').form,/by \/ until/);
+ assert.match(getSmallWord('place','destination').contrast,/Go home/);
+ assert.match(getSmallWord('patterns','prepositional-to').form,/V-ing/);
+ assert.equal(getSmallWord('time','new'),null);
+ for(const r of rows)assert.ok(smallWordNotebook().includes(r.example));
+});
+test('small words guide resets dependent controls, links lessons and copies readable notes',async()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),visited=[];
+ createSmallWordsGuide(host,id=>visited.push(id));
+ const q=s=>host.querySelector(s),g=q('[data-sw-group]'),c=q('[data-sw-choice]'),r=q('[data-sw-result]');
+ const change=e=>e.dispatchEvent(new dom.window.Event('change'));
+ assert.equal(c.disabled,true);g.value='articles';change(g);assert.equal(c.options.length,10);
+ c.value='new';change(c);assert.match(r.textContent,/a \/ an/);assert.match(r.textContent,/an hour/);
+ r.querySelector('button').click();assert.deepEqual(visited,['campaign-1-4']);
+ g.value='patterns';change(g);assert.equal(c.value,'');assert.equal(c.options.length,8);
+ c.value='prepositional-to';change(c);assert.match(r.textContent,/look forward to seeing/);
+ q('[data-sw-reset]').click();assert.equal(g.value,'');assert.equal(c.disabled,true);
+ await q('[data-sw-copy]').onclick();assert.match(q('[data-sw-status]').textContent,/выделен/);
+ assert.ok(q('[data-sw-note]').readOnly);assert.ok(host.textContent.includes('120–150 слов'));
+ dom.window.close();
+});

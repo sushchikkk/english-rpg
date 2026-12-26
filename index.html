@@ -173,6 +173,7 @@ import {createDelayedGrammar} from "./delayed-grammar.js?v=13.6.0";
 import {createExamJournal} from "./exam-journal.js?v=1";
 import {createProductionHistory} from "./production-evidence.js";
 import {createTenseGuide} from "./tense-guide.js";
+import {createSmallWordsGuide} from "./small-words-guide.js";
 import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-mixed10";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
@@ -1405,6 +1406,7 @@ function mountProductionHistory(skill){
 const writingHistory=mountProductionHistory('writing'),speakingHistory=mountProductionHistory('speaking');
 const campaignWorkHistory=createProductionHistory($('campaignWorkHistory'),'campaign',escapeHtml,{lessons:campaignLessons,goLesson});
 const tenseGuide=document.createElement('section');tenseGuide.id='tenseGuide';tenseGuide.className='card';$('view-grammar').prepend(tenseGuide);createTenseGuide(tenseGuide,goLesson);
+const smallWordsGuide=document.createElement('section');smallWordsGuide.id='smallWordsGuide';smallWordsGuide.className='card';tenseGuide.after(smallWordsGuide);createSmallWordsGuide(smallWordsGuide,goLesson);
 
 initializeAuth().catch(e=>{$('authMsg').textContent='Ошибка авторизации: '+e.message;console.error(e)});
 </script></body></html>
