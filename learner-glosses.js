@@ -869,6 +869,930 @@ export const learnerGlosses = [
    "contribute to success",
    "contribute to a project"
   ]
+ },
+ {
+  "id": 690,
+  "word": "accept",
+  "pos": "verb",
+  "definition": "give an affirmative reply to; respond favorably to • tolerate or accommodate oneself to • consider or hold as true • be sexually responsive to, used of a female domesticated mammal",
+  "translation": "принимать, соглашаться",
+  "example": "She accepted the offer after reading the terms.",
+  "example_translation": "Она приняла предложение, прочитав условия.",
+  "usage_note": "accept an offer — принять предложение; agree to a proposal — согласиться с предложением.",
+  "collocations": [
+   "accept an offer",
+   "accept responsibility"
+  ]
+ },
+ {
+  "id": 3723,
+  "word": "accuse",
+  "pos": "verb",
+  "definition": "bring an accusation against; level a charge against • blame for, make a claim of wrongdoing or misbehavior against",
+  "translation": "обвинять",
+  "example": "They accused him of copying the report.",
+  "example_translation": "Они обвинили его в копировании отчёта.",
+  "usage_note": "accuse someone of + noun/-ing; не accuse someone for.",
+  "collocations": [
+   "accuse someone of lying",
+   "accuse someone of theft"
+  ]
+ },
+ {
+  "id": 847,
+  "word": "admit",
+  "pos": "verb",
+  "definition": "declare to be true or admit the existence or reality or truth of • allow participation in or the right to be part of; permit to exercise the rights, functions, and responsibilities of • allow to enter; grant entry to • admit into a group or community",
+  "translation": "признавать",
+  "example": "I admitted making a mistake in the form.",
+  "example_translation": "Я признал, что допустил ошибку в анкете.",
+  "usage_note": "admit doing / admit that; также admit someone to a place — допустить внутрь.",
+  "collocations": [
+   "admit a mistake",
+   "admit doing something"
+  ]
+ },
+ {
+  "id": 792,
+  "word": "choose",
+  "pos": "verb",
+  "definition": "pick out, select, or choose from a number of alternatives • select as an alternative over another • see fit or proper to act in a certain way; decide to act in a certain way",
+  "translation": "выбирать",
+  "example": "We chose to leave before the storm.",
+  "example_translation": "Мы решили уйти до начала бури.",
+  "usage_note": "choose + noun или to + V1; формы chose, chosen.",
+  "collocations": [
+   "choose an option",
+   "choose to stay"
+  ]
+ },
+ {
+  "id": 2089,
+  "word": "deny",
+  "pos": "verb",
+  "definition": "declare untrue; contradict • refuse to accept or believe • refuse to recognize or acknowledge • refuse to let have",
+  "translation": "отрицать",
+  "example": "He denied signing the document.",
+  "example_translation": "Он отрицал, что подписал документ.",
+  "usage_note": "deny doing или deny that; deny someone access — отказать в доступе.",
+  "collocations": [
+   "deny responsibility",
+   "deny breaking a rule"
+  ]
+ },
+ {
+  "id": 3507,
+  "word": "disagree",
+  "pos": "verb",
+  "definition": "be of different opinions",
+  "translation": "не соглашаться",
+  "example": "I disagree with that suggestion.",
+  "example_translation": "Я не согласен с этим предложением.",
+  "usage_note": "disagree with someone / about something; противоположность agree.",
+  "collocations": [
+   "disagree with a colleague",
+   "disagree about the price"
+  ]
+ },
+ {
+  "id": 7843,
+  "word": "enable",
+  "pos": "verb",
+  "definition": "render capable or able for some task",
+  "translation": "позволять, делать возможным",
+  "example": "The new ramp enables people to enter the building.",
+  "example_translation": "Новый пандус позволяет людям войти в здание.",
+  "usage_note": "enable + object + to-infinitive; более формально, чем let.",
+  "collocations": [
+   "enable access",
+   "enable someone to work"
+  ]
+ },
+ {
+  "id": 2390,
+  "word": "insist",
+  "pos": "verb",
+  "definition": "beg persistently and urgently • be emphatic or resolute and refuse to budge • postulate positively and assertively",
+  "translation": "настаивать",
+  "example": "She insisted on checking the receipt.",
+  "example_translation": "Она настояла на проверке чека.",
+  "usage_note": "insist on + noun/-ing или insist that + clause.",
+  "collocations": [
+   "insist on paying",
+   "insist that it is true"
+  ]
+ },
+ {
+  "id": 1033,
+  "word": "intend",
+  "pos": "verb",
+  "definition": "denote or connote • mean or intend to express or convey • have in mind as a purpose • design or destine",
+  "translation": "намереваться",
+  "example": "I intend to apply for the course next month.",
+  "example_translation": "Я намерен подать заявку на курс в следующем месяце.",
+  "usage_note": "intend to do; намерение, обычно более формальное, чем plan.",
+  "collocations": [
+   "intend to apply",
+   "intend to move"
+  ]
+ },
+ {
+  "id": 441,
+  "word": "learn",
+  "pos": "verb",
+  "definition": "impart skills or knowledge to • find out, learn, or determine with certainty, usually by making an inquiry or other effort • gain knowledge or skills • get to know or become aware of, usually accidentally",
+  "translation": "учиться, узнавать",
+  "example": "He learned to repair old bicycles.",
+  "example_translation": "Он научился чинить старые велосипеды.",
+  "usage_note": "learn to do — научиться; learn about — узнать о чём-то.",
+  "collocations": [
+   "learn a language",
+   "learn to drive"
+  ]
+ },
+ {
+  "id": 2915,
+  "word": "observe",
+  "pos": "verb",
+  "definition": "make mention of • stick to correctly or closely • follow with the eyes or the mind • show respect towards",
+  "translation": "наблюдать, соблюдать",
+  "example": "We observed how the machines operated.",
+  "example_translation": "Мы наблюдали за тем, как работали машины.",
+  "usage_note": "observe + объект / how-clause; observe the rules — соблюдать правила.",
+  "collocations": [
+   "observe a process",
+   "observe the rules"
+  ]
+ },
+ {
+  "id": 1631,
+  "word": "recognize",
+  "pos": "verb",
+  "definition": "express obligation, thanks, or gratitude for • accept (someone) to be what is claimed or accept their power and authority • grant credentials to • show approval or appreciation of",
+  "translation": "признавать, признавать заслуги",
+  "example": "The manager recognized her contribution to the project.",
+  "example_translation": "Руководитель признал её вклад в проект.",
+  "usage_note": "recognize a contribution — признать заслугу; написание recognise в британском английском.",
+  "collocations": [
+   "recognize someone's authority",
+   "recognize a contribution"
+  ]
+ },
+ {
+  "id": 2206,
+  "word": "recommend",
+  "pos": "verb",
+  "definition": "make attractive or acceptable • push for something • express a good opinion of",
+  "translation": "рекомендовать",
+  "example": "I recommend taking the earlier bus.",
+  "example_translation": "Я рекомендую сесть на более ранний автобус.",
+  "usage_note": "recommend doing или recommend that + clause; не recommend to do без объекта.",
+  "collocations": [
+   "recommend a book",
+   "recommend trying something"
+  ]
+ },
+ {
+  "id": 2480,
+  "word": "succeed",
+  "pos": "verb",
+  "definition": "be the successor (of) • attain success or reach a desired goal",
+  "translation": "преуспевать, добиваться успеха",
+  "example": "We succeeded in finding a better solution.",
+  "example_translation": "Нам удалось найти лучшее решение.",
+  "usage_note": "succeed in + noun/-ing; success — существительное.",
+  "collocations": [
+   "succeed in finding",
+   "succeed in business"
+  ]
+ },
+ {
+  "id": 696,
+  "word": "teach",
+  "pos": "verb",
+  "definition": "accustom gradually to some action or attitude • impart skills or knowledge to",
+  "translation": "учить, обучать",
+  "example": "She taught me to read a train timetable.",
+  "example_translation": "Она научила меня читать расписание поездов.",
+  "usage_note": "teach someone to do / teach someone something; taught — V2 и V3.",
+  "collocations": [
+   "teach a class",
+   "teach someone to cook"
+  ]
+ },
+ {
+  "id": 3098,
+  "word": "threaten",
+  "pos": "verb",
+  "definition": "to utter intentions of injury or punishment against • to be a menacing indication of something",
+  "translation": "угрожать",
+  "example": "Dark clouds threatened to spoil the picnic.",
+  "example_translation": "Тёмные тучи грозили испортить пикник.",
+  "usage_note": "threaten to do — угрожать сделать; также признак надвигающейся неприятности.",
+  "collocations": [
+   "threaten to leave",
+   "threaten the plan"
+  ]
+ },
+ {
+  "id": 3365,
+  "word": "accurate",
+  "pos": "adjective",
+  "definition": "conforming exactly or almost exactly to fact or to a standard or performing with total accuracy • (of ideas, images, representations, expressions) characterized by perfect conformity to fact or truth; strictly correct",
+  "translation": "точный",
+  "example": "The figures in the report are accurate.",
+  "example_translation": "Цифры в отчёте точные.",
+  "usage_note": "accurate — соответствует фактам; precise — точный по деталям или измерениям.",
+  "collocations": [
+   "accurate information",
+   "accurate measurements"
+  ]
+ },
+ {
+  "id": 1236,
+  "word": "actual",
+  "pos": "adjective",
+  "definition": "presently existing in fact and not merely potential or possible • being or existing at the present moment • taking place in reality; not pretended or imitated • existing in act or fact",
+  "translation": "фактический, реальный",
+  "example": "The actual cost was lower than the estimate.",
+  "example_translation": "Фактическая стоимость оказалась ниже предварительной оценки.",
+  "usage_note": "actual не значит актуальный; current — текущий, relevant — относящийся к теме.",
+  "collocations": [
+   "actual cost",
+   "actual result"
+  ]
+ },
+ {
+  "id": 3876,
+  "word": "additional",
+  "pos": "adjective",
+  "definition": "further or added",
+  "translation": "дополнительный",
+  "example": "They asked for additional information.",
+  "example_translation": "Они попросили дополнительную информацию.",
+  "usage_note": "additional ставится перед существительным; more — более разговорный вариант.",
+  "collocations": [
+   "additional information",
+   "additional fee"
+  ]
+ },
+ {
+  "id": 1786,
+  "word": "advantage",
+  "pos": "noun",
+  "definition": "benefit resulting from some event or action • the quality of having a superior or more favorable position",
+  "translation": "преимущество",
+  "example": "One advantage of this route is its low cost.",
+  "example_translation": "Одно преимущество этого маршрута — его низкая стоимость.",
+  "usage_note": "advantage of something; advantage over a competitor.",
+  "collocations": [
+   "a major advantage",
+   "an advantage over"
+  ]
+ },
+ {
+  "id": 10188,
+  "word": "affordable",
+  "pos": "adjective",
+  "definition": "that you have the financial means for",
+  "translation": "доступный по цене",
+  "example": "We found an affordable apartment outside the centre.",
+  "example_translation": "Мы нашли доступную по цене квартиру за пределами центра.",
+  "usage_note": "affordable означает посильный по бюджету, не обязательно самый дешёвый.",
+  "collocations": [
+   "affordable housing",
+   "affordable prices"
+  ]
+ },
+ {
+  "id": 1395,
+  "word": "agreement",
+  "pos": "noun",
+  "definition": "compatibility of observations • the statement (oral or written) of an exchange of promises • the thing arranged or agreed to • harmony of people's opinions or actions or characters",
+  "translation": "соглашение",
+  "example": "Both sides reached an agreement on the schedule.",
+  "example_translation": "Обе стороны достигли соглашения по расписанию.",
+  "usage_note": "reach an agreement; agreement with someone/on something.",
+  "collocations": [
+   "reach an agreement",
+   "sign an agreement"
+  ]
+ },
+ {
+  "id": 2156,
+  "word": "anxious",
+  "pos": "adjective",
+  "definition": "eagerly desirous • causing or fraught with or showing anxiety",
+  "translation": "тревожный, обеспокоенный",
+  "example": "He was anxious about the upcoming interview.",
+  "example_translation": "Он тревожился из-за предстоящего собеседования.",
+  "usage_note": "anxious about — тревожиться; anxious to do — очень хотеть сделать.",
+  "collocations": [
+   "anxious about the result",
+   "feel anxious"
+  ]
+ },
+ {
+  "id": 3066,
+  "word": "application",
+  "pos": "noun",
+  "definition": "the action of putting something into operation • a diligent effort • the work of applying something • the act of bringing something to bear; using it for a particular purpose",
+  "translation": "применение",
+  "example": "The practical application of the rule takes time.",
+  "example_translation": "Практическое применение правила требует времени.",
+  "usage_note": "В этой карточке значение — применение; application также встречается в значении заявки.",
+  "collocations": [
+   "practical application",
+   "application of a method"
+  ]
+ },
+ {
+  "id": 2312,
+  "word": "appropriate",
+  "pos": "adjective",
+  "definition": "suitable for a particular person or place or condition etc • meant or adapted for an occasion or use",
+  "translation": "подходящий, уместный",
+  "example": "Choose an appropriate time to discuss the problem.",
+  "example_translation": "Выбери подходящее время для обсуждения проблемы.",
+  "usage_note": "appropriate for a situation; часто более формально, чем suitable.",
+  "collocations": [
+   "appropriate response",
+   "appropriate for the occasion"
+  ]
+ },
+ {
+  "id": 1839,
+  "word": "aware",
+  "pos": "adjective",
+  "definition": "(sometimes followed by ‘of’) having or showing knowledge or understanding or realization or perception • bearing in mind; attentive to",
+  "translation": "осведомлённый, знающий",
+  "example": "Are you aware of the new opening hours?",
+  "example_translation": "Ты знаешь о новом графике работы?",
+  "usage_note": "be aware of + noun либо be aware that + clause.",
+  "collocations": [
+   "aware of the risks",
+   "become aware"
+  ]
+ },
+ {
+  "id": 2459,
+  "word": "benefit",
+  "pos": "noun",
+  "definition": "something that aids or promotes well-being • a performance to raise money for a charitable cause",
+  "translation": "польза, преимущество",
+  "example": "Regular exercise has many health benefits.",
+  "example_translation": "Регулярные упражнения приносят много пользы здоровью.",
+  "usage_note": "benefit of something; здесь существительное, не глагол benefit from.",
+  "collocations": [
+   "health benefits",
+   "a clear benefit"
+  ]
+ },
+ {
+  "id": 1755,
+  "word": "capable",
+  "pos": "adjective",
+  "definition": "having the requisite qualities for • (usually followed by ‘of’) having capacity or ability • (followed by ‘of’) having the temperament or inclination for • have the skills and qualifications to do things well",
+  "translation": "способный",
+  "example": "She is capable of managing the team alone.",
+  "example_translation": "Она способна самостоятельно управлять командой.",
+  "usage_note": "capable of + noun/-ing; сравни able to do.",
+  "collocations": [
+   "capable of working",
+   "a capable manager"
+  ]
+ },
+ {
+  "id": 1170,
+  "word": "concerned",
+  "pos": "adjective",
+  "definition": "feeling or showing worry or solicitude • involved in or affected by or having a claim to or share in • culpably involved",
+  "translation": "обеспокоенный",
+  "example": "I am concerned about the delay.",
+  "example_translation": "Я обеспокоен задержкой.",
+  "usage_note": "concerned about — беспокоиться; concerned with — иметь отношение к теме.",
+  "collocations": [
+   "concerned about safety",
+   "deeply concerned"
+  ]
+ },
+ {
+  "id": 1826,
+  "word": "condition",
+  "pos": "noun",
+  "definition": "(usually plural) a statement of what is required as part of an agreement • information that should be kept in mind when making a decision • a mode of being or form of existence of a person or thing • a state at a particular time",
+  "translation": "условие, состояние",
+  "example": "Read the conditions before signing.",
+  "example_translation": "Прочитай условия перед подписанием.",
+  "usage_note": "conditions — условия соглашения; in good condition — в хорошем состоянии.",
+  "collocations": [
+   "terms and conditions",
+   "in good condition"
+  ]
+ },
+ {
+  "id": 1626,
+  "word": "contract",
+  "pos": "noun",
+  "definition": "a variety of bridge in which the bidder receives points toward game only for the number of tricks they bid • a binding agreement between two or more persons that is enforceable by law • (contract bridge) the highest bid becomes the contract setting the number of tricks that the bidder must make",
+  "translation": "договор, контракт",
+  "example": "They read the employment contract carefully.",
+  "example_translation": "Они внимательно прочитали трудовой договор.",
+  "usage_note": "sign a contract; under contract — быть связанным договором.",
+  "collocations": [
+   "employment contract",
+   "sign a contract"
+  ]
+ },
+ {
+  "id": 1205,
+  "word": "current",
+  "pos": "adjective",
+  "definition": "occurring in or belonging to the present time",
+  "translation": "текущий, нынешний",
+  "example": "What is your current address?",
+  "example_translation": "Какой у тебя текущий адрес?",
+  "usage_note": "current — нынешний; actual — фактический.",
+  "collocations": [
+   "current address",
+   "current situation"
+  ]
+ },
+ {
+  "id": 723,
+  "word": "decision",
+  "pos": "noun",
+  "definition": "the act of making up your mind about something • the trait of resoluteness as evidenced by firmness of character or purpose • a position or opinion or judgment reached after consideration",
+  "translation": "решение",
+  "example": "We made a decision after comparing the prices.",
+  "example_translation": "Мы приняли решение после сравнения цен.",
+  "usage_note": "make a decision, не do a decision; decide — глагол.",
+  "collocations": [
+   "make a decision",
+   "a difficult decision"
+  ]
+ },
+ {
+  "id": 8717,
+  "word": "disadvantage",
+  "pos": "noun",
+  "definition": "the quality of having an inferior or less favorable position",
+  "translation": "недостаток",
+  "example": "The main disadvantage is the long journey.",
+  "example_translation": "Главный недостаток — долгая дорога.",
+  "usage_note": "disadvantage of something; противоположность advantage.",
+  "collocations": [
+   "a major disadvantage",
+   "the disadvantage of"
+  ]
+ },
+ {
+  "id": 3961,
+  "word": "discount",
+  "pos": "noun",
+  "definition": "the act of reducing the selling price of merchandise",
+  "translation": "скидка",
+  "example": "The shop offered a discount on winter jackets.",
+  "example_translation": "Магазин предложил скидку на зимние куртки.",
+  "usage_note": "a discount on an item; at a discount — со скидкой.",
+  "collocations": [
+   "offer a discount",
+   "a student discount"
+  ]
+ },
+ {
+  "id": 3240,
+  "word": "document",
+  "pos": "noun",
+  "definition": "writing that provides information (especially information of an official nature) • (computer science) a computer file that contains text (and possibly formatting instructions) using seven-bit ASCII characters • anything serving as a representation of a person's thinking by means of symbolic marks",
+  "translation": "документ",
+  "example": "Please keep a copy of the document.",
+  "example_translation": "Пожалуйста, сохрани копию документа.",
+  "usage_note": "official document; document может обозначать и текстовый файл.",
+  "collocations": [
+   "official document",
+   "copy of a document"
+  ]
+ },
+ {
+  "id": 2855,
+  "word": "effective",
+  "pos": "adjective",
+  "definition": "existing in fact; not theoretical; real • able to accomplish a purpose; functioning effectively • exerting force or influence • producing or capable of producing an intended result or having a striking effect",
+  "translation": "эффективный, действенный",
+  "example": "The new method is effective at reducing errors.",
+  "example_translation": "Новый метод эффективно уменьшает количество ошибок.",
+  "usage_note": "effective — достигает цели; efficient — достигает её без лишних затрат.",
+  "collocations": [
+   "effective method",
+   "effective communication"
+  ]
+ },
+ {
+  "id": 3775,
+  "word": "efficient",
+  "pos": "adjective",
+  "definition": "able to accomplish a purpose; functioning effectively • being effective without wasting time or effort or expense",
+  "translation": "эффективный, экономичный",
+  "example": "This system is efficient because it saves time and energy.",
+  "example_translation": "Эта система эффективна, потому что экономит время и энергию.",
+  "usage_note": "efficient — без лишних затрат ресурсов; effective — приносит нужный результат.",
+  "collocations": [
+   "efficient process",
+   "energy efficient"
+  ]
+ },
+ {
+  "id": 7600,
+  "word": "eligible",
+  "pos": "adjective",
+  "definition": "qualified for or allowed or worthy of being chosen",
+  "translation": "имеющий право, соответствующий требованиям",
+  "example": "Students may be eligible for a reduced ticket price.",
+  "example_translation": "Студенты могут иметь право на билет по сниженной цене.",
+  "usage_note": "eligible for + noun; eligible to do — иметь право сделать.",
+  "collocations": [
+   "eligible for a discount",
+   "eligible to apply"
+  ]
+ },
+ {
+  "id": 3983,
+  "word": "essential",
+  "pos": "adjective",
+  "definition": "defining rights and duties as opposed to giving the rules by which rights and duties are established • basic and fundamental • of the greatest importance • absolutely necessary; vitally necessary",
+  "translation": "необходимый, важнейший",
+  "example": "Clear instructions are essential for this task.",
+  "example_translation": "Чёткие инструкции необходимы для этой задачи.",
+  "usage_note": "essential for something или essential to do; сильнее, чем useful.",
+  "collocations": [
+   "essential information",
+   "essential for success"
+  ]
+ },
+ {
+  "id": 1554,
+  "word": "familiar",
+  "pos": "adjective",
+  "definition": "having mutual interests or affections; of established friendship • well known or easily recognized • within normal everyday experience; common and ordinary; not strange • (usually followed by ‘with’) well informed about or knowing thoroughly",
+  "translation": "знакомый",
+  "example": "I am familiar with the transport system now.",
+  "example_translation": "Теперь я знаком с транспортной системой.",
+  "usage_note": "be familiar with — быть знакомым с; familiar to someone — узнаваемый для кого-то.",
+  "collocations": [
+   "familiar with the rules",
+   "a familiar face"
+  ]
+ },
+ {
+  "id": 6636,
+  "word": "flexible",
+  "pos": "adjective",
+  "definition": "able to flex; able to bend easily • capable of being changed • making or willing to make concessions • able to adjust readily to different conditions",
+  "translation": "гибкий",
+  "example": "We need a flexible work schedule.",
+  "example_translation": "Нам нужен гибкий рабочий график.",
+  "usage_note": "О графике, человеке или материале; flexibility — существительное.",
+  "collocations": [
+   "flexible hours",
+   "flexible schedule"
+  ]
+ },
+ {
+  "id": 3305,
+  "word": "independent",
+  "pos": "adjective",
+  "definition": "free from external control and constraint • (of a clause) capable of standing syntactically alone as a complete sentence • (of political bodies) not controlled by outside forces • not controlled by a party or interest group",
+  "translation": "независимый",
+  "example": "She became financially independent.",
+  "example_translation": "Она стала финансово независимой.",
+  "usage_note": "independent of something; financially independent — финансово независимый.",
+  "collocations": [
+   "independent decision",
+   "financially independent"
+  ]
+ },
+ {
+  "id": 1817,
+  "word": "insurance",
+  "pos": "noun",
+  "definition": "written contract or certificate of insurance • protection against future loss",
+  "translation": "страхование, страховка",
+  "example": "The trip includes travel insurance.",
+  "example_translation": "Поездка включает туристическую страховку.",
+  "usage_note": "insurance обычно неисчисляемое; an insurance policy — страховой полис.",
+  "collocations": [
+   "travel insurance",
+   "health insurance"
+  ]
+ },
+ {
+  "id": 1160,
+  "word": "issue",
+  "pos": "noun",
+  "definition": "the act of providing an item for general use or for official purposes (usually in quantity) • one of a series published periodically • some situation or event that is thought about • an important question that is in dispute and must be settled",
+  "translation": "вопрос, проблема",
+  "example": "We need to discuss this issue before tomorrow.",
+  "example_translation": "Нам нужно обсудить этот вопрос до завтра.",
+  "usage_note": "issue — вопрос или проблема; an issue of a magazine — номер журнала.",
+  "collocations": [
+   "resolve an issue",
+   "a serious issue"
+  ]
+ },
+ {
+  "id": 967,
+  "word": "opportunity",
+  "pos": "noun",
+  "definition": "a possibility due to a favorable combination of circumstances",
+  "translation": "возможность, шанс",
+  "example": "This job gives me an opportunity to learn.",
+  "example_translation": "Эта работа даёт мне возможность учиться.",
+  "usage_note": "opportunity to do / opportunity for something.",
+  "collocations": [
+   "an opportunity to learn",
+   "take an opportunity"
+  ]
+ },
+ {
+  "id": 1580,
+  "word": "permission",
+  "pos": "noun",
+  "definition": "approval to do something • the act of giving a formal (usually written) authorization",
+  "translation": "разрешение",
+  "example": "You need permission to enter the room.",
+  "example_translation": "Тебе нужно разрешение, чтобы войти в комнату.",
+  "usage_note": "permission обычно неисчисляемое: ask for permission, не ask for a permission.",
+  "collocations": [
+   "ask for permission",
+   "give permission"
+  ]
+ },
+ {
+  "id": 2029,
+  "word": "previous",
+  "pos": "adjective",
+  "definition": "just preceding something else in time or order • too soon or too hasty • (used especially of persons) of the immediate past",
+  "translation": "предыдущий",
+  "example": "My previous job was in a café.",
+  "example_translation": "Моя предыдущая работа была в кафе.",
+  "usage_note": "previous — предшествующий; previous experience — предыдущий опыт.",
+  "collocations": [
+   "previous experience",
+   "the previous day"
+  ]
+ },
+ {
+  "id": 1730,
+  "word": "purpose",
+  "pos": "noun",
+  "definition": "the quality of being determined to do or achieve something; firmness of purpose • what something is used for • an anticipated outcome that is intended or that guides your planned actions",
+  "translation": "цель, назначение",
+  "example": "What is the purpose of this form?",
+  "example_translation": "Какова цель этой анкеты?",
+  "usage_note": "purpose of something; on purpose — нарочно.",
+  "collocations": [
+   "the purpose of",
+   "on purpose"
+  ]
+ },
+ {
+  "id": 2032,
+  "word": "reasonable",
+  "pos": "adjective",
+  "definition": "not excessive or extreme • marked by sound judgment; having good reason • showing reason or sound judgment",
+  "translation": "разумный, умеренный",
+  "example": "The rent seems reasonable for this area.",
+  "example_translation": "Аренда кажется разумной для этого района.",
+  "usage_note": "reasonable price — умеренная цена; reasonable explanation — разумное объяснение.",
+  "collocations": [
+   "reasonable price",
+   "reasonable request"
+  ]
+ },
+ {
+  "id": 3540,
+  "word": "receipt",
+  "pos": "noun",
+  "definition": "the act of receiving • an acknowledgment (usually tangible) that payment has been made",
+  "translation": "чек, подтверждение оплаты",
+  "example": "Keep the receipt in case you return the shoes.",
+  "example_translation": "Сохрани чек на случай, если вернёшь обувь.",
+  "usage_note": "receipt подтверждает оплату; bill/invoice обычно сообщает, сколько нужно заплатить.",
+  "collocations": [
+   "keep the receipt",
+   "payment receipt"
+  ]
+ },
+ {
+  "id": 3439,
+  "word": "reference",
+  "pos": "noun",
+  "definition": "the act of referring or consulting • a book to which you can refer for authoritative facts • a formal recommendation by a former employer to a potential future employer describing the person's qualifications and dependability • a short note recognizing a source of information or of a quoted passage",
+  "translation": "рекомендация, ссылка",
+  "example": "The employer asked for a reference from my previous manager.",
+  "example_translation": "Работодатель попросил рекомендацию от моего прежнего руководителя.",
+  "usage_note": "reference from a former employer — рекомендация; reference to a source — ссылка.",
+  "collocations": [
+   "employment reference",
+   "reference to a source"
+  ]
+ },
+ {
+  "id": 3774,
+  "word": "registration",
+  "pos": "noun",
+  "definition": "the act of enrolling • the act of adjusting something to match a standard • (music) the sound property resulting from a combination of organ stops used to perform a particular piece of music; the technique of selecting and adjusting organ stops • a document certifying an act of registering",
+  "translation": "регистрация",
+  "example": "Registration for the course opens on Monday.",
+  "example_translation": "Регистрация на курс начинается в понедельник.",
+  "usage_note": "registration for an event; register — глагол.",
+  "collocations": [
+   "online registration",
+   "registration form"
+  ]
+ },
+ {
+  "id": 4190,
+  "word": "relevant",
+  "pos": "adjective",
+  "definition": "having a bearing on or connection with the subject at issue",
+  "translation": "относящийся к делу, уместный",
+  "example": "Include only relevant information in the email.",
+  "example_translation": "Включи в письмо только относящуюся к делу информацию.",
+  "usage_note": "relevant to something; actual не означает актуальный в этом смысле.",
+  "collocations": [
+   "relevant information",
+   "relevant experience"
+  ]
+ },
+ {
+  "id": 1064,
+  "word": "request",
+  "pos": "noun",
+  "definition": "a formal message requesting something that is submitted to an authority • the verbal act of requesting",
+  "translation": "запрос, просьба",
+  "example": "They sent a request for more information.",
+  "example_translation": "Они отправили запрос на дополнительную информацию.",
+  "usage_note": "request for something; make a request — обратиться с просьбой.",
+  "collocations": [
+   "make a request",
+   "a formal request"
+  ]
+ },
+ {
+  "id": 8904,
+  "word": "requirement",
+  "pos": "noun",
+  "definition": "something that is required in advance • required activity • anything indispensable",
+  "translation": "требование",
+  "example": "Experience is a key requirement for this job.",
+  "example_translation": "Опыт — ключевое требование для этой работы.",
+  "usage_note": "meet a requirement — соответствовать требованию; require — требовать.",
+  "collocations": [
+   "meet the requirements",
+   "entry requirements"
+  ]
+ },
+ {
+  "id": 2917,
+  "word": "residence",
+  "pos": "noun",
+  "definition": "the official house or establishment of an important person (as a sovereign or president) • the act of dwelling in a place • a large and imposing house",
+  "translation": "проживание, место жительства",
+  "example": "The form asks for your country of residence.",
+  "example_translation": "В анкете спрашивают страну твоего проживания.",
+  "usage_note": "country of residence — страна проживания; residence также может означать резиденцию.",
+  "collocations": [
+   "country of residence",
+   "place of residence"
+  ]
+ },
+ {
+  "id": 2452,
+  "word": "satisfied",
+  "pos": "adjective",
+  "definition": "filled with satisfaction",
+  "translation": "довольный, удовлетворённый",
+  "example": "I am satisfied with the service.",
+  "example_translation": "Я доволен обслуживанием.",
+  "usage_note": "satisfied with something; satisfy — удовлетворять потребность или требование.",
+  "collocations": [
+   "satisfied with the result",
+   "fully satisfied"
+  ]
+ },
+ {
+  "id": 2988,
+  "word": "significant",
+  "pos": "adjective",
+  "definition": "of considerable importance, size, or worth • rich in significance or implication • important in effect or meaning • too closely correlated to be attributed to chance and therefore indicating a systematic relation",
+  "translation": "значительный, существенный",
+  "example": "There was a significant difference in price.",
+  "example_translation": "В цене была существенная разница.",
+  "usage_note": "significant — заметный или важный; significantly — наречие.",
+  "collocations": [
+   "significant difference",
+   "significant improvement"
+  ]
+ },
+ {
+  "id": 1620,
+  "word": "solution",
+  "pos": "noun",
+  "definition": "the successful action of solving a problem • a statement that solves a problem or explains how to solve the problem • a method for solving a problem",
+  "translation": "решение проблемы",
+  "example": "We finally found a solution to the problem.",
+  "example_translation": "Мы наконец нашли решение проблемы.",
+  "usage_note": "solution to a problem, не solution of a problem в этом контексте.",
+  "collocations": [
+   "find a solution",
+   "a practical solution"
+  ]
+ },
+ {
+  "id": 2574,
+  "word": "specific",
+  "pos": "adjective",
+  "definition": "stated explicitly or in detail • (sometimes followed by ‘to’) applying to or characterized by or distinguishing something particular or special or unique • being or affecting a disease produced by a particular microorganism or condition; used also of stains or dyes used in making microscope slides",
+  "translation": "конкретный, определённый",
+  "example": "Could you give me a specific example?",
+  "example_translation": "Не мог бы ты привести конкретный пример?",
+  "usage_note": "specific information — конкретные детали; specific to — характерный именно для.",
+  "collocations": [
+   "specific example",
+   "specific requirements"
+  ]
+ },
+ {
+  "id": 4218,
+  "word": "suitable",
+  "pos": "adjective",
+  "definition": "worthy of being chosen especially as a spouse • meant or adapted for an occasion or use",
+  "translation": "подходящий",
+  "example": "These shoes are suitable for wet weather.",
+  "example_translation": "Эти ботинки подходят для сырой погоды.",
+  "usage_note": "suitable for something / someone; suitable to do реже, чаще suitable for doing.",
+  "collocations": [
+   "suitable for work",
+   "a suitable place"
+  ]
+ },
+ {
+  "id": 2734,
+  "word": "temporary",
+  "pos": "adjective",
+  "definition": "lacking continuity or regularity • not permanent; not lasting",
+  "translation": "временный",
+  "example": "We found temporary accommodation for two weeks.",
+  "example_translation": "Мы нашли временное жильё на две недели.",
+  "usage_note": "temporary — временный; permanent — постоянный.",
+  "collocations": [
+   "temporary accommodation",
+   "temporary contract"
+  ]
+ },
+ {
+  "id": 2652,
+  "word": "urgent",
+  "pos": "adjective",
+  "definition": "compelling immediate action",
+  "translation": "срочный",
+  "example": "This is an urgent request.",
+  "example_translation": "Это срочный запрос.",
+  "usage_note": "urgent — требует немедленного внимания; important может не быть срочным.",
+  "collocations": [
+   "urgent request",
+   "urgent action"
+  ]
+ },
+ {
+  "id": 4756,
+  "word": "valid",
+  "pos": "adjective",
+  "definition": "still legally acceptable • well grounded in logic or truth or having legal force",
+  "translation": "действительный, обоснованный",
+  "example": "Is this ticket still valid?",
+  "example_translation": "Этот билет ещё действителен?",
+  "usage_note": "valid ticket — действительный билет; valid argument — обоснованный довод.",
+  "collocations": [
+   "valid ticket",
+   "valid reason"
+  ]
+ },
+ {
+  "id": 955,
+  "word": "willing",
+  "pos": "adjective",
+  "definition": "not brought about by coercion or force • disposed or inclined toward",
+  "translation": "готовый, согласный",
+  "example": "I am willing to work at weekends.",
+  "example_translation": "Я готов работать по выходным.",
+  "usage_note": "willing to + V1; unwilling — неготовый, не желающий.",
+  "collocations": [
+   "willing to help",
+   "willing to change"
+  ]
  }
 ];
 const byId=new Map(learnerGlosses.map(entry=>[entry.id,entry]));

@@ -181,7 +181,7 @@ import {createCampaignPracticeDrafts} from "./campaign-practice-draft.js?v=1";
 import {flashCheckpointKey,reviewFingerprint,flashCheckpoint,restoreFlashCheckpoint} from "./flash-session.js?v=1";
 import {studioOptions,refreshStudioOption} from "./studio-selection.js?v=1";
 import {createWritingWorkshop} from "./writing-workshop.js?v=13.1.2";
-import {enrichLearnerVocabulary} from "./learner-glosses.js?v=11.3.0";
+import {enrichLearnerVocabulary} from "./learner-glosses.js?v=128";
 const chapterOrder=[0,7,1,2,3,4,5,6];
 const campaignLessons=[...baseCampaignLessons,...foundationLessons].map(l=>({...l,...(masteryContent[l.id]||{}),...(ultimateContent[l.id]||{})})).sort((a,b)=>chapterOrder.indexOf(a.chapter)-chapterOrder.indexOf(b.chapter)||a.position-b.position);
 const campaignQuestionCount=campaignLessons.reduce((n,l)=>n+l.questions.length,0);
