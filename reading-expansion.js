@@ -201,3 +201,21 @@ export function scoreReading(questions,answers){
  if(!Array.isArray(answers)||answers.length!==questions.length||answers.some((a,i)=>!Number.isInteger(a)||a<0||a>=questions[i][1].length))return null;
  return answers.reduce((n,a,i)=>n+Number(a===questions[i][2]),0);
 }
+
+// A learner-controlled coaching handoff, not an automatic grade or a network request.
+export function readingCoachPacket(item,retell,checkedAnswers=null){
+ const reply=String(retell??'').trim();
+ if(!reply)return '';
+ const score=scoreReading(item.questions,checkedAnswers);
+ const checked=score===null?[]:[
+  'Completed local comprehension check: '+score+'/'+item.questions.length+' (not a CEFR or mastery score).',
+  ...item.questions.map((q,i)=>'Q'+(i+1)+': '+q[0]+'\nMy answer: '+q[1][checkedAnswers[i]]+'\nExpected: '+q[1][q[2]])
+ ];
+ return [
+  'Reading practice: '+item.name+' ('+item.level+', approximate)',
+  'Original fictional learning passage:\n'+item.text,
+  'My retelling:\n'+reply,
+  ...checked,
+  'Act as my English reading coach. First compare my retelling with the passage: identify what I understood correctly, one important detail I missed or misunderstood if any, and any claims unsupported by the passage. Do not penalise a concise retelling for omitting minor details. Then explain the TWO most important genuine English grammar or wording problems in Russian, quoting my own phrases, giving corrected versions and explaining why. If fewer than two problems exist, do not invent errors. Distinguish errors from stylistic choices; preserve my meaning. Give 3–5 useful expressions from the passage with Russian meanings and one short follow-up question in English. Do not assign XP, a verified CEFR level, or a full rewrite unless I ask.'
+ ].join('\n\n');
+}
