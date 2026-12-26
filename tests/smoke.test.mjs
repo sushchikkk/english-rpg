@@ -205,6 +205,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match($('masteryErrors').textContent,/Просрочено/);
   assert.match($('masteryEvidenceCounts').textContent,/Discovered: 1/);
   assert.match($('masteryList').querySelector('[data-mastery-evidence="1"]').textContent,/самостоятельный ответ/);
+  document.querySelector('[data-recall-sync]').click();
+  await waitFor(()=>document.querySelector('[data-recall-sync-status]').textContent.includes('Результаты синхронизированы'));
+  const savedRecall=state.tables.rpg_recall_progress[0];
+  assert.equal(savedRecall.user_id,state.user.id);
+  assert.equal(Object.values(savedRecall.outcomes)[0].streak,1);
+  assert.ok(!JSON.stringify(savedRecall.outcomes).includes('Does the museum'));
   app.selectWorkspace('academy');
   document.querySelector('[data-academy-open="campaign-1-0"]').click();
   const practice=[...$('lessonMasteryStatus').querySelectorAll('button')].find(button=>button.textContent.includes('Sentence Architecture'));

@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.7 — Recall Sync
+
+- Mastery Lab can sync delayed recall outcomes across signed-in devices. Sync combines distinct episodes and keeps the later dated outcome. For same-day conflicts it keeps the outcome already stored in the cloud. Attempts and streaks are never added together.
+- The new account-private Supabase table stores episode IDs, dates and outcome counters. Typed answers, discovery marks, XP and exam records are outside this sync. Recall remains usable with local storage when offline.
+
 ## Release 13.6 — Adaptive Route
 
 - Daily Adventure puts available delayed grammar recall first, then course review and due vocabulary before new work. It shows the construction and why its exercise is due. Starting a recommended recall opens the practice form in Mastery Lab.

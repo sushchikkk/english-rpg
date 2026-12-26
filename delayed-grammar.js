@@ -2,6 +2,7 @@ import {addReviewDays} from './grammar-review.js';
 import {localDay} from './universe-engine.js';
 import {matchesTransform} from './sentence-transform.js';
 import {recallExpansion} from './delayed-grammar-expansion.js';
+import {mergeRecallOutcomes,normalizeRecallOutcomes,syncRecallOutcomes} from './recall-sync.js';
 
 // Each pair tests the construction of its mapped campaign question in two new contexts.
 export const recallVariants = {
@@ -64,21 +65,62 @@ export function delayedQueue(errors, practice, now=Date.now()){
  }).sort((a,b)=>a.due.localeCompare(b.due)||b.repeated-a.repeated||a.id.localeCompare(b.id));
 }
 
-export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
+export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{},db){
  let owner=null;
  let practice={};
  let active=null;
  let errors=[];
  let loaded=false;
+ let cloud={};
  const key=()=> 'english-rpg:grammar-recall:v1:'+owner;
+ function persist(){
+  try{localStorage.setItem(key(),JSON.stringify(practice));return true;}catch{return false;}
+ }
+ function refreshControls(){
+  const sync=host.querySelector('[data-recall-sync]');
+  if(sync)sync.disabled=!!cloud.busy||!!(active&&!active.finished);
+  const start=host.querySelector('[data-recall-start]');
+  if(start)start.disabled=!!cloud.busy;
+  const message=host.querySelector('[data-recall-sync-status]');
+  if(message)message.textContent=cloud.message??'';
+ }
+ async function sync(){
+  if(!db||!owner||owner!==getOwner()||cloud.busy||(active&&!active.finished))return;
+  const request=cloud,uid=owner;
+  const current=()=>cloud===request&&uid===getOwner();
+  request.busy=true;
+  request.message='Синхронизирую результаты…';
+  refreshControls();
+  let updated=false;
+  try{
+   const results=await syncRecallOutcomes(db,uid,()=>practice,current);
+   if(!current()||!results)return;
+   practice=mergeRecallOutcomes(practice,results);
+   persist();
+   request.message='Результаты синхронизированы.';
+   updated=true;
+  }catch{
+   if(current())request.message='Не удалось синхронизировать. Повтори попытку, когда будет связь.';
+  }finally{
+   if(current()){
+    request.busy=false;
+    if(updated){
+     render(errors,loaded);
+     onChange();
+    }
+    refreshControls();
+   }
+  }
+ }
  function render(nextErrors,nextLoaded){
   if(owner!==getOwner()){
    owner=getOwner();
    practice={};
    active=null;
+   cloud={};
    host.replaceChildren();
    if(owner){
-    try{practice=JSON.parse(localStorage.getItem(key())||'{}')||{};}catch{}
+    try{practice=normalizeRecallOutcomes(JSON.parse(localStorage.getItem(key())||'{}'));}catch{}
    }
   }
   errors=nextErrors;
@@ -89,19 +131,24 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
   const due=queue.filter(item=>item.status==='due');
   const upcoming=queue.filter(item=>item.status==='upcoming');
   const done=queue.filter(item=>item.status==='done').length;
-  host.innerHTML='<h2>Отложенная практика по ошибкам</h2><p class="muted">Первое упражнение открывается на следующий день после ошибки в кампании. После верного ответа через три дня откроется второй вариант. Результаты хранятся в этом браузере.</p>'
+  host.innerHTML='<h2>Отложенная практика по ошибкам</h2><p class="muted">Первое упражнение открывается на следующий день после ошибки в кампании. После верного ответа через три дня откроется второй вариант.</p>'
    +(loaded?'<p>Доступно: '+due.length+' · Запланировано: '+upcoming.length+' · Выполнено: '+done+'</p>':'<p>Для подбора упражнений нужна история проверок.</p>')
    +(due.length?'<button type="button" data-recall-start>Начать повторение</button>':'')
    +(upcoming.length?'<p>Следующее повторение: <time datetime="'+upcoming[0].due+'">'+upcoming[0].due+'</time></p>':'')
-   +'<div data-recall-exercise></div>';
+   +'<div data-recall-exercise></div>'
+   +(db&&owner?'<div class="academy-toolbar"><button type="button" data-recall-sync>Синхронизировать результаты</button></div><p class="muted">Синхронизация переносит даты и итоги повторений на другие устройства. Текст ответа не сохраняется.</p><p role="status" data-recall-sync-status></p>':'');
+  const syncButton=host.querySelector('[data-recall-sync]');
+  if(syncButton)syncButton.onclick=sync;
+  refreshControls();
   const start=host.querySelector('[data-recall-start]');
   if(start)start.onclick=()=>{
-   if(owner!==getOwner())return;
+   if(owner!==getOwner()||cloud.busy)return;
    const item=delayedQueue(errors,practice).find(row=>row.status==='due');
    if(!item){render(errors,loaded);return;}
    const task={id:item.id,finished:false};
    active=task;
-  start.hidden=true;
+   start.hidden=true;
+   refreshControls();
    const exercise=host.querySelector('[data-recall-exercise]');
    exercise.innerHTML='<form class="learning-form"><p>'+escape(item.lesson)+'</p><label for="recallAnswer">'+escape(item.prompt)+'</label><input id="recallAnswer" maxlength="400" required autocomplete="off"><button type="submit">Проверить предложение</button><p role="status"></p><button type="button" hidden>Вернуться к очереди</button></form>';
    const form=exercise.querySelector('form');
@@ -114,8 +161,8 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
     const streak=correct?item.streak+1:0;
     task.finished=true;
     practice[item.id]={correct,streak,day:localDay(),count:(practice[item.id]?.count||0)+1};
-    let saved=true;
-    try{localStorage.setItem(key(),JSON.stringify(practice));}catch{saved=false;}
+    const saved=persist();
+    if(cloud.message)cloud.message='Есть новые результаты на этом устройстве.';
     input.readOnly=true;
     form.querySelector('[type=submit]').disabled=true;
     form.querySelector('[role=status]').textContent=(correct?'Совпало. ':'Образец: '+item.answer+' ')+item.explanation
@@ -123,6 +170,7 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
      +(saved?'':' Результат доступен до выхода из аккаунта.');
     back.hidden=false;
     back.focus();
+    refreshControls();
     onChange();
    };
    back.onclick=()=>{if(owner===getOwner()){active=null;render(errors,loaded);}};
@@ -138,7 +186,7 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
    return (!active?.finished&&due.find(item=>item.id===active?.id))||due[0]||null;
   },
   openDue(){
-   if(!loaded||!owner||owner!==getOwner())return;
+   if(!loaded||!owner||owner!==getOwner()||cloud.busy)return;
    if(active&&!active.finished){
     host.querySelector('#recallAnswer')?.focus();
     return;
@@ -147,6 +195,6 @@ export function createDelayedGrammar(host,getOwner,escape,onChange=()=>{}){
    render(errors,loaded);
    host.querySelector('[data-recall-start]')?.click();
   },
-  reset(){owner=null;active=null;practice={};errors=[];loaded=false;host.replaceChildren();}
+  reset(){owner=null;active=null;cloud={};practice={};errors=[];loaded=false;host.replaceChildren();}
  };
 }
