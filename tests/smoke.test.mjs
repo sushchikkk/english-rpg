@@ -334,6 +334,14 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const campaignPracticeRows=state.writes.filter(w=>w.row.metadata?.kind==='campaign_practice');
   assert.equal(campaignPracticeRows.length,2);assert.equal(campaignPracticeRows[1].row.content,'A newer fictional campaign practice with different details.');
   await app.syncAccount();assert.equal($('saveLessonDraft').disabled,true);assert.equal($('statXp').textContent,'430');
+  app.selectWorkspace('journal');const campaignHistory=$('campaignWorkHistory');
+  assert.match(campaignHistory.textContent,/A fictional campaign practice with enough detail/);
+  assert.match(campaignHistory.textContent,/A newer fictional campaign practice with different details/);
+  campaignHistory.querySelector('[data-campaign-work]').click();assert.equal($('view-academy').hidden,false);
+  await app.handleSession(null);assert.doesNotMatch(campaignHistory.textContent,/fictional campaign practice/);
+  await app.handleSession({user:state.user});
+  assert.match(campaignHistory.textContent,/A newer fictional campaign practice/);
+
   // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
   app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-writing').hidden,false);
   app.selectWorkspace('grammar');$('openWritingFromGrammar').click();assert.equal($('view-writing').hidden,false);
