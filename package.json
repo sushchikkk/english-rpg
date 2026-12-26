@@ -1,6 +1,6 @@
 {
   "name": "english-rpg",
-  "version": "13.8.0",
+  "version": "13.9.0",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test tests/*.test.mjs" },

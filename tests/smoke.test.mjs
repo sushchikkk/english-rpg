@@ -407,6 +407,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
   assert.ok($('writingHistory').textContent.includes(revised));assert.match($('writingHistory').textContent,/Версия после правок/);
+  $('writingHistory').querySelector('[data-review-export]').click();
+  const reviewPreview=$('writingHistory').querySelector('.practice-review-export textarea');
+  assert.ok(reviewPreview.value.includes(revised));
+  assert.ok(!reviewPreview.value.includes(state.user.id));
   $('writingHistory').querySelector('[data-add-feedback]').click();
   const feedback=$('writingHistory').querySelector('.learning-form');
   feedback.querySelector('textarea').value=JSON.stringify({format:'english-rpg-feedback-v1',comment:'Synthetic review for this revision',next_step:'Write a second example.'});
@@ -418,6 +422,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.ok(!$('speakingHistory').textContent.includes('Synthetic review'));
   assert.ok(!$('speakingHistory').textContent.includes(revised));
   await app.handleSession(null);assert.equal($('writingDraft'),null);assert.ok(!$('writingHistory').textContent.includes(revised));
+  assert.equal(reviewPreview.value,'');
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');assert.ok(!$('writingHistory').textContent.includes(revised));
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.

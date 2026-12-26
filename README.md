@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9 — Review Export
+
+- Export a chosen saved Writing or Speaking entry from its history card. The editable preview copies to the clipboard or downloads as TXT after an explicit click. It contains the chosen work and a feedback request with the JSON format understood by the journal.
+- Speaking packets identify the evidence as written notes. Saved comments, account identifiers, other journal entries and account metadata are not added to the packet.
+
 ## Release 13.8 — Practice Feedback
 
 - Attach a comment to the saved version of a Writing or Speaking exercise. Paste plain text or an `english-rpg-feedback-v1` JSON packet, preview it, then save it in the account's existing journal.

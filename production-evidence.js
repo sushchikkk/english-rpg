@@ -1,5 +1,6 @@
 import {localDay} from './universe-engine.js';
 import {parsePracticeFeedback} from './practice-feedback.js';
+import {createPracticeReviewExport} from './practice-review-export.js';
 
 const campaignSkills={grammar:'Grammar',listening:'Listening',speaking:'Speaking',reading:'Reading',vocabulary:'Vocabulary'};
 const kinds={
@@ -68,6 +69,8 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
  const filter=host.querySelector('[data-history-period]'),search=host.querySelector('[data-history-search]'),type=host.querySelector('[data-history-kind]');
  const countLine=host.querySelector('[data-history-count]'),output=host.querySelector('[data-production-output]');
  const renderedKeys=new WeakMap();
+ const reviewExport=!campaign?createPracticeReviewExport(host.ownerDocument,skill):null;
+ if(reviewExport)output.before(reviewExport.panel);
  const editor=host.ownerDocument.createElement('form');
  editor.className='learning-form';
  editor.hidden=true;
@@ -144,6 +147,18 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
    if(openKeys.has(key))elem.open=true;
    if(focusKey===key)elem.querySelector('summary')?.focus({preventScroll:true});
   });
+  if(reviewExport){
+   [...output.querySelectorAll('details.record')].forEach((details,i)=>{
+    const button=host.ownerDocument.createElement('button');
+    button.type='button';
+    button.textContent='Подготовить для разбора';
+    button.dataset.reviewExport='';
+    button.onclick=()=>{
+     if(output.contains(button))reviewExport.open(displayed[i].row,button);
+    };
+    details.append(button);
+   });
+  }
   output.querySelectorAll('[data-campaign-work]').forEach(button=>button.onclick=()=>{const id=displayed[Number(button.dataset.campaignWork)]?.row.metadata?.lesson_id;if(byId.has(id))goLesson(id);});
   output.querySelectorAll('[data-add-feedback]').forEach(button=>button.onclick=()=>{
    if(output.contains(button))openFeedback(displayed[Number(button.dataset.addFeedback)].row);
@@ -160,6 +175,6 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
  render();
  return {
   update(rows){records=rows;render(true);},
-  reset(){records=null;closeFeedback();clearFilters();}
+  reset(){records=null;closeFeedback();reviewExport?.reset();clearFilters();}
  };
 }
