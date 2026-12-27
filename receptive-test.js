@@ -1,0 +1,174 @@
+import {receptivePassages} from './receptive-test-content.js';
+import {shuffled} from './mixed-grammar.js';
+
+const labels={reading:'Чтение',listening:'Аудирование'};
+export function scoreReceptive(kind,answers){
+ const passages=Object.hasOwn(receptivePassages,kind)?receptivePassages[kind]:null;
+ if(!passages||!Array.isArray(answers)||answers.length!==passages.length)return null;
+ const results=[];
+ for(const [index,passage] of passages.entries()){
+  const choices=answers[index];
+  if(!Array.isArray(choices)||choices.length!==passage.questions.length)return null;
+  const responses=[];
+  for(const [i,question] of passage.questions.entries()){
+   const choice=choices[i];
+   if(!Number.isInteger(choice)||choice< -1||choice>=question.options.length)return null;
+   responses.push({question,choice,correct:choice===0});
+  }
+  results.push({passage,responses,correct:responses.filter(row=>row.correct).length});
+ }
+ return {
+  results,
+  correct:results.reduce((sum,entry)=>sum+entry.correct,0),
+  total:results.reduce((sum,entry)=>sum+entry.responses.length,0)
+ };
+}
+
+export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,random=Math.random,now=Date.now}){
+ const doc=host.ownerDocument;
+ host.innerHTML='<div class="card"><h2>Проверка чтения и аудирования</h2><p class="muted">В каждом тесте два текста и восемь вопросов. Разбор открывается после сдачи. Для аудирования используется голос браузера.</p><div data-rt-test></div><div data-rt-history></div></div>';
+ const test=host.querySelector('[data-rt-test]'),historyHost=host.querySelector('[data-rt-history]');
+ const find=key=>test.querySelector('[data-rt-'+key+']');
+ let owner=null,kind=null,phase=0,answers=[],order=[],plays=[],result=null,playing=false,epoch=0,history=[],storageOK=true;
+ const key=()=> 'english-rpg:receptive:v1:'+owner;
+ const formatDate=value=>new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+ function readHistory(){
+  const saved=JSON.parse(storage.getItem(key())||'[]');
+  if(!Array.isArray(saved))return [];
+  return saved.slice(0,8).filter(row=>Number.isFinite(row?.at)&&row.at>=0&&row.at<=now()&&scoreReceptive(row.kind,row.answers));
+ }
+ function save(){
+  const entry={kind,answers,at:now()};
+  try{
+   const latest=readHistory(),known=new Set(latest.map(row=>JSON.stringify(row)));
+   history=[entry,...latest,...history.filter(row=>!known.has(JSON.stringify(row)))].slice(0,8);
+   storage.setItem(key(),JSON.stringify(history));
+   storageOK=true;
+  }catch{
+   if(history[0]!==entry)history=[entry,...history].slice(0,8);
+   storageOK=false;
+  }
+ }
+ function renderHistory(){
+  historyHost.replaceChildren();
+  if(!owner)return;
+  const notice=doc.createElement('p');
+  notice.className='muted';
+  notice.textContent=storageOK?'До восьми завершённых попыток хранятся в этом браузере для этого аккаунта.':'Хранилище недоступно. Новые результаты видны до выхода из аккаунта или перезагрузки.';
+  historyHost.append(notice);
+  if(!history.length)return;
+  const details=doc.createElement('details'),summary=doc.createElement('summary'),list=doc.createElement('ul');
+  summary.textContent='История тестов';
+  for(const row of history){
+   const score=scoreReceptive(row.kind,row.answers),entry=doc.createElement('li');
+   entry.textContent=formatDate(row.at)+' · '+labels[row.kind]+' · '+score.correct+'/'+score.total;
+   list.append(entry);
+  }
+  details.append(summary,list);historyHost.append(details);
+ }
+ function leave(){
+  epoch++;
+  if(!playing)return;
+  playing=false;cancel();
+  const audio=find('audio-status');
+  if(audio){
+   audio.textContent='Воспроизведение остановлено.';
+   find('play').disabled=plays[phase]>=2;
+   find('stop').disabled=true;
+  }
+ }
+ function start(next){
+  if(!owner||!Object.hasOwn(receptivePassages,next))return;
+  leave();
+  kind=next;phase=0;result=null;
+  const passages=receptivePassages[kind];
+  answers=passages.map(passage=>passage.questions.map(()=>null));
+  order=passages.map(passage=>passage.questions.map(q=>shuffled(q.options.map((_,i)=>i),random)));
+  plays=passages.map(()=>0);
+  render(true);
+ }
+ function render(focus=false){
+  if(!owner){test.replaceChildren();return;}
+  if(result){renderResult();return;}
+  if(!kind){
+   test.innerHTML='<div class="row"><button type="button" data-rt-start="reading">Начать тест чтения</button><button type="button" data-rt-start="listening">Начать тест аудирования</button></div>';
+   test.querySelectorAll('[data-rt-start]').forEach(button=>button.onclick=()=>start(button.dataset.rtStart));
+   if(focus)test.querySelector('button').focus();
+   return;
+  }
+  const passages=receptivePassages[kind],passage=passages[phase],listening=kind==='listening';
+  test.innerHTML='<h3 data-rt-title tabindex="-1">'+labels[kind]+' · Текст '+(phase+1)+'/'+passages.length+' · '+passage.band+'</h3>'
+   +(listening?'<div class="row"><button type="button" data-rt-play>Прослушать</button><button type="button" data-rt-stop>Остановить</button></div>'
+    +'<p class="muted" data-rt-audio-status role="status"></p>':'<p class="studio-text">'+escape(passage.text)+'</p>')
+   +passage.questions.map((question,i)=>'<fieldset class="rpg-question" data-rt-question="'+i+'"><legend>'+escape(question.prompt)+'</legend>'
+    +[...order[phase][i],-1].map(value=>'<label class="rpg-choice"><input type="radio" name="rt-'+i+'" value="'+value+'"'
+     +(answers[phase][i]===value?' checked':'')+'><span>'+escape(value===-1?'Не знаю':question.options[value])+'</span></label>').join('')+'</fieldset>').join('')
+   +'<div class="row"><button type="button" data-rt-prev'+(phase===0?' disabled':'')+'>Назад</button>'
+   +'<button type="button" data-rt-next>'+(phase===passages.length-1?'Показать результат':'Следующий текст')+'</button>'
+   +'<button type="button" data-rt-exit>Завершить без результата</button></div>';
+  const next=find('next');
+  const update=()=>{
+   const locked=listening&&plays[phase]===0;
+   test.querySelectorAll('fieldset').forEach(field=>field.disabled=locked);
+   next.disabled=locked||answers[phase].some(answer=>answer===null);
+   if(listening){
+    find('play').disabled=playing||plays[phase]>=2;
+    find('stop').disabled=!playing;
+   }
+  };
+  test.querySelectorAll('input').forEach(input=>input.onchange=()=>{
+   if(!input.isConnected||!input.checked||input.closest('fieldset').disabled)return;
+   answers[phase][Number(input.closest('fieldset').dataset.rtQuestion)]=Number(input.value);
+   update();
+  });
+  if(listening){
+   const audio=find('audio-status');
+   const progress=()=>{audio.textContent=plays[phase]===0?'Полностью прослушай текст, затем ответь на вопросы.':'Полных прослушиваний: '+plays[phase]+'/2.';};
+   progress();
+   find('play').onclick=()=>{
+    if(playing||plays[phase]>=2||!audio.isConnected)return;
+    const token=++epoch;
+    playing=true;audio.textContent='Воспроизведение…';update();
+    const finish=ok=>{
+     if(epoch!==token||!playing||!audio.isConnected)return;
+     playing=false;
+     if(ok){plays[phase]++;progress();}
+     else audio.textContent='Не удалось закончить озвучку. Проверь поддержку синтеза речи и попробуй снова.';
+     update();
+    };
+    if(speak(passage.text,1,'en-GB',finish)===false)finish(false);
+   };
+   find('stop').onclick=()=>{leave();update();};
+  }
+  find('prev').onclick=()=>{if(phase>0){leave();phase--;render(true);}};
+  next.onclick=()=>{
+   if(!next.isConnected||next.disabled)return;
+   leave();
+   if(phase<passages.length-1){phase++;render(true);return;}
+   result=scoreReceptive(kind,answers);
+   if(result){save();renderHistory();render();}
+  };
+  find('exit').onclick=()=>{leave();kind=null;render(true);};
+  update();
+  if(focus)find('title').focus();
+ }
+ function renderResult(){
+  test.innerHTML='<h3 tabindex="-1" data-rt-result>'+labels[kind]+' · '+result.correct+'/'+result.total+'</h3>'
+   +result.results.map(({passage,responses,correct})=>'<details><summary>'+escape(passage.title)+' · '+correct+'/'+responses.length+'</summary>'
+    +'<p class="studio-text">'+escape(passage.text)+'</p><ol>'+responses.map(({question,choice,correct:match})=>'<li><b>'+escape(question.prompt)+'</b><p>'
+     +(match?'✓ ':'Твой ответ: '+escape(choice===-1?'Не знаю':question.options[choice])+' · Верно: ')
+     +escape(question.options[0])+'</p><p>'+escape(question.why)+'</p></li>').join('')+'</ol></details>').join('')
+   +'<div class="row"><button type="button" data-rt-practice>Открыть практику</button><button type="button" data-rt-menu>К выбору теста</button></div>';
+  find('practice').onclick=()=>goPractice(kind);
+  find('menu').onclick=()=>{kind=null;result=null;render(true);};
+  find('result').focus();
+ }
+ return {
+  leave,
+  setAccount(id){
+   leave();owner=id;kind=null;result=null;answers=[];history=[];storageOK=true;
+   if(owner){try{history=readHistory();}catch{storageOK=false;}}
+   render();renderHistory();
+  }
+ };
+}

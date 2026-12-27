@@ -142,6 +142,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(placement.textContent,/Задание 2\/24/);
   placementField('exit').click();
   assert.equal(placementField('result'),null);
+  const receptive=$('receptiveTests');
+  receptive.querySelector('[data-rt-start="reading"]').click();
+  assert.match(receptive.textContent,/The plant swap in Mill Lane/);
+  assert.equal(receptive.querySelectorAll('fieldset').length,4);
+  assert.equal(receptive.querySelector('[data-rt-next]').disabled,true);
+  receptive.querySelector('[data-rt-exit]').click();
+  assert.ok(receptive.querySelector('[data-rt-start="listening"]'));
   assert.equal(state.writes.length,writesBeforePlacement);
   const examFilter=examCenter.querySelector('[data-ec-status]');
   examFilter.value='locked';examFilter.dispatchEvent(new window.Event('change'));

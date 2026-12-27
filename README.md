@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.2 — Reading and Listening Tests
+
+- The Exam Center adds two original reading texts and two original listening texts at A2 and B2, with eight questions per test and detailed feedback after submission.
+- The listening test uses browser speech and allows up to two complete plays per text. Transcripts appear with the results. Completed attempts stay in browser storage for the current account and do not change campaign scores.
+
 ## Release 15.1 — Placement Diagnostic
 
 - The Exam Center offers 24 original grammar and vocabulary questions across A1–C2 difficulty bands. Feedback shows skill scores, missed items with explanations and lesson recommendations.
