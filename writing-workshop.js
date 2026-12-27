@@ -203,7 +203,7 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   const invalidateExport=()=>{copyGeneration++;find('writingExport').hidden=true;find('writingPacket').value='';find('writingStatus').textContent='';};
   const edit=(field,id)=>{const el=find(id);el.value=state[field];el.readOnly=busy||(field==='draft'&&inReview);el.oninput=()=>{if(busy||owner!==getUser()?.id)return;if(state[field]===el.value)return;state[field]=el.value;invalidateExport();if(state.checks.length){state.checks=[];find('writingChecks')?.querySelectorAll('input').forEach(x=>x.checked=false);}persist();update();};};
   edit('draft','writingDraft');if(inReview){edit('revision','writingRevision');q.checks.forEach((text,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=state.checks.includes(i);input.disabled=busy;input.onchange=()=>{state.checks=input.checked?[...new Set([...state.checks,i])]:state.checks.filter(n=>n!==i);persist();update();};label.append(input,document.createTextNode(text));find('writingChecks').append(label);});find('writingResetChecks').disabled=busy;find('writingResetChecks').onclick=()=>{state.checks=[];find('writingChecks').querySelectorAll('input').forEach(x=>x.checked=false);persist();update();};}
-  select.onchange=()=>{if(busy||owner!==getUser()?.id)return;persist();quest=writingQuests.find(x=>x.id===select.value)||writingQuests[0];state=read(owner,quest);rememberSelection();render();};
+  select.onchange=()=>openQuest(select.value);
   find('writingReview').onclick=()=>{if(!state.draft.trim()||busy)return;if(inReview){state.stage='draft';}else{state.stage='revision';if(!state.revision.trim())state.revision=state.draft;state.checks=[];}persist();render();if(state.stage==='revision')find('writingRevision').focus();};
   find('writingJournal').onclick=goJournal;
   const packet=find('writingPacket'),exportPanel=find('writingExport'),copyButton=find('writingSendCopy'),copyStatus=find('writingStatus');
@@ -216,5 +216,17 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   update();
  }
  function setAccount(uid){const next=uid||null;if(owner===next)return;epoch++;volatileDrafts.clear();owner=next;busy=false;storageOK=true;quest=owner?resumeQuest(owner):writingQuests[0];state=owner?read(owner,quest):empty();render();}
- return {setAccount};
+ function openQuest(id){
+  const next=writingQuests.find(item=>item.id===id);
+  if(!next||!owner||owner!==getUser()?.id||busy)return false;
+  if(next!==quest){
+   persist();
+   quest=next;
+   state=read(owner,quest);
+   rememberSelection();
+   render();
+  }
+  return true;
+ }
+ return {setAccount,openQuest};
 }

@@ -1,0 +1,79 @@
+import {productionEvidence} from './production-evidence.js';
+import {writingQuests} from './writing-workshop.js?v=14.2.0';
+
+export const writingSkills=[
+ ['sentences','Sentence Accuracy','Проверить глагол, согласование и порядок слов в каждом предложении.',[],['first-day-market','platform-three']],
+ ['paragraphs','Paragraph Structure','Дать каждому абзацу одну функцию и расположить абзацы в читаемом порядке.',['sentences'],['missing-sketchbook','midnight-exhibition']],
+ ['coherence','Coherence','Связать события и идеи так, чтобы читатель мог проследить ход мысли.',['paragraphs'],['timeline-lost-library-pass','timeline-studio-documentary']],
+ ['cohesion','Cohesion','Сделать ссылки, переходы и местоимения однозначными.',['paragraphs','coherence'],['midnight-exhibition','archive-of-tomorrow']],
+ ['vocabulary','Vocabulary Range','Подбирать точные существительные, глаголы и устойчивые сочетания.',['sentences'],['missing-sketchbook','museum-labels']],
+ ['grammar','Grammar Range','Выбирать времена, модальность и придаточные по смыслу.',['sentences'],['timeline-market-opening','public-space-at-night']],
+ ['register','Register','Менять тон текста в зависимости от адресата и цели.',['sentences','paragraphs'],['rental-repair-dialogue','museum-labels']],
+ ['style','Style','Писать ясно и управлять деталями, длиной фраз и акцентами.',['register','vocabulary'],['festival-aftercare','city-memory']],
+ ['argument','Argumentation','Дать тезис, обосновать его и ответить на реальное возражение.',['coherence','cohesion'],['market-proposal','repair-or-replace']],
+ ['editing','Editing','Сравнить две версии и объяснить содержательные и языковые правки.',['sentences','cohesion'],['source-library-evidence','source-mural-debate']]
+].map(([id,title,description,requires,quests])=>({id,title,description,requires,quests}));
+
+export function writingSkillEvidence(records,owner,now=Date.now()){
+ const byQuest=new Map();
+ if(!owner)return byQuest;
+ const owned=records.filter(row=>row.user_id===owner);
+ for(const {row,day,revised,timestamp} of productionEvidence(owned,'writing','all',now).entries){
+  const questId=row.metadata.quest_id;
+  const stage=row.metadata.stage;
+  if(stage!=='draft'&&stage!=='revision')continue;
+  if(!byQuest.has(questId))byQuest.set(questId,[]);
+  byQuest.get(questId).push({day,revised,timestamp,commented:Boolean(String(row.correction??'').trim())});
+ }
+ return byQuest;
+}
+
+export function createWritingSkillTree(host,{escape,openQuest,goHistory}){
+ const quests=new Map(writingQuests.map(quest=>[quest.id,quest]));
+ const nodes=new Map(writingSkills.map(skill=>[skill.id,skill]));
+ let selected=writingSkills[0].id, evidence=null;
+
+ function render(focus){
+  const skill=nodes.get(selected);
+  const entries=skill.quests.flatMap(id=>(evidence?.get(id)??[]).map(entry=>({...entry,id})))
+   .sort((a,b)=>b.timestamp-a.timestamp);
+  const nodeButton=(id,selectable=false)=>'<button type="button" data-writing-node="'+id+'"'+
+   (selectable?' aria-controls="writingTreeDetail" aria-pressed="'+(id===selected)+'"':'')+'>'+escape(nodes.get(id).title)+'</button>';
+  const requirements=skill.requires.length?skill.requires.map(id=>nodeButton(id)).join(''):'<span>Начальная тема</span>';
+  const available=skill.quests.map(id=>{
+   const quest=quests.get(id);
+   return '<li><button type="button" data-writing-quest="'+id+'">'+escape(quest.title)+' · '+escape(quest.level)+'</button></li>';
+  }).join('');
+  const progress=evidence===null?'История письменных работ пока недоступна.':entries.length
+   ?'Сохранено версий: '+entries.length+' · Дней практики: '+new Set(entries.map(entry=>entry.day)).size+
+    ' · После редактуры: '+entries.filter(entry=>entry.revised).length+
+    ' · С комментариями: '+entries.filter(entry=>entry.commented).length
+   :'Сохранённых работ по связанным квестам пока нет.';
+  const recent=entries.slice(0,5).map(({id,day,revised,commented})=>
+   '<li><time datetime="'+day+'">'+day+'</time> · '+escape(quests.get(id).title)+
+   (revised?' · Редактура':' · Черновик')+(commented?' · Есть комментарий':'')+'</li>').join('');
+
+  host.innerHTML='<h2>Письмо: связи между темами</h2><p class="muted">Счётчики показывают сохранённые версии связанных квестов. Одна работа может относиться к нескольким темам. Качество текста оценивается при разборе.</p>'
+   +'<div class="grammar-tree-layout"><div class="grammar-tree-list" role="group" aria-label="Темы письма">'+writingSkills.map(item=>nodeButton(item.id,true)).join('')
+   +'</div><article id="writingTreeDetail" class="grammar-tree-detail" tabindex="-1" aria-labelledby="writingTreeTitle"><h3 id="writingTreeTitle">'+escape(skill.title)+'</h3>'
+   +'<p>'+escape(skill.description)+'</p><p data-writing-progress>'+progress+'</p><h4>Предыдущие темы</h4><div class="row">'+requirements+'</div>'
+   +'<h4>Письменные квесты</h4><ul class="writing-tree-quests">'+available+'</ul><p data-writing-open-status role="status"></p>'
+   +(recent?'<details><summary>Последние сохранённые версии</summary><ul>'+recent+'</ul><button type="button" data-writing-history>Журнал письма</button></details>':'')
+   +'<details><summary>Как проверить результат</summary><p>Напиши черновик, проверь цель темы и сохрани исправленную версию. При разборе отметь одну повторяющуюся ошибку и проверь, исправлена ли она в следующей работе. В этом разделе доступны даты сохранения. Интервал повторения письма не рассчитывается автоматически.</p></details></article></div>';
+
+  host.querySelectorAll('[data-writing-node]').forEach(button=>button.onclick=()=>{
+   selected=button.dataset.writingNode;
+   render(button.closest('#writingTreeDetail')?'#writingTreeDetail':'[aria-pressed="true"]');
+  });
+  host.querySelectorAll('[data-writing-quest]').forEach(button=>button.onclick=()=>{
+   if(!openQuest(button.dataset.writingQuest))host.querySelector('[data-writing-open-status]').textContent='Квест ещё сохраняется. Открой задание после завершения сохранения.';
+  });
+  host.querySelector('[data-writing-history]')?.addEventListener('click',goHistory);
+  if(focus)host.querySelector(focus)?.focus();
+ }
+ return {
+  render,
+  update(rows,owner,visible){evidence=writingSkillEvidence(rows,owner);if(visible)render();},
+  reset(){evidence=null;selected=writingSkills[0].id;host.replaceChildren();}
+ };
+}

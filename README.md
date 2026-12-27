@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.2 — Writing Skill Tree
+
+- Ten writing topics with clickable prerequisites and direct links to existing Writing quests. Opening a quest keeps local drafts and revisions.
+- Topic cards count saved versions, practice dates, revisions, and comments from the learner’s own account. Quests can contribute practice to multiple topics. Daily practice counts do not enter the five-skill scores or establish writing mastery.
+
 ## Release 14.1 — Grammar Skill Tree
 
 - The skill tree adds 19 grammar topics with clickable study prerequisites, CEFR bands and links to their existing Academy lessons. Prerequisites guide study without changing campaign access.

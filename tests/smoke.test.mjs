@@ -465,9 +465,22 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match($('writingHistory').textContent,/Synthetic review for this revision/);
   assert.ok(!$('speakingHistory').textContent.includes('Synthetic review'));
   assert.ok(!$('speakingHistory').textContent.includes(revised));
+  app.selectWorkspace('skilltree');
+  const writingTree=$('writingSkillTree'),writingNode=id=>writingTree.querySelector('.grammar-tree-list [data-writing-node="'+id+'"]');
+  assert.equal(writingTree.querySelectorAll('.grammar-tree-list button').length,10);
+  writingNode('paragraphs').click();
+  $('writingTreeDetail').querySelector('[data-writing-node="sentences"]').click();
+  assert.equal(document.activeElement,$('writingTreeDetail'));
+  assert.match(writingTree.querySelector('[data-writing-progress]').textContent,/версий: 1.*редактуры: 1.*комментариями: 1/);
+  const openWritingQuest=id=>writingTree.querySelector('[data-writing-quest="'+id+'"]').click();
+  openWritingQuest('first-day-market');
+  assert.equal($('view-writing').hidden,false);assert.equal($('writingQuest').value,'first-day-market');
+  app.selectWorkspace('skilltree');openWritingQuest('platform-three');
+  assert.equal($('writingRevision').value,revised);
   await app.handleSession(null);assert.equal($('writingDraft'),null);assert.ok(!$('writingHistory').textContent.includes(revised));
   assert.equal(reviewPreview.value,'');
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('writingDraft').value,'');assert.ok(!$('writingHistory').textContent.includes(revised));
+  app.selectWorkspace('skilltree');assert.match($('writingSkillTree').querySelector('[data-writing-progress]').textContent,/пока нет/);
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
