@@ -125,8 +125,9 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 .grammar-tree-list button[aria-pressed=true]{background:#244367;border-color:#94ceff}
 .grammar-tree-detail{padding:14px;border:1px solid #42627c;border-radius:12px;overflow-wrap:anywhere}
 .grammar-tree-detail details{margin-top:12px}
-.writing-tree-quests{display:grid;gap:8px;padding:0;list-style:none}
-.writing-tree-quests button{min-height:44px;text-align:left}
+.skill-tree-activities{display:grid;gap:8px;padding:0;list-style:none}
+.skill-tree-activities button{min-height:44px;text-align:left}
+.skill-tree-activities small{display:block;margin-top:3px}
 @media(max-width:680px){.grammar-tree-layout{grid-template-columns:1fr}}
 </style>
 </head>
@@ -173,7 +174,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.2.1 · Writing Skill Tree</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.3 · Speaking Skill Tree</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -209,7 +210,8 @@ import {createCampaignPracticeDrafts} from "./campaign-practice-draft.js?v=1";
 import {flashCheckpointKey,reviewFingerprint,flashCheckpoint,restoreFlashCheckpoint,flashDirectionPool} from "./flash-session.js?v=2";
 import {studioOptions,refreshStudioOption} from "./studio-selection.js?v=1";
 import {createWritingWorkshop} from "./writing-workshop.js?v=14.2.0";
-import {createWritingSkillTree} from "./writing-skill-tree.js?v=14.2.1";
+import {createWritingSkillTree} from "./writing-skill-tree.js?v=14.3.0";
+import {createSpeakingSkillTree} from "./speaking-skill-tree.js";
 import {enrichLearnerVocabulary} from "./learner-glosses.js?v=128";
 const chapterOrder=[0,7,1,2,3,4,5,6];
 const campaignLessons=[...baseCampaignLessons,...foundationLessons].map(l=>({...l,...(masteryContent[l.id]||{}),...(ultimateContent[l.id]||{})})).sort((a,b)=>chapterOrder.indexOf(a.chapter)-chapterOrder.indexOf(b.chapter)||a.position-b.position);
@@ -966,8 +968,8 @@ function renderReadingStudio(){
  };
  selector.onchange=()=>{if(user?.id===uid&&selector.isConnected&&!selector.disabled)show();};show();
 }
-let speakingOwner=null,speakingLeave=null;
-function resetSpeakingMedia(){speakingLeave?.();speakingLeave=null;speakingOwner=null;}
+let speakingOwner=null,speakingLeave=null,speakingSelect=null;
+function resetSpeakingMedia(){speakingLeave?.();speakingLeave=null;speakingSelect=null;speakingOwner=null;}
 function renderSpeakingStudio(){
  const host=$('speakStudio'),uid=user?.id||null;
  if(uid&&speakingOwner===uid&&host.querySelector('#speakingNotes'))return;
@@ -1013,7 +1015,14 @@ function renderSpeakingStudio(){
  // A change event fires after the selector value changes. The previous scenario has already
  // been persisted on every input/tick; pause before selecting via the saved previous index.
  let selected=selector.value;
- selector.onchange=()=>{if(!current()||busy)return;const target=selector.value;selector.value=selected;leave();selector.value=target;selected=target;restore();persist();};
+ speakingSelect=index=>{
+  if(!current()||busy||!Number.isInteger(index)||!speakingScenarios[index])return false;
+  const target=String(index);
+  selector.value=selected;
+  if(target!==selected){leave();selector.value=target;selected=target;restore();persist();}
+  return true;
+ };
+ selector.onchange=()=>{if(!speakingSelect?.(Number(selector.value)))selector.value=selected;};
  prev.onclick=()=>{if(current()&&!busy&&idx>0){idx--;show();persist();}};
  next.onclick=()=>{if(current()&&!busy&&idx<chosen().turns.length-1){idx++;show();persist();}};
  $('sayPrompt').onclick=()=>speakText(chosen().turns[idx],.9);
@@ -1052,7 +1061,7 @@ function renderSpeakingStudio(){
   if(!current()||busy||save.disabled)return;
   stopTimer();const scenario=chosen(),value=notes.value.trim(),seconds=elapsed,savedMark=mark();
   busy=true;update();status.textContent='Сохраняю…';
-  try{const ok=await saveStudioRecord('speaking','Roleplay · '+scenario.title,value,{kind:'roleplay',level:scenario.level,seconds,review:'pending',verified:false},status);if(current()&&ok){lastSaved=savedMark;persist();}}
+  try{const ok=await saveStudioRecord('speaking','Roleplay · '+scenario.title,value,{kind:'roleplay',scenario_title:scenario.title,level:scenario.level,seconds,review:'pending',verified:false},status);if(current()&&ok){lastSaved=savedMark;persist();}}
   catch(err){if(current())status.textContent='Не удалось сохранить. Заметки остались.';}
   finally{if(current()){busy=false;update();}}
  };
@@ -1400,6 +1409,7 @@ async function loadLearningHub(){
  if(user?.id!==hubUid||stamp!==hubEpoch)return;learningRecords=records;studySessions=sessions;
  writingHistory.update(records);speakingHistory.update(records);campaignWorkHistory.update(records);
  writingSkillTree.update(records,hubUid,!$('view-skilltree').hidden);
+ speakingSkillTree.update(records,hubUid,!$('view-skilltree').hidden);
  const map={grammar:'grammarRecords',listening:'listeningRecords',speaking:'speakingRecords',reading:'readingRecords'};
  Object.entries(map).forEach(([type,id])=>$(id).innerHTML=learningRecords.filter(r=>r.record_type===type||type==='grammar'&&r.record_type==='mistake').slice(0,20).map(recordCard).join('')||'<p class="muted">Пока нет записей. Сохрани результат первого занятия.</p>');
  $('mistakeRecords').innerHTML=learningRecords.filter(r=>r.record_type==='mistake').slice(0,12).map(recordCard).join('')||'<p class="muted">Ошибки будут появляться здесь.</p>';
@@ -1461,7 +1471,7 @@ async function handleSession(session){
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards','journalExternalStudy'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();writingSkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
+ selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();writingSkillTree.reset();speakingSkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);clauseEditor.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
@@ -1525,7 +1535,7 @@ const grammarSkillTree=createGrammarSkillTree(grammarTreePanel,{
  }
 });
 function renderVisibleSkillTrees(){
- if(!$('view-skilltree').hidden&&user){grammarSkillTree.render();writingSkillTree.render();}
+ if(!$('view-skilltree').hidden&&user){grammarSkillTree.render();writingSkillTree.render();speakingSkillTree.render();}
 }
 const campaignPracticeDrafts=createCampaignPracticeDrafts({storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},getUser:()=>user,saveRecord:saveStudioRecord});
 const writingWorkshop=createWritingWorkshop({host:$('writingWorkshop'),getUser:()=>user,saveRecord:saveStudioRecord,goJournal:()=>selectWorkspace('journal')});
@@ -1533,7 +1543,7 @@ const writingTreePanel=document.createElement('section');
 writingTreePanel.id='writingSkillTree';
 writingTreePanel.className='card';
 grammarTreePanel.after(writingTreePanel);
-function focusWritingSection(id){
+function focusPracticeSection(id){
  const section=$(id);
  section.tabIndex=-1;
  section.focus({preventScroll:true});
@@ -1544,10 +1554,25 @@ const writingSkillTree=createWritingSkillTree(writingTreePanel,{
  openQuest:id=>{
   if(!writingWorkshop.openQuest(id))return false;
   selectWorkspace('writing');
-  focusWritingSection('writingWorkshop');
+  focusPracticeSection('writingWorkshop');
   return true;
  },
- goHistory:()=>{selectWorkspace('writing');focusWritingSection('writingHistory');}
+ goHistory:()=>{selectWorkspace('writing');focusPracticeSection('writingHistory');}
+});
+const speakingTreePanel=document.createElement('section');
+speakingTreePanel.id='speakingSkillTree';
+speakingTreePanel.className='card';
+writingTreePanel.after(speakingTreePanel);
+const speakingSkillTree=createSpeakingSkillTree(speakingTreePanel,{
+ scenarios:speakingScenarios,
+ escape:escapeHtml,
+ openScenario:index=>{
+  if(!speakingSelect?.(index))return false;
+  selectWorkspace('speaking');
+  focusPracticeSection('speakStudio');
+  return true;
+ },
+ goHistory:()=>{selectWorkspace('speaking');focusPracticeSection('speakingHistory');}
 });
 async function attachPracticeFeedback(row,comment){
  const owner=user?.id,epoch=sessionEpoch;

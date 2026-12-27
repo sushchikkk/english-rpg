@@ -564,8 +564,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('saveSpeakingStudio').click();assert.equal(notes.readOnly,true);await waitFor(()=>$('speakSaved').textContent.includes('Ошибка сохранения'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,false);
   $('saveSpeakingStudio').click();$('saveSpeakingStudio').click();await waitFor(()=>$('saveSpeakingStudio').textContent.includes('Эта версия в журнале'));
   const speakRows=state.writes.filter(w=>w.row.metadata?.kind==='roleplay');assert.equal(speakRows.length,1);assert.equal(speakRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  assert.equal(speakRows[0].row.metadata.scenario_title,'Finding a place to live');
   assert.match($('speakingHistory').textContent,/Заметки к ролевому диалогу/);
   assert.ok(!$('writingHistory').textContent.includes(notes.value));
+  app.selectWorkspace('skilltree');
+  const speakingTree=$('speakingSkillTree');
+  assert.equal(speakingTree.querySelectorAll('.grammar-tree-list [data-speaking-node]').length,9);
+  assert.match(speakingTree.querySelector('[data-speaking-progress]').textContent,/заметок: 1/);
+  const openSpeakingScenario=index=>speakingTree.querySelector('[data-speaking-scenario="'+index+'"]').click();
+  openSpeakingScenario(0);
+  assert.equal($('view-speaking').hidden,false);assert.equal(speakingChoice.value,'0');assert.equal(notes.value,'');
+  app.selectWorkspace('skilltree');openSpeakingScenario(speakIndex);
+  assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingPrompt').textContent,savedPrompt);
   // Simulate delayed permission and delayed recorder stop. No real microphone or audio is used.
   let resolvePermission,requests=0,stops=0,recorders=[];
   const fakeStream=()=>({getTracks:()=>[{stop(){stops++;}}]});

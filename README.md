@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.3 — Speaking Skill Tree
+
+- Nine speaking topics connect prerequisites to specific practice prompts and existing roleplay scenarios.
+- The branch counts relevant journal notes, dates and saved comments, including older roleplays with recognized titles. Voice recording remains local, and saved notes do not count as assessed pronunciation or fluency.
+
 ## Release 14.2.1 — Writing quest status
 
 - Show per-quest saved draft/revision counts and suggest the next practical step, without XP or automatic mastery.

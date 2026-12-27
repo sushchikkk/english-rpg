@@ -77,7 +77,7 @@ export function createWritingSkillTree(host,{escape,openQuest,goHistory}){
    +'<div class="grammar-tree-layout"><div class="grammar-tree-list" role="group" aria-label="Темы письма">'+writingSkills.map(item=>nodeButton(item.id,true)).join('')
    +'</div><article id="writingTreeDetail" class="grammar-tree-detail" tabindex="-1" aria-labelledby="writingTreeTitle"><h3 id="writingTreeTitle">'+escape(skill.title)+'</h3>'
    +'<p>'+escape(skill.description)+'</p><p data-writing-progress>'+progress+'</p><h4>Предыдущие темы</h4><div class="row">'+requirements+'</div>'
-   +'<h4>Письменные квесты</h4><p data-writing-next>'+next+'</p><ul class="writing-tree-quests">'+available+'</ul><p data-writing-open-status role="status"></p>'
+   +'<h4>Письменные квесты</h4><p data-writing-next>'+next+'</p><ul class="skill-tree-activities">'+available+'</ul><p data-writing-open-status role="status"></p>'
    +(recent?'<details><summary>Последние сохранённые версии</summary><ul>'+recent+'</ul><button type="button" data-writing-history>Журнал письма</button></details>':'')
    +'<details><summary>Как проверить результат</summary><p>Напиши черновик, проверь цель темы и сохрани исправленную версию. При разборе отметь одну повторяющуюся ошибку и проверь, исправлена ли она в следующей работе. В этом разделе доступны даты сохранения. Интервал повторения письма не рассчитывается автоматически.</p></details></article></div>';
 
