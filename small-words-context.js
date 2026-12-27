@@ -15,7 +15,27 @@ export const smallWordContexts=[
   'We arrived ',' Rotterdam in the afternoon and met our guide ',' the entrance to the gallery. The building was closed, although the schedule said that it would reopen ',' Monday. We looked ',' a notice on the door to learn what had happened. The curator was worried ',' the humidity inside the rooms. She had been dealing with the problem ',' two days. She told us that some of the paintings had been moved ',' the basement to a dry upstairs room. We offered to help, but she said that we could not enter ',' this area without a staff member.'
  ],[
   ['in','Arrive in + город или страна.'],['at','At the entrance — конкретная точка встречи.',['by','near']],['on','День недели: on Monday.'],['for','Look for — искать. В данном контексте также возможно at, если объявление сразу увидели.',['at']],['about','Worried about — беспокоиться о чём-либо.',['over']],['for','For two days обозначает длительность.'],['from','Исходная точка перемещения: from the basement to…',['out of']],['Ø','Enter в значении «войти в место» обычно переходный глагол: enter this area.']
- ])
+ ]),
+ practice('kitchen-shelf','A1–A2','A kitchen shelf',[
+  'Yesterday I bought ',' apple and a loaf of bread. I put ',' apple in a bowl. The bread is ',' the kitchen table, resting on its surface. My sister usually has ',' breakfast at seven. She does not drink coffee; she prefers ',' tea in general. Today we need to buy ',' bottle of milk, but first I have to look ',' the keys I lost. My sister is waiting ',' me outside.'
+ ],[
+  ['an','Новый предмет и гласный звук: an apple.'],['the','Теперь речь об уже упомянутом яблоке.'],['on','На поверхности стола: on the table.'],['Ø','При обычном названии приёма пищи: have breakfast.'],['Ø','Tea в общем значении — неисчисляемое существительное без артикля.'],['a','Одна новая бутылка: a bottle of milk.'],['for','Look for — искать.'],['for','Wait for somebody — ждать кого-либо.']
+ ]),
+ practice('city-library','A2–B1','A library visit',[
+  'I joined ',' library near my flat last week. It is the only library in our street. At first I did not know how to get there, so I asked a neighbour ',' directions. She told me the library was next ',' the pharmacy. When I arrived, I saw a notice: members can borrow books ',' three weeks. I was interested ',' a book about maps. The librarian showed me two editions: a paperback and a hardback. I chose ',' hardback because I wanted a durable copy. I promised ',' return it on time, and left without borrowing ',' other books.'
+ ],[
+  ['the','Единственная конкретная библиотека на улице, описанная в следующем предложении.',['a']],['for','Ask somebody for directions — спросить дорогу.'],['to','Next to — рядом с.'],['for','Срок пользования: for three weeks.'],['in','Interested in — интересоваться.'],['the','Одна из двух уже названных книг: the hardback.'],['to','Promise to do something — пообещать что-либо сделать.'],['any','В отрицательном контексте without borrowing any other books.',['Ø']]
+ ]),
+ practice('first-week','B1–B2','The first week at work',[
+  'On my first day, I was introduced ',' my new colleagues. I am still getting used ',' working with the software: at first it felt strange. My manager asked me to concentrate ',' one task at a time. She also explained the difference ',' an urgent request and an important one. I was surprised ',' how supportive everyone was. By Friday I had managed ',' finish my first report. Instead ',' sending it immediately, I decided to check it once more. I felt much more confident ',' my ability to handle the next task.'
+ ],[
+  ['to','Introduce somebody to somebody — познакомить с кем-то.'],['to','Get used to + V-ing: привыкать к действию. Здесь to — предлог.'],['on','Concentrate on — сосредоточиться на.'],['between','Difference between X and Y — различие между двумя вещами.'],['at','Surprised at — удивлён чем-то; by и about также возможны.',['by','about']],['to','Manage to + инфинитив — суметь сделать.'],['of','Instead of + V-ing — вместо того чтобы.'],['in','Confident in one’s ability — уверенный в своей способности.',['about']]
+ ]),
+ practice('shared-space','B2–C1','A proposal for a shared space',[
+  'Access to ',' public space can influence how people experience a city. The council has proposed a room for study, and residents disagree about how it should be used. Some argue that ',' room should remain open to everyone. Others are concerned ',' noise during evening hours. The proposal is based ',' the assumption that most visitors will need silence. In practice, the demand ',' quiet study may vary by day. We should distinguish ',' people who want to work alone and those who need to meet in groups. Any decision must take these different needs ',' account. A successful policy would respond ',' them without excluding either group.'
+ ],[
+  ['Ø','Public space в общем неисчисляемом значении употребляется без артикля.',['a']],['the','Речь о конкретной комнате, только что предложенной советом.'],['about','Concerned about — обеспокоенный чем-либо.',['over','by']],['on','Based on — основанный на.'],['for','Demand for — спрос или потребность в чём-либо.'],['between','Distinguish between X and Y — различать два типа.'],['into','Take something into account — принять во внимание.'],['to','Respond to needs — реагировать на потребности.']
+  ])
 ];
 const norm=v=>{const t=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');return ['-','–','—','ø','0'].includes(t)?'ø':t;};
 export function checkSmallWordContext(context,values){
@@ -23,7 +43,7 @@ export function checkSmallWordContext(context,values){
  return context.gaps.map((gap,i)=>({match:[gap.answer,...gap.alternatives].map(norm).includes(norm(values[i])),answer:gap.answer,why:gap.why,alternatives:gap.alternatives}));
 }
 export function mountSmallWordContexts(host){
- const doc=host.ownerDocument, panel=doc.createElement('details');panel.className='record';panel.innerHTML='<summary>Контекстная практика · 3 истории</summary><p class="muted">Выбери один связный текст. Впиши пропущенные маленькие слова без вариантов ответа. Если слово не нужно, напиши «-». Проверка сверяет конкретные пропуски с моделями, не оценивает уровень и не начисляет XP.</p><label>История <select data-swc-choice></select></label><div data-swc-text style="line-height:2.6;margin:1em 0;overflow-wrap:anywhere"></div><button type="button" data-swc-check>Проверить текст</button> <button type="button" data-swc-reset>Очистить ответы</button><div data-swc-feedback aria-live="polite"></div>';host.append(panel);
+ const doc=host.ownerDocument, panel=doc.createElement('details');panel.className='record';panel.innerHTML='<summary>Контекстная практика · '+smallWordContexts.length+' историй</summary><p class="muted">Выбери один связный текст. Впиши пропущенные маленькие слова без вариантов ответа. Если слово не нужно, напиши «-». Проверка сверяет конкретные пропуски с моделями, не оценивает уровень и не начисляет XP.</p><label>История <select data-swc-choice></select></label><div data-swc-text style="line-height:2.6;margin:1em 0;overflow-wrap:anywhere"></div><button type="button" data-swc-check>Проверить текст</button> <button type="button" data-swc-reset>Очистить ответы</button><div data-swc-feedback aria-live="polite"></div>';host.append(panel);
  const q=s=>panel.querySelector(s),choice=q('[data-swc-choice]'),passage=q('[data-swc-text]'),feedback=q('[data-swc-feedback]');let fields=[];
  smallWordContexts.forEach(c=>{const o=doc.createElement('option');o.value=c.id;o.textContent=c.level+' · '+c.title;choice.append(o);});
  const current=()=>smallWordContexts.find(c=>c.id===choice.value);
@@ -39,6 +59,9 @@ export function mountSmallWordContexts(host){
   if(!result){feedback.textContent='Заполни все пропуски; если слово не нужно, напиши «-».';fields.find(f=>!f.value.trim())?.focus();return;}
   const heading=doc.createElement('h3');heading.textContent=result.filter(r=>r.match).length+' / '+result.length+' совпадений с моделями';feedback.append(heading);
   const list=doc.createElement('ol');for(const r of result){const li=doc.createElement('li');li.textContent=(r.match?'✓ ':'✗ ')+r.answer+(r.alternatives.length?' / '+r.alternatives.join(' / '):'')+' — '+r.why;list.append(li);}feedback.append(list);
+  const model=doc.createElement('details'),label=doc.createElement('summary'),text=doc.createElement('p');label.textContent='Прочитать весь текст с ответами';
+  text.textContent=c.parts.map((part,i)=>part+(i<c.gaps.length&&norm(c.gaps[i].answer)!=='ø'?c.gaps[i].answer:'')).join('').replace(/\s+([,.!?;:])/g,'$1').replace(/ {2,}/g,' ');
+  model.append(label,text);feedback.append(model);
  }
  choice.onchange=render;q('[data-swc-check]').onclick=check;q('[data-swc-reset]').onclick=()=>{render();fields[0]?.focus();};render();
  return {reset(){choice.value=smallWordContexts[0].id;render();panel.open=false;}};

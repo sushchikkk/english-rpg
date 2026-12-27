@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.11 — Small words: contextual expansion
+
+- Four original connected stories from A1–C1 cover articles, zero articles, time and location, prepositions after adjectives, verb patterns and fixed expressions. The exercise bank now contains seven stories and 56 typed gaps.
+- Corrected complete passages can be opened after answering every gap. Explicit alternatives are accepted where suitable; no automatic proficiency estimate or XP.
+
 ## Release 13.9.10 — Focused listening retries
 
 - Listening comprehension now shows the selected answer alongside the correct answer and the reasoning. Incorrect questions can be retried without losing correctly answered ones.
