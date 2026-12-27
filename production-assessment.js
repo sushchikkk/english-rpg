@@ -59,11 +59,14 @@ export function mountProductionAssessment(host,{escape,storage,saveRecord,goHist
   find('history').onclick=()=>goHistory(task.skill);
   update();
  }
- choice.onchange=()=>{
-  if(!owner||busy||!tasks.has(choice.value))return;
-  task=tasks.get(choice.value);draft=load();render();
- };
+ function openTask(id){
+  if(!owner||busy||!tasks.has(id))return false;
+  if(task.id!==id){choice.value=id;task=tasks.get(id);draft=load();render();}
+  return true;
+ }
+ choice.onchange=()=>{if(!openTask(choice.value))choice.value=task.id;};
  return {
+  openTask,
   setAccount(id){
    if(owner===id)return;
    epoch++;owner=id;busy=false;task=productionAssessmentTasks[0];choice.value=task.id;

@@ -52,7 +52,7 @@ export function validateReceptiveDraft(draft){
  return draft;
 }
 
-export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,random=Math.random,now=Date.now}){
+export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,onComplete=()=>{},random=Math.random,now=Date.now}){
  const doc=host.ownerDocument;
  host.innerHTML='<div class="card"><h2>Проверка чтения и аудирования</h2><p class="muted">В каждом тесте два текста и восемь вопросов. Разбор открывается после сдачи. Для аудирования используется голос браузера.</p><div data-rt-test></div><div data-rt-history></div></div>';
  const test=host.querySelector('[data-rt-test]'),historyHost=host.querySelector('[data-rt-history]');
@@ -195,7 +195,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
    leave();
    if(phase<passages.length-1){phase++;persistDraft();render(true);return;}
    result=scoreReceptive(kind,answers);
-   if(result){save();persistDraft(true);renderHistory();render();}
+   if(result){save();persistDraft(true);renderHistory();render();onComplete();}
   };
   find('exit').onclick=()=>{leave();persistDraft(true);kind=null;render(true);};
   update();
@@ -213,6 +213,12 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   find('result').focus();
  }
  return {
+  latest(kind){
+   const entry=history.find(row=>row.kind===kind);
+   if(!entry)return null;
+   const {results}=scoreReceptive(kind,entry.answers);
+   return {at:entry.at,bands:results.map(({passage,responses,correct})=>({band:passage.band,total:responses.length,correct}))};
+  },
   leave,
   setAccount(id){
    leave();owner=id;kind=null;result=null;answers=[];order=[];plays=[];phase=0;history=[];storageOK=true;draftOK=true;attemptId=null;

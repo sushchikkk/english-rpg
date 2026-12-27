@@ -42,6 +42,7 @@ test('listening gates questions and transcripts until audio and submission, and 
   assert.match(find('result').textContent,/8\/8/);
   assert.ok(host.textContent.includes(script));
   assert.equal(JSON.parse(stored.get('english-rpg:receptive:v1:one'))[0].kind,'listening');
+  assert.deepEqual(controller.latest('listening').bands,[{band:'A2',total:4,correct:4},{band:'B2',total:4,correct:4}]);
   find('practice').click();assert.deepEqual(opened,['listening']);
   controller.setAccount('two');assert.doesNotMatch(find('history').textContent,/История тестов/);
   controller.setAccount('one');assert.match(find('history').textContent,/Аудирование · 8\/8/);

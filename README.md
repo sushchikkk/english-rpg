@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.4 — Mock Assessment Route
+
+- The Exam Center brings grammar and vocabulary, reading, listening, writing and speaking into one A2 or B2 practice route. The route shows separate results, dates, and whether a saved writing or speaking entry has a comment.
+- Objective results come from completed tests on this browser. Writing and speaking entries come from the account journal. The route provides no aggregate CEFR grade.
+
 ## Release 15.3 — Writing and Speaking Tasks
 
 - The Exam Center adds four A2 and B2 tasks for human feedback, with exam-style prompts and skill-specific criteria. Drafts are local until the learner saves a version to their existing writing or speaking history.

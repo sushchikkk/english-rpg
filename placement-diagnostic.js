@@ -24,7 +24,7 @@ export function scorePlacement(answers){
  };
 }
 
-export function mountPlacementDiagnostic(host,{escape,storage,goLesson,random=Math.random,now=Date.now}){
+export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplete=()=>{},random=Math.random,now=Date.now}){
  let owner=null,history=[],round=null,index=0,result=null,answers=new Map(),storageOK=true;
  const doc=host.ownerDocument;
  host.innerHTML='<div class="card"><h2>Входная диагностика</h2><p class="muted">24 задания по грамматике и лексике. Итог помогает выбрать темы для занятий. Для оценки уровня нужны также задания на понимание, письмо и речь.</p>'
@@ -101,7 +101,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,random=Ma
    if(index<round.length-1){index++;render(true);return;}
    const choices=placementQuestions.map(item=>answers.get(item.id));
    result=scorePlacement(choices);
-   if(result){save(choices);renderHistory();render();}
+   if(result){save(choices);renderHistory();render();onComplete();}
   };
   q('exit').onclick=()=>{round=null;answers.clear();render(true);};
   if(focus)q('prompt').focus();
@@ -123,6 +123,17 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,random=Ma
   output.querySelector('[data-placement-result]').focus();
  }
  return {
+  latest(){
+   const entry=history[0];
+   if(!entry)return null;
+   const {results}=scorePlacement(entry.answers);
+   return {at:entry.at,bands:bands.map(band=>({
+    band,...Object.fromEntries(Object.keys(skills).map(key=>{
+     const items=results.filter(row=>row.item.band===band&&row.item.skill===key);
+     return [key,{correct:items.filter(row=>row.correct).length,total:items.length}];
+    }))
+   }))};
+  },
   setAccount(id){
    owner=id;history=[];round=null;answers.clear();result=null;storageOK=true;
    if(owner){try{history=readHistory();}catch{storageOK=false;}}

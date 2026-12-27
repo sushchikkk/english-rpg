@@ -42,6 +42,7 @@ test('feedback follows complete submission and only completed attempts persist p
   assert.match(host.textContent,/11\/12/);
   assert.match(host.textContent,/Твой ответ: is/);
   assert.equal(JSON.parse([...stored.values()][0]).length,1);
+  assert.deepEqual(panel.latest().bands[0],{band:'A1',grammar:{correct:1,total:2},vocabulary:{correct:2,total:2}});
   find('lesson').click();assert.deepEqual(opened,['campaign-0-3']);
   find('start').click();pick(0);find('exit').click();
   assert.equal(JSON.parse([...stored.values()][0]).length,1);

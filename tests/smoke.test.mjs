@@ -750,8 +750,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assessmentField('save').click();
   await waitFor(()=>assessmentField('save').textContent.includes('Эта версия в журнале'));
   assert.equal(state.writes.filter(write=>write.row.metadata?.kind==='writing_assessment').length,1);
+  const mock=$('mockAssessment');
+  assert.match(mock.textContent,/1 из 5/);
+  assert.match(mock.textContent,/Работа сохранена/);
   assessmentField('history').click();assert.equal($('view-writing').hidden,false);
   assert.match($('writingHistory').textContent,/Synthetic writing assessment response/);
   assert.equal($('statXp').textContent,'430');
+  app.selectWorkspace('exams');
+  const mockBand=mock.querySelector('[data-mock-band]');
+  mockBand.value='B2';mockBand.dispatchEvent(new window.Event('change'));
+  assert.match(mock.textContent,/0 из 5/);
+  mock.querySelector('[data-mock-step="speaking"]').click();
+  assert.equal(assessmentField('choice').value,'speaking-repair-policy');
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
