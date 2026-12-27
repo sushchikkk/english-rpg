@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5 — Skill Diagnostics
+
+- The Exam Center offers separate 12-question grammar and vocabulary diagnostics with original examples, topic scores and direct links to lessons for missed topics.
+- Each test has its own browser history. The existing placement history still feeds the mock route. The focused diagnostics do not change XP or campaign progression.
+
 ## Release 15.4.1 — Reliable assessment saves
 
 - Writing/speaking assessment submissions remain locked to the original account and task while a journal save is pending.

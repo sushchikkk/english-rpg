@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {mountPlacementDiagnostic,scorePlacement} from '../placement-diagnostic.js';
 import {placementQuestions} from '../placement-questions.js';
+import {skillDiagnosticQuestions} from '../skill-diagnostic-questions.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
 
@@ -48,5 +49,32 @@ test('feedback follows complete submission and only completed attempts persist p
   assert.equal(JSON.parse([...stored.values()][0]).length,1);
   panel.setAccount('two');assert.doesNotMatch(find('history').textContent,/Последние попытки/);
   panel.setAccount('one');assert.match(find('history').textContent,/Грамматика: 11\/12/);
+  host.querySelector('[data-placement-start="grammar"]').click();
+  for(let i=0;i<12;i++){pick(i===0?1:0);find('next').click();}
+  assert.match(find('result').textContent,/Проверка грамматики/);
+  assert.match(host.textContent,/Word order · 2\/3/);
+  assert.equal(panel.latest().bands[0].grammar.correct,1);
+  assert.equal(JSON.parse(stored.get('english-rpg:diagnostic:grammar:v1:one')).length,1);
+  assert.equal(JSON.parse(stored.get('english-rpg:placement:v1:one')).length,1);
+  find('menu').click();
+  host.querySelector('[data-placement-start="vocabulary"]').click();
+  for(let i=0;i<12;i++){pick(0);find('next').click();}
+  assert.match(find('result').textContent,/Проверка лексики/);
+  assert.match(host.textContent,/Collocations · 3\/3/);
+  assert.equal(JSON.parse(stored.get('english-rpg:diagnostic:vocabulary:v1:one')).length,1);
  }finally{dom.window.close();}
+});
+
+test('focused diagnostics keep canonical answers and recommendations separated by topic',()=>{
+ const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
+ for(const [skill,bank] of Object.entries(skillDiagnosticQuestions)){
+  assert.equal(bank.length,12);
+  assert.ok(bank.every(item=>item.skill===skill&&lessons.has(item.lesson)&&new Set(item.options).size===3));
+  const score=scorePlacement(bank.map((_,i)=>i===0?-1:0),skill);
+  assert.equal(score.topics.length,4);
+  assert.ok(score.topics.every(topic=>topic.total===3));
+  assert.equal(score.skills[0].correct,11);
+  assert.equal(score.topics[0].suggestion.id,bank[0].id);
+  assert.equal(scorePlacement(bank.map(()=>0)),null);
+ }
 });

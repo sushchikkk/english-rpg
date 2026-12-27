@@ -1,14 +1,17 @@
 import {placementQuestions} from './placement-questions.js';
+import {skillDiagnosticQuestions} from './skill-diagnostic-questions.js';
 import {shuffled} from './mixed-grammar.js';
 
 const skills={grammar:'Грамматика',vocabulary:'Лексика'};
 const bands=[...new Set(placementQuestions.map(item=>item.band))];
-const byId=new Map(placementQuestions.map(item=>[item.id,item]));
+const banks={placement:placementQuestions,...skillDiagnosticQuestions};
+const labels={placement:'Входная диагностика',grammar:'Проверка грамматики',vocabulary:'Проверка лексики'};
 
-export function scorePlacement(answers){
- if(!Array.isArray(answers)||answers.length!==placementQuestions.length)return null;
+export function scorePlacement(answers,mode='placement'){
+ const bank=Object.hasOwn(banks,mode)?banks[mode]:null;
+ if(!bank||!Array.isArray(answers)||answers.length!==bank.length)return null;
  const results=[];
- for(const [index,item] of placementQuestions.entries()){
+ for(const [index,item] of bank.entries()){
   const choice=answers[index];
   if(!Number.isInteger(choice)||choice< -1||choice>=item.options.length)return null;
   results.push({item,choice,correct:choice===0});
@@ -16,36 +19,40 @@ export function scorePlacement(answers){
  const score=rows=>({correct:rows.filter(row=>row.correct).length,total:rows.length});
  return {
   results,
-  skills:Object.keys(skills).map(key=>{
+  skills:(mode==='placement'?Object.keys(skills):[mode]).map(key=>{
    const rows=results.filter(entry=>entry.item.skill===key);
    return {key,...score(rows),suggestion:rows.find(entry=>!entry.correct)?.item??null};
   }),
-  bands:bands.map(band=>({band,...score(results.filter(entry=>entry.item.band===band))}))
+  bands:bands.map(band=>({band,...score(results.filter(entry=>entry.item.band===band))})).filter(row=>row.total),
+  topics:[...new Set(bank.map(item=>item.topic).filter(Boolean))].map(topic=>{
+   const rows=results.filter(entry=>entry.item.topic===topic);
+   return {topic,...score(rows),suggestion:rows.find(entry=>!entry.correct)?.item??null};
+  })
  };
 }
 
 export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplete=()=>{},random=Math.random,now=Date.now}){
- let owner=null,history=[],round=null,index=0,result=null,answers=new Map(),storageOK=true;
+ let owner=null,history={},round=null,index=0,result=null,answers=new Map(),storageOK=true,mode='placement';
  const doc=host.ownerDocument;
- host.innerHTML='<div class="card"><h2>Входная диагностика</h2><p class="muted">24 задания по грамматике и лексике. Итог помогает выбрать темы для занятий. Для оценки уровня нужны также задания на понимание, письмо и речь.</p>'
+ host.innerHTML='<div class="card"><h2>Диагностика грамматики и лексики</h2><p class="muted">Пройди общую диагностику из 24 заданий или выбери один навык. Для оценки уровня также нужны задания на понимание, письмо и речь.</p>'
   +'<div data-placement-round></div><div data-placement-history></div></div>';
  const output=host.querySelector('[data-placement-round]'),historyHost=host.querySelector('[data-placement-history]');
- const key=()=> 'english-rpg:placement:v1:'+owner;
+ const key=kind=>kind==='placement'?'english-rpg:placement:v1:'+owner:'english-rpg:diagnostic:'+kind+':v1:'+owner;
  const formatDate=value=>new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
- function readHistory(){
-  const raw=JSON.parse(storage.getItem(key())||'[]');
+ function readHistory(kind){
+  const raw=JSON.parse(storage.getItem(key(kind))||'[]');
   if(!Array.isArray(raw))return [];
-  return raw.slice(0,8).filter(entry=>Number.isFinite(entry?.at)&&entry.at>=0&&entry.at<=now()&&scorePlacement(entry.answers));
+  return raw.slice(0,8).filter(entry=>Number.isFinite(entry?.at)&&entry.at>=0&&entry.at<=now()&&scorePlacement(entry.answers,kind));
  }
  function save(choices){
   const entry={at:now(),answers:choices};
   try{
-   const latest=readHistory();
-   history=[entry,...latest,...history.filter(row=>!latest.some(item=>item.at===row.at&&JSON.stringify(item.answers)===JSON.stringify(row.answers)))].slice(0,8);
-   storage.setItem(key(),JSON.stringify(history));
+   const latest=readHistory(mode);
+   history[mode]=[entry,...latest,...(history[mode]??[]).filter(row=>!latest.some(item=>item.at===row.at&&JSON.stringify(item.answers)===JSON.stringify(row.answers)))].slice(0,8);
+   storage.setItem(key(mode),JSON.stringify(history[mode]));
    storageOK=true;
   }catch{
-   if(history[0]!==entry)history=[entry,...history].slice(0,8);
+   if(history[mode]?.[0]!==entry)history[mode]=[entry,...(history[mode]??[])].slice(0,8);
    storageOK=false;
   }
  }
@@ -54,21 +61,23 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   if(!owner)return;
   const message=doc.createElement('p');
   message.className='muted';
-  message.textContent=storageOK?'До восьми последних результатов сохраняются в этом браузере для этого аккаунта.':'Хранилище недоступно. Новые результаты видны до выхода из аккаунта или перезагрузки.';
+  message.textContent=storageOK?'До восьми результатов каждого теста сохраняются в этом браузере для этого аккаунта.':'Хранилище недоступно. Новые результаты видны до выхода из аккаунта или перезагрузки.';
   historyHost.append(message);
-  if(!history.length)return;
+  const attempts=Object.entries(history).flatMap(([kind,entries])=>entries.map(entry=>({kind,...entry}))).sort((a,b)=>b.at-a.at);
+  if(!attempts.length)return;
   const entries=doc.createElement('details'),caption=doc.createElement('summary'),list=doc.createElement('ul');
   caption.textContent='Последние попытки';
-  for(const entry of history){
+  for(const entry of attempts){
    const item=doc.createElement('li');
-   item.textContent=formatDate(entry.at)+' · '+scorePlacement(entry.answers).skills.map(({key,correct,total})=>skills[key]+': '+correct+'/'+total).join(' · ');
+   item.textContent=formatDate(entry.at)+' · '+labels[entry.kind]+' · '+scorePlacement(entry.answers,entry.kind).skills.map(({key,correct,total})=>skills[key]+': '+correct+'/'+total).join(' · ');
    list.append(item);
   }
   entries.append(caption,list);historyHost.append(entries);
  }
- function start(){
-  if(!owner)return;
-  round=bands.flatMap(band=>shuffled(placementQuestions.filter(item=>item.band===band),random))
+ function start(kind){
+  if(!owner||!Object.hasOwn(banks,kind))return;
+  mode=kind;
+  round=bands.flatMap(band=>shuffled(banks[mode].filter(item=>item.band===band),random))
    .map(item=>({item,order:shuffled(item.options.map((_,i)=>i),random)}));
   answers=new Map();index=0;result=null;render(true);
  }
@@ -77,8 +86,10 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   if(!owner){output.replaceChildren();return;}
   if(result){renderResult();return;}
   if(!round){
-   output.innerHTML='<button type="button" data-placement-start>Начать диагностику</button>';
-   q('start').onclick=start;
+   output.innerHTML='<div class="row"><button type="button" data-placement-start="placement">Начать общую диагностику</button>'
+    +'<button type="button" data-placement-start="grammar">Грамматика · 12 заданий</button>'
+    +'<button type="button" data-placement-start="vocabulary">Лексика · 12 заданий</button></div>';
+   output.querySelectorAll('[data-placement-start]').forEach(button=>button.onclick=()=>start(button.dataset.placementStart));
    if(focus)q('start').focus();
    return;
   }
@@ -99,32 +110,35 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   next.onclick=()=>{
    if(!next.isConnected||!answers.has(item.id))return;
    if(index<round.length-1){index++;render(true);return;}
-   const choices=placementQuestions.map(item=>answers.get(item.id));
-   result=scorePlacement(choices);
+   const choices=banks[mode].map(item=>answers.get(item.id));
+   result=scorePlacement(choices,mode);
    if(result){save(choices);renderHistory();render();onComplete();}
   };
   q('exit').onclick=()=>{round=null;answers.clear();render(true);};
   if(focus)q('prompt').focus();
  }
  function renderResult(){
-  output.innerHTML='<h3 tabindex="-1" data-placement-result>Результат диагностики</h3><div class="rpg-metrics">'
+  output.innerHTML='<h3 tabindex="-1" data-placement-result>Результат · '+labels[mode]+'</h3><div class="rpg-metrics">'
    +result.skills.map(({key,correct,total})=>'<div class="rpg-metric"><b>'+correct+'/'+total+'</b><small>'+skills[key]+'</small></div>').join('')
    +'</div><p class="muted">Сложность заданий · '+result.bands.map(({band,correct,total})=>band+' '+correct+'/'+total).join(' · ')+'</p>'
-   +'<h4>С чего начать</h4><ul>'+result.skills.map(({key,suggestion})=>'<li>'+skills[key]+(suggestion
+   +'<h4>С чего начать</h4><ul>'+(mode==='placement'?result.skills:result.topics).map(({key,topic,correct,total,suggestion})=>'<li>'
+    +(topic?escape(topic)+' · '+correct+'/'+total:skills[key])+(suggestion
     ?' · <button type="button" data-placement-lesson="'+suggestion.id+'">Перейти к уроку по первой ошибке</button>'
     :' · Все задания выполнены верно')+'</li>').join('')+'</ul>'
    +'<details><summary>Посмотреть ошибки и объяснения</summary><ol>'
    +(result.results.some(row=>!row.correct)?result.results.filter(row=>!row.correct).map(({item,choice})=>
     '<li><b>'+escape(item.prompt)+'</b><p>Твой ответ: '+escape(choice===-1?'Не знаю':item.options[choice])
     +' · Образец: '+escape(item.options[0])+'</p><p>'+escape(item.why)+'</p></li>').join(''):'<li>Ошибок нет.</li>')
-   +'</ol></details><button type="button" data-placement-start>Новая диагностика</button>';
-  output.querySelector('[data-placement-start]').onclick=start;
-  output.querySelectorAll('[data-placement-lesson]').forEach(button=>button.onclick=()=>goLesson(byId.get(button.dataset.placementLesson).lesson));
+   +'</ol></details><button type="button" data-placement-start>Повторить тест</button>'
+   +'<button type="button" data-placement-menu>К выбору теста</button>';
+  output.querySelector('[data-placement-start]').onclick=()=>start(mode);
+  output.querySelector('[data-placement-menu]').onclick=()=>{round=null;result=null;render(true);};
+  output.querySelectorAll('[data-placement-lesson]').forEach(button=>button.onclick=()=>goLesson(banks[mode].find(item=>item.id===button.dataset.placementLesson).lesson));
   output.querySelector('[data-placement-result]').focus();
  }
  return {
   latest(){
-   const entry=history[0];
+   const entry=history.placement?.[0];
    if(!entry)return null;
    const {results}=scorePlacement(entry.answers);
    return {at:entry.at,bands:bands.map(band=>({
@@ -135,8 +149,8 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
    }))};
   },
   setAccount(id){
-   owner=id;history=[];round=null;answers.clear();result=null;storageOK=true;
-   if(owner){try{history=readHistory();}catch{storageOK=false;}}
+   owner=id;history={};round=null;answers.clear();result=null;storageOK=true;mode='placement';
+   if(owner)for(const kind of Object.keys(banks)){try{history[kind]=readHistory(kind);}catch{storageOK=false;}}
    render();renderHistory();
   }
  };
