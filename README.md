@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.5 — Resume sentence practice
+
+Mixed Sentence Builder rounds and retries now retain the exact task order, fragment selections, written response, hint use and submitted results in this browser for the signed-in account. Changed or invalid drafts are rejected, accounts stay isolated, and leaving a round clears it. This is local practice without XP or cloud sync.
+
 ## Release 15.5.4 — Essential punctuation
 
 - Sentence architecture now checks internal punctuation when sentence meaning or the explicitly requested task requires it.

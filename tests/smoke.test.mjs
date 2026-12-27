@@ -228,7 +228,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(builderField('choice').disabled,true);builderField('exit').click();
   assert.equal(builderField('mode').value,'type');assert.equal(builderField('choice').disabled,false);
   builderField('advanced').click();assert.match(builderField('progress').textContent,/1\/6/);
+  const builderLocalKey='english-rpg:sentence-builder:v1:'+encodeURIComponent(state.user.id);
+  assert.equal(JSON.parse(localStorage.getItem(builderLocalKey)).tasks.length,6);
   assert.equal(builderField('choice').disabled,true);builderField('exit').click();
+  assert.equal(JSON.parse(localStorage.getItem(builderLocalKey)),null);
   assert.equal(builderField('choice').disabled,false);
   assert.equal(state.writes.length,writesBeforeGuide);
   const encyclopedia=$('grammarEncyclopedia'),articleSearch=encyclopedia.querySelector('[data-ge-search]');

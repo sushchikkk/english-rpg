@@ -119,17 +119,91 @@ export function makeBuilderRound(random=Math.random,advanced=false){
  return shuffled(tasks,random);
 }
 
-export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
+// A saved round stores identifiers and the learner's input, never a trusted grade.
+// Reject changed exercise content and malformed drafts rather than grading old prompts.
+const builderDraftVersion=1;
+function encodeTask({item,typing}){return {id:item.id,typing,signature:JSON.stringify(item)};}
+function decodeTasks(raw){
+ if(!Array.isArray(raw)||raw.length<1||raw.length>6)return null;
+ const tasks=raw.map(task=>{
+  const item=builderExercises.find(item=>item.id===task?.id);
+  return item&&typeof task.typing==='boolean'&&task.signature===JSON.stringify(item)?{item,typing:task.typing}:null;
+ });
+ if(tasks.some(task=>!task)||new Set(tasks.map(task=>task.item.id)).size!==tasks.length)return null;
+ return tasks;
+}
+function encodeResults(results){return results.map(({value,assisted})=>({value,assisted}));}
+function decodeResults(raw,tasks){
+ if(!Array.isArray(raw)||raw.length>tasks.length)return null;
+ const results=raw.map((answer,i)=>{
+  if(typeof answer?.value!=='string'||answer.value.length>200||typeof answer.assisted!=='boolean')return null;
+  return {task:tasks[i],value:answer.value,assisted:answer.assisted,...checkBuilderAnswer(tasks[i].item,answer.value)};
+ });
+ return results.some(result=>!result)?null:results;
+}
+function packRound(round,draft){
+ return {version:builderDraftVersion,tasks:round.tasks.map(encodeTask),index:round.index,results:encodeResults(round.results),
+  first:round.first?{tasks:round.first.results.map(result=>encodeTask(result.task)),results:encodeResults(round.first.results)}:null,draft};
+}
+function unpackRound(raw){
+ if(raw?.version!==builderDraftVersion)return null;
+ const tasks=decodeTasks(raw.tasks);
+ if(!tasks||!Number.isInteger(raw.index)||raw.index<0||raw.index>tasks.length)return null;
+ const results=decodeResults(raw.results,tasks);
+ if(!results||results.length<raw.index||results.length>Math.min(tasks.length,raw.index+1))return null;
+ let first=null;
+ if(raw.first){
+  const original=decodeTasks(raw.first.tasks);
+  const answers=original&&decodeResults(raw.first.results,original);
+  if(!answers||answers.length!==original.length)return null;
+  if(tasks.some(task=>!answers.some(result=>!result.correct&&result.task.item.id===task.item.id&&result.task.typing===task.typing)))return null;
+  first={correct:answers.filter(result=>result.correct).length,total:answers.length,results:answers};
+ }
+ const draft=raw.draft,item=tasks[raw.index]?.item;
+ let current=null;
+ if(item&&draft&&Array.isArray(draft.order)&&draft.order.length===item.parts.length&&new Set(draft.order).size===item.parts.length&&draft.order.every(i=>Number.isInteger(i)&&i>=0&&i<item.parts.length)&&Array.isArray(draft.selected)&&new Set(draft.selected).size===draft.selected.length&&draft.selected.every(i=>draft.order.includes(i))&&typeof draft.value==='string'&&draft.value.length<=200&&typeof draft.usedHint==='boolean'){
+  current={order:draft.order,selected:draft.selected,value:draft.value,usedHint:draft.usedHint};
+ }
+ if(results.length>raw.index){
+  if(!current)return null;
+  const task=tasks[raw.index],value=task.typing?current.value:current.selected.map(index=>item.parts[index]).join(' ');
+  if((!task.typing&&current.selected.length!==item.parts.length)||value!==results[raw.index].value)return null;
+ }
+ return {round:{tasks,index:raw.index,results,first},draft:current};
+}
+
+export function mountSentenceBuilder(host,{goLesson,random=Math.random,storage=null}){
  const doc=host.ownerDocument;
  host.innerHTML='<h2>Sentence Architecture: конструктор фразы</h2><p class="muted">Собери английское предложение или напиши свой вариант. Проверка сверяет фразу с моделью задания.</p>'
   +'<div class="rpg-controls"><label>Тема <select data-sb-choice></select></label>'
   +'<label>Режим <select data-sb-mode><option value="build">Из фрагментов</option><option value="type">Самостоятельный перевод</option></select></label></div>'
   +'<div class="row"><button type="button" data-sb-start>Смешанный раунд A1–B1 · 6 заданий</button><button type="button" data-sb-advanced>Сложный раунд B1–C1 · 6 заданий</button><button type="button" data-sb-exit hidden>Вернуться к выбору темы</button></div>'
-  +'<p class="muted" data-sb-progress aria-live="polite"></p>'
+  +'<p class="muted" data-sb-progress aria-live="polite"></p><p class="muted" data-sb-local role="status"></p>'
   +'<div data-sb-practice></div>';
  const find=key=>host.querySelector('[data-sb-'+key+']');
  const choice=find('choice'),mode=find('mode'),practice=find('practice'),start=find('start'),advanced=find('advanced'),exit=find('exit'),progress=find('progress');
- let round=null;
+ let round=null,account=null,currentDraft=null;
+ const draftKey=()=>account?'english-rpg:sentence-builder:v1:'+encodeURIComponent(account):null;
+ function persist(){
+  const key=draftKey();
+  if(!key||!storage){find('local').textContent='Раунд хранится только до закрытия страницы.';return;}
+  try{storage.setItem(key,JSON.stringify(round?packRound(round,currentDraft):null));find('local').textContent=round?'Раунд сохранён в этом браузере для твоего аккаунта.':'';}
+  catch{find('local').textContent='Браузер не сохранил раунд: не закрывай страницу, если хочешь продолжить.';}
+ }
+ function switchAccount(next){
+  const id=typeof next==='string'&&next?next:null;
+  if(id===account)return;
+  account=id;round=null;currentDraft=null;choice.value=builderExercises[0].id;mode.value='build';
+  let restored=null,unavailable=false,invalid=false;
+  try{if(draftKey()&&storage){const raw=JSON.parse(storage.getItem(draftKey())||'null');restored=unpackRound(raw);invalid=raw!==null&&!restored;}}catch{unavailable=true;}
+  if(restored){round=restored.round;currentDraft=restored.draft;}
+  render();
+  if(unavailable)find('local').textContent='Не удалось прочитать сохранённый раунд.';
+  else if(invalid)find('local').textContent='Сохранённый раунд несовместим с текущими заданиями; начни новый.';
+  else if(restored){if(!find('local').textContent.includes('не сохранил'))find('local').textContent='Восстановлен раунд из этого браузера.';}
+  else find('local').textContent='';
+ }
+
  for(const item of builderExercises){
   const option=doc.createElement('option');
   option.value=item.id;
@@ -146,8 +220,9 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   const item=task?.item??builderExercises.find(item=>item.id===choice.value);
   const typing=task?.typing??(mode.value==='type');
   if(round)progress.textContent=(round.first?'Повтор ошибок':'Смешанный раунд')+' · '+(round.index+1)+'/'+round.tasks.length+' · '+item.level+' · '+(typing?'перевод':'фрагменты');
-  const order=fragmentOrder(item.parts,random);
-  let selected=[],locked=false,usedHint=false;
+  const saved=round?currentDraft:null;
+  const order=saved?.order??fragmentOrder(item.parts,random);
+  let selected=saved?.selected.slice()??[],locked=false,usedHint=saved?.usedHint??false;
   practice.innerHTML='<h3 data-sb-prompt></h3><details data-sb-hint><summary>Схема (подсказка)</summary><p data-sb-pattern></p></details>'
    +'<div data-sb-constructor><p>Доступные фрагменты</p><div class="row" data-sb-pool></div>'
    +'<p>Твоё предложение</p><div class="row" data-sb-answer></div></div>'
@@ -159,16 +234,22 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   find('prompt').textContent=item.prompt;
   find('pattern').textContent=item.pattern;
   const hint=find('hint');
-  hint.addEventListener('toggle',()=>{if(!locked&&hint.open)usedHint=true;});
-  hint.querySelector('summary').addEventListener('click',()=>{if(!locked&&!hint.open)usedHint=true;});
+  hint.addEventListener('toggle',()=>{if(hint.isConnected&&!locked&&hint.open){usedHint=true;saveCurrent();}});
+  hint.querySelector('summary').addEventListener('click',()=>{if(hint.isConnected&&!locked&&!hint.open){usedHint=true;saveCurrent();}});
   find('constructor').hidden=typing;
   find('type').hidden=!typing;
   find('reset').hidden=!!round;
   const feedback=find('feedback'),input=find('typed'),check=find('check'),pool=find('pool'),answer=find('answer');
+  input.value=saved?.value??'';
+  function saveCurrent(){
+   if(!round||!input.isConnected)return;
+   currentDraft={order:order.slice(),selected:selected.slice(),value:input.value,usedHint:usedHint||hint.open};persist();
+  }
   function applySelection(){
-   if(locked)return;
+   if(locked||!input.isConnected)return;
    feedback.textContent='';
    check.disabled=typing?!input.value.trim():selected.length!==item.parts.length;
+   saveCurrent();
   }
   function renderParts(){
    const makeButton=(index,picked)=>{
@@ -177,6 +258,7 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
     button.textContent=item.parts[index];
     button.setAttribute('aria-label',(picked?'Убрать: ':'Добавить: ')+item.parts[index]);
     button.onclick=()=>{
+     if(!button.isConnected||locked)return;
      if(picked)selected=selected.filter(value=>value!==index);
      else selected.push(index);
      renderParts();
@@ -188,19 +270,23 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
    answer.replaceChildren(...selected.map(index=>makeButton(index,true)));
    applySelection();
   }
-  check.onclick=()=>{
-   if(check.disabled||locked)return;
-   const value=typing?input.value:selected.map(index=>item.parts[index]).join(' ');
-   const result=checkBuilderAnswer(item,value),correct=result.correct;
+  function showFeedback(result){const correct=result.correct;
    feedback.textContent=(correct?'Совпало. ':result.punctuation?'Слова совпали, проверь знаки препинания: '+item.answer+' ':'Сравни с образцом: '+item.answer+' ')+item.explanation;
-   if(!round)return;
-   round.results.push({task,correct,value,punctuation:result.punctuation,assisted:usedHint||hint.open});
+  }
+  function lockAnswer(){
    locked=check.disabled=input.readOnly=true;
    find('constructor').querySelectorAll('button').forEach(button=>button.disabled=true);
    const next=find('next');
    next.hidden=false;
    next.textContent=round.index===round.tasks.length-1?'Показать итог':'Дальше';
-   next.focus();
+  }
+  check.onclick=()=>{
+   if(check.disabled||locked||!check.isConnected)return;
+   const value=typing?input.value:selected.map(index=>item.parts[index]).join(' ');
+   const result=checkBuilderAnswer(item,value);showFeedback(result);
+   if(!round)return;
+   round.results.push({task,value,...result,assisted:usedHint||hint.open});
+   lockAnswer();saveCurrent();find('next').focus();
   };
   input.oninput=applySelection;
   input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();check.click();}};
@@ -209,13 +295,14 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   const next=find('next');
   if(next)next.onclick=()=>{
    if(!locked||!next.isConnected)return;
-   round.index++;
+   round.index++;currentDraft=null;persist();
    render();
    find('prompt')?.focus();
   };
   find('prompt').tabIndex=-1;
   if(typing)applySelection();
   else renderParts();
+  if(round&&round.results.length>round.index){showFeedback(round.results[round.index]);lockAnswer();}
  }
  function showSummary(){
   const score={correct:round.results.filter(result=>result.correct).length,total:round.tasks.length};
@@ -248,7 +335,7 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   practice.innerHTML='<h3 data-sb-summary tabindex="-1">Первый раунд: '+first.correct+'/'+first.total+'</h3>'
    +'<p data-sb-independent>Без подсказки: '+unassisted(first.results)+'/'+first.total+'</p>'
    +(round.first?'<p>Повтор ошибок: '+score.correct+'/'+score.total+' · без подсказки: '+unassisted(round.results)+'/'+score.total+'</p>':'')
-   +'<p class="muted">Совпадение с моделью задания, не оценка CEFR. Ответы видны только в текущем сеансе.</p>'
+   +'<p class="muted">Совпадение с моделью задания, не оценка CEFR. Ответы остаются в текущем браузере до выхода из раунда; не синхронизируются с сервером.</p>'
    +(mistakes.length?'<p>Темы для повтора:</p><ul data-sb-mistakes></ul><button type="button" data-sb-retry>Повторить ошибки</button>':'')
    +'<div data-sb-review></div>';
   showReview(first.results,'Ответы первого раунда');
@@ -259,15 +346,15 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
     li.textContent=item.title;
     find('mistakes').append(li);
    }
-   find('retry').onclick=()=>{round={tasks:mistakes,index:0,results:[],first};render();find('prompt').focus();};
+   const retry=find('retry');retry.onclick=()=>{if(!retry.isConnected)return;round={tasks:mistakes,index:0,results:[],first};currentDraft=null;render();find('prompt').focus();};
   }
   find('summary').focus();
  }
- const begin=hard=>{round={tasks:makeBuilderRound(random,hard),index:0,results:[],first:null};render();find('prompt').focus();};
+ const begin=hard=>{round={tasks:makeBuilderRound(random,hard),index:0,results:[],first:null};currentDraft=null;render();find('prompt').focus();};
  start.onclick=()=>begin(false);
  advanced.onclick=()=>begin(true);
- exit.onclick=()=>{round=null;render();start.focus();};
+ exit.onclick=()=>{round=null;currentDraft=null;persist();render();start.focus();};
  choice.onchange=mode.onchange=()=>{if(!round)render();};
  render();
- return {reset(){round=null;choice.value=builderExercises[0].id;mode.value='build';render();}};
+ return {setAccount:switchAccount,reset(){round=null;currentDraft=null;persist();choice.value=builderExercises[0].id;mode.value='build';render();}};
 }

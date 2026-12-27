@@ -161,3 +161,63 @@ test('punctuation-sensitive tasks distinguish wording from required clause bound
   assert.match(q('feedback').textContent,/^Совпало/);
  }finally{dom.window.close();}
 });
+
+test('signed-in sentence round restores exact order, partial fragments, checked response, hint use and retry across reloads',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const random=()=>0.99999,tasks=makeBuilderRound(random);
+ const open=(randomSource=random)=>{
+  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+  const panel=mountSentenceBuilder(host,{goLesson:()=>{},random:randomSource,storage});
+  panel.setAccount('alice');
+  return {dom,host,panel,q:k=>host.querySelector('[data-sb-'+k+']')};
+ };
+ let page=open();
+ const select=(task)=>{for(const part of task.item.parts){
+  const button=[...page.q('pool').querySelectorAll('button')].find(button=>button.textContent===part);
+  if(button)button.click();
+ }};
+ const type=value=>{page.q('typed').value=value;page.q('typed').dispatchEvent(new page.dom.window.Event('input'));};
+ const reload=()=>{page.dom.window.close();page=open(()=>0.12);};
+ try{
+  page.q('start').click();
+  assert.equal(page.q('prompt').textContent,tasks[0].item.prompt);
+  const firstPart=tasks[0].item.parts[0];
+  [...page.q('pool').querySelectorAll('button')].find(b=>b.textContent===firstPart).click();
+  const remaining=page.q('pool').textContent;
+  page.q('hint').open=true;page.q('hint').dispatchEvent(new page.dom.window.Event('toggle'));
+  reload();
+  assert.equal(page.q('answer').textContent,firstPart);assert.equal(page.q('pool').textContent,remaining);
+  select(tasks[0]);page.q('check').click();reload();
+  assert.equal(page.q('check').disabled,true);assert.match(page.q('feedback').textContent,/^Совпало/);
+  page.q('next').click();assert.equal(page.q('prompt').textContent,tasks[1].item.prompt);
+  type('My incomplete translation');reload();assert.equal(page.q('typed').value,'My incomplete translation');
+  page.q('check').click();reload();assert.equal(page.q('typed').readOnly,true);page.q('next').click();
+  tasks.slice(2).forEach(task=>{task.typing?type(task.item.answer):select(task);page.q('check').click();page.q('next').click();});
+  reload();assert.match(page.q('summary').textContent,/5\/6/);assert.match(page.q('independent').textContent,/4\/6/);
+  page.q('retry').click();type(tasks[1].item.answer);reload();assert.equal(page.q('typed').value,tasks[1].item.answer);
+  page.q('check').click();page.q('next').click();reload();
+  assert.match(page.q('summary').textContent,/5\/6/);assert.match(page.q('practice').textContent,/Повтор ошибок: 1\/1/);
+  page.panel.setAccount('bob');assert.equal(page.q('summary'),null);assert.equal(page.q('exit').hidden,true);
+  page.panel.setAccount('alice');assert.match(page.q('summary').textContent,/5\/6/);
+  page.q('exit').click();reload();assert.equal(page.q('exit').hidden,true);
+ }finally{page.dom.window.close();}
+});
+
+test('sentence rounds reject incompatible drafts and handle blocked storage without exposing another account',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ const panel=mountSentenceBuilder(host,{goLesson:()=>{},storage,random:()=>0.99999});
+ const q=k=>host.querySelector('[data-sb-'+k+']');
+ try{
+  panel.setAccount('alice');q('start').click();
+  const key=[...values.keys()][0],draft=JSON.parse(values.get(key));
+  draft.tasks[0].signature='outdated';
+  values.set(key,JSON.stringify(draft));
+  panel.setAccount('bob');panel.setAccount('alice');
+  assert.equal(q('exit').hidden,true);
+  storage.setItem=()=>{throw Error('Storage disabled');};
+  q('start').click();assert.match(q('local').textContent,/не сохранил/);
+  assert.match(q('progress').textContent,/1\/6/);
+  panel.setAccount(null);assert.equal(q('exit').hidden,true);
+ }finally{dom.window.close();}
+});
