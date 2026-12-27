@@ -145,6 +145,22 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('epochDetail').querySelector('[data-epoch-missions]').click();
   assert.equal($('campaignLevel').value,'2');
   assert.equal($('world').querySelector('[data-chapter="2"]').open,true);
+  app.selectWorkspace('skilltree');
+  const tree=$('grammarSkillTree'),treeNode=id=>tree.querySelector('.grammar-tree-list [data-grammar-node="'+id+'"]');
+  assert.equal(tree.querySelectorAll('.grammar-tree-list button').length,19);
+  assert.ok($('owSkillNodes').querySelector('[data-node]'));
+  treeNode('syntax').click();
+  assert.equal(document.activeElement,treeNode('syntax'));
+  assert.match($('grammarTreeTitle').textContent,/Advanced Syntax/);
+  $('grammarTreeDetail').querySelector('[data-grammar-node="participles"]').click();
+  assert.equal(document.activeElement,$('grammarTreeDetail'));
+  assert.match($('grammarTreeTitle').textContent,/Participle Clauses/);
+  const writesBeforeTree=state.writes.length;
+  $('grammarTreeDetail').querySelector('[data-grammar-lesson]').click();
+  assert.equal($('view-academy').hidden,false);
+  assert.match($('academyContent').querySelector('h2').textContent,/Clause & Phrase Peaks/);
+  assert.equal($('submitExam').disabled,true);
+  assert.equal(state.writes.length,writesBeforeTree);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   assert.ok(sw&&$('view-grammar').contains(sw));

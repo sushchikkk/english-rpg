@@ -119,6 +119,13 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 .practice-review-export{margin:12px 0;padding:14px;border:1px solid #53627a;border-radius:12px;min-width:0}
 .practice-review-export label,.practice-review-export textarea{display:block;width:100%;margin:8px 0}
 .practice-review-export textarea{min-height:180px;padding:10px;background:#121d30;color:#edf3ff;border:1px solid #53627a;border-radius:9px;font:inherit;resize:vertical}
+.grammar-tree-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px}
+.grammar-tree-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));align-content:start;gap:8px}
+.grammar-tree-list button{min-height:44px;text-align:left;background:#12243a;color:#ecf6ff;border:1px solid #42627c}
+.grammar-tree-list button[aria-pressed=true]{background:#244367;border-color:#94ceff}
+.grammar-tree-detail{padding:14px;border:1px solid #42627c;border-radius:12px;overflow-wrap:anywhere}
+.grammar-tree-detail details{margin-top:12px}
+@media(max-width:680px){.grammar-tree-layout{grid-template-columns:1fr}}
 </style>
 </head>
 <body><div class="wrap">
@@ -164,7 +171,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.0.1 · Reading Retry</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.1 · Grammar Skill Tree</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -177,6 +184,7 @@ import {createOpenWorld} from "./open-world-engine.js?v=20261226-training-finish
 import {createPronunciation} from "./pronunciation-engine.js";
 import {createUniverse} from "./universe-engine.js?v=13.6.0";
 import {examReview,questionHistory,reviewPriority} from "./grammar-review.js?v=13.0.0";
+import {createGrammarSkillTree} from "./grammar-skill-tree.js";
 import {matchesTransform,transformBank,transformReviewLessons} from "./sentence-transform.js?v=20261226-transform8";
 import {architectureExercises,architectureFocus} from "./sentence-architecture.js";
 import {createDelayedGrammar} from "./delayed-grammar.js?v=13.7.0";
@@ -1306,7 +1314,7 @@ function render(){
  const next=nextCampaignLessons().slice(0,4);
  $('quests').innerHTML='<h3 class="eyebrow">⚔ Следующие сюжетные миссии</h3>'+(next.map(l=>'<div class="quest"><div><b>'+e(l.title)+'</b><p>'+e(l.skill)+' · '+l.questions.length+' вопросов</p></div><div class="row"><span class="reward">+'+l.reward+' XP</span><button type="button" data-focus-lesson="'+l.id+'">Учиться →</button></div></div>').join('')||'<p class="muted">Нет доступных новых проверок или история ещё загружается.</p>')+'<details style="margin-top:14px"><summary class="muted">История · '+legacy.length+' ранее пройденных миссий</summary>'+legacy.map(x=>'<div class="quest"><div><b>'+e(x.q[0])+'</b><p>'+e(x.q[1])+'</p></div><span class="done">✓ '+x.q[2]+' XP</span></div>').join('')+'</details>';
  $('quests').querySelectorAll('[data-focus-lesson]').forEach(b=>b.onclick=()=>goLesson(b.dataset.focusLesson));
- renderWorld();renderExamJournal();renderDailyFocus();
+ renderWorld();renderExamJournal();renderDailyFocus();renderVisibleGrammarTree();
  renderAchievements();renderAcademy();renderInterfaceDetails();ultimate.renderTitles();ultimate.renderPlan();openWorld.renderSummary();openWorld.renderCharacterStyle();universe.render();
  $('characterLevel').textContent='Level '+lvl+' · '+name;$('characterXp').textContent=(p.xp||0)+' XP';
  $('timeline').innerHTML=chapterOrder.map(c=>{const ch=deepCampaign[c],ls=campaignLessons.filter(l=>l.chapter===c),n=ls.filter(l=>passedExam(l.id)).length;return '<div class="quest"><div><b>'+e(ch.chapter)+'</b><p>'+e(ch.level)+' · '+n+'/'+ls.length+' контрольных проверок</p></div><span class="tag '+(chapterComplete(c)?'complete':c===activeChapter()?'current':'locked')+'">'+(chapterComplete(c)?'✓ Проверено':c===activeChapter()?'Сейчас':chapterOpen(c)?'Доступно':'Впереди')+'</span></div>';}).join('');
@@ -1355,7 +1363,7 @@ function handleNavigationEscape(event){
 }
 navPanel.addEventListener('keydown',handleNavigationEscape);
 mobileNavToggle.addEventListener('keydown',handleNavigationEscape);
-function selectWorkspace(id){if(!pageTitles[id])return;const menuWasOpen=navPanel.classList.contains('mobile-open');const wasSpeaking=!$('view-speaking').hidden,wasListening=!$('view-listening').hidden;if(id==='dashboard'&&profile)renderDailyFocus();document.querySelectorAll('[data-tab]').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});Object.keys(pageTitles).forEach(key=>{$('view-'+key).hidden=key!==id;});$('overviewHero').hidden=id!=='dashboard';$('workspaceTitle').textContent=pageTitles[id];setMobileNavigation(false);if(id!=='speaking'&&wasSpeaking)speakingLeave?.();if(id!=='listening'&&wasListening)listeningLeave?.();if(id==='vocabulary'&&!flashQueue.length)renderFlashStudio();if(id==='mastery')renderMastery();if(id==='arena')expansion.openArena();if(['openworld','skilltree','training','inventory','analytics'].includes(id))openWorld.openPage(id);if(id==='vocabulary'&&!$('reverseDictionary').innerHTML)expansion.showReference();if(id==='vocabulary'){if(!$('pronunciationLab').innerHTML)pronunciation.renderLab();pronunciation.load().then(()=>pronunciation.attachCards($('vocabCards'))).catch(err=>console.error(err));}if(window.scrollTo)window.scrollTo({top:0,behavior:'instant'});if(menuWasOpen)$('workspaceTitle').focus({preventScroll:true});}
+function selectWorkspace(id){if(!pageTitles[id])return;const menuWasOpen=navPanel.classList.contains('mobile-open');const wasSpeaking=!$('view-speaking').hidden,wasListening=!$('view-listening').hidden;if(id==='dashboard'&&profile)renderDailyFocus();document.querySelectorAll('[data-tab]').forEach(x=>{const active=x.dataset.tab===id;x.classList.toggle('active',active);if(active)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});Object.keys(pageTitles).forEach(key=>{$('view-'+key).hidden=key!==id;});$('overviewHero').hidden=id!=='dashboard';$('workspaceTitle').textContent=pageTitles[id];setMobileNavigation(false);if(id!=='speaking'&&wasSpeaking)speakingLeave?.();if(id!=='listening'&&wasListening)listeningLeave?.();if(id==='vocabulary'&&!flashQueue.length)renderFlashStudio();if(id==='mastery')renderMastery();if(id==='skilltree')renderVisibleGrammarTree();if(id==='arena')expansion.openArena();if(['openworld','skilltree','training','inventory','analytics'].includes(id))openWorld.openPage(id);if(id==='vocabulary'&&!$('reverseDictionary').innerHTML)expansion.showReference();if(id==='vocabulary'){if(!$('pronunciationLab').innerHTML)pronunciation.renderLab();pronunciation.load().then(()=>pronunciation.attachCards($('vocabCards'))).catch(err=>console.error(err));}if(window.scrollTo)window.scrollTo({top:0,behavior:'instant'});if(menuWasOpen)$('workspaceTitle').focus({preventScroll:true});}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>selectWorkspace(b.dataset.tab)));
 mobileNavToggle.addEventListener('click',()=>setMobileNavigation(!navPanel.classList.contains('mobile-open'),{returnFocus:true}));
 let compactMode=false;try{compactMode=localStorage.getItem('english-rpg-interface-density')==='compact';}catch{}
@@ -1449,7 +1457,7 @@ async function handleSession(session){
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards','journalExternalStudy'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- selectedEpoch=null;$('world').replaceChildren();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
+ selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);clauseEditor.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
@@ -1495,6 +1503,26 @@ delayedGrammarPanel.before(masteryEvidencePanel);
 universeTab.addEventListener('click',()=>universe.render());
 
 const examJournal=createExamJournal($('examHistory'),campaignLessons,escapeHtml,goLesson);
+const grammarTreePanel=document.createElement('section');
+grammarTreePanel.id='grammarSkillTree';
+grammarTreePanel.className='card';
+$('owSkillTree').before(grammarTreePanel);
+const grammarSkillTree=createGrammarSkillTree(grammarTreePanel,{
+ escape:escapeHtml,
+ getState:()=>({lessons:campaignLessons,attempts:examAttempts,ready:examLoaded,isOpen:lessonOpen}),
+ getEvidence:(lesson,history)=>lessonEvidence(lesson,{history}),
+ goLesson,
+ goHistory:()=>{
+  selectWorkspace('journal');
+  const history=$('examHistory');
+  history.tabIndex=-1;
+  history.focus({preventScroll:true});
+  history.scrollIntoView?.({block:'start'});
+ }
+});
+function renderVisibleGrammarTree(){
+ if(!$('view-skilltree').hidden&&user)grammarSkillTree.render();
+}
 const campaignPracticeDrafts=createCampaignPracticeDrafts({storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},getUser:()=>user,saveRecord:saveStudioRecord});
 const writingWorkshop=createWritingWorkshop({host:$('writingWorkshop'),getUser:()=>user,saveRecord:saveStudioRecord,goJournal:()=>selectWorkspace('journal')});
 async function attachPracticeFeedback(row,comment){

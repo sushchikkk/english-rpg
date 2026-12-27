@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.1 — Grammar Skill Tree
+
+- The skill tree adds 19 grammar topics with clickable study prerequisites, CEFR bands and links to their existing Academy lessons. Prerequisites guide study without changing campaign access.
+- The selected topic shows its linked module’s mastery stage, recent checks, recorded errors and exam review dates. Topics that share a module show the same evidence. The existing microgoals remain available.
+
 ## Release 14.0.1 — Reading retry
 
 - Reading comprehension explains your selected answer alongside the correct one. Repeat just incorrect questions or reset the whole check; both reshuffle answer choices and preserve the retelling draft. Focus returns to the first question needing an answer, and local history remains account-scoped. No XP or mastery changes.
