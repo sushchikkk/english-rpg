@@ -132,6 +132,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   app.selectWorkspace('exams');
   const examCenter=$('view-exams'),examCards=()=>examCenter.querySelectorAll('[data-ec-card]');
   assert.equal(examCards().length,7);
+  const placement=$('placementDiagnostic'),placementField=key=>placement.querySelector('[data-placement-'+key+']');
+  const writesBeforePlacement=state.writes.length;
+  placementField('start').click();
+  assert.equal(placementField('next').disabled,true);
+  assert.match(placement.textContent,/Задание 1\/24/);
+  placement.querySelector('input[value="-1"]').click();
+  placementField('next').click();
+  assert.match(placement.textContent,/Задание 2\/24/);
+  placementField('exit').click();
+  assert.equal(placementField('result'),null);
+  assert.equal(state.writes.length,writesBeforePlacement);
   const examFilter=examCenter.querySelector('[data-ec-status]');
   examFilter.value='locked';examFilter.dispatchEvent(new window.Event('change'));
   const guardian=examCenter.querySelector('[data-ec-card="campaign-2-9"]');

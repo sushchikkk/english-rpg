@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.1 — Placement Diagnostic
+
+- The Exam Center offers 24 original grammar and vocabulary questions across A1–C2 difficulty bands. Feedback shows skill scores, missed items with explanations and lesson recommendations.
+- Up to eight completed attempts are stored in the browser for the current account. The diagnostic awards no XP, changes no campaign gates and assigns no CEFR level.
+
 ## Release 15.0.1 — Private studio drafts
 
 - Listening dictations, reading answers/retellings and speaking notes/timers retain the latest version in the mounted account’s private memory when browser storage is blocked. Switching exercises no longer loses that draft; the warning explicitly explains that refresh/logout removes it. Persisted versions and journal/XP rules are unchanged.
