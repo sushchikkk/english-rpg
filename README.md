@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.0.1 — Reading retry
+
+- Reading comprehension explains your selected answer alongside the correct one. Repeat just incorrect questions or reset the whole check; both reshuffle answer choices and preserve the retelling draft. Focus returns to the first question needing an answer, and local history remains account-scoped. No XP or mastery changes.
+
 ## Release 14.0 — Epoch Map
 
 - The campaign map shows eight roadmap epochs alongside the original chapter names and level bands. Each epoch shows the real count of passed checks and either the next available lesson or the check needed to unlock the chapter.
