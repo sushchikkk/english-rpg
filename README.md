@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.1 — Diagnostic drafts
+
+- Incomplete placement, grammar and vocabulary tests now resume at the same question with the same option order and answers after refresh or returning to the account.
+- Drafts remain browser-local, account-specific and separate from submitted results. Completed or discarded attempts do not reopen; unavailable storage is reported.
+
 ## Release 15.5 — Skill Diagnostics
 
 - The Exam Center offers separate 12-question grammar and vocabulary diagnostics with original examples, topic scores and direct links to lessons for missed topics.

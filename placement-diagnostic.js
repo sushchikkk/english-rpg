@@ -31,13 +31,54 @@ export function scorePlacement(answers,mode='placement'){
  };
 }
 
+// Drafts are separate from submitted results; restore only a complete valid
+// permutation of the current bank, with canonical answer indices.
+export function validatePlacementDraft(draft){
+ if(!draft||!Object.hasOwn(banks,draft.mode)||typeof draft.attemptId!=='string'||!draft.attemptId||draft.attemptId.length>128)return null;
+ const bank=banks[draft.mode];
+ if(!Array.isArray(draft.round)||draft.round.length!==bank.length||!Array.isArray(draft.answers)||draft.answers.length!==bank.length||
+  !Number.isInteger(draft.index)||draft.index<0||draft.index>=bank.length)return null;
+ const byId=new Map(bank.map(item=>[item.id,item])),seen=new Set();
+ for(const [i,row] of draft.round.entries()){
+  const item=byId.get(row?.id),answer=draft.answers[i];
+  if(!item||seen.has(row.id)||!Array.isArray(row.order)||row.order.length!==item.options.length||
+   new Set(row.order).size!==item.options.length||!row.order.every(value=>Number.isInteger(value)&&value>=0&&value<item.options.length)||
+   (answer!==null&&(!Number.isInteger(answer)||answer< -1||answer>=item.options.length))||(i<draft.index&&answer===null))return null;
+  seen.add(row.id);
+ }
+ return draft;
+}
+
 export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplete=()=>{},random=Math.random,now=Date.now}){
- let owner=null,history={},round=null,index=0,result=null,answers=new Map(),storageOK=true,mode='placement';
+ let owner=null,history={},round=null,index=0,result=null,answers=new Map(),storageOK=true,mode='placement',draftOK=true,attemptId=null;
  const doc=host.ownerDocument;
  host.innerHTML='<div class="card"><h2>Диагностика грамматики и лексики</h2><p class="muted">Пройди общую диагностику из 24 заданий или выбери один навык. Для оценки уровня также нужны задания на понимание, письмо и речь.</p>'
   +'<div data-placement-round></div><div data-placement-history></div></div>';
  const output=host.querySelector('[data-placement-round]'),historyHost=host.querySelector('[data-placement-history]');
  const key=kind=>kind==='placement'?'english-rpg:placement:v1:'+owner:'english-rpg:diagnostic:'+kind+':v1:'+owner;
+ const draftKey=()=> 'english-rpg:placement:draft:v1:'+owner;
+ function persistDraft(clear=false){
+  if(!owner)return;
+  try{
+   storage.setItem(draftKey(),JSON.stringify(clear?null:{
+    mode,attemptId,index,round:round.map(({item,order})=>({id:item.id,order})),
+    answers:round.map(({item})=>answers.get(item.id)??null)
+   }));
+   draftOK=true;
+  }catch{draftOK=false;}
+  const notice=output.querySelector('[data-placement-draft-status]');
+  if(notice)notice.textContent=draftOK?'Черновик сохранён в этом браузере.':'Черновик только в памяти: при перезагрузке ответы могут пропасть.';
+ }
+ function restoreDraft(){
+  try{
+   const draft=validatePlacementDraft(JSON.parse(storage.getItem(draftKey())||'null'));
+   if(!draft||history[draft.mode]?.some(entry=>entry.attemptId===draft.attemptId))return;
+   ({mode,index,attemptId}=draft);
+   const byId=new Map(banks[mode].map(item=>[item.id,item]));
+   round=draft.round.map(({id,order})=>({item:byId.get(id),order}));
+   answers=new Map(round.flatMap(({item},i)=>draft.answers[i]===null?[]:[[item.id,draft.answers[i]]]));
+  }catch{draftOK=false;}
+ }
  const formatDate=value=>new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
  function readHistory(kind){
   const raw=JSON.parse(storage.getItem(key(kind))||'[]');
@@ -45,15 +86,15 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   return raw.slice(0,8).filter(entry=>Number.isFinite(entry?.at)&&entry.at>=0&&entry.at<=now()&&scorePlacement(entry.answers,kind));
  }
  function save(choices){
-  const entry={at:now(),answers:choices};
+  const entry={at:now(),answers:choices,attemptId};
   try{
    const latest=readHistory(mode);
-   history[mode]=[entry,...latest,...(history[mode]??[]).filter(row=>!latest.some(item=>item.at===row.at&&JSON.stringify(item.answers)===JSON.stringify(row.answers)))].slice(0,8);
+   history[mode]=[entry,...latest,...(history[mode]??[]).filter(row=>!latest.some(item=>item.at===row.at&&JSON.stringify(item.answers)===JSON.stringify(row.answers)))].filter((row,i,all)=>!row.attemptId||all.findIndex(item=>item.attemptId===row.attemptId)===i).slice(0,8);
    storage.setItem(key(mode),JSON.stringify(history[mode]));
-   storageOK=true;
+   storageOK=true;return true;
   }catch{
    if(history[mode]?.[0]!==entry)history[mode]=[entry,...(history[mode]??[])].slice(0,8);
-   storageOK=false;
+   storageOK=false;return false;
   }
  }
  function renderHistory(){
@@ -79,7 +120,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   mode=kind;
   round=bands.flatMap(band=>shuffled(banks[mode].filter(item=>item.band===band),random))
    .map(item=>({item,order:shuffled(item.options.map((_,i)=>i),random)}));
-  answers=new Map();index=0;result=null;render(true);
+  answers=new Map();index=0;result=null;attemptId=globalThis.crypto.randomUUID();persistDraft();render(true);
  }
  function render(focus=false){
   const q=key=>output.querySelector('[data-placement-'+key+']');
@@ -88,7 +129,8 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   if(!round){
    output.innerHTML='<div class="row"><button type="button" data-placement-start="placement">Начать общую диагностику</button>'
     +'<button type="button" data-placement-start="grammar">Грамматика · 12 заданий</button>'
-    +'<button type="button" data-placement-start="vocabulary">Лексика · 12 заданий</button></div>';
+    +'<button type="button" data-placement-start="vocabulary">Лексика · 12 заданий</button></div>'
+    +(draftOK?'':'<p class="muted" role="status">Не удалось обновить сохранённый черновик. После перезагрузки может появиться прежняя попытка.</p>');
    output.querySelectorAll('[data-placement-start]').forEach(button=>button.onclick=()=>start(button.dataset.placementStart));
    if(focus)q('start').focus();
    return;
@@ -100,21 +142,23 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
     +(answers.get(item.id)===value?' checked':'')+'><span>'+escape(value===-1?'Не знаю':item.options[value])+'</span></label>').join('')
    +'</fieldset><div class="row"><button type="button" data-placement-prev'+(index===0?' disabled':'')+'>Назад</button>'
    +'<button type="button" data-placement-next'+(answers.has(item.id)?'':' disabled')+'>'+(index===round.length-1?'Посмотреть результат':'Дальше')+'</button>'
-   +'<button type="button" data-placement-exit>Завершить без результата</button></div>';
+   +'<button type="button" data-placement-exit>Завершить без результата</button></div>'
+   +'<p class="muted" data-placement-draft-status role="status">'+(draftOK?'Черновик сохранён в этом браузере.':'Черновик только в памяти: при перезагрузке ответы могут пропасть.')+'</p>';
   const next=q('next');
   output.querySelectorAll('input').forEach(input=>input.onchange=()=>{
    if(!input.isConnected||!input.checked)return;
-   answers.set(item.id,Number(input.value));next.disabled=false;
+   answers.set(item.id,Number(input.value));next.disabled=false;persistDraft();
   });
-  q('prev').onclick=()=>{index--;render(true);};
+  const prev=q('prev'),exit=q('exit');
+  prev.onclick=()=>{if(prev.isConnected&&index>0){index--;persistDraft();render(true);}};
   next.onclick=()=>{
    if(!next.isConnected||!answers.has(item.id))return;
-   if(index<round.length-1){index++;render(true);return;}
+   if(index<round.length-1){index++;persistDraft();render(true);return;}
    const choices=banks[mode].map(item=>answers.get(item.id));
    result=scorePlacement(choices,mode);
-   if(result){save(choices);renderHistory();render();onComplete();}
+   if(result){if(save(choices))persistDraft(true);renderHistory();render();onComplete();}
   };
-  q('exit').onclick=()=>{round=null;answers.clear();render(true);};
+  exit.onclick=()=>{if(!exit.isConnected)return;persistDraft(true);round=null;answers.clear();render(true);};
   if(focus)q('prompt').focus();
  }
  function renderResult(){
@@ -149,8 +193,10 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
    }))};
   },
   setAccount(id){
-   owner=id;history={};round=null;answers.clear();result=null;storageOK=true;mode='placement';
+   if(owner===id)return;
+   owner=id;history={};round=null;answers.clear();result=null;storageOK=true;mode='placement';draftOK=true;attemptId=null;
    if(owner)for(const kind of Object.keys(banks)){try{history[kind]=readHistory(kind);}catch{storageOK=false;}}
+   if(owner)restoreDraft();
    render();renderHistory();
   }
  };
