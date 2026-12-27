@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {listeningComprehension,checkComprehension,mountListeningComprehension} from '../listening-comprehension.js';
+import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
  assert.equal(listeningComprehension.length,12);
  assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,12);
@@ -33,4 +33,23 @@ test('unsupported synthetic audio presents a clear failure',()=>{
  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
  mountListeningComprehension(host,{speak:()=>false});
  host.querySelector('[data-lc-play]').click();assert.match(host.querySelector('[data-lc-audio]').textContent,/Не удалось/);dom.window.close();
+});
+
+test('choice order changes even when random produces the previous permutation',()=>{
+ const first=shuffleComprehensionOptions(3,[],()=>0);
+ const second=shuffleComprehensionOptions(3,first,()=>0);
+ assert.notDeepEqual(first,second);assert.deepEqual([...second].sort(),[0,1,2]);
+});
+test('focused retry retains correct selections, hides transcript and reshuffles canonical options',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ mountListeningComprehension(host,{random:()=>0});
+ const q=key=>host.querySelector('[data-lc-'+key+']'),fields=()=>[...q('questions').querySelectorAll('select')],f=q('feedback'),s=listeningComprehension[1];
+ const before=[...fields()[0].options].slice(1).map(o=>o.value);
+ fields().forEach((el,i)=>{el.value=String(i===0?0:s.questions[i].correct);el.dispatchEvent(new dom.window.Event('change'));});
+ assert.match(q('progress').textContent,/4 из 4/);
+ q('check').click();assert.match(f.textContent,/3 \/ 4/);assert.match(f.textContent,/Твой ответ: Oranges; правильный: Pears/);assert.ok(f.textContent.includes(s.script));assert.equal(q('retry').disabled,false);
+ q('retry').click();assert.equal(fields()[0].value,'');assert.equal(fields()[1].value,String(s.questions[1].correct));assert.equal(f.textContent,'');assert.match(q('progress').textContent,/3 из 4/);
+ assert.notDeepEqual(before,[...fields()[0].options].slice(1).map(o=>o.value));
+ fields()[0].value=String(s.questions[0].correct);fields()[0].dispatchEvent(new dom.window.Event('change'));q('check').click();assert.match(f.textContent,/4 \/ 4/);assert.equal(q('retry').disabled,true);
+ q('reset').click();assert.ok(fields().every(el=>el.value===''));assert.match(q('progress').textContent,/0 из 4/);assert.equal(f.textContent,'');dom.window.close();
 });

@@ -101,26 +101,38 @@ export const listeningComprehension=[
 ];
 export function checkComprehension(scenario,answers){
  if(!scenario||!Array.isArray(answers)||answers.length!==scenario.questions.length||answers.some((a,i)=>!Number.isInteger(a)||a<0||a>=scenario.questions[i].options.length))return null;
- return scenario.questions.map((q,i)=>({match:answers[i]===q.correct,answer:q.options[q.correct],why:q.why}));
+ return scenario.questions.map((q,i)=>({match:answers[i]===q.correct,selected:q.options[answers[i]],answer:q.options[q.correct],why:q.why}));
 }
-export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},isCurrent=()=>true,beforePlay=()=>{}}={}){
- const doc=host.ownerDocument,panel=doc.createElement('div');panel.className='rpg-studio';panel.innerHTML='<div class="eyebrow">LISTENING · COMPREHENSION</div><h2>Понять на слух</h2><p class="rpg-note">Прослушай целиком без текста, пойми основную мысль и детали, затем ответь на четыре вопроса. Озвучка синтезируется браузером. Результат — проверка понимания конкретного текста, не CEFR и не XP.</p><div class="rpg-controls"><label>Сценарий <select data-lc-choice></select></label><label>Скорость <select data-lc-speed><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label><label>Акцент <select data-lc-accent><option>en-GB</option><option>en-US</option></select></label></div><div class="academy-toolbar"><button type="button" data-lc-play>▶ Прослушать</button><button type="button" data-lc-stop>■ Стоп</button><button type="button" data-lc-reset>Начать заново</button></div><p data-lc-audio role="status" class="muted">Готов к прослушиванию.</p><div data-lc-questions></div><button type="button" data-lc-check>Проверить понимание</button><div data-lc-feedback class="studio-result" aria-live="polite"></div>';
+// Keep option IDs canonical so changing display order never changes scores.
+export function shuffleComprehensionOptions(count,previous=[],random=Math.random){
+ const order=Array.from({length:count},(_,i)=>i);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+ if(order.length>1&&order.every((v,i)=>v===previous[i]))order.push(order.shift());
+ return order;
+}
+export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},isCurrent=()=>true,beforePlay=()=>{},random=Math.random}={}){
+ const doc=host.ownerDocument,panel=doc.createElement('div');panel.className='rpg-studio';panel.innerHTML='<div class="eyebrow">LISTENING · COMPREHENSION</div><h2>Понять на слух</h2><p class="rpg-note">Прослушай целиком без текста, пойми основную мысль и детали, затем ответь на четыре вопроса. Озвучка синтезируется браузером. Результат — проверка понимания конкретного текста, не CEFR и не XP.</p><div class="rpg-controls"><label>Сценарий <select data-lc-choice></select></label><label>Скорость <select data-lc-speed><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label><label>Акцент <select data-lc-accent><option>en-GB</option><option>en-US</option></select></label></div><div class="academy-toolbar"><button type="button" data-lc-play>▶ Прослушать</button><button type="button" data-lc-stop>■ Стоп</button><button type="button" data-lc-reset>Начать заново</button></div><p data-lc-audio role="status" class="muted">Готов к прослушиванию.</p><div data-lc-questions></div><button type="button" data-lc-check>Проверить понимание</button> <button type="button" data-lc-retry disabled>Повторить ошибки</button><p class="muted" data-lc-progress aria-live="polite"></p><div data-lc-feedback class="studio-result" aria-live="polite"></div>';
  host.append(panel);
  const q=s=>panel.querySelector(s),choice=q('[data-lc-choice]'),questions=q('[data-lc-questions]'),feedback=q('[data-lc-feedback]'),audio=q('[data-lc-audio]');
- let fields=[],epoch=0,playing=false,plays=0;
+ const retry=q('[data-lc-retry]'),progress=q('[data-lc-progress]');
+ let fields=[],epoch=0,playing=false,plays=0,last=null,orders=[],orderScenario=null;
  const valid=()=>panel.isConnected&&isCurrent(),current=()=>listeningComprehension.find(s=>s.id===choice.value);
  for(const s of listeningComprehension){const opt=doc.createElement('option');opt.value=s.id;opt.textContent=s.level+' · '+s.title;choice.append(opt);}
  choice.value='market-order';
  function stop(message='Готов к прослушиванию.'){epoch++;const active=playing;playing=false;if(active)cancel();audio.textContent=message;}
- function render(){
-  stop();plays=0;fields=[];questions.replaceChildren();feedback.replaceChildren();
-  current().questions.forEach((question,i)=>{
+ function updateProgress(){progress.textContent=fields.filter(f=>f.value!=='').length+' из '+fields.length+' вопросов заполнено.';}
+ function invalidate(){last=null;retry.disabled=true;feedback.replaceChildren();updateProgress();}
+ function render(retained=[]){
+  stop();plays=0;fields=[];questions.replaceChildren();
+  const scenario=current(),prior=orderScenario===scenario.id?orders:[];orderScenario=scenario.id;
+  orders=scenario.questions.map((q,i)=>shuffleComprehensionOptions(q.options.length,prior[i],random));
+  scenario.questions.forEach((question,i)=>{
    const label=doc.createElement('label');label.className='studio-label';label.textContent=(i+1)+'. '+question.question;
    const field=doc.createElement('select');field.className='academy-note';field.setAttribute('aria-label',question.question);
    const empty=doc.createElement('option');empty.value='';empty.textContent='Выбери ответ';field.append(empty);
-   question.options.forEach((v,j)=>{const opt=doc.createElement('option');opt.value=String(j);opt.textContent=v;field.append(opt);});
-   field.onchange=()=>feedback.replaceChildren();fields.push(field);label.append(field);questions.append(label);
-  });
+   orders[i].forEach(j=>{const opt=doc.createElement('option');opt.value=String(j);opt.textContent=question.options[j];field.append(opt);});
+   field.value=retained[i]??'';field.onchange=()=>{if(!valid()||!field.isConnected)return;invalidate();};fields.push(field);label.append(field);questions.append(label);
+  });invalidate();
  }
  function play(){
   if(!valid())return;stop();beforePlay();const version=++epoch;
@@ -130,16 +142,18 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
  }
  function check(){
   if(!valid())return;
-  feedback.replaceChildren();
+  invalidate();
   if(fields.some(f=>f.value==='')){feedback.textContent='Ответь на все четыре вопроса.';fields.find(f=>f.value==='')?.focus();return;}
   const result=checkComprehension(current(),fields.map(f=>Number(f.value)));if(!result)return;
+  last=result;retry.disabled=result.every(r=>r.match);
   stop('Проверка завершена. Можно прослушать снова.');
   const heading=doc.createElement('h3');heading.textContent=result.filter(r=>r.match).length+' / '+result.length+' верных ответов';feedback.append(heading);
-  const list=doc.createElement('ol');for(const r of result){const li=doc.createElement('li');li.textContent=(r.match?'✓ ':'✗ ')+r.answer+' — '+r.why;list.append(li);}feedback.append(list);
+  const list=doc.createElement('ol');for(const r of result){const li=doc.createElement('li');li.textContent=(r.match?'✓ '+r.answer:'✗ Твой ответ: '+r.selected+'; правильный: '+r.answer)+' — '+r.why;list.append(li);}feedback.append(list);
   const transcript=doc.createElement('details');transcript.open=true;const tag=doc.createElement('summary');tag.textContent='Оригинал · свернуть / раскрыть';const original=doc.createElement('p');original.textContent=current().script;transcript.append(tag,original);feedback.append(transcript);
   const next=doc.createElement('p');next.className='rpg-note';next.textContent='Прослушай ещё раз, закрыв оригинал, и перескажи главную мысль своими словами. Это самостоятельная практика.';feedback.append(next);
  }
- choice.onchange=render;q('[data-lc-play]').onclick=play;q('[data-lc-stop]').onclick=()=>stop('Остановлено.');q('[data-lc-reset]').onclick=render;q('[data-lc-check]').onclick=check;
+ choice.onchange=()=>render();q('[data-lc-play]').onclick=play;q('[data-lc-stop]').onclick=()=>stop('Остановлено.');q('[data-lc-reset]').onclick=()=>render();q('[data-lc-check]').onclick=check;
+ retry.onclick=()=>{if(!valid()||!last)return;const kept=last.map((r,i)=>r.match?fields[i].value:'');render(kept);fields.find(f=>f.value==='')?.focus();};
  q('[data-lc-speed]').onchange=q('[data-lc-accent]').onchange=()=>stop();
- render();return{stop,reset:render};
+ render();return{stop,reset:()=>render()};
 }

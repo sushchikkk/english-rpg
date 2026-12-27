@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.10 — Focused listening retries
+
+- Listening comprehension now shows the selected answer alongside the correct answer and the reasoning. Incorrect questions can be retried without losing correctly answered ones.
+- Answer choices reshuffle on reset or retry, with stable canonical answer IDs; the transcript is hidden again until the next complete submission. The progress counter reflects answered fields. No database or XP changes.
+
 ## Release 13.9.9 — Listening across levels
 
 - Six new original listening scenarios spanning A0–C2+: front-desk instructions, station announcement, a shift swap, repair estimate, a local report and a museum panel. The studio now has 12 scenarios and 48 questions.
