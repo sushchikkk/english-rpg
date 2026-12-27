@@ -154,6 +154,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
  </div>
  <div class="vocab-toolbar">
   <input id="vocabEngineSearch" type="search" placeholder="Поиск слова, перевода или примера…" aria-label="Поиск в словаре">
+  <select id="vocabSkillTopic" aria-label="Ветка словаря"><option value="">Все виды лексики</option></select>
   <select id="vocabCategory" aria-label="Тема словаря"><option value="">Все 25 тем</option></select>
   <select id="vocabLevel" aria-label="Уровень CEFR"><option value="">Все уровни CEFR</option><option value="ungraded">Без CEFR</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option><option>C2</option></select>
   <select id="vocabStatus" aria-label="Статус изучения"><option value="all">Все слова</option><option value="due">Пора повторить · изученные</option><option value="new">Новые</option><option value="learning">Изучаю</option><option value="review">Повторение</option><option value="mastered">Освоенные</option></select><select id="vocabKnowledge" aria-label="Активная и пассивная лексика"><option value="">Active + Passive</option><option value="active">Active vocabulary</option><option value="passive">Passive vocabulary</option></select>
@@ -174,7 +175,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.3 · Speaking Skill Tree</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.4 · Vocabulary Skill Tree</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -201,7 +202,8 @@ import {createSmallWordsGuide} from "./small-words-guide.js?v=13.9.11";
 import {mountClauseEditor} from "./clause-editor.js?v=13.9.8";
 import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-training-finish";
-import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
+import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=14.4.0";
+import {createVocabularySkillTree,vocabularyTopics} from "./vocabulary-topics.js";
 import {wordsOf,splitDictation,alignWords} from "./dictation-review.js?v=1";
 import {mountListeningComprehension} from "./listening-comprehension.js?v=13.9.10";
 import {additionalReading,scoreReading,readingCoachPacket,validReadingChoiceOrder,makeReadingChoiceOrder} from "./reading-expansion.js?v=13.9.3";
@@ -248,7 +250,7 @@ let user=null,profile=null;
 let learningRecords=[],studySessions=[];
 let vocabItems=[],vocabProgress=new Map(),vocabBusy=null,vocabPage=1,vocabSearch=createVocabularySearch([]),vocabSearchTimer=null,vocabReady=false;
 const pendingVocabularyWrites=new Map();
-const vocabFilters=()=>({q:$('vocabEngineSearch')?.value||'',category:$('vocabCategory')?.value||'',level:$('vocabLevel')?.value||'',status:$('vocabStatus')?.value||'all',knowledge:$('vocabKnowledge')?.value||'',translation:$('vocabTranslation')?.value||'',sort:$('vocabSort')?.value||'smart'});
+const vocabFilters=()=>({q:$('vocabEngineSearch')?.value||'',category:$('vocabCategory')?.value||'',level:$('vocabLevel')?.value||'',status:$('vocabStatus')?.value||'all',knowledge:$('vocabKnowledge')?.value||'',translation:$('vocabTranslation')?.value||'',sort:$('vocabSort')?.value||'smart',topic:$('vocabSkillTopic').value});
 function vocabStatusOf(word){return vocabProgress.get(word.id)?.status||'new'}
 function vocabIsDue(word){const p=vocabProgress.get(word.id);return !p||new Date(p.due_at)<=new Date()}
 function renderVocabulary({more=false,fallbackFocus=null}={}){
@@ -287,6 +289,7 @@ async function loadVocabulary(){
  resumeFlashCheckpoint();renderFlashStudio();renderDailyFocus();
  $('vocabSync').textContent='● '+vocabItems.length.toLocaleString('ru-RU')+' записей';renderVocabulary({fallbackFocus});
  }catch(e){if(current()){vocabReady=false;$('vocabSync').textContent='● Ошибка загрузки';$('vocabCards').textContent=e.message;}throw e;}
+ finally{if(current()&&!$('view-skilltree').hidden)vocabularySkillTree.render();}
 }
 function vocabularyWriteToken(uid){let finish;const done=new Promise(resolve=>{finish=resolve;});pendingVocabularyWrites.set(uid,done);return {uid,release(){if(pendingVocabularyWrites.get(uid)===done)pendingVocabularyWrites.delete(uid);finish();}};}
 function speakVocabulary(id,accent='en-US'){
@@ -1113,7 +1116,7 @@ function flashSummary(){const counts=Object.fromEntries(['again','hard','good','
 function renderFlashStudio(){
  const host=$('flashStudio');if(!host)return;const current=!flashEnded?flashQueue[flashIndex]:null;
  if(!current){const done=flashEnded||flashQueue.length&&flashIndex>=flashQueue.length;host.innerHTML='<div class="eyebrow">VOCABULARY · CUSTOM REVIEW</div><h2>'+ (done?'✓ Сессия завершена':'Тренировка на сегодня')+'</h2>'+(done&&flashRatings.length?flashSummary():'')+flashResumeNote()+'<p class="rpg-note">Выбери объём и режим. В смешанной сессии сначала идут просроченные повторения, затем новые слова с переводом. Уже запланированные на будущее карточки не считаются просроченными.</p><div class="rpg-controls flash-options"><label>Источник<select id="flashScope"><option value="all">Весь словарь</option><option value="filtered">Текущая выборка словаря</option></select></label><label>Режим<select id="flashMode"><option value="mixed">Повторение + новые</option><option value="due">Только пора повторить</option><option value="new">Только новые</option></select></label><label>Направление<select id="flashDirection"><option value="en-ru">English → Русский</option><option value="ru-en">Русский → English</option></select></label><label>Карточки<select id="flashLimit"><option>5</option><option>10</option><option>20</option></select></label></div><p id="flashAvailable" class="muted" role="status" aria-live="polite"></p><button id="flashBilingual" type="button" hidden>Все двуязычные карточки · сбросить фильтры</button><button id="startFlash" type="button" '+(!vocabReady||!vocabItems.length?'disabled':'')+'>Начать тренировку</button><p class="muted" id="flashStatus" role="status"></p>';
-  $('flashScope').value=flashScope;$('flashMode').value=flashMode;$('flashDirection').value=flashDirection;$('flashLimit').value=String(flashLimit);const update=()=>{flashScope=$('flashScope').value;flashMode=$('flashMode').value;flashLimit=Number($('flashLimit').value);flashDirection=$('flashDirection').value;refreshFlashAvailability();};['flashScope','flashMode','flashDirection','flashLimit'].forEach(id=>$(id).onchange=update);update();$('startFlash').onclick=()=>startFlash();$('flashBilingual').onclick=()=>{for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabTranslation').value='bilingual';flashMode='mixed';$('flashMode').value='mixed';applyVocabFilters();};return;}
+  $('flashScope').value=flashScope;$('flashMode').value=flashMode;$('flashDirection').value=flashDirection;$('flashLimit').value=String(flashLimit);const update=()=>{flashScope=$('flashScope').value;flashMode=$('flashMode').value;flashLimit=Number($('flashLimit').value);flashDirection=$('flashDirection').value;refreshFlashAvailability();};['flashScope','flashMode','flashDirection','flashLimit'].forEach(id=>$(id).onchange=update);update();$('startFlash').onclick=()=>startFlash();$('flashBilingual').onclick=()=>{resetVocabFilters();$('vocabTranslation').value='bilingual';flashMode='mixed';$('flashMode').value='mixed';applyVocabFilters();};return;}
  const preview=rating=>intervalLabel(scheduleReview(vocabProgress.get(current.id)||{},rating).interval_days);
  const guessFocused=document.activeElement===$('flashGuess')&&!!$('flashGuess'),guessSelection=guessFocused?[$('flashGuess').selectionStart,$('flashGuess').selectionEnd]:null;
  const totalCards=flashRatings.length+flashQueue.length-flashIndex,reverse=flashDirection==='ru-en',runId=flashRun,cardIndex=flashIndex,cardCurrent=()=>flashRun===runId&&flashIndex===cardIndex&&!flashEnded&&flashQueue[flashIndex]?.id===current.id;
@@ -1385,8 +1388,9 @@ $('densityToggle').addEventListener('click',()=>{compactMode=!compactMode;applyD
 
 function applyVocabFilters(){clearTimeout(vocabSearchTimer);vocabPage=1;renderVocabulary();refreshFlashAvailability();}
 $('vocabEngineSearch').addEventListener('input',()=>{clearTimeout(vocabSearchTimer);vocabSearchTimer=setTimeout(applyVocabFilters,150);});
-['vocabCategory','vocabLevel','vocabStatus','vocabKnowledge','vocabTranslation','vocabSort'].forEach(id=>$(id).addEventListener('change',applyVocabFilters));
-$('vocabReset').addEventListener('click',()=>{for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';applyVocabFilters();});
+['vocabCategory','vocabLevel','vocabStatus','vocabKnowledge','vocabTranslation','vocabSort','vocabSkillTopic'].forEach(id=>$(id).addEventListener('change',applyVocabFilters));
+function resetVocabFilters(){for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation','vocabSkillTopic'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';}
+$('vocabReset').addEventListener('click',()=>{resetVocabFilters();applyVocabFilters();});
 $('vocabDeck').addEventListener('click',()=>{if(!flashBusy&&(flashEnded||!flashQueue[flashIndex])){flashScope='filtered';renderFlashStudio();}$('flashStudio').scrollIntoView({behavior:'smooth',block:'start'});});
 $('vocabCards').addEventListener('click',e=>{
  if(e.target.closest('[data-vocab-more]')){vocabPage++;renderVocabulary({more:true});return;}const reveal=e.target.closest('[data-reveal]');if(reveal){const card=reveal.closest('.vocab-card'),translation=card.querySelector('.vocab-translation');translation.hidden=!translation.hidden;reveal.setAttribute('aria-expanded',String(!translation.hidden));reveal.textContent=translation.hidden?'Показать перевод':'Скрыть перевод';return;}
@@ -1469,9 +1473,9 @@ async function handleSession(session){
  const next=session?.user||null;if(next&&next.id===user?.id&&(sessionLoading===sessionEpoch||profile?.user_id===next.id))return;
  if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashDirection='en-ru';flashGuess='';flashEnded=false;flashBaseline=new Map();flashSkipped=0;flashRestored=false;flashStorageOK=true;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards','journalExternalStudy'])$(id).textContent='Загружаю данные аккаунта…';
- for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
+ resetVocabFilters();$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();writingSkillTree.reset();speakingSkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
+ selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();writingSkillTree.reset();speakingSkillTree.reset();vocabularySkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);clauseEditor.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
@@ -1535,7 +1539,7 @@ const grammarSkillTree=createGrammarSkillTree(grammarTreePanel,{
  }
 });
 function renderVisibleSkillTrees(){
- if(!$('view-skilltree').hidden&&user){grammarSkillTree.render();writingSkillTree.render();speakingSkillTree.render();}
+ if(!$('view-skilltree').hidden&&user){grammarSkillTree.render();writingSkillTree.render();speakingSkillTree.render();vocabularySkillTree.render();}
 }
 const campaignPracticeDrafts=createCampaignPracticeDrafts({storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},getUser:()=>user,saveRecord:saveStudioRecord});
 const writingWorkshop=createWritingWorkshop({host:$('writingWorkshop'),getUser:()=>user,saveRecord:saveStudioRecord,goJournal:()=>selectWorkspace('journal')});
@@ -1573,6 +1577,27 @@ const speakingSkillTree=createSpeakingSkillTree(speakingTreePanel,{
   return true;
  },
  goHistory:()=>{selectWorkspace('speaking');focusPracticeSection('speakingHistory');}
+});
+const vocabularyTreePanel=document.createElement('section');
+vocabularyTreePanel.id='vocabularySkillTree';
+vocabularyTreePanel.className='card';
+speakingTreePanel.after(vocabularyTreePanel);
+for(const topic of vocabularyTopics){
+ const option=document.createElement('option');
+ option.value=topic.id;
+ option.textContent=topic.title;
+ $('vocabSkillTopic').append(option);
+}
+const vocabularySkillTree=createVocabularySkillTree(vocabularyTreePanel,{
+ getState:()=>({words:vocabItems,progress:vocabProgress,ready:vocabReady}),
+ escape:escapeHtml,
+ openDictionary:topic=>{
+  resetVocabFilters();
+  $('vocabSkillTopic').value=topic;
+  selectWorkspace('vocabulary');
+  applyVocabFilters();
+  focusPracticeSection('vocabResults');
+ }
 });
 async function attachPracticeFeedback(row,comment){
  const owner=user?.id,epoch=sessionEpoch;

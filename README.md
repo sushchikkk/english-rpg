@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.4 — Vocabulary Skill Tree
+
+- Twelve vocabulary topics add practice prompts, prerequisites and links to matching dictionary cards and filtered flashcard decks.
+- Active and passive collections use saved knowledge labels. Other topics use explicit dictionary fields. Topic totals and review dates come from existing cards and schedules.
+
 ## Release 14.3 — Speaking Skill Tree
 
 - Nine speaking topics connect prerequisites to specific practice prompts and existing roleplay scenarios.
