@@ -1,5 +1,5 @@
 import {shuffled} from './mixed-grammar.js';
-import {matchesTransform,normalizeTransform} from './sentence-transform.js?v=20261226-transform8';
+import {checkControlledAnswer} from './sentence-transform.js?v=15.5.6';
 
 export const builderExercises=[
  ['svo','A1','Подлежащее, глагол, дополнение','campaign-0-3','Моя сестра печёт хлеб по воскресеньям.',
@@ -91,16 +91,8 @@ export const builderExercises=[
 }));
 
 const punctuationRequired=new Set(['relative-extra','relative-essential','semicolon-link','colon-explain']);
-function punctuationSignature(value){
- return String(value??'').normalize('NFKC').trim().replace(/[.!?]$/,'').split(/([,;:.!?])/).map((part,index)=>index%2?part:normalizeTransform(part));
-}
 export function checkBuilderAnswer(item,value){
- const wordMatch=matchesTransform(item,value);
- if(!wordMatch)return {correct:false,punctuation:false};
- if(!punctuationRequired.has(item.id))return {correct:true,punctuation:false};
- const signature=JSON.stringify(punctuationSignature(value));
- const correct=[item.answer,...(item.alternatives??[])].some(answer=>JSON.stringify(punctuationSignature(answer))===signature);
- return {correct,punctuation:!correct};
+ return checkControlledAnswer(item,value,punctuationRequired.has(item.id));
 }
 
 export function fragmentOrder(parts,random=Math.random){

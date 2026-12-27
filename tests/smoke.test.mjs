@@ -346,8 +346,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   document.querySelector('[data-academy-open="campaign-1-0"]').click();
   const practice=[...$('lessonMasteryStatus').querySelectorAll('button')].find(button=>button.textContent.includes('Sentence Architecture'));
   practice.click();
-  $('targetedAnswer').value='an incomplete answer';
-  $('targetedAnswer').closest('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
+  $('lessonMasteryStatus').querySelector('[data-targeted-answer]').value='an incomplete answer';
+  $('lessonMasteryStatus').querySelector('[data-targeted-answer]').closest('form').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
   assert.match($('lessonMasteryStatus').textContent,/Образец/);
   assert.equal($('statXp').textContent,'430');
   app.selectWorkspace('academy');const lessonButton=[...document.querySelectorAll('[data-academy-open]')].find((b,i)=>i===1);assert.ok(lessonButton);lessonButton.click();const lessonId=lessonButton.dataset.academyOpen;const picked=$('academyExam').querySelector('input:not(:disabled)');assert.ok(picked,'open module expected');picked.click();assert.match($('answeredCount').textContent,/^1 \//);assert.equal(localStorage.getItem('rpg-last-lesson:'+state.user.id),lessonId);app.selectWorkspace('dashboard');assert.ok($('focusResume'));$('focusResume').click();assert.equal($('app').hidden,false);assert.equal($('academyExam').querySelector('input:checked')?.value,picked.value);assert.match($('answeredCount').textContent,/^1 \//);

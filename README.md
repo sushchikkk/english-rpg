@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.6 — Clearer lesson practice
+
+- Practice opened from a lesson or error now checks essential relative-clause punctuation consistently with Sentence Builder. Correct words with missing or misplaced commas receive separate feedback.
+- The practice shows the current task position and clears outdated feedback when the learner edits an answer or changes tasks. This is controlled, ungraded practice without XP.
+
 ## Release 15.5.5 — Resume sentence practice
 
 Mixed Sentence Builder rounds and retries now retain the exact task order, fragment selections, written response, hint use and submitted results in this browser for the signed-in account. Changed or invalid drafts are rejected, accounts stay isolated, and leaving a round clears it. This is local practice without XP or cloud sync.

@@ -59,6 +59,18 @@ export function normalizeTransform(value){
  .replace(/\bi'm not\b/g,'i am not');
 }
 export function matchesTransform(q,value){return [q.answer,...(q.alternatives||[])].some(answer=>normalizeTransform(answer)===normalizeTransform(value));}
+// For exercises that explicitly assess punctuation, preserve the position of internal marks.
+// A terminal full stop or question mark remains optional in controlled practice.
+function punctuationSignature(value){
+ return String(value??'').normalize('NFKC').trim().replace(/[.!?]$/,'').split(/([,;:.!?])/).map((part,index)=>index%2?part:normalizeTransform(part));
+}
+export function checkControlledAnswer(item,value,requireInternalPunctuation=false){
+ if(!matchesTransform(item,value))return {correct:false,punctuation:false};
+ if(!requireInternalPunctuation)return {correct:true,punctuation:false};
+ const signature=JSON.stringify(punctuationSignature(value));
+ const correct=[item.answer,...(item.alternatives??[])].some(answer=>JSON.stringify(punctuationSignature(answer))===signature);
+ return {correct,punctuation:!correct};
+}
 export function makeTransformRound(recent=[],random=Math.random){
  const seen=new Set(recent),groups=new Map();
  for(const q of transformBank){if(!groups.has(q.topic))groups.set(q.topic,[]);groups.get(q.topic).push(q);}

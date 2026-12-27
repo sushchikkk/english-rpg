@@ -1,3 +1,5 @@
+import {checkControlledAnswer} from './sentence-transform.js?v=15.5.6';
+
 // Original controlled prompts. Campaign IDs link practice to the existing lesson.
 const rows = [
  ['aux-base', 'campaign-1-0', 'A1', 'DO / DOES + V1',
@@ -174,4 +176,9 @@ const errorFocus = {
 
 export function architectureFocus(lessonId,prompt){
  return architectureExercises.find(item=>item.lessonId===lessonId&&item.id==='architecture-'+errorFocus[prompt]);
+}
+
+// Lesson-linked practice checks punctuation when the construction depends on it.
+export function checkArchitectureAnswer(item,value){
+ return checkControlledAnswer(item,value,item.id==='architecture-relative-nondefining');
 }
