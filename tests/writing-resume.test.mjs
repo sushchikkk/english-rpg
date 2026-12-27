@@ -98,3 +98,34 @@ test('time quests present fictional timelines without answers, preserve drafts a
   uid='other';panel.setAccount(uid);select('timeline-market-opening');assert.equal($('writingDraft').value,'');
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('blocked storage keeps latest draft and revision while switching quests, without leaking between accounts',()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;
+ const backing=dom.window.localStorage;
+ let blocked=false;
+ globalThis.localStorage={
+  getItem:key=>backing.getItem(key),
+  setItem:(key,value)=>{if(blocked)throw new Error('QuotaExceeded');backing.setItem(key,value);}
+ };
+ let uid='one';const host=document.getElementById('workshop'),$=id=>document.getElementById(id);
+ const select=id=>{$('writingQuest').value=id;$('writingQuest').dispatchEvent(new dom.window.Event('change'));};
+ const input=(id,text)=>{$(id).value=text;$(id).dispatchEvent(new dom.window.Event('input'));};
+ try{
+  const panel=createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>true,goJournal:()=>{}});
+  panel.setAccount(uid);input('writingDraft','Original saved version');
+  blocked=true;input('writingDraft','New unsaved draft');$('writingReview').click();input('writingRevision','New unsaved revision');
+  assert.match($('writingStorage').textContent,/только до выхода из аккаунта или перезагрузки/);
+  select('midnight-exhibition');input('writingDraft','Second unsaved draft');
+  select('platform-three');assert.equal($('writingDraft').value,'New unsaved draft');assert.equal($('writingRevision').value,'New unsaved revision');
+  assert.match($('writingStorage').textContent,/только до выхода/);
+  // When writes work again, the recovered version becomes durable.
+  blocked=false;input('writingRevision','Recovered revision');
+  assert.match($('writingStorage').textContent,/хранится локально/);
+  assert.equal(JSON.parse(backing.getItem('rpg-writing-v1:one:platform-three')).revision,'Recovered revision');
+  select('midnight-exhibition');assert.equal($('writingDraft').value,'Second unsaved draft');
+  uid='two';panel.setAccount(uid);select('midnight-exhibition');assert.equal($('writingDraft').value,'');
+  uid='one';panel.setAccount(uid);select('platform-three');assert.equal($('writingRevision').value,'Recovered revision');
+  select('midnight-exhibition');assert.equal($('writingDraft').value,'');
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
