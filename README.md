@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.4.1 — Reliable assessment saves
+
+- Writing/speaking assessment submissions remain locked to the original account and task while a journal save is pending.
+- A successful response acknowledges the original draft even when the learner changes accounts. Returning mid-save cannot resubmit the same attempt, and other accounts never display the submitted text.
+- A blocked browser store is reported; pending submitted text can only be restored for its original account. No XP or scoring is changed.
+
 ## Release 15.4 — Mock Assessment Route
 
 - The Exam Center brings grammar and vocabulary, reading, listening, writing and speaking into one A2 or B2 practice route. The route shows separate results, dates, and whether a saved writing or speaking entry has a comment.
