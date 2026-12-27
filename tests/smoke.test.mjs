@@ -171,8 +171,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('view-vocabulary').hidden,false);assert.equal($('vocabSkillTopic').value,'synonyms');
   assert.match($('vocabResults').textContent,/из 0/);
   $('vocabReset').click();assert.equal($('vocabSkillTopic').value,'');
-  assert.ok($('vocabCards').querySelector('[data-word-card="1"]'));
-  assert.equal(state.writes.length,writesBeforeTree);
+  const unmarkedCard=$('vocabCards').querySelector('[data-word-card="1"]');
+  assert.ok(unmarkedCard);assert.match(unmarkedCard.querySelector('.vocab-meta:nth-of-type(2)').textContent,/Без отметки/);
+  assert.equal(unmarkedCard.querySelectorAll('[data-knowledge].selected').length,0);
+  $('vocabKnowledge').value='passive';$('vocabKnowledge').dispatchEvent(new window.Event('change'));assert.match($('vocabResults').textContent,/из 0/);
+  $('vocabKnowledge').value='unmarked';$('vocabKnowledge').dispatchEvent(new window.Event('change'));assert.ok($('vocabCards').querySelector('[data-word-card="1"]'));
+  $('vocabReset').click();assert.equal(state.writes.length,writesBeforeTree);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   assert.ok(sw&&$('view-grammar').contains(sw));

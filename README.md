@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.4.1 — Vocabulary labels
+
+- Unmarked words no longer appear as passive by default. Dictionary filters, card labels and vocabulary skill topics agree on saved knowledge states; a separate filter shows unmarked words. Existing progress is unchanged.
+
 ## Release 14.4 — Vocabulary Skill Tree
 
 - Twelve vocabulary topics add practice prompts, prerequisites and links to matching dictionary cards and filtered flashcard decks.

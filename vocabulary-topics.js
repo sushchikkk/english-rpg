@@ -21,9 +21,11 @@ const hasLabel=(word,values)=>[
  word.category,word.part_of_speech,word.register,...(Array.isArray(word.topic_tags)?word.topic_tags:[])
 ].some(value=>values.includes(label(value)));
 
+export const vocabularyKnowledge=row=>['active','passive'].includes(row?.knowledge_state)?row.knowledge_state:'unmarked';
+
 const rules={
- active:(_word,row)=>row?.knowledge_state==='active',
- passive:(_word,row)=>row?.knowledge_state==='passive',
+ active:(_word,row)=>vocabularyKnowledge(row)==='active',
+ passive:(_word,row)=>vocabularyKnowledge(row)==='passive',
  families:word=>hasEntries(word.word_family),
  collocations:word=>hasEntries(word.collocations),
  phrasal:word=>hasLabel(word,['phrasal verb','phrasal verbs']),

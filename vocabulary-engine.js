@@ -1,6 +1,6 @@
 // Search, deck selection and scheduling are local, deterministic and independently testable.
 // The vocabulary and personal review state remain backed by the existing Supabase tables.
-import {matchesVocabularyTopic} from './vocabulary-topics.js';
+import {matchesVocabularyTopic,vocabularyKnowledge} from './vocabulary-topics.js';
 
 export const normalizeWord=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ');
 const fieldNames=['word','translation','definition_en','usage_note','category','example','example_translation','part_of_speech','register','dialect','collocations','synonyms','antonyms','topic_tags','word_family'];
@@ -19,7 +19,7 @@ export function createVocabularySearch(words){
    if(filters.level==='ungraded'&&w.cefr||filters.level&&filters.level!=='ungraded'&&w.cefr!==filters.level)continue;
    if(filters.status==='due'&&(!p||!(dueTime(p)<=now)))continue;
    if(filters.status&&filters.status!=='all'&&filters.status!=='due'&&status!==filters.status)continue;
-   if(filters.knowledge&&(p?.knowledge_state||'passive')!==filters.knowledge)continue;
+   if(filters.knowledge&&vocabularyKnowledge(p)!==filters.knowledge)continue;
    if(filters.topic&&!matchesVocabularyTopic(w,p,filters.topic))continue;
    if(filters.translation==='bilingual'&&!hasTranslation(w)||filters.translation==='english'&&(hasTranslation(w)||!hasMeaning(w))||filters.translation==='learner'&&!w.learner_gloss)continue;
    const relevance=!q?0:head===q?0:head.startsWith(q)?1:head.includes(q)?2:translation===q?3:translation.includes(q)?4:hay.includes(q)?5:6;

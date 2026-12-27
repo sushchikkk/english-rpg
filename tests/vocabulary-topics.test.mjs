@@ -40,6 +40,9 @@ test('vocabulary topics use exact metadata and saved labels; search, deck and re
  assert.deepEqual(results('professional'),[4]);
  assert.deepEqual(results('families'),[3]);
  assert.deepEqual(results('passive'),[3]);
+ assert.deepEqual(search({knowledge:'passive'},progress,now).map(w=>w.id),[3]);
+ assert.deepEqual(search({knowledge:'active'},progress,now).map(w=>w.id),[1]);
+ assert.deepEqual(search({knowledge:'unmarked',sort:'alpha'},progress,now).map(w=>w.id),[4,2]);
  assert.equal(matchesVocabularyTopic(words[1],null,'toString'),false);
  const selection=search({topic:'collocations'},progress,now);
  assert.deepEqual(selectReviewDeck(selection,progress,{mode:'due',now}).map(w=>w.id),[1]);
