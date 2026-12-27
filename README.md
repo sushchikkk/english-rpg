@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.3 — Sentence round review
+
+- The mixed sentence round records each submitted answer, model and explanation, direct lesson links, and whether the learner opened the optional scheme.
+- The summary distinguishes correct answers without a hint from the total; retries preserve the original score and review separately. The review remains session-local and resets on account changes, with no XP or formal CEFR grade.
+
 ## Release 15.5.2 — Advanced sentence architecture
 
 - Eight original B2–C1 construction and unaided translation exercises cover mixed conditionals, participles, past modal deduction, relative clauses, inversion, clefts and formal requirements.

@@ -100,3 +100,35 @@ test('advanced round balances B1–C1 and supports accepted formal alternatives'
   }
  }finally{dom.window.close();}
 });
+
+test('mixed review retains submitted answers, distinguishes hints, and preserves first-round evidence on retry',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),opened=[];
+ const random=()=>0.99999,tasks=makeBuilderRound(random);
+ const panel=mountSentenceBuilder(host,{goLesson:id=>opened.push(id),random});
+ const find=key=>host.querySelector('[data-sb-'+key+']');
+ function attempt(task,value){
+  if(task.typing){find('typed').value=value;find('typed').dispatchEvent(new dom.window.Event('input'));}
+  else for(const part of task.item.parts)[...find('pool').querySelectorAll('button')].find(button=>button.textContent===part).click();
+  find('check').click();find('next').click();
+ }
+ try{
+  find('start').click();
+  // Opening the scheme counts even if the learner closes it before submitting.
+  const hint=find('hint');hint.open=true;hint.dispatchEvent(new dom.window.Event('toggle'));hint.open=false;
+  tasks.forEach((task,i)=>attempt(task,i===1?'Wrong <img src=x onerror=alert(1)>':task.item.answer));
+  assert.match(find('summary').textContent,/5\/6/);
+  assert.match(find('independent').textContent,/4\/6/);
+  assert.match(find('review').textContent,/Wrong <img src=x/);
+  assert.equal(find('review').querySelector('img'),null);
+  assert.match(find('review').textContent,/с подсказкой/);
+  assert.match(find('review').textContent,new RegExp(tasks[1].item.explanation.slice(0,15)));
+  find('review').querySelector('button').click();assert.equal(opened[0],tasks[0].item.lessonId);
+  find('retry').click();attempt(tasks[1],tasks[1].item.answer);
+  assert.match(find('summary').textContent,/5\/6/);
+  assert.match(find('independent').textContent,/4\/6/);
+  assert.match(find('practice').textContent,/Повтор ошибок: 1\/1 · без подсказки: 1\/1/);
+  assert.equal(find('review').querySelectorAll('details').length,2);
+  assert.match(find('review').textContent,/Wrong <img src=x/);
+  panel.reset();assert.equal(find('review'),null);assert.ok(!host.textContent.includes('Wrong <img'));
+ }finally{dom.window.close();}
+});

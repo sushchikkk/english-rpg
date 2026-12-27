@@ -122,8 +122,8 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   const typing=task?.typing??(mode.value==='type');
   if(round)progress.textContent=(round.first?'Повтор ошибок':'Смешанный раунд')+' · '+(round.index+1)+'/'+round.tasks.length+' · '+item.level+' · '+(typing?'перевод':'фрагменты');
   const order=fragmentOrder(item.parts,random);
-  let selected=[],locked=false;
-  practice.innerHTML='<h3 data-sb-prompt></h3><details><summary>Схема</summary><p data-sb-pattern></p></details>'
+  let selected=[],locked=false,usedHint=false;
+  practice.innerHTML='<h3 data-sb-prompt></h3><details data-sb-hint><summary>Схема (подсказка)</summary><p data-sb-pattern></p></details>'
    +'<div data-sb-constructor><p>Доступные фрагменты</p><div class="row" data-sb-pool></div>'
    +'<p>Твоё предложение</p><div class="row" data-sb-answer></div></div>'
    +'<label class="studio-label" data-sb-type>Твой перевод<input data-sb-typed maxlength="200" autocomplete="off"></label>'
@@ -133,6 +133,9 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
    +'<p class="muted" data-sb-feedback role="status"></p>';
   find('prompt').textContent=item.prompt;
   find('pattern').textContent=item.pattern;
+  const hint=find('hint');
+  hint.addEventListener('toggle',()=>{if(!locked&&hint.open)usedHint=true;});
+  hint.querySelector('summary').addEventListener('click',()=>{if(!locked&&!hint.open)usedHint=true;});
   find('constructor').hidden=typing;
   find('type').hidden=!typing;
   find('reset').hidden=!!round;
@@ -166,7 +169,7 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
    const correct=matchesTransform(item,value);
    feedback.textContent=(correct?'Совпало. ':'Сравни с образцом: '+item.answer+' ')+item.explanation;
    if(!round)return;
-   round.results.push({task,correct});
+   round.results.push({task,correct,value,assisted:usedHint||hint.open});
    locked=check.disabled=input.readOnly=true;
    find('constructor').querySelectorAll('button').forEach(button=>button.disabled=true);
    const next=find('next');
@@ -192,11 +195,39 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
  function showSummary(){
   const score={correct:round.results.filter(result=>result.correct).length,total:round.tasks.length};
   const mistakes=round.results.filter(result=>!result.correct).map(result=>result.task);
-  const first=round.first??score;
+  const first=round.first??{...score,results:round.results.slice()};
+  const unassisted=results=>results.filter(result=>result.correct&&!result.assisted).length;
+  function showReview(results,label){
+   const section=doc.createElement('details');
+   section.open=results.some(result=>!result.correct);
+   const heading=doc.createElement('summary');heading.textContent=label;
+   const list=doc.createElement('div');list.className='stack';
+   for(const result of results){
+    const {item,typing}=result.task;
+    const block=doc.createElement('article');
+    const title=doc.createElement('h4');title.textContent=(result.correct?'✓ ':'✗ ')+item.title+' · '+item.level;
+    const lines=[
+     'Задание: '+item.prompt,
+     'Твой ответ: '+result.value,
+     'Образец: '+item.answer,
+     'Разбор: '+item.explanation,
+     (typing?'Самостоятельный перевод':'Из фрагментов')+' · '+(result.assisted?'с подсказкой':'без подсказки')
+    ];
+    block.append(title);
+    for(const line of lines){const paragraph=doc.createElement('p');paragraph.textContent=line;block.append(paragraph);}
+    const lesson=doc.createElement('button');lesson.type='button';lesson.textContent='Открыть связанный урок';lesson.onclick=()=>goLesson(item.lessonId);
+    block.append(lesson);list.append(block);
+   }
+   section.append(heading,list);find('review').append(section);
+  }
   practice.innerHTML='<h3 data-sb-summary tabindex="-1">Первый раунд: '+first.correct+'/'+first.total+'</h3>'
-   +(round.first?'<p>Повтор ошибок: '+score.correct+'/'+score.total+'</p>':'')
-   +'<p class="muted">Результат тренировки остаётся на этой странице.</p>'
-   +(mistakes.length?'<p>Темы для повтора:</p><ul data-sb-mistakes></ul><button type="button" data-sb-retry>Повторить ошибки</button>':'');
+   +'<p data-sb-independent>Без подсказки: '+unassisted(first.results)+'/'+first.total+'</p>'
+   +(round.first?'<p>Повтор ошибок: '+score.correct+'/'+score.total+' · без подсказки: '+unassisted(round.results)+'/'+score.total+'</p>':'')
+   +'<p class="muted">Совпадение с моделью задания, не оценка CEFR. Ответы видны только в текущем сеансе.</p>'
+   +(mistakes.length?'<p>Темы для повтора:</p><ul data-sb-mistakes></ul><button type="button" data-sb-retry>Повторить ошибки</button>':'')
+   +'<div data-sb-review></div>';
+  showReview(first.results,'Ответы первого раунда');
+  if(round.first)showReview(round.results,'Ответы последнего повтора');
   if(mistakes.length){
    for(const {item} of mistakes){
     const li=doc.createElement('li');
