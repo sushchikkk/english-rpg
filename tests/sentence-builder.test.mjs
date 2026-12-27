@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {builderExercises,fragmentOrder,mountSentenceBuilder} from '../sentence-builder.js';
+import {builderExercises,fragmentOrder,makeBuilderRound,mountSentenceBuilder} from '../sentence-builder.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
 
@@ -36,5 +36,42 @@ test('fragment selection and unaided translation check a model and reset previou
   set('typed','The train hasn’t arrived yet.','input');find('check').click();assert.match(find('feedback').textContent,/^Совпало/);
   find('lesson').click();assert.deepEqual(opened,['campaign-1-3']);
   panel.reset();assert.equal(find('choice').value,'svo');assert.equal(find('check').disabled,true);assert.equal(find('feedback').textContent,'');
+ }finally{dom.window.close();}
+});
+
+test('mixed rounds balance all three levels and score retries separately',()=>{
+ const random=()=>0.99999;
+ const tasks=makeBuilderRound(random);
+ assert.equal(tasks.length,6);
+ assert.equal(new Set(tasks.map(task=>task.item.id)).size,6);
+ for(const level of ['A1','A2','B1'])assert.deepEqual(tasks.filter(task=>task.item.level===level).map(task=>task.typing),[false,true]);
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ const panel=mountSentenceBuilder(host,{goLesson:()=>{},random});
+ const find=key=>host.querySelector('[data-sb-'+key+']');
+ function complete({item,typing},correct){
+  if(typing){
+   find('typed').value=correct?item.answer:'A different answer.';
+   find('typed').dispatchEvent(new dom.window.Event('input'));
+  }else{
+   const parts=correct?item.parts:[...item.parts].reverse();
+   for(const part of parts)[...find('pool').querySelectorAll('button')].find(button=>button.textContent===part).click();
+  }
+  find('check').click();find('check').click();
+  assert.equal(find('check').disabled,true);
+  find('next').click();
+ }
+ try{
+  find('start').click();
+  assert.equal(find('choice').disabled,true);assert.match(find('progress').textContent,/1\/6/);
+  tasks.forEach((task,i)=>complete(task,i!==1&&i!==2));
+  assert.match(find('summary').textContent,/4\/6/);
+  assert.equal(find('mistakes').querySelectorAll('li').length,2);
+  find('retry').click();
+  assert.match(find('progress').textContent,/Повтор ошибок · 1\/2/);
+  complete(tasks[1],true);complete(tasks[2],true);
+  assert.match(find('summary').textContent,/4\/6/);
+  assert.match(find('practice').textContent,/Повтор ошибок: 2\/2/);
+  assert.equal(find('retry'),null);
+  panel.reset();assert.equal(find('exit').hidden,true);assert.equal(find('choice').disabled,false);
  }finally{dom.window.close();}
 });

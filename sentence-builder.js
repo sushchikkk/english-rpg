@@ -55,14 +55,24 @@ export function fragmentOrder(parts,random=Math.random){
  return order;
 }
 
+export function makeBuilderRound(random=Math.random){
+ const tasks=['A1','A2','B1'].flatMap(level=>
+  shuffled(builderExercises.filter(task=>task.level===level),random).slice(0,2)
+   .map((item,i)=>({item,typing:i===1})));
+ return shuffled(tasks,random);
+}
+
 export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
  const doc=host.ownerDocument;
  host.innerHTML='<h2>Sentence Architecture: конструктор фразы</h2><p class="muted">Собери английское предложение или напиши свой вариант. Проверка сверяет фразу с моделью задания.</p>'
   +'<div class="rpg-controls"><label>Тема <select data-sb-choice></select></label>'
   +'<label>Режим <select data-sb-mode><option value="build">Из фрагментов</option><option value="type">Самостоятельный перевод</option></select></label></div>'
+  +'<div class="row"><button type="button" data-sb-start>Смешанный раунд · 6 заданий</button><button type="button" data-sb-exit hidden>Вернуться к выбору темы</button></div>'
+  +'<p class="muted" data-sb-progress aria-live="polite"></p>'
   +'<div data-sb-practice></div>';
  const find=key=>host.querySelector('[data-sb-'+key+']');
- const choice=find('choice'),mode=find('mode'),practice=find('practice');
+ const choice=find('choice'),mode=find('mode'),practice=find('practice'),start=find('start'),exit=find('exit'),progress=find('progress');
+ let round=null;
  for(const item of builderExercises){
   const option=doc.createElement('option');
   option.value=item.id;
@@ -70,23 +80,33 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   choice.append(option);
  }
  function render(){
-  const item=builderExercises.find(item=>item.id===choice.value);
-  const typing=mode.value==='type';
+  choice.disabled=mode.disabled=!!round;
+  start.hidden=!!round;
+  exit.hidden=!round;
+  progress.textContent='';
+  if(round&&round.index===round.tasks.length){showSummary();return;}
+  const task=round?.tasks[round.index];
+  const item=task?.item??builderExercises.find(item=>item.id===choice.value);
+  const typing=task?.typing??(mode.value==='type');
+  if(round)progress.textContent=(round.first?'Повтор ошибок':'Смешанный раунд')+' · '+(round.index+1)+'/'+round.tasks.length+' · '+item.level+' · '+(typing?'перевод':'фрагменты');
   const order=fragmentOrder(item.parts,random);
-  let selected=[];
+  let selected=[],locked=false;
   practice.innerHTML='<h3 data-sb-prompt></h3><details><summary>Схема</summary><p data-sb-pattern></p></details>'
    +'<div data-sb-constructor><p>Доступные фрагменты</p><div class="row" data-sb-pool></div>'
    +'<p>Твоё предложение</p><div class="row" data-sb-answer></div></div>'
    +'<label class="studio-label" data-sb-type>Твой перевод<input data-sb-typed maxlength="200" autocomplete="off"></label>'
    +'<div class="row"><button type="button" data-sb-check>Проверить</button>'
-   +'<button type="button" data-sb-reset>Начать заново</button><button type="button" data-sb-lesson>Связанный урок</button></div>'
+   +'<button type="button" data-sb-reset>Начать заново</button><button type="button" data-sb-lesson>Связанный урок</button>'
+   +(round?'<button type="button" data-sb-next hidden>Дальше</button>':'')+'</div>'
    +'<p class="muted" data-sb-feedback role="status"></p>';
   find('prompt').textContent=item.prompt;
   find('pattern').textContent=item.pattern;
   find('constructor').hidden=typing;
   find('type').hidden=!typing;
+  find('reset').hidden=!!round;
   const feedback=find('feedback'),input=find('typed'),check=find('check'),pool=find('pool'),answer=find('answer');
   function applySelection(){
+   if(locked)return;
    feedback.textContent='';
    check.disabled=typing?!input.value.trim():selected.length!==item.parts.length;
   }
@@ -109,18 +129,55 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
    applySelection();
   }
   check.onclick=()=>{
-   if(check.disabled)return;
+   if(check.disabled||locked)return;
    const value=typing?input.value:selected.map(index=>item.parts[index]).join(' ');
-   feedback.textContent=(matchesTransform(item,value)?'Совпало. ':'Сравни с образцом: '+item.answer+' ')+item.explanation;
+   const correct=matchesTransform(item,value);
+   feedback.textContent=(correct?'Совпало. ':'Сравни с образцом: '+item.answer+' ')+item.explanation;
+   if(!round)return;
+   round.results.push({task,correct});
+   locked=check.disabled=input.readOnly=true;
+   find('constructor').querySelectorAll('button').forEach(button=>button.disabled=true);
+   const next=find('next');
+   next.hidden=false;
+   next.textContent=round.index===round.tasks.length-1?'Показать итог':'Дальше';
+   next.focus();
   };
   input.oninput=applySelection;
   input.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();check.click();}};
   find('reset').onclick=()=>{render();(typing?find('typed'):find('pool').querySelector('button'))?.focus();};
   find('lesson').onclick=()=>goLesson(item.lessonId);
+  const next=find('next');
+  if(next)next.onclick=()=>{
+   if(!locked||!next.isConnected)return;
+   round.index++;
+   render();
+   find('prompt')?.focus();
+  };
+  find('prompt').tabIndex=-1;
   if(typing)applySelection();
   else renderParts();
  }
- choice.onchange=mode.onchange=render;
+ function showSummary(){
+  const score={correct:round.results.filter(result=>result.correct).length,total:round.tasks.length};
+  const mistakes=round.results.filter(result=>!result.correct).map(result=>result.task);
+  const first=round.first??score;
+  practice.innerHTML='<h3 data-sb-summary tabindex="-1">Первый раунд: '+first.correct+'/'+first.total+'</h3>'
+   +(round.first?'<p>Повтор ошибок: '+score.correct+'/'+score.total+'</p>':'')
+   +'<p class="muted">Результат тренировки остаётся на этой странице.</p>'
+   +(mistakes.length?'<p>Темы для повтора:</p><ul data-sb-mistakes></ul><button type="button" data-sb-retry>Повторить ошибки</button>':'');
+  if(mistakes.length){
+   for(const {item} of mistakes){
+    const li=doc.createElement('li');
+    li.textContent=item.title;
+    find('mistakes').append(li);
+   }
+   find('retry').onclick=()=>{round={tasks:mistakes,index:0,results:[],first};render();find('prompt').focus();};
+  }
+  find('summary').focus();
+ }
+ start.onclick=()=>{round={tasks:makeBuilderRound(random),index:0,results:[],first:null};render();find('prompt').focus();};
+ exit.onclick=()=>{round=null;render();start.focus();};
+ choice.onchange=mode.onchange=()=>{if(!round)render();};
  render();
- return {reset(){choice.value=builderExercises[0].id;mode.value='build';render();}};
+ return {reset(){round=null;choice.value=builderExercises[0].id;mode.value='build';render();}};
 }

@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.10 — Mixed Sentence Practice
+
+- Start a six-task round with one fragment exercise and one independent translation at each A1–B1 level. See the first-round score and then retry only missed tasks.
+- Retry results stay separate from the first round and do not award XP or count as verified mastery.
+
 ## Release 14.9 — Sentence Architecture builder
 
 - Twelve new A1–B1 exercises in Grammar let learners arrange fragments or write their own translation. Each exercise includes a sentence pattern, feedback and a link to the corresponding Academy lesson.
