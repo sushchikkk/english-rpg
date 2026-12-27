@@ -1,7 +1,7 @@
 import {addReviewDays} from './grammar-review.js';
 import {localDay} from './universe-engine.js';
 import {matchesTransform} from './sentence-transform.js';
-import {recallExpansion} from './delayed-grammar-expansion.js';
+import {recallExpansion} from './delayed-grammar-expansion.js?v=14.11.0';
 import {mergeRecallOutcomes,normalizeRecallOutcomes,syncRecallOutcomes} from './recall-sync.js';
 
 // Each pair tests the construction of its mapped campaign question in two new contexts.

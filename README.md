@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.11 — Foundation Recall
+
+- Twelve new A1–A2 Sentence Architecture constructions now link campaign errors to 24 delayed recall prompts in new contexts.
+- The existing schedule handles the first recall, the follow-up and cloud progress. Previously mapped construction IDs and saved completion records remain valid.
+
 ## Release 14.10.1 — Focused dictation retry
 
 - Reattempt a difficult sentence on its own with the answer panel hidden. Listen, type, compare against the original, and retry again. Returning leaves the full dictation draft, score and save state intact; no XP or duplicate journal entries.

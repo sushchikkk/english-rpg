@@ -5,6 +5,7 @@ import {fillAdventure, planDurations, clockSeconds} from '../daily-adventure.js'
 import {buildUniverseMissions} from '../universe-engine.js';
 import {architectureExercises, architectureFocus} from '../sentence-architecture.js';
 import {campaignLessons} from '../campaign-content.js';
+import {foundationLessons} from '../foundation-expansion.js';
 
 const when = (day, hour=12) => new Date(2026, 0, day, hour).toISOString();
 const attempt = (day, score, hour) => ({created_at:when(day,hour), score, total:3, passed:score===3});
@@ -51,9 +52,9 @@ test('daily routes fill each preset with or without a campaign lesson', ()=>{
 });
 
 test('Sentence Architecture links unique exercises to real campaign lessons', ()=>{
- assert.equal(new Set(architectureExercises.map(item=>item.id)).size,28);
+ assert.equal(new Set(architectureExercises.map(item=>item.id)).size,40);
  for(const item of architectureExercises){
-  assert.ok(campaignLessons.some(lesson=>lesson.id===item.lessonId));
+  assert.ok([...campaignLessons,...foundationLessons].some(lesson=>lesson.id===item.lessonId));
   assert.match(item.answer,/[.?]$/);
   assert.ok(item.explanation.length>25);
  }

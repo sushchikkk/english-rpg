@@ -5,6 +5,7 @@ import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
 import {architectureFocus} from '../sentence-architecture.js';
 import {prioritizeAdventure} from '../daily-adventure.js';
+import {questionHistory} from '../grammar-review.js';
 
 const day=n=>new Date(2026,0,n,12);
 const mistake={id:'campaign-1-0:2',focus:{id:'architecture-aux-base',topic:'DO / DOES + V1'},
@@ -33,7 +34,7 @@ test('a mistake opens a new sentence the next day, and a mismatch rotates it aft
 test('all mapped campaign constructions have paired recall prompts and legacy completions stay closed',()=>{
  const mapped=new Set([...campaignLessons,...foundationLessons].flatMap(lesson=>
   lesson.questions.map(question=>architectureFocus(lesson.id,question.prompt)?.id??[]).flat()));
- assert.equal(mapped.size,20);
+ assert.equal(mapped.size,32);
  assert.deepEqual(new Set(Object.keys(recallVariants)),mapped);
  for(const pair of Object.values(recallVariants)){
   assert.equal(pair.length,2);
@@ -41,6 +42,27 @@ test('all mapped campaign constructions have paired recall prompts and legacy co
  }
  const [due]=delayedQueue([mistake],{},day(11));
  assert.equal(delayedQueue([mistake],{[due.id]:{day:'2026-01-11',correct:true,count:1}},day(20))[0].status,'done');
+});
+
+test('real foundation error records distinguish a prohibition from a lack of obligation',()=>{
+ const l=foundationLessons.find(lesson=>lesson.id==='campaign-7-7');
+ const attempt={created_at:day(10).toISOString(),correct_flags:[false,false,true,true,true]};
+ const known=questionHistory(l,[attempt],day(10)).map(entry=>({
+  ...entry,l,focus:architectureFocus(l.id,entry.question.prompt)
+ }));
+ const first=delayedQueue(known,{},day(11));
+ assert.equal(first.length,2);
+ assert.ok(first.every(item=>item.status==='due'&&item.lessonId===l.id));
+ const permission=first.find(item=>item.focusId==='architecture-foundation-no-need');
+ const prohibition=first.find(item=>item.focusId==='architecture-foundation-must-not');
+ assert.equal(matchesRecall(permission,"You don't have to bring a towel."),true);
+ assert.equal(matchesRecall(permission,"You mustn't bring a towel."),false);
+ assert.equal(matchesRecall(prohibition,"You mustn't open this window."),true);
+ assert.equal(matchesRecall(prohibition,"You don't have to open this window."),false);
+ const saved={[permission.id]:{correct:true,streak:1,count:1,day:'2026-01-11'}};
+ const next=delayedQueue(known,saved,day(14)).find(item=>item.id===permission.id);
+ assert.equal(next.status,'due');
+ assert.notEqual(next.prompt,permission.prompt);
 });
 
 test('recall accepts authored alternatives but checks the position of relative clause commas',()=>{
