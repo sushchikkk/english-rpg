@@ -28,6 +28,19 @@ export function writingSkillEvidence(records,owner,now=Date.now()){
  return byQuest;
 }
 
+// Saved versions are practice evidence, not a mastery score. Prefer a draft needing
+// revision, then an unfamiliar quest; do not make a recommendation before synchronization.
+export function writingQuestProgress(questIds,evidence){
+ const quests=questIds.map(id=>{
+  const versions=evidence?.get(id)??[];
+  const latest=versions.reduce((current,entry)=>!current||entry.timestamp>current.timestamp?entry:current,null);
+  const state=evidence===null?'unknown':latest?.revised?'revised':latest?'draft':'new';
+  return {id,state,versions:versions.length};
+ });
+ const next=evidence===null?null:quests.find(q=>q.state==='draft')??quests.find(q=>q.state==='new')??null;
+ return {quests,next};
+}
+
 export function createWritingSkillTree(host,{escape,openQuest,goHistory}){
  const quests=new Map(writingQuests.map(quest=>[quest.id,quest]));
  const nodes=new Map(writingSkills.map(skill=>[skill.id,skill]));
@@ -40,10 +53,17 @@ export function createWritingSkillTree(host,{escape,openQuest,goHistory}){
   const nodeButton=(id,selectable=false)=>'<button type="button" data-writing-node="'+id+'"'+
    (selectable?' aria-controls="writingTreeDetail" aria-pressed="'+(id===selected)+'"':'')+'>'+escape(nodes.get(id).title)+'</button>';
   const requirements=skill.requires.length?skill.requires.map(id=>nodeButton(id)).join(''):'<span>Начальная тема</span>';
-  const available=skill.quests.map(id=>{
+  const plan=writingQuestProgress(skill.quests,evidence);
+  const stateLabel={unknown:'Ждём синхронизацию',new:'Ещё нет сохранённых работ',draft:'Последняя версия — черновик',revised:'Последняя версия — редактура'};
+  const available=plan.quests.map(({id,state,versions})=>{
    const quest=quests.get(id);
-   return '<li><button type="button" data-writing-quest="'+id+'">'+escape(quest.title)+' · '+escape(quest.level)+'</button></li>';
+   return '<li><button type="button" data-writing-quest="'+id+'">'+escape(quest.title)+' · '+escape(quest.level)+'</button>'+
+    '<small class="muted" data-writing-state="'+state+'">'+stateLabel[state]+(versions?' · Версий: '+versions:'')+'</small></li>';
   }).join('');
+  const next=plan.next?'Следующий шаг: '+escape(quests.get(plan.next.id).title)+
+   (plan.next.state==='draft'?' — перечитай и сохрани редактуру.':' — начни черновик.')
+   :evidence===null?'':'Последняя версия каждого квеста — редактура. Проверь комментарии или попробуй написать заново.';
+
   const progress=evidence===null?'История письменных работ пока недоступна.':entries.length
    ?'Сохранено версий: '+entries.length+' · Дней практики: '+new Set(entries.map(entry=>entry.day)).size+
     ' · После редактуры: '+entries.filter(entry=>entry.revised).length+
@@ -57,7 +77,7 @@ export function createWritingSkillTree(host,{escape,openQuest,goHistory}){
    +'<div class="grammar-tree-layout"><div class="grammar-tree-list" role="group" aria-label="Темы письма">'+writingSkills.map(item=>nodeButton(item.id,true)).join('')
    +'</div><article id="writingTreeDetail" class="grammar-tree-detail" tabindex="-1" aria-labelledby="writingTreeTitle"><h3 id="writingTreeTitle">'+escape(skill.title)+'</h3>'
    +'<p>'+escape(skill.description)+'</p><p data-writing-progress>'+progress+'</p><h4>Предыдущие темы</h4><div class="row">'+requirements+'</div>'
-   +'<h4>Письменные квесты</h4><ul class="writing-tree-quests">'+available+'</ul><p data-writing-open-status role="status"></p>'
+   +'<h4>Письменные квесты</h4><p data-writing-next>'+next+'</p><ul class="writing-tree-quests">'+available+'</ul><p data-writing-open-status role="status"></p>'
    +(recent?'<details><summary>Последние сохранённые версии</summary><ul>'+recent+'</ul><button type="button" data-writing-history>Журнал письма</button></details>':'')
    +'<details><summary>Как проверить результат</summary><p>Напиши черновик, проверь цель темы и сохрани исправленную версию. При разборе отметь одну повторяющуюся ошибку и проверь, исправлена ли она в следующей работе. В этом разделе доступны даты сохранения. Интервал повторения письма не рассчитывается автоматически.</p></details></article></div>';
 

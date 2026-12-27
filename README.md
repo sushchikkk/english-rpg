@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.2.1 — Writing quest status
+
+- Show per-quest saved draft/revision counts and suggest the next practical step, without XP or automatic mastery.
+
 ## Release 14.2 — Writing Skill Tree
 
 - Ten writing topics with clickable prerequisites and direct links to existing Writing quests. Opening a quest keeps local drafts and revisions.

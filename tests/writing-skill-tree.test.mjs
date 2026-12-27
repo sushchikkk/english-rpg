@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {writingSkills,writingSkillEvidence} from '../writing-skill-tree.js';
+import {writingSkills,writingSkillEvidence,writingQuestProgress,createWritingSkillTree} from '../writing-skill-tree.js';
 import {writingQuests} from '../writing-workshop.js';
 
 test('writing topics have their own acyclic prerequisites and reachable quests',()=>{
@@ -31,4 +31,32 @@ test('writing evidence only summarizes saved versions with matching owners and t
  assert.deepEqual(evidence.map(({revised,commented})=>[revised,commented]),[[true,true],[false,false]]);
  assert.ok(evidence.every(entry=>!('content' in entry)&&!('correction' in entry)));
  assert.equal(writingSkillEvidence(rows,null,now).size,0);
+});
+
+import {JSDOM} from 'jsdom';
+test('writing tree distinguishes unknown, new, draft and revised work and suggests a truthful next step',()=>{
+ const ids=['platform-three','first-day-market'];
+ assert.equal(writingQuestProgress(ids,null).next,null);
+ assert.deepEqual(writingQuestProgress(ids,new Map()).quests.map(q=>q.state),['new','new']);
+ const evidence=new Map([['first-day-market',[{revised:false,timestamp:1}]]]);
+ assert.equal(writingQuestProgress(ids,evidence).next.id,'first-day-market');
+ evidence.get('first-day-market').push({revised:true,timestamp:2});
+ assert.equal(writingQuestProgress(ids,evidence).next.id,'platform-three');
+ evidence.set('platform-three',[{revised:true,timestamp:2}]);
+ assert.equal(writingQuestProgress(ids,evidence).next,null);
+ evidence.get('first-day-market').push({revised:false,timestamp:3});
+ assert.equal(writingQuestProgress(ids,evidence).next.id,'first-day-market');
+ const doc=new JSDOM('<section id="tree"></section>').window.document;
+ const host=doc.getElementById('tree');
+ const opened=[];
+ const tree=createWritingSkillTree(host,{escape:String,openQuest:id=>{opened.push(id);return true;},goHistory:()=>{}});
+ tree.render();
+ assert.ok(host.querySelector('[data-writing-state="unknown"]'));
+ tree.update([{user_id:'one',created_at:'2026-03-03T11:00:00Z',content:'Synthetic text.',metadata:{kind:'writing_quest',quest_id:'platform-three',stage:'draft'}}],'one',true);
+ assert.ok(host.querySelector('[data-writing-next]').textContent.includes('редактуру'));
+ assert.equal(host.querySelector('[data-writing-state="draft"]').textContent,'Последняя версия — черновик · Версий: 1');
+ host.querySelector('[data-writing-quest="platform-three"]').click();
+ assert.deepEqual(opened,['platform-three']);
+ tree.reset();
+ assert.equal(host.childElementCount,0);
 });
