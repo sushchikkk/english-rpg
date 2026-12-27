@@ -6,6 +6,7 @@ import {join,dirname,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {JSDOM} from 'jsdom';
 import {additionalReading,scoreReading} from '../reading-expansion.js';
+import {clauseEditingScenarios} from '../clause-editor.js';
 import {transformBank,makeTransformRound,matchesTransform,transformReviewLessons} from '../sentence-transform.js';
 import {writingQuests,countWritingWords,normalizeWritingState,writingPacket} from '../writing-workshop.js';
 import {mixedGrammarBank,makeMixedRound} from '../mixed-grammar.js';
@@ -135,6 +136,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   sg.value='time';sg.dispatchEvent(new window.Event('change'));sc.value='deadline';sc.dispatchEvent(new window.Event('change'));
   assert.match(sw.querySelector('[data-sw-result]').textContent,/by \/ until/);
   assert.equal(state.writes.length,writesBeforeGuide);assert.equal($('statXp').textContent,'430');
+  // Connected sentence editing is reachable in Grammar and does not write or award XP.
+  const ced=$('clauseEditor'),cedq=key=>ced.querySelector('[data-ced-'+key+']'),cedFields=()=>[...ced.querySelectorAll('textarea')],editScenario=clauseEditingScenarios[1];
+  assert.ok($('view-grammar').contains(ced));assert.equal(cedq('choice').options.length,4);
+  cedq('choice').value=editScenario.id;cedq('choice').dispatchEvent(new window.Event('change'));
+  assert.ok(!ced.textContent.includes(editScenario.edits[0].model));cedq('check').click();assert.match(cedq('feedback').textContent,/все шесть/);
+  cedFields().forEach((field,i)=>field.value=editScenario.edits[i].model);
+  cedFields()[0].value=editScenario.edits[0].source;cedq('check').click();assert.match(cedq('feedback').textContent,/5 \/ 6/);
+  cedq('retry').click();assert.equal(cedFields()[0].value,'');assert.equal(cedFields()[1].value,editScenario.edits[1].model);
+  cedFields()[0].value=editScenario.edits[0].model;cedq('check').click();assert.match(cedq('feedback').textContent,/6 \/ 6/);
+  assert.equal(state.writes.length,writesBeforeGuide);assert.equal($('statXp').textContent,'430');
+
   app.selectWorkspace('universe');assert.equal($('view-universe').hidden,false);assert.match($('universeControl').textContent,/MISSION CONTROL/);
   const universeHost=$('universeControl'),longRoute=universeHost.querySelector('[data-universe-duration="60"]');longRoute.click();assert.equal(universeHost.querySelector('[data-universe-duration="60"]').getAttribute('aria-pressed'),'true');
   const universeCheck=universeHost.querySelector('[data-universe-check]');universeCheck.click();assert.match(universeHost.textContent,/Готово 1 из/);
@@ -547,6 +559,6 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const currentLedgerSource=$('journalExternalStudy').querySelector('select[aria-label="Источник начисления"]');currentLedgerSource.value='all';currentLedgerSource.dispatchEvent(new window.Event('change'));assert.match($('journalExternalStudy').textContent,/Imported mock practice/);
   assert.equal(state.writes.length,importBefore);assert.equal($('statXp').textContent,'430');
   // Private form drafts must not leak to a different signed-in user.
-  form.elements.activity.value='Private draft';await app.handleSession(null);assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.equal($('readingRetell'),null);assert.equal($('readPacket'),null);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.doesNotMatch($('journalExternalStudy').textContent,/Imported mock practice/);assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);await app.handleSession({user:state.user});assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');assert.equal($('readingResult').textContent,'');
+  form.elements.activity.value='Private draft';cedFields()[0].value='A private proofreading draft';await app.handleSession(null);assert.ok(cedFields().every(field=>!field.value));assert.equal(cedq('choice').value,'station-message');assert.equal(cedq('feedback').textContent,'');assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.equal($('readingRetell'),null);assert.equal($('readPacket'),null);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.doesNotMatch($('journalExternalStudy').textContent,/Imported mock practice/);assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);await app.handleSession({user:state.user});assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');assert.equal($('readingResult').textContent,'');
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });

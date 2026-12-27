@@ -179,6 +179,7 @@ import {createProductionHistory} from "./production-evidence.js?v=13.9.0";
 import {savePracticeFeedback} from "./practice-feedback.js";
 import {createTenseGuide} from "./tense-guide.js";
 import {createSmallWordsGuide} from "./small-words-guide.js?v=13.9.5";
+import {mountClauseEditor} from "./clause-editor.js?v=13.9.7";
 import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-training-finish";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
@@ -1382,7 +1383,7 @@ async function handleSession(session){
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards','journalExternalStudy'])$(id).textContent='Загружаю данные аккаунта…';
  for(const id of ['vocabEngineSearch','vocabCategory','vocabLevel','vocabKnowledge','vocabTranslation'])$(id).value='';$('vocabStatus').value='all';$('vocabSort').value='smart';$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
- universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
+ universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
@@ -1453,6 +1454,7 @@ const writingHistory=mountProductionHistory('writing'),speakingHistory=mountProd
 const campaignWorkHistory=createProductionHistory($('campaignWorkHistory'),'campaign',escapeHtml,{lessons:campaignLessons,goLesson});
 const tenseGuide=document.createElement('section');tenseGuide.id='tenseGuide';tenseGuide.className='card';$('view-grammar').prepend(tenseGuide);createTenseGuide(tenseGuide,goLesson);
 const smallWordsGuide=document.createElement('section');smallWordsGuide.id='smallWordsGuide';smallWordsGuide.className='card';tenseGuide.after(smallWordsGuide);const smallWordsPractice=createSmallWordsGuide(smallWordsGuide,goLesson);
+const clauseEditorHost=document.createElement('section');clauseEditorHost.id='clauseEditor';clauseEditorHost.className='card';smallWordsGuide.after(clauseEditorHost);const clauseEditor=mountClauseEditor(clauseEditorHost);
 
 initializeAuth().catch(e=>{$('authMsg').textContent='Ошибка авторизации: '+e.message;console.error(e)});
 </script></body></html>

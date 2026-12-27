@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.7 — Sentence Editing
+
+- Four original connected editing exercises (A2–C1) with 24 full-sentence corrections covering colons, semicolons, comma splices, complex lists, restrictive and non-restrictive clauses, introductory clauses, and misplaced participial subjects. A short notebook reference explains the punctuation by meaning.
+- Rewrite a complete text before checking. Russian explanations, explicitly accepted alternatives, and the complete corrected text are shown after submission; editing clears stale results and a focused retry clears only mismatches.
+- Local practice only: changing accounts or scenarios clears the answers. No database changes, XP or free-writing proficiency assessment.
+
 ## Release 13.9.6 — Listening Comprehension
 
 - Six original A1–C1 audio-comprehension exercises with 24 questions on details, implied meaning and main ideas. Listen using browser speech before submitting; the transcript and Russian explanations appear only after all four answers are checked.
