@@ -7,9 +7,9 @@ import {foundationLessons} from '../foundation-expansion.js';
 
 test('sentence builder tasks link to real lessons and never start in model order',()=>{
  const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
- assert.equal(builderExercises.length,12);
- assert.equal(new Set(builderExercises.map(task=>task.id)).size,12);
- assert.deepEqual([...new Set(builderExercises.map(task=>task.level))],['A1','A2','B1']);
+ assert.equal(builderExercises.length,20);
+ assert.equal(new Set(builderExercises.map(task=>task.id)).size,20);
+ assert.deepEqual([...new Set(builderExercises.map(task=>task.level))],['A1','A2','B1','B2','C1']);
  for(const task of builderExercises){
   assert.ok(lessons.has(task.lessonId),task.id);
   const order=fragmentOrder(task.parts,()=>0.99999);
@@ -73,5 +73,30 @@ test('mixed rounds balance all three levels and score retries separately',()=>{
   assert.match(find('practice').textContent,/Повтор ошибок: 2\/2/);
   assert.equal(find('retry'),null);
   panel.reset();assert.equal(find('exit').hidden,true);assert.equal(find('choice').disabled,false);
+ }finally{dom.window.close();}
+});
+
+test('advanced round balances B1–C1 and supports accepted formal alternatives',()=>{
+ const random=()=>0.99999, tasks=makeBuilderRound(random,true);
+ assert.equal(tasks.length,6);
+ for(const level of ['B1','B2','C1'])assert.deepEqual(tasks.filter(task=>task.item.level===level).map(task=>task.typing),[false,true]);
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ const panel=mountSentenceBuilder(host,{goLesson:()=>{},random});
+ const find=key=>host.querySelector('[data-sb-'+key+']');
+ function set(key,value,event='change'){find(key).value=value;find(key).dispatchEvent(new dom.window.Event(event));}
+ try{
+  find('advanced').click();assert.match(find('progress').textContent,/1\/6/);
+  tasks.forEach(({item,typing})=>{
+   if(typing)set('typed',item.answer,'input');
+   else for(const part of item.parts)[...find('pool').querySelectorAll('button')].find(button=>button.textContent===part).click();
+   find('check').click();find('next').click();
+  });
+  assert.match(find('summary').textContent,/6\/6/);
+  panel.reset();
+  for(const item of builderExercises.filter(item=>['B2','C1'].includes(item.level))){
+   set('choice',item.id);set('mode','type');
+   set('typed',item.answer,'input');find('check').click();assert.match(find('feedback').textContent,/^Совпало/,item.id);
+   for(const alternative of item.alternatives){set('typed',alternative,'input');find('check').click();assert.match(find('feedback').textContent,/^Совпало/,alternative);}
+  }
  }finally{dom.window.close();}
 });

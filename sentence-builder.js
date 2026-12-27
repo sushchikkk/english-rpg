@@ -41,7 +41,39 @@ export const builderExercises=[
  ['perfect-passive','B1','Present Perfect Passive','campaign-2-2','Дверь уже отремонтировали.',
   ['The door','has','already','been','repaired.'],'Подлежащее + has/have + already + been + V3.',
   'В центре внимания дверь. Already обычно стоит после has, а repaired остаётся третьей формой.',
-  ['The door has been repaired already.']]
+  ['The door has been repaired already.']],
+ ['mixed-conditional','B2','Смешанное условие','campaign-2-1','Если бы я сохранил тот чек, сейчас я мог бы вернуть куртку.',
+  ['If I had kept','that receipt,','I could return','the jacket now.'],'If + Past Perfect, could + V1.',
+  'Причина относится к прошлому, а её возможный результат — к настоящему.',
+  ['If I had kept that receipt, I would be able to return the jacket now.']],
+ ['perfect-participle','B2','Предшествующее действие','campaign-2-4','Просмотрев расписание, мы решили поехать поездом.',
+  ['Having checked','the timetable,','we decided','to take the train.'],'Having + V3, подлежащее + сказуемое.',
+  'Проверили расписание до принятия решения. We — подлежащее обоих действий.',
+  ['After checking the timetable, we decided to take the train.','Having looked at the timetable, we decided to take the train.']],
+ ['modal-deduction','B2','Предположение о прошлом','campaign-2-5','Судя по всему, они забыли запереть заднюю дверь.',
+  ['They','must have forgotten','to lock','the back door.'],'Подлежащее + must have + V3.',
+  'Must have forgotten выражает уверенный вывод о прошлом, а не обязанность.',
+  ['They must have forgotten to lock the rear door.']],
+ ['relative-extra','B2','Добавочная информация','campaign-2-4','Моя тётя, которая живёт в Утрехте, приезжает завтра.',
+  ['My aunt,','who lives in Utrecht,','is coming','tomorrow.'],'Подлежащее, who + глагол, сказуемое.',
+  'Добавочную информацию о человеке выделяем запятыми. В таком обороте не используем that.',
+  ['My aunt, who lives in Utrecht, is arriving tomorrow.']],
+ ['negative-inversion','C1','Инверсия события','campaign-3-0','Лишь после закрытия магазина я понял, что оставил там сумку.',
+  ['Only after','the shop had closed','did I realise','that I had left','my bag there.'],'Only after + придаточное + did + подлежащее + V1.',
+  'Ограничительное Only after в начале вызывает инверсию только в главной части.',
+  ['Only after the shop closed did I realise that I had left my bag there.','Only after the shop had closed did I realize that I had left my bag there.','Only after the shop closed did I realize that I had left my bag there.']],
+ ['conditional-inversion','C1','Условие без if','campaign-3-0','Если бы мы знали об отмене, мы бы не поехали на вокзал.',
+  ['Had we known','about the cancellation,','we would not have gone','to the station.'],'Had + подлежащее + V3, would have + V3.',
+  'Had we known — формальная инверсия, эквивалентная If we had known.',
+  ['If we had known about the cancellation, we would not have gone to the station.']],
+ ['cleft-emphasis','C1','Усиление фокуса','campaign-4-1','Именно отсутствие информации, а не цена заставило нас отказаться от предложения.',
+  ['It was','the lack of information,','rather than the price,','that made us','turn down the offer.'],'It was + выделяемый элемент + that + сказуемое.',
+  'Cleft sentence выделяет причину; rather than добавляет контраст.',
+  ['It was the lack of information, not the price, that made us turn down the offer.','It was the lack of information, rather than the price, that made us reject the offer.']],
+ ['formal-subjunctive','C1','Формальное требование','campaign-3-1','Комитет рекомендовал, чтобы отчёт был опубликован до конца месяца.',
+  ['The committee recommended','that the report','be published','by the end of the month.'],'Recommend that + подлежащее + be + V3.',
+  'Формальное сослагательное наклонение использует начальную форму be; в британском английском также допустимо should be.',
+  ['The committee recommended that the report should be published by the end of the month.']]
 ].map(([id,level,title,lessonId,prompt,parts,pattern,explanation,alternatives=[]])=>({
  id,level,title,lessonId,prompt,parts,pattern,explanation,alternatives,answer:parts.join(' ')
 }));
@@ -55,8 +87,8 @@ export function fragmentOrder(parts,random=Math.random){
  return order;
 }
 
-export function makeBuilderRound(random=Math.random){
- const tasks=['A1','A2','B1'].flatMap(level=>
+export function makeBuilderRound(random=Math.random,advanced=false){
+ const tasks=(advanced?['B1','B2','C1']:['A1','A2','B1']).flatMap(level=>
   shuffled(builderExercises.filter(task=>task.level===level),random).slice(0,2)
    .map((item,i)=>({item,typing:i===1})));
  return shuffled(tasks,random);
@@ -67,11 +99,11 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
  host.innerHTML='<h2>Sentence Architecture: конструктор фразы</h2><p class="muted">Собери английское предложение или напиши свой вариант. Проверка сверяет фразу с моделью задания.</p>'
   +'<div class="rpg-controls"><label>Тема <select data-sb-choice></select></label>'
   +'<label>Режим <select data-sb-mode><option value="build">Из фрагментов</option><option value="type">Самостоятельный перевод</option></select></label></div>'
-  +'<div class="row"><button type="button" data-sb-start>Смешанный раунд · 6 заданий</button><button type="button" data-sb-exit hidden>Вернуться к выбору темы</button></div>'
+  +'<div class="row"><button type="button" data-sb-start>Смешанный раунд A1–B1 · 6 заданий</button><button type="button" data-sb-advanced>Сложный раунд B1–C1 · 6 заданий</button><button type="button" data-sb-exit hidden>Вернуться к выбору темы</button></div>'
   +'<p class="muted" data-sb-progress aria-live="polite"></p>'
   +'<div data-sb-practice></div>';
  const find=key=>host.querySelector('[data-sb-'+key+']');
- const choice=find('choice'),mode=find('mode'),practice=find('practice'),start=find('start'),exit=find('exit'),progress=find('progress');
+ const choice=find('choice'),mode=find('mode'),practice=find('practice'),start=find('start'),advanced=find('advanced'),exit=find('exit'),progress=find('progress');
  let round=null;
  for(const item of builderExercises){
   const option=doc.createElement('option');
@@ -81,7 +113,7 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
  }
  function render(){
   choice.disabled=mode.disabled=!!round;
-  start.hidden=!!round;
+  start.hidden=advanced.hidden=!!round;
   exit.hidden=!round;
   progress.textContent='';
   if(round&&round.index===round.tasks.length){showSummary();return;}
@@ -175,7 +207,9 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   }
   find('summary').focus();
  }
- start.onclick=()=>{round={tasks:makeBuilderRound(random),index:0,results:[],first:null};render();find('prompt').focus();};
+ const begin=hard=>{round={tasks:makeBuilderRound(random,hard),index:0,results:[],first:null};render();find('prompt').focus();};
+ start.onclick=()=>begin(false);
+ advanced.onclick=()=>begin(true);
  exit.onclick=()=>{round=null;render();start.focus();};
  choice.onchange=mode.onchange=()=>{if(!round)render();};
  render();

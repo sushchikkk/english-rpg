@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.2 — Advanced sentence architecture
+
+- Eight original B2–C1 construction and unaided translation exercises cover mixed conditionals, participles, past modal deduction, relative clauses, inversion, clefts and formal requirements.
+- A separate six-task B1–C1 round preserves the beginner round. Accepted equivalent model answers and linked lessons explain the grammar; this is formative practice, not a CEFR grade.
+
 ## Release 15.5.1 — Diagnostic drafts
 
 - Incomplete placement, grammar and vocabulary tests now resume at the same question with the same option order and answers after refresh or returning to the account.
