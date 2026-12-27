@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {receptivePassages} from '../receptive-test-content.js';
-import {mountReceptiveTest,scoreReceptive} from '../receptive-test.js';
+import {mountReceptiveTest,scoreReceptive,validateReceptiveDraft} from '../receptive-test.js';
 
 test('reading and listening score their own complete sets of eight answers',()=>{
  for(const [kind,passages] of Object.entries(receptivePassages)){
@@ -36,14 +36,71 @@ test('listening gates questions and transcripts until audio and submission, and 
   find('play').click();finishes[1](true);find('play').click();finishes[2](true);
   assert.equal(find('play').disabled,true);assert.match(find('audio-status').textContent,/2\/2/);
   fill();find('next').click();
-  assert.equal(stored.size,0);
+  assert.equal(stored.has("english-rpg:receptive:v1:one"),false);
   assert.equal(find('next').disabled,true);
   find('play').click();finishes[3](true);fill();find('next').click();
   assert.match(find('result').textContent,/8\/8/);
   assert.ok(host.textContent.includes(script));
-  assert.equal(JSON.parse([...stored.values()][0])[0].kind,'listening');
+  assert.equal(JSON.parse(stored.get('english-rpg:receptive:v1:one'))[0].kind,'listening');
   find('practice').click();assert.deepEqual(opened,['listening']);
   controller.setAccount('two');assert.doesNotMatch(find('history').textContent,/История тестов/);
   controller.setAccount('one');assert.match(find('history').textContent,/Аудирование · 8\/8/);
+ }finally{dom.window.close();}
+});
+
+test('a listening draft survives reload with order, selected answers and completed audio, but never crosses accounts',()=>{
+ const stored=new Map(),storage={getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)},finished=[];
+ const mount=()=>{
+  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+  const controller=mountReceptiveTest(host,{escape:x=>x,storage,speak:(_t,_r,_l,cb)=>{finished.push(cb);return true;},cancel:()=>{},goPractice:()=>{},random:()=>0.42,now:()=>1700000000000});
+  return {dom,host,controller,find:k=>host.querySelector('[data-rt-'+k+']')};
+ };
+ let a=mount();
+ a.controller.setAccount('one');
+ a.host.querySelector('[data-rt-start="listening"]').click();
+ a.find('play').click();finished.shift()(true);
+ a.host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+ a.find('next').click();
+ a.find('play').click(); // interrupted audio must not unlock questions after reload
+ a.controller.leave();a.dom.window.close();
+ const saved=JSON.parse(stored.get('english-rpg:receptive:v1:one:draft'));
+ assert.equal(saved.phase,1);assert.deepEqual(saved.plays,[1,0]);
+ assert.ok(validateReceptiveDraft(saved));
+ assert.equal(validateReceptiveDraft({...saved,ids:['bad','other']}),null);
+ assert.equal(validateReceptiveDraft({...saved,plays:[0,0]}),null);
+ assert.equal(validateReceptiveDraft({...saved,order:[[[0,0,2]],saved.order[1]]}),null);
+ let b=mount();
+ try{
+  b.controller.setAccount('two');
+  assert.ok(b.host.querySelector('[data-rt-start="listening"]'));
+  b.controller.setAccount('one');
+  assert.match(b.find('title').textContent,/2\/2/);
+  assert.ok([...b.host.querySelectorAll('fieldset')].every(x=>x.disabled));
+  assert.equal(b.find('next').disabled,true);
+  b.find('prev').click();
+  assert.ok([...b.host.querySelectorAll('fieldset')].every(x=>x.querySelector('input[value="0"]').checked));
+  assert.deepEqual([...b.host.querySelectorAll('fieldset')].map(x=>[...x.querySelectorAll('input')].map(y=>Number(y.value)).slice(0,-1)),saved.order[0]);
+  b.find('next').click();b.find('play').click();finished.at(-1)(true);
+  b.host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+  b.find('next').click();
+  assert.match(b.find('result').textContent,/8\/8/);
+  assert.equal(JSON.parse(stored.get('english-rpg:receptive:v1:one:draft')),null);
+  assert.equal(JSON.parse(stored.get('english-rpg:receptive:v1:one')).length,1);
+  // A stale local draft from a failed clear must not create another finished attempt.
+  stored.set('english-rpg:receptive:v1:one:draft',JSON.stringify(saved));
+  b.controller.setAccount('one');
+  assert.ok(b.host.querySelector('[data-rt-start="listening"]'));
+  assert.equal(JSON.parse(stored.get('english-rpg:receptive:v1:one')).length,1);
+ }finally{b.dom.window.close();}
+});
+
+test('blocked draft storage is clearly disclosed without preventing practice',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ try{
+  const c=mountReceptiveTest(host,{escape:x=>x,storage:{getItem:()=>null,setItem:()=>{throw Error('quota');}},speak:()=>false,cancel:()=>{},goPractice:()=>{}});
+  c.setAccount('one');host.querySelector('[data-rt-start="reading"]').click();
+  assert.match(host.querySelector('[data-rt-draft-status]').textContent,/только в памяти/);
+  host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+  assert.equal(host.querySelector('[data-rt-next]').disabled,false);
  }finally{dom.window.close();}
 });

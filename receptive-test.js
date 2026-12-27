@@ -24,13 +24,61 @@ export function scoreReceptive(kind,answers){
  };
 }
 
+// A draft is not an exam result. Preserve the shuffled option order and completed
+// listens, but never trust a malformed or outdated snapshot.
+export function validateReceptiveDraft(draft){
+ if(!draft||typeof draft.attemptId!=='string'||!draft.attemptId||draft.attemptId.length>128||!Object.hasOwn(receptivePassages,draft.kind))return null;
+ const passages=receptivePassages[draft.kind];
+ if(!Number.isInteger(draft.phase)||draft.phase<0||draft.phase>=passages.length||
+    !Array.isArray(draft.ids)||draft.ids.length!==passages.length||
+    !Array.isArray(draft.answers)||draft.answers.length!==passages.length||
+    !Array.isArray(draft.order)||draft.order.length!==passages.length||
+    !Array.isArray(draft.plays)||draft.plays.length!==passages.length)return null;
+ for(const [i,p] of passages.entries()){
+  if(draft.ids[i]!==p.id||!Array.isArray(draft.answers[i])||draft.answers[i].length!==p.questions.length||
+     !Array.isArray(draft.order[i])||draft.order[i].length!==p.questions.length||
+     !Number.isInteger(draft.plays[i])||draft.plays[i]<0||draft.plays[i]>2)return null;
+  if(draft.kind==='reading'&&draft.plays[i]!==0)return null;
+  for(const [j,q] of p.questions.entries()){
+   const answer=draft.answers[i][j],permutation=draft.order[i][j];
+   if(answer!==null&&(!Number.isInteger(answer)||answer< -1||answer>=q.options.length))return null;
+   if(!Array.isArray(permutation)||permutation.length!==q.options.length||
+      new Set(permutation).size!==q.options.length||
+      !permutation.every(x=>Number.isInteger(x)&&x>=0&&x<q.options.length))return null;
+   if(i<draft.phase&&answer===null)return null;
+   if(draft.kind==='listening'&&answer!==null&&draft.plays[i]===0)return null;
+  }
+ }
+ return draft;
+}
+
 export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,random=Math.random,now=Date.now}){
  const doc=host.ownerDocument;
  host.innerHTML='<div class="card"><h2>Проверка чтения и аудирования</h2><p class="muted">В каждом тесте два текста и восемь вопросов. Разбор открывается после сдачи. Для аудирования используется голос браузера.</p><div data-rt-test></div><div data-rt-history></div></div>';
  const test=host.querySelector('[data-rt-test]'),historyHost=host.querySelector('[data-rt-history]');
  const find=key=>test.querySelector('[data-rt-'+key+']');
- let owner=null,kind=null,phase=0,answers=[],order=[],plays=[],result=null,playing=false,epoch=0,history=[],storageOK=true;
+ let owner=null,kind=null,phase=0,answers=[],order=[],plays=[],result=null,playing=false,epoch=0,history=[],storageOK=true,draftOK=true,attemptId=null;
  const key=()=> 'english-rpg:receptive:v1:'+owner;
+ const draftKey=()=>key()+':draft';
+ function persistDraft(clear=false){
+  if(!owner)return;
+  try{
+   storage.setItem(draftKey(),JSON.stringify(clear?null:{
+    kind,phase,answers,order,plays,attemptId,ids:receptivePassages[kind].map(p=>p.id)
+   }));
+   draftOK=true;
+  }catch{draftOK=false;}
+  const notice=find('draft-status');
+  if(notice)notice.textContent=draftOK?'Черновик сохранён в этом браузере.':'Черновик только в памяти: при перезагрузке ответы могут пропасть.';
+ }
+ function restoreDraft(){
+  try{
+   const draft=validateReceptiveDraft(JSON.parse(storage.getItem(draftKey())||'null'));
+   if(draft&&!history.some(row=>row.attemptId===draft.attemptId)){
+    ({kind,phase,answers,order,plays,attemptId}=draft);
+   }
+  }catch{draftOK=false;}
+ }
  const formatDate=value=>new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
  function readHistory(){
   const saved=JSON.parse(storage.getItem(key())||'[]');
@@ -38,10 +86,10 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   return saved.slice(0,8).filter(row=>Number.isFinite(row?.at)&&row.at>=0&&row.at<=now()&&scoreReceptive(row.kind,row.answers));
  }
  function save(){
-  const entry={kind,answers,at:now()};
+  const entry={kind,answers,at:now(),attemptId};
   try{
    const latest=readHistory(),known=new Set(latest.map(row=>JSON.stringify(row)));
-   history=[entry,...latest,...history.filter(row=>!known.has(JSON.stringify(row)))].slice(0,8);
+   history=[entry,...latest.filter(row=>row.attemptId!==attemptId),...history.filter(row=>row.attemptId!==attemptId&&!known.has(JSON.stringify(row)))].slice(0,8);
    storage.setItem(key(),JSON.stringify(history));
    storageOK=true;
   }catch{
@@ -80,12 +128,12 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
  function start(next){
   if(!owner||!Object.hasOwn(receptivePassages,next))return;
   leave();
-  kind=next;phase=0;result=null;
+  kind=next;phase=0;result=null;attemptId=globalThis.crypto?.randomUUID?.()||String(now())+'-'+Math.random().toString(36).slice(2);
   const passages=receptivePassages[kind];
   answers=passages.map(passage=>passage.questions.map(()=>null));
   order=passages.map(passage=>passage.questions.map(q=>shuffled(q.options.map((_,i)=>i),random)));
   plays=passages.map(()=>0);
-  render(true);
+  persistDraft();render(true);
  }
  function render(focus=false){
   if(!owner){test.replaceChildren();return;}
@@ -105,7 +153,8 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
      +(answers[phase][i]===value?' checked':'')+'><span>'+escape(value===-1?'Не знаю':question.options[value])+'</span></label>').join('')+'</fieldset>').join('')
    +'<div class="row"><button type="button" data-rt-prev'+(phase===0?' disabled':'')+'>Назад</button>'
    +'<button type="button" data-rt-next>'+(phase===passages.length-1?'Показать результат':'Следующий текст')+'</button>'
-   +'<button type="button" data-rt-exit>Завершить без результата</button></div>';
+   +'<button type="button" data-rt-exit>Завершить без результата</button></div>'
+   +'<p class="muted" data-rt-draft-status role="status">'+(draftOK?'Черновик сохранён в этом браузере.':'Черновик только в памяти: при перезагрузке ответы могут пропасть.')+'</p>';
   const next=find('next');
   const update=()=>{
    const locked=listening&&plays[phase]===0;
@@ -119,7 +168,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   test.querySelectorAll('input').forEach(input=>input.onchange=()=>{
    if(!input.isConnected||!input.checked||input.closest('fieldset').disabled)return;
    answers[phase][Number(input.closest('fieldset').dataset.rtQuestion)]=Number(input.value);
-   update();
+   persistDraft();update();
   });
   if(listening){
    const audio=find('audio-status');
@@ -132,7 +181,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
     const finish=ok=>{
      if(epoch!==token||!playing||!audio.isConnected)return;
      playing=false;
-     if(ok){plays[phase]++;progress();}
+     if(ok){plays[phase]++;persistDraft();progress();}
      else audio.textContent='Не удалось закончить озвучку. Проверь поддержку синтеза речи и попробуй снова.';
      update();
     };
@@ -140,15 +189,15 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
    };
    find('stop').onclick=()=>{leave();update();};
   }
-  find('prev').onclick=()=>{if(phase>0){leave();phase--;render(true);}};
+  find('prev').onclick=()=>{if(phase>0){leave();phase--;persistDraft();render(true);}};
   next.onclick=()=>{
    if(!next.isConnected||next.disabled)return;
    leave();
-   if(phase<passages.length-1){phase++;render(true);return;}
+   if(phase<passages.length-1){phase++;persistDraft();render(true);return;}
    result=scoreReceptive(kind,answers);
-   if(result){save();renderHistory();render();}
+   if(result){save();persistDraft(true);renderHistory();render();}
   };
-  find('exit').onclick=()=>{leave();kind=null;render(true);};
+  find('exit').onclick=()=>{leave();persistDraft(true);kind=null;render(true);};
   update();
   if(focus)find('title').focus();
  }
@@ -166,8 +215,8 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
  return {
   leave,
   setAccount(id){
-   leave();owner=id;kind=null;result=null;answers=[];history=[];storageOK=true;
-   if(owner){try{history=readHistory();}catch{storageOK=false;}}
+   leave();owner=id;kind=null;result=null;answers=[];order=[];plays=[];phase=0;history=[];storageOK=true;draftOK=true;attemptId=null;
+   if(owner){try{history=readHistory();}catch{storageOK=false;}restoreDraft();}
    render();renderHistory();
   }
  };

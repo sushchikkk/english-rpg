@@ -147,7 +147,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(receptive.textContent,/The plant swap in Mill Lane/);
   assert.equal(receptive.querySelectorAll('fieldset').length,4);
   assert.equal(receptive.querySelector('[data-rt-next]').disabled,true);
+  receptive.querySelector('input[value="-1"]').click();
+  const receptiveDraftKey='english-rpg:receptive:v1:'+state.user.id+':draft';
+  assert.equal(JSON.parse(localStorage.getItem(receptiveDraftKey)).answers[0][0],-1);
+  app.selectWorkspace('dashboard');app.selectWorkspace('exams');
+  assert.equal(receptive.querySelector('input[value="-1"]').checked,true);
   receptive.querySelector('[data-rt-exit]').click();
+  assert.equal(JSON.parse(localStorage.getItem(receptiveDraftKey)),null);
   assert.ok(receptive.querySelector('[data-rt-start="listening"]'));
   assert.equal(state.writes.length,writesBeforePlacement);
   const examFilter=examCenter.querySelector('[data-ec-status]');

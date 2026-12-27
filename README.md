@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.2.1 — Resume receptive tests
+
+- Reading and listening checks save an unfinished attempt per account in local browser storage, including the selected answers, question order, current passage, and full audio plays.
+- A saved draft is not an exam result: unfinished or discarded attempts award no XP and do not enter history. Invalid or outdated snapshots are ignored; a completed attempt is not resumed.
+- Storage failure is reported honestly. Receptive tests remain usable without persistent storage; a reload may lose the unsaved draft.
+
 ## Release 15.2 — Reading and Listening Tests
 
 - The Exam Center adds two original reading texts and two original listening texts at A2 and B2, with eight questions per test and detailed feedback after submission.
