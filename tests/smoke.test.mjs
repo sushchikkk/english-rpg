@@ -196,6 +196,14 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   sg.value='time';sg.dispatchEvent(new window.Event('change'));sc.value='deadline';sc.dispatchEvent(new window.Event('change'));
   assert.match(sw.querySelector('[data-sw-result]').textContent,/by \/ until/);
   assert.equal(state.writes.length,writesBeforeGuide);assert.equal($('statXp').textContent,'430');
+  // Context practice uses the account adapter mounted in the real Grammar entry point.
+  const swc=key=>sw.querySelector('[data-swc-'+key+']'),swcFields=()=>[...swc('text').querySelectorAll('input')];
+  swcFields()[0].value='on';swcFields()[0].dispatchEvent(new window.Event('input'));
+  assert.match(swc('status').textContent,/1\/8.*аккаунта/);
+  swc('choice').value='repair-room';swc('choice').dispatchEvent(new window.Event('change'));
+  assert.ok(swcFields().every(f=>!f.value));
+  swc('choice').value='missed-train';swc('choice').dispatchEvent(new window.Event('change'));
+  assert.equal(swcFields()[0].value,'on');assert.equal(state.writes.length,writesBeforeGuide);
   // Connected sentence editing is reachable in Grammar and does not write or award XP.
   const ced=$('clauseEditor'),cedq=key=>ced.querySelector('[data-ced-'+key+']'),cedFields=()=>[...ced.querySelectorAll('textarea')],editScenario=clauseEditingScenarios[1];
   assert.ok($('view-grammar').contains(ced));assert.equal(cedq('choice').options.length,4);

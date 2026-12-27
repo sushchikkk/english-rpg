@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.8.1 — Context practice drafts
+
+- Typed articles and prepositions, checked feedback and progress survive switching between the seven context stories or reloading, locally for the current account and exercise content. Retry only incorrect gaps and compare your answer with the accepted model. Reset affects only the selected story; no XP or cloud writes.
+
 ## Release 14.8 — Grammar reference coverage
 
 - Nine new reference articles cover word order, pronouns, verb forms, negatives, prepositions, modality, relatives, verb patterns and participle clauses.

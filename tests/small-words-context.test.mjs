@@ -19,3 +19,30 @@ test('context widget checks complete answers, clears stale feedback, and resets 
  q('[data-swc-choice]').value='first-week';q('[data-swc-choice]').dispatchEvent(new dom.window.Event('change'));const advanced=smallWordContexts.find(x=>x.id==='first-week');assert.ok(!feedback.textContent.includes('getting used to'));fields().forEach((f,i)=>f.value=advanced.gaps[i].answer);btn.click();assert.match(feedback.querySelector('details').textContent,/getting used to working/);
  fields()[0].value='since';controller.reset();assert.equal(q('[data-swc-choice]').value,'missed-train');assert.ok(fields().every(f=>!f.value));dom.window.close();
 });
+test('account-scoped drafts restore checks, retry only incorrect gaps, and isolate stories',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ let controller=mountSmallWordContexts(host,{storage});
+ const q=key=>host.querySelector('[data-swc-'+key+']'),fields=()=>[...host.querySelectorAll('input')],c=smallWordContexts[0];
+ const type=(i,value)=>{fields()[i].value=value;fields()[i].dispatchEvent(new dom.window.Event('input'));};
+ const select=id=>{q('choice').value=id;q('choice').dispatchEvent(new dom.window.Event('change'));};
+ controller.setAccount('one');c.gaps.forEach((g,i)=>type(i,i===0?'in':g.answer));q('check').click();
+ assert.match(q('feedback').textContent,/7 \/ 8/);assert.match(q('feedback').textContent,/Твой ответ: in · Модель: on/);
+ const detached=fields()[0];select(smallWordContexts[1].id);type(1,'another draft');detached.value='stale';detached.dispatchEvent(new dom.window.Event('input'));
+ select(c.id);assert.equal(fields()[0].value,'in');assert.match(q('feedback').textContent,/7 \/ 8/);
+ host.replaceChildren();controller=mountSmallWordContexts(host,{storage});controller.setAccount('one');
+ assert.match(q('feedback').textContent,/7 \/ 8/);q('retry').click();assert.equal(fields()[0].value,'');assert.equal(fields()[1].value,c.gaps[1].answer);assert.equal(q('feedback').textContent,'');assert.equal(dom.window.document.activeElement,fields()[0]);
+ controller.setAccount('two');assert.ok(fields().every(f=>!f.value));type(0,'two');
+ controller.reset();assert.ok(fields().every(f=>!f.value));controller.setAccount('one');assert.equal(fields()[0].value,'');assert.equal(fields()[1].value,c.gaps[1].answer);
+ q('reset').click();assert.ok(fields().every(f=>!f.value));select(smallWordContexts[1].id);assert.equal(fields()[1].value,'another draft');
+ controller.setAccount('two');assert.equal(fields()[0].value,'two');
+ storage.setItem('english-rpg:small-word-drafts:v1:two:'+c.id,JSON.stringify({signature:'outdated',values:c.gaps.map(g=>g.answer),checked:true}));controller.reset();controller.setAccount('two');assert.ok(fields().every(f=>!f.value));assert.equal(q('feedback').textContent,'');
+ dom.window.close();
+});
+test('blocked storage warns and retains current account answers only in memory',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ const controller=mountSmallWordContexts(host,{storage:{getItem(){throw Error('blocked')},setItem(){throw Error('blocked')}}});
+ const q=key=>host.querySelector('[data-swc-'+key+']'),fields=()=>[...host.querySelectorAll('input')];
+ controller.setAccount('one');assert.match(q('status').textContent,/недоступно/);
+ fields()[0].value='on';fields()[0].dispatchEvent(new dom.window.Event('input'));assert.match(q('status').textContent,/1\/8.*недоступно/);
+ controller.setAccount('another');assert.ok(fields().every(f=>!f.value));dom.window.close();
+});

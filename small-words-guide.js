@@ -1,4 +1,4 @@
-import {mountSmallWordContexts} from './small-words-context.js?v=13.9.11';
+import {mountSmallWordContexts} from './small-words-context.js?v=14.8.1';
 // Original A1–B2 reference: choose small words by meaning, not literal translation.
 const A='campaign-1-4',P='campaign-0-5',D='campaign-3-2';
 export const smallWordGroups=[
@@ -56,7 +56,7 @@ export function smallWordNotebook(){
  lines.push('', 'Проверка текста: (1) исчисляемость и конкретность существительных; (2) время; (3) место и направление; (4) устойчивое управление. Не переводить русские предлоги слово в слово.');
  return lines.join('\n');
 }
-export function createSmallWordsGuide(host,goLesson){
+export function createSmallWordsGuide(host,goLesson,{storage}={}){
  host.innerHTML='<div class="eyebrow">Grammar map · Articles &amp; prepositions</div><h2>Когда ставить маленькие слова?</h2><p class="muted">Выбирай смысл: артикли, время, место и зависимые предлоги. Схема для тетради, не тест.</p><div class="rpg-controls"><label>1. Что нужно выразить?<select data-sw-group><option value="">Выбери область</option></select></label><label>2. Уточни смысл<select data-sw-choice disabled><option value="">Сначала выбери область</option></select></label><button type="button" data-sw-reset>Начать заново</button></div><div data-sw-result aria-live="polite"></div><details class="record"><summary>Вся схема для тетради</summary><p class="muted">Ø означает, что слово не нужно. Сохрани примеры вместе с правилом.</p><textarea data-sw-note readonly rows="9" aria-label="Схема артиклей и предлогов" style="width:100%;max-width:100%;box-sizing:border-box"></textarea><button type="button" data-sw-copy>Копировать схему</button><span data-sw-status role="status"></span></details><details class="record"><summary>Одна цельная письменная работа (120–150 слов)</summary><p>You found a temporary job in a new town. Write a message to a friend describing the building and your room, the schedule, how you travel there, and what you are looking forward to.</p><p class="muted">Сначала напиши самостоятельно. Затем перечитай и проверь четыре области из схемы: артикли; время; место/движение; управление. Используй хотя бы два примера каждой области естественно, а не ради количества. Для проверки воспользуйся Writing Workshop; эта подсказка сама не оценивает текст и не начисляет XP.</p></details>';
  const q=s=>host.querySelector(s),group=q('[data-sw-group]'),choice=q('[data-sw-choice]'),result=q('[data-sw-result]'),note=q('[data-sw-note]'),status=q('[data-sw-status]');
  const option=(value,label)=>{const o=host.ownerDocument.createElement('option');o.value=value;o.textContent=label;return o;};
@@ -75,5 +75,5 @@ export function createSmallWordsGuide(host,goLesson){
  q('[data-sw-reset]').onclick=()=>{group.value='';changeGroup();group.focus();};
  q('[data-sw-copy]').onclick=async()=>{try{await host.ownerDocument.defaultView.navigator.clipboard.writeText(note.value);status.textContent=' Скопировано.';}catch{note.focus();note.select();status.textContent=' Текст выделен; скопируй вручную.';}};
  render();
- return mountSmallWordContexts(host);
+ return mountSmallWordContexts(host,{storage});
 }
