@@ -432,6 +432,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('playDictation').click();assert.match($('listenAudioStatus').textContent,/Не удалось/);
   globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
   globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
+  // Comprehension uses a separate local exercise, no transcript or learning write beforehand.
+  const lc=$('listenStudio'),lcq=key=>lc.querySelector('[data-lc-'+key+']'),lcWrites=state.writes.length;
+  assert.equal(lcq('choice').options.length,6);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
+  lcq('play').click();assert.match(listened.text,/I went to collect our fruit order/);const oldLc=listened;
+  $('playDictation').click();oldLc.onend();assert.match(lcq('audio').textContent,/Готов/);
+  const oldDictation=listened;lcq('play').click();oldDictation.onend();assert.match($('listenAudioStatus').textContent,/Готов/);
+  listened.onend();assert.match(lcq('audio').textContent,/1/);
+  const lcFields=[...lcq('questions').querySelectorAll('select')];[2,0,1,2].forEach((a,i)=>lcFields[i].value=String(a));lcq('check').click();assert.match(lcq('feedback').textContent,/4 \/ 4/);
+  assert.match(lcq('feedback').textContent,/I went to collect our fruit order/);
+  lcq('play').click();const departedLc=listened;app.selectWorkspace('dashboard');departedLc.onend();assert.match(lcq('audio').textContent,/Готов/);app.selectWorkspace('listening');
+  assert.equal(state.writes.length,lcWrites);assert.equal($('statXp').textContent,'430');
+  lcq('reset').click();assert.equal(lcq('feedback').textContent,'');
   $('listenChoice').value='14';$('listenChoice').dispatchEvent(new window.Event('change'));
   $('listenMode').value='segments';$('listenMode').dispatchEvent(new window.Event('change'));
   assert.equal($('listenSegments').hidden,false);assert.equal($('listenPrev').disabled,true);

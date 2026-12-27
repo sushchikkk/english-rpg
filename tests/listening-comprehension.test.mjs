@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {listeningComprehension,checkComprehension,mountListeningComprehension} from '../listening-comprehension.js';
+test('listening bank has original scenarios, specific answers, and feedback',()=>{
+ assert.equal(listeningComprehension.length,6);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,6);
+ for(const s of listeningComprehension){
+  assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
+  for(const q of s.questions){assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);assert.ok(q.options[q.correct]);assert.ok(q.why.length>10);}
+  assert.ok(checkComprehension(s,s.questions.map(q=>q.correct)).every(r=>r.match));
+  assert.equal(checkComprehension(s,[0,1,null,2]),null);
+  assert.equal(checkComprehension(s,[0,1,3,2]),null);
+ }
+});
+test('comprehension gates transcript, resets changed answers, and handles stale speech events',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ let cancelCount=0,started=0,events=[],valid=true;
+ const controller=mountListeningComprehension(host,{speak:(script,rate,lang,finish)=>{events.push({script,rate,lang,finish});return true;},cancel:()=>cancelCount++,beforePlay:()=>started++,isCurrent:()=>valid});
+ const q=s=>host.querySelector(s),fields=()=>[...q('[data-lc-questions]').querySelectorAll('select')],f=q('[data-lc-feedback]');
+ const s=listeningComprehension[1];assert.ok(!host.textContent.includes(s.script));q('[data-lc-check]').click();assert.match(f.textContent,/Ответь/);assert.ok(!f.textContent.includes(s.script));assert.equal(fields().length,4);
+ q('[data-lc-play]').click();assert.equal(started,1);assert.equal(events[0].script,s.script);assert.equal(events[0].rate,1);assert.equal(events[0].lang,'en-GB');
+ q('[data-lc-stop]').click();assert.equal(cancelCount,1);events[0].finish(true);assert.equal(q('[data-lc-audio]').textContent,'Остановлено.');
+ q('[data-lc-play]').click();events[1].finish(true);assert.match(q('[data-lc-audio]').textContent,/1/);
+ fields().forEach((el,i)=>el.value=String(s.questions[i].correct));q('[data-lc-check]').click();assert.match(f.textContent,/4 \/ 4/);assert.ok(f.textContent.includes(s.script));
+ fields()[0].value='0';fields()[0].dispatchEvent(new dom.window.Event('change'));assert.equal(f.textContent,'');q('[data-lc-check]').click();assert.match(f.textContent,/3 \/ 4/);
+ q('[data-lc-play]').click();q('[data-lc-choice]').value='gallery-report';q('[data-lc-choice]').dispatchEvent(new dom.window.Event('change'));assert.equal(cancelCount,2);events[2].finish(true);assert.equal(q('[data-lc-audio]').textContent,'Готов к прослушиванию.');assert.equal(f.textContent,'');assert.ok(fields().every(el=>el.value===''));
+ q('[data-lc-play]').click();controller.stop();assert.equal(cancelCount,3);valid=false;events[3].finish(true);assert.equal(q('[data-lc-audio]').textContent,'Готов к прослушиванию.');q('[data-lc-play]').click();assert.equal(events.length,4);dom.window.close();
+});
+test('unsupported synthetic audio presents a clear failure',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ mountListeningComprehension(host,{speak:()=>false});
+ host.querySelector('[data-lc-play]').click();assert.match(host.querySelector('[data-lc-audio]').textContent,/Не удалось/);dom.window.close();
+});

@@ -183,6 +183,7 @@ import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabul
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-training-finish";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=11.3.0";
 import {wordsOf,splitDictation,alignWords} from "./dictation-review.js?v=1";
+import {mountListeningComprehension} from "./listening-comprehension.js?v=13.9.6";
 import {additionalReading,scoreReading,readingCoachPacket,validReadingChoiceOrder,makeReadingChoiceOrder} from "./reading-expansion.js?v=13.9.3";
 import {additionalSpeaking,speakingCoachPacket} from "./speaking-expansion.js?v=1.0.0";
 import {createCampaignPracticeDrafts} from "./campaign-practice-draft.js?v=1";
@@ -791,9 +792,10 @@ function renderListeningStudio(){
  const segments=()=>splitDictation(chosen().text);
  function updateSegments(){const count=segments().length;segment=Math.min(segment,count-1);segmentBar.hidden=mode.value!=='segments';$('listenSegment').textContent='Предложение '+(segment+1)+' / '+count;prev.disabled=segment===0;next.disabled=segment===count-1;}
  function stopAudio(message='Остановлено.',force=false){audioEpoch++;const wasPlaying=playing;playing=false;if((wasPlaying||force)&&'speechSynthesis' in window)window.speechSynthesis.cancel();audioStatus.textContent=message;}
- listeningLeave=()=>stopAudio('Готов к прослушиванию.');
+ const comprehension=mountListeningComprehension(host,{speak:speakText,cancel:()=>window.speechSynthesis?.cancel(),isCurrent:current,beforePlay:()=>stopAudio('Готов к прослушиванию.')});
+ listeningLeave=()=>{stopAudio('Готов к прослушиванию.');comprehension.stop();};
  function playAudio(){
-  if(!current())return;const version=++audioEpoch;playing=true;audioStatus.textContent='Воспроизведение…';
+  if(!current())return;comprehension.stop();const version=++audioEpoch;playing=true;audioStatus.textContent='Воспроизведение…';
   const complete=ok=>{if(!current()||version!==audioEpoch)return;playing=false;audioStatus.textContent=ok?'Прослушивание завершено.':'Не удалось воспроизвести. Проверь звук и поддержку озвучки.';};
   const phrase=mode.value==='segments'?segments()[segment]:chosen().text;
   if(speakText(phrase,Number($('listenSpeed').value),$('listenAccent').value,complete)===false&&playing)complete(false);
@@ -847,7 +849,7 @@ function renderListeningStudio(){
  selector.onchange=()=>{if(!current()||busy)return;stopAudio('Готов к прослушиванию.');segment=0;updateSegments();restore();persist();};
  text.oninput=()=>{if(!current()||busy)return;reset();persist();};
  $('playDictation').onclick=playAudio;
- $('stopDictation').onclick=()=>stopAudio('Остановлено.',true);
+ $('stopDictation').onclick=()=>{comprehension.stop();stopAudio('Остановлено.',true);};
  $('listenSpeed').onchange=$('listenAccent').onchange=()=>stopAudio('Готов к прослушиванию.');
  check.onclick=()=>{if(!current()||busy)return;if(evaluate())persist();};
  save.onclick=async()=>{
@@ -998,7 +1000,7 @@ function renderSpeakingStudio(){
  restore();
 }
 window.addEventListener('pagehide',()=>speakingLeave?.());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)speakingLeave?.();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){speakingLeave?.();listeningLeave?.();}});
 let flashQueue=[],flashIndex=0,flashShown=false,flashBusy=null,flashRun=0,flashRatings=[],flashScope='all',flashMode='mixed',flashLimit=10,flashEnded=false,flashDirection='en-ru',flashGuess='';
 let flashBaseline=new Map(),flashSkipped=0,flashRestored=false,flashStorageOK=true;
 function persistFlashCheckpoint(){

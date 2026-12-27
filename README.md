@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.6 — Listening Comprehension
+
+- Six original A1–C1 audio-comprehension exercises with 24 questions on details, implied meaning and main ideas. Listen using browser speech before submitting; the transcript and Russian explanations appear only after all four answers are checked.
+- Change speed/accent, replay, or reset without sending answers to the server. Dictation and comprehension stop one another, and navigation, switching accounts or hiding the page stops the audio. No XP or proficiency claim.
+
 ## Release 13.9.5 — Small Words in Context
 
 - Three original connected-text exercises with 24 typed article, preposition, and zero-word gaps (A2–B2). Russian feedback appears after completing the text. Common alternatives are accepted where appropriate; editing clears stale results.
