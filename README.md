@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.4 — Essential punctuation
+
+- Sentence architecture now checks internal punctuation when sentence meaning or the explicitly requested task requires it.
+- Restrictive/non-restrictive relatives, semicolon links and colon explanations have controlled models and accepted equivalents; mismatched punctuation gets its own explanation rather than a blanket grammar error. Other sentence tasks retain their forgiving model check.
+
 ## Release 15.5.3 — Sentence round review
 
 - The mixed sentence round records each submitted answer, model and explanation, direct lesson links, and whether the learner opened the optional scheme.

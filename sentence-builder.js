@@ -1,5 +1,5 @@
 import {shuffled} from './mixed-grammar.js';
-import {matchesTransform} from './sentence-transform.js?v=20261226-transform8';
+import {matchesTransform,normalizeTransform} from './sentence-transform.js?v=20261226-transform8';
 
 export const builderExercises=[
  ['svo','A1','Подлежащее, глагол, дополнение','campaign-0-3','Моя сестра печёт хлеб по воскресеньям.',
@@ -54,7 +54,7 @@ export const builderExercises=[
   ['They','must have forgotten','to lock','the back door.'],'Подлежащее + must have + V3.',
   'Must have forgotten выражает уверенный вывод о прошлом, а не обязанность.',
   ['They must have forgotten to lock the rear door.']],
- ['relative-extra','B2','Добавочная информация','campaign-2-4','Моя тётя, которая живёт в Утрехте, приезжает завтра.',
+ ['relative-extra','B2','Добавочная информация','campaign-2-4','Моя тётя, которая живёт в Утрехте (это дополнительная информация), приезжает завтра.',
   ['My aunt,','who lives in Utrecht,','is coming','tomorrow.'],'Подлежащее, who + глагол, сказуемое.',
   'Добавочную информацию о человеке выделяем запятыми. В таком обороте не используем that.',
   ['My aunt, who lives in Utrecht, is arriving tomorrow.']],
@@ -73,10 +73,35 @@ export const builderExercises=[
  ['formal-subjunctive','C1','Формальное требование','campaign-3-1','Комитет рекомендовал, чтобы отчёт был опубликован до конца месяца.',
   ['The committee recommended','that the report','be published','by the end of the month.'],'Recommend that + подлежащее + be + V3.',
   'Формальное сослагательное наклонение использует начальную форму be; в британском английском также допустимо should be.',
-  ['The committee recommended that the report should be published by the end of the month.']]
+  ['The committee recommended that the report should be published by the end of the month.']],
+ ['relative-essential','B2','Уточняющее придаточное','campaign-2-4','Только пассажиры, которые заранее забронировали билеты, могут сесть в поезд.',
+  ['Only passengers','who booked their tickets','in advance','can board the train.'],'Подлежащее + who (необходимое уточнение) + сказуемое.',
+  'Who booked their tickets in advance ограничивает группу пассажиров. В английском запятые здесь изменили бы смысл.',
+  ['Only passengers who booked tickets in advance can board the train.']],
+ ['semicolon-link','C1','Связанные самостоятельные части','campaign-4-0','Магазин уже закрылся; мы решили вернуться на следующий день. Соедини части точкой с запятой.',
+  ['The shop','had already closed;','we decided','to come back the next day.'],'Самостоятельное предложение; самостоятельное предложение.',
+  'Обе части грамматически самостоятельны и тесно связаны по смыслу. Запятая без союза здесь создаёт comma splice.',
+  ['The shop had already closed; we decided to return the next day.']],
+ ['colon-explain','C1','Пояснение после двоеточия','campaign-4-0','Проблема была очевидна: у нас совсем не осталось времени. Используй двоеточие.',
+  ['The problem','was obvious:','we had','no time left.'],'Законченное утверждение: его пояснение.',
+  'После двоеточия идёт объяснение причины или содержания первой части. Перед двоеточием должно быть законченное утверждение.',
+  ['The problem was obvious: we had run out of time.','The problem was obvious: we had no time remaining.']]
 ].map(([id,level,title,lessonId,prompt,parts,pattern,explanation,alternatives=[]])=>({
  id,level,title,lessonId,prompt,parts,pattern,explanation,alternatives,answer:parts.join(' ')
 }));
+
+const punctuationRequired=new Set(['relative-extra','relative-essential','semicolon-link','colon-explain']);
+function punctuationSignature(value){
+ return String(value??'').normalize('NFKC').trim().replace(/[.!?]$/,'').split(/([,;:.!?])/).map((part,index)=>index%2?part:normalizeTransform(part));
+}
+export function checkBuilderAnswer(item,value){
+ const wordMatch=matchesTransform(item,value);
+ if(!wordMatch)return {correct:false,punctuation:false};
+ if(!punctuationRequired.has(item.id))return {correct:true,punctuation:false};
+ const signature=JSON.stringify(punctuationSignature(value));
+ const correct=[item.answer,...(item.alternatives??[])].some(answer=>JSON.stringify(punctuationSignature(answer))===signature);
+ return {correct,punctuation:!correct};
+}
 
 export function fragmentOrder(parts,random=Math.random){
  const order=shuffled(parts.map((_,i)=>i),random);
@@ -166,10 +191,10 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
   check.onclick=()=>{
    if(check.disabled||locked)return;
    const value=typing?input.value:selected.map(index=>item.parts[index]).join(' ');
-   const correct=matchesTransform(item,value);
-   feedback.textContent=(correct?'Совпало. ':'Сравни с образцом: '+item.answer+' ')+item.explanation;
+   const result=checkBuilderAnswer(item,value),correct=result.correct;
+   feedback.textContent=(correct?'Совпало. ':result.punctuation?'Слова совпали, проверь знаки препинания: '+item.answer+' ':'Сравни с образцом: '+item.answer+' ')+item.explanation;
    if(!round)return;
-   round.results.push({task,correct,value,assisted:usedHint||hint.open});
+   round.results.push({task,correct,value,punctuation:result.punctuation,assisted:usedHint||hint.open});
    locked=check.disabled=input.readOnly=true;
    find('constructor').querySelectorAll('button').forEach(button=>button.disabled=true);
    const next=find('next');
@@ -210,7 +235,7 @@ export function mountSentenceBuilder(host,{goLesson,random=Math.random}){
      'Задание: '+item.prompt,
      'Твой ответ: '+result.value,
      'Образец: '+item.answer,
-     'Разбор: '+item.explanation,
+     (result.punctuation?'Слова совпали; ошибка в знаках препинания. ':'')+'Разбор: '+item.explanation,
      (typing?'Самостоятельный перевод':'Из фрагментов')+' · '+(result.assisted?'с подсказкой':'без подсказки')
     ];
     block.append(title);

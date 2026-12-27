@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {builderExercises,fragmentOrder,makeBuilderRound,mountSentenceBuilder} from '../sentence-builder.js';
+import {builderExercises,fragmentOrder,makeBuilderRound,mountSentenceBuilder,checkBuilderAnswer} from '../sentence-builder.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
 
 test('sentence builder tasks link to real lessons and never start in model order',()=>{
  const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
- assert.equal(builderExercises.length,20);
- assert.equal(new Set(builderExercises.map(task=>task.id)).size,20);
+ assert.equal(builderExercises.length,23);
+ assert.equal(new Set(builderExercises.map(task=>task.id)).size,23);
  assert.deepEqual([...new Set(builderExercises.map(task=>task.level))],['A1','A2','B1','B2','C1']);
  for(const task of builderExercises){
   assert.ok(lessons.has(task.lessonId),task.id);
@@ -130,5 +130,34 @@ test('mixed review retains submitted answers, distinguishes hints, and preserves
   assert.equal(find('review').querySelectorAll('details').length,2);
   assert.match(find('review').textContent,/Wrong <img src=x/);
   panel.reset();assert.equal(find('review'),null);assert.ok(!host.textContent.includes('Wrong <img'));
+ }finally{dom.window.close();}
+});
+
+test('punctuation-sensitive tasks distinguish wording from required clause boundaries',()=>{
+ const get=id=>builderExercises.find(item=>item.id===id);
+ for(const id of ['relative-extra','relative-essential','semicolon-link','colon-explain']){
+  const item=get(id);
+  for(const answer of [item.answer,...item.alternatives]){
+   assert.deepEqual(checkBuilderAnswer(item,answer),{correct:true,punctuation:false},id);
+   if(id!=='relative-essential'){
+    const wrong=answer.replace(/[,:;]/g,'');
+    assert.deepEqual(checkBuilderAnswer(item,wrong),{correct:false,punctuation:true},id);
+   }
+  }
+ }
+ assert.deepEqual(checkBuilderAnswer(get('relative-essential'),'Only passengers, who booked their tickets in advance, can board the train.'),{correct:false,punctuation:true});
+ assert.deepEqual(checkBuilderAnswer(get('semicolon-link'),'The shop had already closed, we decided to come back the next day.'),{correct:false,punctuation:true});
+ assert.deepEqual(checkBuilderAnswer(get('colon-explain'),'The problem was obvious: we had lots of time left.'),{correct:false,punctuation:false});
+ assert.equal(checkBuilderAnswer(get('negative-question'),'Can we not wait outside').correct,true);
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ try{
+  mountSentenceBuilder(host,{goLesson:()=>{}});
+  const q=k=>host.querySelector('[data-sb-'+k+']');
+  q('choice').value='relative-extra';q('choice').dispatchEvent(new dom.window.Event('change'));
+  q('mode').value='type';q('mode').dispatchEvent(new dom.window.Event('change'));
+  q('typed').value='My aunt who lives in Utrecht is coming tomorrow.';q('typed').dispatchEvent(new dom.window.Event('input'));q('check').click();
+  assert.match(q('feedback').textContent,/Слова совпали, проверь знаки препинания/);
+  q('typed').value=get('relative-extra').answer;q('typed').dispatchEvent(new dom.window.Event('input'));q('check').click();
+  assert.match(q('feedback').textContent,/^Совпало/);
  }finally{dom.window.close();}
 });

@@ -220,7 +220,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   const builder=$('sentenceBuilder'),builderField=key=>builder.querySelector('[data-sb-'+key+']');
-  assert.equal(builderField('choice').options.length,20);
+  assert.equal(builderField('choice').options.length,23);
   builderField('mode').value='type';builderField('mode').dispatchEvent(new window.Event('change'));
   builderField('typed').value='My sister bakes bread on Sundays.';builderField('typed').dispatchEvent(new window.Event('input'));
   builderField('check').click();assert.match(builderField('feedback').textContent,/^Совпало/);
