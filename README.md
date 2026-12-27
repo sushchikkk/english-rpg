@@ -2,11 +2,16 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.8 — Sentence Editing Drafts
+
+- Resume partially corrected texts after a reload or switching exercises. Every exercise has a browser-local, account-specific draft, with the number of completed fields and an explicit storage warning when unavailable.
+- Signing out clears the visible answers and in-memory drafts; returning to the same account restores only its own drafts. Changed exercise content invalidates outdated drafts. Clearing one text does not clear others; retry saves only the remaining answers. No database or XP changes.
+
 ## Release 13.9.7 — Sentence Editing
 
 - Four original connected editing exercises (A2–C1) with 24 full-sentence corrections covering colons, semicolons, comma splices, complex lists, restrictive and non-restrictive clauses, introductory clauses, and misplaced participial subjects. A short notebook reference explains the punctuation by meaning.
 - Rewrite a complete text before checking. Russian explanations, explicitly accepted alternatives, and the complete corrected text are shown after submission; editing clears stale results and a focused retry clears only mismatches.
-- Local practice only: changing accounts or scenarios clears the answers. No database changes, XP or free-writing proficiency assessment.
+- Local practice only: no database changes, XP or free-writing proficiency assessment. Draft handling is described in the newer release above.
 
 ## Release 13.9.6 — Listening Comprehension
 
