@@ -446,7 +446,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
   // Comprehension uses a separate local exercise, no transcript or learning write beforehand.
   const lc=$('listenStudio'),lcq=key=>lc.querySelector('[data-lc-'+key+']'),lcWrites=state.writes.length;
-  assert.equal(lcq('choice').options.length,6);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
+  assert.equal(lcq('choice').options.length,12);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
   lcq('play').click();assert.match(listened.text,/I went to collect our fruit order/);const oldLc=listened;
   $('playDictation').click();oldLc.onend();assert.match(lcq('audio').textContent,/Готов/);
   const oldDictation=listened;lcq('play').click();oldDictation.onend();assert.match($('listenAudioStatus').textContent,/Готов/);
@@ -456,6 +456,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   lcq('play').click();const departedLc=listened;app.selectWorkspace('dashboard');departedLc.onend();assert.match(lcq('audio').textContent,/Готов/);app.selectWorkspace('listening');
   assert.equal(state.writes.length,lcWrites);assert.equal($('statXp').textContent,'430');
   lcq('reset').click();assert.equal(lcq('feedback').textContent,'');
+  lcq('choice').value='museum-panel';lcq('choice').dispatchEvent(new window.Event('change'));
+  assert.ok(!lcq('feedback').textContent.includes('restoration proposal'));lcq('play').click();assert.match(listened.text,/restoration proposal/);listened.onend();
+  const advancedFields=[...lcq('questions').querySelectorAll('select')];[2,0,1,2].forEach((a,i)=>advancedFields[i].value=String(a));lcq('check').click();assert.match(lcq('feedback').textContent,/4 \/ 4/);assert.match(lcq('feedback').textContent,/restoration proposal/);assert.equal(state.writes.length,lcWrites);
   $('listenChoice').value='14';$('listenChoice').dispatchEvent(new window.Event('change'));
   $('listenMode').value='segments';$('listenMode').dispatchEvent(new window.Event('change'));
   assert.equal($('listenSegments').hidden,false);assert.equal($('listenPrev').disabled,true);

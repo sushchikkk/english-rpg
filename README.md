@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.9 — Listening across levels
+
+- Six new original listening scenarios spanning A0–C2+: front-desk instructions, station announcement, a shift swap, repair estimate, a local report and a museum panel. The studio now has 12 scenarios and 48 questions.
+- Exercises progress from identifying numbers and locations to factual inference, interpreting evidence limits, and distinguishing a speaker's nuanced position. Russian explanations and the transcript remain hidden until submission; browser-generated audio, no automatic XP.
+
 ## Release 13.9.8 — Sentence Editing Drafts
 
 - Resume partially corrected texts after a reload or switching exercises. Every exercise has a browser-local, account-specific draft, with the number of completed fields and an explicit storage warning when unavailable.

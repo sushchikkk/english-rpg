@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {listeningComprehension,checkComprehension,mountListeningComprehension} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
- assert.equal(listeningComprehension.length,6);
- assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,6);
+ assert.equal(listeningComprehension.length,12);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,12);
+ assert.equal(listeningComprehension.flatMap(s=>s.questions).length,48);
+ assert.ok(listeningComprehension.some(s=>s.level==='A0–A1'));assert.ok(listeningComprehension.some(s=>s.level==='C2+'));
  for(const s of listeningComprehension){
   assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
   for(const q of s.questions){assert.equal(q.options.length,3);assert.equal(new Set(q.options).size,3);assert.ok(q.options[q.correct]);assert.ok(q.why.length>10);}

@@ -49,6 +49,54 @@ export const listeningComprehension=[
    ['Who actually received the survey?',['All local residents','People who bought annual passes','Only first-time visitors'],1,'Exclusively to people who purchased annual passes.'],
    ['What limitation does the speaker identify?',['The wording of the questionnaire was incomprehensible','The survey had no positive answers','It does not establish whether outsiders were attracted'],2,'Данные относятся к уже вовлечённым посетителям.'],
    ['What is the speaker’s attitude towards the results?',['They are useless','They are useful within a narrower scope','They establish the director’s claim beyond doubt'],1,'Они информативны, но не доказывают расширение аудитории.']
+ ]),
+ scenario('front-desk','A0–A1','At the front desk',
+  "Good morning. Welcome to Oak House. Breakfast is in the small room on the left. It starts at seven. Your room is number twelve, on the second floor. Here is your key. The lift is next to the stairs.",
+  [
+   ['Where is breakfast?',['In the room on the left','In room twelve','Next to the lift'],0,'Breakfast is in the small room on the left — завтрак в комнате слева.'],
+   ['When does breakfast start?',['At twelve','At seven','At two'],1,'It starts at seven: семь часов.'],
+   ['What is the room number?',['Two','Seven','Twelve'],2,'Your room is number twelve — номер комнаты двенадцать.'],
+   ['Where is the lift?',['Next to the stairs','Outside the building','In the breakfast room'],0,'The lift is next to the stairs — лифт рядом с лестницей.']
+  ]),
+ scenario('late-train','A2','A station announcement',
+  "Attention, passengers travelling to Westbridge. The six fifteen service will now leave from platform four, not platform two. It is running ten minutes late. Passengers for the airport should remain on platform two, as their train is on time. If you have a ticket to Westbridge, you do not need to buy another one.",
+  [
+   ['Which train changes platform?',['The airport service','The Westbridge service','Both services'],1,'Westbridge — направление поезда, для которого объявили смену платформы.'],
+   ['Where should Westbridge passengers go?',['Platform four','Platform two','The ticket office'],0,'Platform four, not platform two.'],
+   ['When is the delayed train expected to leave?',['Six fifteen','Six ten','Six twenty-five'],2,'Six fifteen плюс десять минут задержки — 6:25.'],
+   ['What should a Westbridge ticket holder do?',['Buy a new ticket','Keep the existing ticket','Wait for the airport train'],1,'You do not need to buy another one: прежний билет действует.']
+  ]),
+ scenario('shift-swap','B1','A change of shift',
+  "Hi, this is Nia from the café. I know you're covering the closing shift on Thursday, but I'm trying to arrange a swap. I can finish at ten on Thursday if you could start at eight on Friday instead. Don't change anything in the rota yet, though. Sam has to approve the swap first. If he can't, we'll both keep our original shifts. Could you let me know by tomorrow lunchtime?",
+  [
+   ['What does Nia want to arrange?',['An extra paid holiday','A change of workplace','A swap of shifts'],2,'Arrange a swap — договориться об обмене сменами.'],
+   ['When would Nia finish under the proposed arrangement?',['Thursday at ten','Friday at eight','Friday at ten'],0,'I can finish at ten on Thursday.'],
+   ['What must happen before the rota changes?',['The café must close','Sam must approve the swap','Both workers must arrive early'],1,'Sam has to approve the swap first.'],
+   ['What should the listener do by tomorrow lunchtime?',['Change the rota','Find a different employer','Tell Nia whether the proposed swap works'],2,'Could you let me know by tomorrow lunchtime? Ниа просит ответить, а не самостоятельно менять расписание.']
+  ]),
+ scenario('repair-estimate','B1–B2','The repair estimate',
+  "When you brought the headphones in, we suspected the charging socket was broken. After testing them, we found the socket is fine; the battery is the problem. A replacement battery costs thirty-five euros including labour, but we would have to order it. You can try cleaning the contacts at home, although that won't fix a worn-out battery. We won't order anything without your approval. If you'd rather not proceed, the diagnostic check is free this week.",
+  [
+   ['What did the repair shop initially suspect?',['A broken charging socket','A worn-out battery','Dirty contacts'],0,'Initially suspected — изначально предполагали, что проблема в разъёме.'],
+   ['What did the test reveal?',['Both components are broken','The charging socket is fine but the battery is faulty','The headphones cannot be repaired'],1,'After testing: socket is fine; battery is the problem.'],
+   ['What does the thirty-five-euro estimate include?',['The diagnostic check only','A new pair of headphones','The battery and labour'],2,'Including labour — в цену входит работа.'],
+   ['What will the shop do without approval?',['Not order the battery','Automatically replace it','Charge the full repair cost'],0,'We won’t order anything without your approval — сначала требуется согласие.']
+  ]),
+ scenario('community-podcast','C1','A change in the figures',
+  "A local radio report described the community centre's weekend clubs as considerably more popular this year. Apparently, registrations rose by forty percent. That figure is accurate, but it doesn't quite mean what the report implies. Last year, members could register once for the whole season; this year they have to register for each session separately. The centre hasn't counted unique participants under the new system yet. It is perfectly plausible that more people are taking part, but we cannot establish that from the registration figures alone. What we can say is that the centre is processing substantially more registrations.",
+  [
+   ['Why does the speaker question the radio report?',['It wrongly identified the community centre','It used a correct figure to support an unproven conclusion','It made up the forty percent rise'],1,'Цифра верна, но вывод о числе участников не следует из неё автоматически.'],
+   ['What changed this year?',['The number of clubs was halved','Members stopped registering','Participants register for individual sessions'],2,'Each session separately, вместо одной регистрации на весь сезон.'],
+   ['What would be needed to assess participation more directly?',['A count of unique participants','The number of registration forms printed','The number of radio reports'],0,'Центр ещё не посчитал отдельных участников, не повторные регистрации.'],
+   ['What conclusion is supported by the evidence?',['Fewer people certainly attend','The centre handles more registrations','The clubs are definitely more popular'],1,'Последнее предложение ограничивает вывод числом обработанных регистраций.']
+  ]),
+ scenario('museum-panel','C2+','A disputed restoration',
+  "The museum's restoration proposal has been criticised on the grounds that it would erase the work's history. I have some sympathy with that objection, but it risks conflating two rather different things: alterations genuinely made during the artist's lifetime and damage subsequently caused by poor storage. Neither category, incidentally, tells us on its own whether an intervention is justified. Even a later repair may carry historical significance if it shaped how the public came to understand the object. My concern is therefore not with restoration as such, but with the assumption that returning the work to an apparently original condition is a neutral act. It is itself an interpretation. A defensible proposal would establish which layers carry significance and make any irreversible decisions explicit, rather than present the result as a simple recovery of the past.",
+  [
+   ['Which position best describes the speaker?',['All restoration destroys history','The original state should always take priority','Restoration may be justified, but its interpretative choices must be acknowledged'],2,'My concern is not with restoration as such: автор не отвергает реставрацию, а критикует представление о ней как нейтральной.'],
+   ['What distinction does the speaker initially make?',['Lifetime alterations versus subsequent storage damage','Public museums versus private collectors','Reversible repairs versus digital reproductions'],0,'Two rather different things: изменения при жизни художника и позднейшие повреждения.'],
+   ['Why might a later repair still matter?',['It necessarily increases the object’s market value','It may shape the public understanding of the object','It proves the artist approved it'],1,'Later repair may carry historical significance if it shaped public understanding.'],
+   ['What should a defensible proposal do?',['Remove every later layer automatically','Avoid mentioning irreversible decisions','Identify significant layers and disclose irreversible choices'],2,'Последнее предложение прямо формулирует критерий: establish which layers carry significance and make irreversible decisions explicit.']
   ])
 ];
 export function checkComprehension(scenario,answers){
