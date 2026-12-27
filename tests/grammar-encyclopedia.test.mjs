@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {grammarArticles} from '../grammar-articles.js';
+import {grammarSkills,grammarSkillArticles} from '../grammar-skill-tree.js';
 import {mountGrammarEncyclopedia,searchGrammarArticles} from '../grammar-encyclopedia.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
@@ -9,6 +10,7 @@ import {foundationLessons} from '../foundation-expansion.js';
 test('reference articles cover six levels and point to real lessons and related articles',()=>{
  const ids=new Set(grammarArticles.map(article=>article.id));
  const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
+ assert.equal(grammarArticles.length,19);
  assert.equal(ids.size,grammarArticles.length);
  assert.deepEqual([...new Set(grammarArticles.map(article=>article.level))],['A1','A2','B1','B2','C1','C2']);
  for(const article of grammarArticles){
@@ -19,6 +21,8 @@ test('reference articles cover six levels and point to real lessons and related 
  assert.deepEqual(searchGrammarArticles('yesterday ключ','B1').map(article=>article.id),['perfect']);
  assert.equal(searchGrammarArticles('yesterday ключ','A1').length,0);
  assert.deepEqual(searchGrammarArticles('наречие','C1',new Set(['inversion'])).map(article=>article.id),['inversion']);
+ assert.deepEqual(Object.keys(grammarSkillArticles),grammarSkills.map(skill=>skill.id));
+ assert.ok(Object.values(grammarSkillArticles).every(id=>ids.has(id)));
 });
 
 test('reference favorites and notes are account scoped and retain unsaved local edits on storage failure',()=>{

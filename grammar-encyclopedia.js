@@ -1,4 +1,4 @@
-import {grammarArticles} from './grammar-articles.js';
+import {grammarArticles} from './grammar-articles.js?v=14.8.0';
 
 const fields=[
  ['rule','Когда употреблять'],['formula','Формула'],['example','Пример'],['negative','Отрицание'],
@@ -81,12 +81,15 @@ export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMaster
    if(favorites.checked&&!next.favorite){render();favorites.focus();}
    else{star.setAttribute('aria-pressed',String(next.favorite));notice();}
   };
-  detail.querySelectorAll('[data-ge-related]').forEach(button=>button.onclick=()=>{
-   search.value='';level.value='';favorites.checked=false;selected=button.dataset.geRelated;
-   render();detail.querySelector('#grammarArticle').focus();
-  });
+  detail.querySelectorAll('[data-ge-related]').forEach(button=>button.onclick=()=>openArticle(button.dataset.geRelated));
   find('practice').onclick=()=>goLesson(article.lessonId);
   refreshMastery();
+ }
+ function openArticle(id){
+  if(!account||!byId.has(id))return false;
+  search.value='';level.value='';favorites.checked=false;selected=id;
+  render();detail.querySelector('#grammarArticle').focus();
+  return true;
  }
  search.oninput=level.onchange=favorites.onchange=render;
  return {
@@ -96,6 +99,6 @@ export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMaster
    if(owner)render();
    else{list.replaceChildren();detail.replaceChildren();find('count').textContent='';}
   },
-  refreshMastery
+  refreshMastery,openArticle
  };
 }

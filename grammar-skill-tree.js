@@ -1,6 +1,14 @@
 import {examReview, questionHistory} from './grammar-review.js';
 import {masteryStages} from './mastery-evidence.js?v=20261226-training-finish';
 
+export const grammarSkillArticles={
+ sentence:'word-order',order:'word-order',auxiliaries:'questions',forms:'verb-forms',
+ tenses:'perfect',questions:'questions',negatives:'negatives',articles:'articles',
+ prepositions:'prepositions',pronouns:'pronouns',quantifiers:'quantifiers',modality:'modality',
+ conditionals:'conditionals',passive:'passive',relatives:'relatives',reported:'reported',
+ patterns:'verb-patterns',participles:'participles',syntax:'inversion'
+};
+
 // Each prerequisite is a study recommendation. Campaign access still uses its own rules.
 export const grammarSkills = [
  ['sentence','Sentence Structure','Собрать фразу из подлежащего, сказуемого и дополнения.','0-3',[]],
@@ -35,7 +43,7 @@ export function grammarSkillDetail(lesson, attempts, now) {
  return {review,history,mistakes:questionHistory(lesson,relevant,now)};
 }
 
-export function createGrammarSkillTree(host, {escape, getState, getEvidence, goLesson, goHistory}) {
+export function createGrammarSkillTree(host, {escape, getState, getEvidence, goLesson, goReference, goHistory}) {
  const byId = new Map(grammarSkills.map(skill=>[skill.id,skill]));
  let selected = 'sentence';
  const date = value=>value ? new Date(value).toLocaleDateString('ru-RU') : '—';
@@ -57,7 +65,8 @@ export function createGrammarSkillTree(host, {escape, getState, getEvidence, goL
    +'</div><article id="grammarTreeDetail" class="grammar-tree-detail" tabindex="-1" aria-labelledby="grammarTreeTitle"><h3 id="grammarTreeTitle">'+escape(skill.title)+'</h3><p>'+escape(skill.description)+'</p>'
    +'<p class="muted">'+escape(lesson.level)+' · Освоение модуля: '+escape(stage)+'</p><h4>Предыдущие темы</h4><div class="row">'+requirements+'</div>'
    +'<h4>Связанный урок и задания</h4><p>'+escape(lesson.title)+' · '+lesson.questions.length+' контрольных вопросов</p>'
-   +'<button type="button" data-grammar-lesson>'+(isOpen(lesson)?'Открыть урок и задания':'Открыть теорию')+'</button>'
+   +'<div class="row"><button type="button" data-grammar-lesson>'+(isOpen(lesson)?'Открыть урок и задания':'Открыть теорию')+'</button>'
+   +'<button type="button" data-grammar-reference>Статья в энциклопедии</button></div>'
    +'<p>Последняя проверка: '+date(review.last?.created_at)+' · Следующее повторение проверки: '+date(review.dueAt)+'</p>'
    +'<details><summary>История проверок ('+history.length+')</summary>'+(historyList?'<ul>'+historyList+'</ul><button type="button" data-grammar-history>Журнал экзаменов</button>':'<p class="muted">'+(ready?'Сохранённых попыток пока нет.':'Историю пока не удалось загрузить.')+'</p>')+'</details>'
    +'<details><summary>Частые ошибки модуля</summary>'+(errors?'<ul>'+errors+'</ul>':'<p class="muted">Нет доступных данных об ошибках в отдельных вопросах.</p>')+'</details>'
@@ -67,6 +76,7 @@ export function createGrammarSkillTree(host, {escape, getState, getEvidence, goL
    render(button.closest('#grammarTreeDetail')?'detail':'node');
   });
   host.querySelector('[data-grammar-lesson]').onclick=()=>goLesson(lesson.id);
+  host.querySelector('[data-grammar-reference]').onclick=()=>goReference(grammarSkillArticles[skill.id]);
   host.querySelector('[data-grammar-history]')?.addEventListener('click',goHistory);
   if(focus==='detail') host.querySelector('#grammarTreeDetail').focus();
   if(focus==='node') host.querySelector('[aria-pressed="true"]').focus();

@@ -119,5 +119,113 @@ export const grammarArticles=[
   mistake:'It might perhaps possibly indicate → It might indicate. Одного ясного маркера часто достаточно.',
   comparison:'It cannot be true отвергает возможность. It may not be true оставляет вопрос открытым.',
   dialect:'May, might и suggest употребляются в обоих вариантах. Выбор зависит от уверенности, жанра и контекста.'
+ },
+ {
+  id:'word-order',title:'Word order and sentence structure',level:'A1',lessonId:'campaign-0-4',related:['be','questions','pronouns'],
+  rule:'В обычном утверждении сначала назови того, кто действует, затем действие и объект. Место и время часто идут после основной части.',
+  formula:'Подлежащее + глагол + дополнение + место/время.',
+  example:'Maya reads the news at home every morning.',
+  negative:'Maya doesn’t read the news at work.',
+  question:'Does Maya read the news at home?',
+  exception:'Повелительное предложение обычно опускает подлежащее: Close the door, please.',
+  mistake:'I every morning read the news → I read the news every morning.',
+  comparison:'I often read ставит наречие частоты перед смысловым глаголом. I am often late ставит его после be.',
+  dialect:'Основной порядок слов общий для британского и американского английского.'
+ },
+ {
+  id:'pronouns',title:'Subject and object pronouns',level:'A1',lessonId:'campaign-0-3',related:['word-order','be'],
+  rule:'Выбирай форму местоимения по роли. She и they могут быть подлежащим, her и them — дополнением или словом после предлога.',
+  formula:'I, you, he, she, it, we, they + глагол; глагол/предлог + me, you, him, her, it, us, them.',
+  example:'She called us, and we spoke to her.',
+  negative:'He didn’t tell them the news.',
+  question:'Did they invite you?',
+  exception:'They может относиться к одному человеку: Someone left their bag; I hope they come back.',
+  mistake:'Between you and I → between you and me. После предлога нужна объектная форма.',
+  comparison:'Her called me неверно: She called me. В I called her форма her соответствует дополнению.',
+  dialect:'Подлежащие и объектные формы общие. Единственное they употребляется в обоих вариантах.'
+ },
+ {
+  id:'verb-forms',title:'Present Simple verb forms',level:'A1',lessonId:'campaign-7-0',related:['be','negatives','perfect'],
+  rule:'Говоря о привычке, факте или состоянии, используй начальную форму. Для he, she и it в утверждении обычно добавь -s или -es.',
+  formula:'I/you/we/they + V1; he/she/it + V-s.',
+  example:'They watch films. Lena watches films too.',
+  negative:'Lena doesn’t watch films on weekdays.',
+  question:'Does Lena watch films on Fridays?',
+  exception:'Have меняется на has. Be имеет собственные формы am, is, are.',
+  mistake:'He study English → He studies English. После согласной y меняется на ies.',
+  comparison:'She teaches on Mondays — привычка. She is teaching right now — действие в процессе.',
+  dialect:'Согласование с he, she и it одинаково в двух вариантах английского.'
+ },
+ {
+  id:'negatives',title:'Negatives with be and do',level:'A1',lessonId:'campaign-7-0',related:['verb-forms','questions','be'],
+  rule:'С be ставь not сразу после глагола. Для обычного глагола в Present Simple используй do not или does not.',
+  formula:'Подлежащее + am/is/are + not; подлежащее + do/does + not + V1.',
+  example:'I don’t drink coffee. The café isn’t open yet.',
+  negative:'I do not drink coffee. The café is not open yet.',
+  question:'Doesn’t it open at eight? Такой вопрос показывает ожидание говорящего.',
+  exception:'I am not обычно сокращается до I’m not. В стандартном вопросе встречается Aren’t I?',
+  mistake:'She doesn’t drinks tea → She doesn’t drink tea. После does употребляется начальная форма.',
+  comparison:'I’m not hungry описывает состояние. I don’t eat breakfast описывает привычку.',
+  dialect:'Don’t, doesn’t и isn’t обычны в британской и американской речи.'
+ },
+ {
+  id:'prepositions',title:'Prepositions of place and movement',level:'A2',lessonId:'campaign-7-8',related:['word-order','articles'],
+  rule:'Используй at для точки, on для поверхности и in для пространства. Для движения выбирай предлог по направлению.',
+  formula:'at + точка; on + поверхность; in + пространство; to/from + конечная/начальная точка.',
+  example:'Meet me at the station. The keys are on the table. We walked through the tunnel.',
+  negative:'The keys aren’t in the bag.',
+  question:'Are we going to the station or coming from it?',
+  exception:'Home в go home употребляется без to. В at home предлог нужен.',
+  mistake:'We arrived to the station → We arrived at the station. Для города употребляют arrived in.',
+  comparison:'Across the bridge описывает пересечение. Through the tunnel описывает движение внутри пространства.',
+  dialect:'Для улиц часто встречаются in Oxford Street в британском и on Main Street в американском английском. Для конкретного адреса употребляют at.'
+ },
+ {
+  id:'modality',title:'Modals for requests and obligations',level:'A2',lessonId:'campaign-7-7',related:['questions','negatives','conditionals'],
+  rule:'Выбирай модальный глагол по цели: can — возможность, could — вежливая просьба, should — совет, must — необходимость.',
+  formula:'Подлежащее + can/could/should/must + V1.',
+  example:'You should call first. You must show your pass at the entrance.',
+  negative:'You mustn’t enter. You don’t have to wait outside.',
+  question:'Could you hold the door, please?',
+  exception:'Have to спрягается: She has to go. Для вопроса: Does she have to go?',
+  mistake:'You must to leave → You must leave.',
+  comparison:'Mustn’t означает запрет. Don’t have to означает отсутствие необходимости.',
+  dialect:'Could you…? естественно в обоих вариантах. Для отсутствия необходимости подходят don’t have to и don’t need to.'
+ },
+ {
+  id:'relatives',title:'Defining and non-defining relative clauses',level:'B2',lessonId:'campaign-2-4',related:['word-order','pronouns','participles'],
+  rule:'Определительное придаточное помогает выбрать нужный предмет или человека. Дополнительное сообщает подробность о том, кто уже определён.',
+  formula:'Существительное + who/which/that + придаточное; дополнительное придаточное отделяется запятыми и не использует that.',
+  example:'The keys that were on the table are gone. My spare keys, which were in the drawer, are still there.',
+  negative:'The bag that I didn’t take is still here.',
+  question:'Is this the bag that you left here?',
+  exception:'Объектное относительное местоимение можно опустить в определительном придаточном: The bag I left here.',
+  mistake:'My mother, that lives nearby, called → My mother, who lives nearby, called.',
+  comparison:'The workers who arrived late missed the start выделяет часть работников. The workers, who arrived late, missed the start добавляет подробность обо всей группе.',
+  dialect:'Which допустимо в определительном придаточном. Некоторые американские редакционные руководства предпочитают that в таком случае.'
+ },
+ {
+  id:'verb-patterns',title:'Gerunds and infinitives',level:'A2',lessonId:'campaign-7-9',related:['verb-forms','prepositions','participles'],
+  rule:'После одних глаголов выбирают форму на -ing, после других — to + начальную форму. Запоминай пример с глаголом целиком.',
+  formula:'enjoy / avoid + V-ing; decide / want + to + V1.',
+  example:'We enjoy cooking. We decided to make soup.',
+  negative:'I don’t enjoy driving at night. We decided not to wait.',
+  question:'Do you enjoy cooking? Did you decide to stay?',
+  exception:'После предлога употребляй -ing, в том числе в look forward to seeing you, где to — предлог.',
+  mistake:'I enjoy to swim → I enjoy swimming.',
+  comparison:'She stopped smoking — бросила курить. She stopped to smoke — остановилась, чтобы покурить.',
+  dialect:'Основные сочетания enjoy doing и decide to do одинаковы в обоих вариантах.'
+ },
+ {
+  id:'participles',title:'Participle clauses',level:'C1',lessonId:'campaign-4-0',related:['relatives','passive','verb-patterns'],
+  rule:'Причастный оборот компактно добавляет обстоятельство или описание. В начале фразы его подразумеваемый исполнитель обычно совпадает с подлежащим главной части.',
+  formula:'V-ing для активного действия; V3 для пассивного; having + V3 для предшествующего действия.',
+  example:'Having checked the address, Maya called a taxi. The documents sent yesterday have arrived.',
+  negative:'Not knowing the address, Maya called to ask.',
+  question:'Did Maya call a taxi after checking the address?',
+  exception:'У устойчивого Generally speaking отдельного исполнителя в главной части может не быть.',
+  mistake:'Walking home, the rain started → While I was walking home, it started to rain. Дождь не мог идти домой.',
+  comparison:'Having checked the address короче After Maya had checked the address, но полное придаточное яснее при разных исполнителях.',
+  dialect:'Правила связи оборота с подлежащим одинаковы в британском и американском английском.'
  }
 ];

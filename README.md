@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.8 — Grammar reference coverage
+
+- Nine new reference articles cover word order, pronouns, verb forms, negatives, prepositions, modality, relatives, verb patterns and participle clauses.
+- Every grammar node now links directly to the relevant encyclopedia article as well as an Academy lesson.
+
 ## Release 14.7 — Grammar Encyclopedia
 
 - Ten original A1–C2 reference articles include forms, usage, contrasts, common errors and notes on British and American English. Search and level filters narrow the catalogue.

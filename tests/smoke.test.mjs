@@ -162,6 +162,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('submitExam').disabled,true);
   assert.equal(state.writes.length,writesBeforeTree);
   app.selectWorkspace('skilltree');
+  $('grammarTreeDetail').querySelector('[data-grammar-reference]').click();
+  assert.equal($('view-grammar').hidden,false);assert.equal(document.activeElement,$('grammarArticle'));
+  assert.match($('grammarArticleTitle').textContent,/Participle clauses/);
+  app.selectWorkspace('skilltree');
   const vocabularyTree=$('vocabularySkillTree');
   assert.equal(vocabularyTree.querySelectorAll('.grammar-tree-list button').length,12);
   vocabularyTree.querySelector('[data-vocabulary-topic="formal"]').click();
@@ -180,7 +184,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   const encyclopedia=$('grammarEncyclopedia'),articleSearch=encyclopedia.querySelector('[data-ge-search]');
-  assert.equal(encyclopedia.querySelectorAll('[data-ge-id]').length,10);
+  assert.equal(encyclopedia.querySelectorAll('[data-ge-id]').length,19);
   articleSearch.value='yesterday ключ';articleSearch.dispatchEvent(new window.Event('input'));
   assert.match($('grammarArticleTitle').textContent,/Present Perfect/);
   assert.match(encyclopedia.querySelector('[data-ge-mastery]').textContent,/Связанный модуль/);
