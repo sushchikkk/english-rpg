@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.0 — Epoch Map
+
+- The campaign map shows eight roadmap epochs alongside the original chapter names and level bands. Each epoch shows the real count of passed checks and either the next available lesson or the check needed to unlock the chapter.
+- The map can open an epoch's existing mission list or take the learner straight to the next lesson. Locked epochs still expose theory. Historical unlocks, IDs, XP and exam eligibility use the existing campaign rules.
+
 ## Release 13.9.12 — Mobile navigation and keyboard focus
 
 - The mobile menu points to its actual navigation region, moves focus to the current section when opened, closes on Escape, and restores focus to the menu button when dismissed.

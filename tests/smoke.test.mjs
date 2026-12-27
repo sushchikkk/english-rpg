@@ -136,6 +136,15 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
   assert.equal(mobile.getAttribute('aria-expanded'),'false');assert.equal(document.activeElement,mobile);assert.ok(!menu.classList.contains('mobile-open'));
   mobile.click();menu.querySelector('[data-tab="grammar"]').click();assert.equal(mobile.getAttribute('aria-expanded'),'false');assert.equal(document.activeElement,$('workspaceTitle'));assert.equal($('view-grammar').hidden,false);
+  app.selectWorkspace('campaign');
+  assert.equal($('world').querySelectorAll('[data-route-chapter]').length,8);
+  const lockedEpoch=$('world').querySelector('[data-route-chapter="2"]');
+  lockedEpoch.click();
+  assert.equal(lockedEpoch.getAttribute('aria-pressed'),'true');
+  assert.match($('epochDetail').textContent,/Условие открытия/);
+  $('epochDetail').querySelector('[data-epoch-missions]').click();
+  assert.equal($('campaignLevel').value,'2');
+  assert.equal($('world').querySelector('[data-chapter="2"]').open,true);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   assert.ok(sw&&$('view-grammar').contains(sw));
