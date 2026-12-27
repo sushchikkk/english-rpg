@@ -179,7 +179,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.10 · Mixed Sentence Practice</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.10.1 · Focused Dictation Retry</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -211,6 +211,7 @@ import {mountGrammarEncyclopedia} from "./grammar-encyclopedia.js?v=14.8.0";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=14.4.1";
 import {createVocabularySkillTree,vocabularyTopics,vocabularyKnowledge} from "./vocabulary-topics.js";
 import {wordsOf,splitDictation,alignWords} from "./dictation-review.js?v=1";
+import {mountDictationRetry} from "./dictation-retry.js?v=14.10.1";
 import {mountListeningComprehension,listeningComprehension} from "./listening-comprehension.js?v=14.6.1";
 import {createListeningSkillTree} from "./listening-skill-tree.js";
 import {additionalReading,scoreReading,readingCoachPacket,validReadingChoiceOrder,makeReadingChoiceOrder} from "./reading-expansion.js?v=13.9.3";
@@ -850,7 +851,7 @@ function renderListeningStudio(){
  listeningLeave?.();listeningLeave=null;listeningOpen=null;
  listeningStudioOwner=uid;
  if(!uid){host.replaceChildren();return;}
- host.innerHTML='<div class="eyebrow">LISTENING · DICTATION</div><h2>Аудиолаборатория</h2><p class="rpg-note">'+listeningScripts.length+' оригинальных учебных текстов · A0–C2+. Голос синтезируется браузером — это не запись носителя. Оригинал открывается после попытки.</p><div class="studio-body"><div class="rpg-controls"><select id="listenChoice" aria-label="Диктант">'+selectOptions(listeningScripts,'listening',uid)+'</select><small class="muted">Статусы в списке относятся только к этому браузеру, не к уровню владения языком.</small><select id="listenSpeed" aria-label="Скорость"><option value=".75">0.75×</option><option value=".85" selected>0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option></select><select id="listenAccent" aria-label="Акцент"><option>en-GB</option><option>en-US</option></select></div><div class="academy-toolbar"><button type="button" id="playDictation">▶ Прослушать</button><button type="button" id="stopDictation">■ Стоп</button></div><div class="rpg-controls"><label for="listenMode">Режим</label><select id="listenMode"><option value="full">Весь текст</option><option value="segments">По предложениям</option></select></div><div id="listenSegments" class="academy-toolbar" hidden><button type="button" id="listenPrev">← Предыдущее</button><span id="listenSegment" class="muted" aria-live="polite"></span><button type="button" id="listenNext">Следующее →</button></div><p id="listenAudioStatus" class="muted" role="status">Готов к прослушиванию.</p><label class="studio-label" for="dictationText">Запиши услышанное. Пропуски отметь [?].</label><textarea class="academy-note" id="dictationText" maxlength="4000" placeholder="Type what you hear…"></textarea><div class="academy-toolbar"><button type="button" id="checkDictation">Сравнить с оригиналом</button><button type="button" id="saveDictation" disabled>Сохранить результат</button></div><div id="dictationResult" class="studio-result" aria-live="polite"></div><p id="dictationLocal" class="muted" role="status"></p><p id="dictationSaved" class="muted" role="status"></p></div>';
+ host.innerHTML='<div class="eyebrow">LISTENING · DICTATION</div><h2>Аудиолаборатория</h2><p class="rpg-note">'+listeningScripts.length+' оригинальных учебных текстов · A0–C2+. Голос синтезируется браузером — это не запись носителя. Оригинал открывается после попытки.</p><div class="studio-body"><div class="rpg-controls"><select id="listenChoice" aria-label="Диктант">'+selectOptions(listeningScripts,'listening',uid)+'</select><small class="muted">Статусы в списке относятся только к этому браузеру, не к уровню владения языком.</small><select id="listenSpeed" aria-label="Скорость"><option value=".75">0.75×</option><option value=".85" selected>0.85×</option><option value="1">1×</option><option value="1.15">1.15×</option></select><select id="listenAccent" aria-label="Акцент"><option>en-GB</option><option>en-US</option></select></div><div class="academy-toolbar"><button type="button" id="playDictation">▶ Прослушать</button><button type="button" id="stopDictation">■ Стоп</button></div><div class="rpg-controls"><label for="listenMode">Режим</label><select id="listenMode"><option value="full">Весь текст</option><option value="segments">По предложениям</option></select></div><div id="listenSegments" class="academy-toolbar" hidden><button type="button" id="listenPrev">← Предыдущее</button><span id="listenSegment" class="muted" aria-live="polite"></span><button type="button" id="listenNext">Следующее →</button></div><p id="listenAudioStatus" class="muted" role="status">Готов к прослушиванию.</p><label class="studio-label" for="dictationText">Запиши услышанное. Пропуски отметь [?].</label><textarea class="academy-note" id="dictationText" maxlength="4000" placeholder="Type what you hear…"></textarea><div class="academy-toolbar"><button type="button" id="checkDictation">Сравнить с оригиналом</button><button type="button" id="saveDictation" disabled>Сохранить результат</button></div><div id="dictationResult" class="studio-result" aria-live="polite"></div><div id="dictationRetry" hidden></div><p id="dictationLocal" class="muted" role="status"></p><p id="dictationSaved" class="muted" role="status"></p></div>';
  const selector=$('listenChoice'),text=$('dictationText'),result=$('dictationResult'),save=$('saveDictation'),check=$('checkDictation'),status=$('dictationSaved'),local=$('dictationLocal');
  const lastKey='rpg-dictation-last:'+uid,current=()=>user?.id===uid&&text.isConnected;
  let last=null,lastSaved='',busy=false,storageOK=true;
@@ -861,7 +862,8 @@ function renderListeningStudio(){
  function updateSegments(){const count=segments().length;segment=Math.min(segment,count-1);segmentBar.hidden=mode.value!=='segments';$('listenSegment').textContent='Предложение '+(segment+1)+' / '+count;prev.disabled=segment===0;next.disabled=segment===count-1;}
  function stopAudio(message='Остановлено.',force=false){audioEpoch++;const wasPlaying=playing;playing=false;if((wasPlaying||force)&&'speechSynthesis' in window)window.speechSynthesis.cancel();audioStatus.textContent=message;}
  const comprehension=mountListeningComprehension(host,{speak:speakText,cancel:()=>window.speechSynthesis?.cancel(),isCurrent:current,beforePlay:()=>stopAudio('Готов к прослушиванию.'),accountId:uid,storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}});
- listeningLeave=()=>{stopAudio('Готов к прослушиванию.');comprehension.stop();};
+ const focusedRetry=mountDictationRetry($('dictationRetry'),{isCurrent:current,play:index=>{stopAudio('Готов к прослушиванию.');mode.value='segments';segment=index;updateSegments();playAudio();},onActive:(active,returnFocus)=>{result.hidden=active;if(!active)stopAudio('Готов к прослушиванию.');update();if(returnFocus)result.querySelector('[data-dictation-retry]')?.focus();}});
+ listeningLeave=()=>{focusedRetry.close();stopAudio('Готов к прослушиванию.');comprehension.stop();};
  function playAudio(){
   if(!current())return;comprehension.stop();const version=++audioEpoch;playing=true;audioStatus.textContent='Воспроизведение…';
   const complete=ok=>{if(!current()||version!==audioEpoch)return;playing=false;audioStatus.textContent=ok?'Прослушивание завершено.':'Не удалось воспроизвести. Проверь звук и поддержку озвучки.';};
@@ -875,8 +877,8 @@ function renderListeningStudio(){
  const key=()=> 'rpg-dictation-v1:'+uid+':'+chosen().name;
  const mark=()=>JSON.stringify([chosen().text,text.value.trim()]);
  function update(){
-  save.disabled=busy||!last||lastSaved===mark();save.textContent=last&&lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить результат';
-  selector.disabled=busy;text.readOnly=busy;check.disabled=busy;
+  save.disabled=busy||focusedRetry.active||!last||lastSaved===mark();save.textContent=last&&lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить результат';
+  selector.disabled=busy;text.readOnly=busy||focusedRetry.active;check.disabled=busy||focusedRetry.active;
   local.textContent=storageOK?'Черновик хранится для этого аккаунта в этом браузере.':'Локальное сохранение недоступно. Скопируй черновик перед уходом.';
  }
  function persist(){
@@ -884,7 +886,7 @@ function renderListeningStudio(){
   try{localStorage.setItem(lastKey,chosen().name);localStorage.setItem(key(),JSON.stringify({reference:chosen().text,attempt:text.value,checked:!!last,lastSaved}));storageOK=true;}catch{storageOK=false;}
   refreshStudioOption(selector,listeningScripts,'listening',uid,studioStorage);update();
  }
- function reset(){last=null;result.replaceChildren();status.textContent='';update();}
+ function reset(){focusedRetry.close();last=null;result.replaceChildren();status.textContent='';update();}
  function evaluate(){
   const attempt=text.value.trim();
   if(!attempt){status.textContent='Сначала запиши свою попытку.';return false;}
@@ -902,12 +904,14 @@ function renderListeningStudio(){
    const label=document.createElement('span');label.textContent='№'+(item.index+1)+' · '+item.total+' расхожд. · '+item.text;
    const button=document.createElement('button');button.type='button';button.dataset.dictationSegment=String(item.index);button.textContent='▶ Повторить №'+(item.index+1);
    button.onclick=()=>{if(!current()||!button.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');mode.value='segments';segment=item.index;updateSegments();playAudio();};
-   row.append(label,button);target.append(row);
+   const retryButton=document.createElement('button');retryButton.type='button';retryButton.dataset.dictationRetry=String(item.index);retryButton.textContent='Записать заново №'+(item.index+1);
+   retryButton.onclick=()=>{if(!current()||busy||!retryButton.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');comprehension.stop();mode.value='segments';segment=item.index;updateSegments();focusedRetry.open(item);};
+   row.append(label,button,retryButton);target.append(row);
   }
   status.textContent='';update();return true;
  }
  function restore(){
-  last=null;lastSaved='';result.replaceChildren();status.textContent='';
+  focusedRetry.close();last=null;lastSaved='';result.replaceChildren();status.textContent='';
   let draft={};try{draft=JSON.parse(localStorage.getItem(key())||'{}')||{};}catch{storageOK=false;}
   text.value=typeof draft.attempt==='string'?draft.attempt.slice(0,4000):'';
   if(draft.reference===chosen().text){lastSaved=typeof draft.lastSaved==='string'?draft.lastSaved:'';if(draft.checked===true)evaluate();}
@@ -930,7 +934,7 @@ function renderListeningStudio(){
  $('playDictation').onclick=playAudio;
  $('stopDictation').onclick=()=>{comprehension.stop();stopAudio('Остановлено.',true);};
  $('listenSpeed').onchange=$('listenAccent').onchange=()=>stopAudio('Готов к прослушиванию.');
- check.onclick=()=>{if(!current()||busy)return;if(evaluate())persist();};
+ check.onclick=()=>{if(!current()||busy||focusedRetry.active)return;if(evaluate())persist();};
  save.onclick=async()=>{
   if(!current()||busy||save.disabled||!last)return;
   const l=chosen(),attempt=text.value.trim(),score=last.score,savedMark=mark();

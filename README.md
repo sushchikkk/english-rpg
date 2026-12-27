@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.10.1 — Focused dictation retry
+
+- Reattempt a difficult sentence on its own with the answer panel hidden. Listen, type, compare against the original, and retry again. Returning leaves the full dictation draft, score and save state intact; no XP or duplicate journal entries.
+
 ## Release 14.10 — Mixed Sentence Practice
 
 - Start a six-task round with one fragment exercise and one independent translation at each A1–B1 level. See the first-round score and then retry only missed tasks.

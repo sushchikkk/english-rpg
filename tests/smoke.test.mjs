@@ -584,11 +584,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
   globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
   replay.click();assert.equal($('listenMode').value,'segments');assert.match($('listenSegment').textContent,new RegExp('Предложение '+(Number(replay.dataset.dictationSegment)+1)));assert.ok(listened.text.length>10);const replayed=listened;replayed.onend();assert.match($('listenAudioStatus').textContent,/завершено/);
+  const retryFocus=$('dictationFocus').querySelector('[data-dictation-retry]'),retryHost=$('dictationRetry'),dr=k=>retryHost.querySelector('[data-dr-'+k+']'),beforeRetryWrites=state.writes.length;
+  retryFocus.click();assert.equal(retryHost.hidden,false);assert.equal($('dictationResult').hidden,true);assert.equal(dictation.readOnly,true);assert.equal($('saveDictation').disabled,true);
+  dr('play').click();const sentence=listened.text;assert.equal(retryHost.textContent.includes(sentence),false);
+  dr('answer').value=sentence;dr('check').click();assert.match(dr('feedback').textContent,/100%/);
+  dr('close').click();assert.equal(retryHost.hidden,true);assert.equal($('dictationResult').hidden,false);assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);assert.equal(state.writes.length,beforeRetryWrites);assert.equal($('statXp').textContent,'430');
+  const retryAudio=listened;
   delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
   listenChoice.value='0';listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,'');assert.equal($('dictationResult').textContent,'');
   listenChoice.value=originalChoice;listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);
   await app.syncAccount();assert.equal($('dictationText'),dictation);assert.equal(dictation.value,attempt);
-  dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('dictationFocus'),null);replay.click();assert.equal(listened,replayed);assert.equal($('saveDictation').disabled,true);
+  dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('dictationFocus'),null);replay.click();assert.equal(listened,retryAudio);assert.equal($('saveDictation').disabled,true);
   dictation.value='a '.repeat(501);dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();assert.match($('dictationSaved').textContent,/500 слов/);assert.equal($('saveDictation').disabled,true);
   dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();
   state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);
