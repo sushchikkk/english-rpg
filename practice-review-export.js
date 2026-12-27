@@ -1,3 +1,5 @@
+import {productionAssessmentTasks} from './production-assessment-tasks.js';
+
 const feedbackExample=JSON.stringify({
  format:'english-rpg-feedback-v1',
  comment:'Что уже получается и какие 1–2 места стоит исправить.',
@@ -5,13 +7,18 @@ const feedbackExample=JSON.stringify({
 });
 
 export function formatPracticeReview(row,skill){
+ const task=row.metadata?.kind===skill+'_assessment'
+  ?productionAssessmentTasks.find(task=>task.id===row.metadata.task_id&&task.skill===skill):null;
  const context=skill==='writing'
   ?'Материал: сохранённая письменная работа. В ней могут быть черновик и исправленная версия.'
   :'Материал: письменные заметки к разговорной практике. Аудио и подтверждённой транскрипции в пакете нет.';
  const request=skill==='writing'
   ?'Отметь сильную сторону, выдели не более двух важных ошибок с примерами и предложи одно следующее упражнение.'
   :'Разбери формулировки в самих заметках и предложи один следующий устный шаг. Не оценивай произношение, темп или свободную речь по этим заметкам.';
- return ['English RPG · Запрос на разбор',context,'Тема: '+String(row.title??'').trim(),request,
+ const criteria=task?['Задание: '+task.prompt,'Рекомендуемый объём или время: '+task.conditions,
+  'Критерии для обсуждения: '+task.criteria.join(' '),
+  ...(skill==='speaking'?['Критерии устной речи применяй только при прослушивании живого ответа. По текстовым заметкам ограничься формулировками.']:[])]:[];
+ return ['English RPG · Запрос на разбор',context,'Тема: '+String(row.title??'').trim(),...criteria,request,
   'Верни комментарий в таком формате JSON, чтобы его можно было сохранить у этой работы:',
   feedbackExample,'','--- Сохранённая работа ---',String(row.content??'').trim(),'--- Конец работы ---'].join('\n');
 }

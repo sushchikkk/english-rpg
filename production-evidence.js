@@ -1,11 +1,13 @@
 import {localDay} from './universe-engine.js';
 import {parsePracticeFeedback} from './practice-feedback.js';
-import {createPracticeReviewExport} from './practice-review-export.js';
+import {createPracticeReviewExport} from './practice-review-export.js?v=15.3.0';
 
 const campaignSkills={grammar:'Grammar',listening:'Listening',speaking:'Speaking',reading:'Reading',vocabulary:'Vocabulary'};
 const kinds={
  campaign_practice:{skill:'campaign',label:'Работа кампании'},
  writing_quest:{skill:'writing',label:'Письменный квест'},
+ writing_assessment:{skill:'writing',label:'Письменная работа для оценки'},
+ speaking_assessment:{skill:'speaking',label:'Заметки к устной работе для оценки'},
  roleplay:{skill:'speaking',label:'Заметки к ролевому диалогу'},
  world_oral:{skill:'speaking',label:'Заметки к устной защите'}
 };
@@ -60,11 +62,11 @@ export function createProductionHistory(host,skill,escape,{lessons=[],goLesson=(
  let records=null,limit=8;
  const title=campaign?'Мои работы в кампании':skill==='writing'?'История письменной практики':'История разговорной практики';
  const detail=campaign?'Все сохранённые версии работ из уроков. Локальные черновики здесь не отображаются.':skill==='writing'
-  ?'Здесь собраны сохранённые версии письменных квестов.'
+  ?'Здесь собраны сохранённые версии письменных квестов и работы для оценки.'
   :'Здесь собраны заметки к диалогам и устной защите. Аудио в журнал не отправляется.';
  const kindsOptions=campaign?Object.entries(campaignSkills).map(([id,label])=>'<option value="campaign:'+id+'">'+label+'</option>').join(''):skill==='writing'
-  ?'<option value="draft">Черновики</option><option value="revision">После правок</option>'
-  :'<option value="roleplay">Ролевые диалоги</option><option value="world_oral">Устная защита</option><option value="notes">Другие заметки</option>';
+  ?'<option value="draft">Черновики</option><option value="revision">После правок</option><option value="writing_assessment">Работы для оценки</option>'
+  :'<option value="roleplay">Ролевые диалоги</option><option value="world_oral">Устная защита</option><option value="speaking_assessment">Заметки к заданиям для оценки</option><option value="notes">Другие заметки</option>';
  host.innerHTML='<div class="panel-head"><h2>'+title+'</h2><label>Период <select data-history-period><option value="all">Всё время</option><option value="30">30 дней</option><option value="7">7 дней</option></select></label></div><p class="muted">'+detail+'</p><div class="rpg-controls"><label>Поиск <input type="search" data-history-search maxlength="200" placeholder="Тема, слово или комментарий"></label><label>Тип записи <select data-history-kind><option value="all">Все записи</option>'+kindsOptions+'</select></label><button type="button" data-history-clear>Сбросить фильтры</button></div><p class="muted" data-history-count role="status"></p><div data-production-output></div>';
  const filter=host.querySelector('[data-history-period]'),search=host.querySelector('[data-history-search]'),type=host.querySelector('[data-history-kind]');
  const countLine=host.querySelector('[data-history-count]'),output=host.querySelector('[data-production-output]');

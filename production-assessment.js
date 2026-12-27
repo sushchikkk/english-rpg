@@ -1,0 +1,73 @@
+import {productionAssessmentTasks} from './production-assessment-tasks.js';
+import {createStudioDraftStore} from './studio-draft-store.js?v=15.0.1';
+import {countWritingWords} from './writing-workshop.js?v=14.2.0';
+
+export function mountProductionAssessment(host,{escape,storage,saveRecord,goHistory}){
+ const tasks=new Map(productionAssessmentTasks.map(task=>[task.id,task]));
+ let owner=null,epoch=0,store,task=productionAssessmentTasks[0],busy=false,draft={text:'',saved:''};
+ host.innerHTML='<div class="card"><h2>Письмо и устная речь</h2><p class="muted">Выполни задание самостоятельно и сохрани работу для разбора. Критерии помогут обсудить результат с преподавателем.</p>'
+  +'<label>Задание <select data-pa-choice>'+productionAssessmentTasks.map(task=>
+   '<option value="'+task.id+'">'+(task.skill==='writing'?'Письмо':'Устная речь')+' · '+task.band+' · '+escape(task.title)+'</option>').join('')
+  +'</select></label><div data-pa-work></div></div>';
+ const find=key=>host.querySelector('[data-pa-'+key+']');
+ const choice=find('choice'),work=find('work');
+ const draftKey=()=> 'english-rpg:assessment:v1:'+owner+':'+task.id;
+ function load(){
+  try{
+   const value=JSON.parse(store.getItem(draftKey())||'null');
+   return {text:typeof value?.text==='string'?value.text.slice(0,12000):'',saved:typeof value?.saved==='string'?value.saved.slice(0,12000):''};
+  }catch{return {text:'',saved:''};}
+ }
+ function render(){
+  choice.disabled=!owner||busy;
+  if(!owner){work.replaceChildren();return;}
+  work.innerHTML='<h3>'+escape(task.title)+'</h3><p class="muted">'+escape(task.conditions)+'</p><p>'+escape(task.prompt)+'</p>'
+   +'<details><summary>Критерии разбора</summary><ul>'+task.criteria.map(item=>'<li>'+escape(item)+'</li>').join('')+'</ul></details>'
+   +(task.skill==='speaking'?'<p class="muted">Ответь вслух. Здесь сохраняются только твои письменные заметки. Произношение и беглость можно обсудить с человеком, который слышал ответ.</p>':'')
+   +'<label class="studio-label">'+(task.skill==='writing'?'Твоя письменная работа':'Заметки после устного ответа')
+   +'<textarea class="academy-note" data-pa-text maxlength="12000"></textarea></label><p class="muted" data-pa-draft></p>'
+   +'<div class="row"><button type="button" data-pa-save>Сохранить для разбора</button><button type="button" data-pa-history>Открыть историю</button></div>'
+   +'<p class="muted" data-pa-status role="status"></p>';
+  const text=find('text'),save=find('save'),status=find('status'),notice=find('draft');
+  text.value=draft.text;
+  function update(){
+   const saved=draft.saved&&draft.saved===draft.text.trim();
+   choice.disabled=busy;text.readOnly=busy;save.disabled=busy||!draft.text.trim()||saved;
+   save.textContent=saved?'✓ Эта версия в журнале':'Сохранить для разбора';
+   const length=task.skill==='writing'?countWritingWords(draft.text)+' слов · ':'';
+   notice.textContent=length+(store.persisted(draftKey())?'Черновик хранится в этом браузере для этого аккаунта.':'Хранилище недоступно. Черновик виден до выхода из аккаунта или перезагрузки.');
+  }
+  text.oninput=()=>{
+   if(busy||!text.isConnected)return;
+   draft.text=text.value;status.textContent='';store.setItem(draftKey(),JSON.stringify(draft));update();
+  };
+  save.onclick=async()=>{
+   if(save.disabled||!save.isConnected)return;
+   const stamp=epoch,item=task,value=draft.text.trim();
+   busy=true;update();status.textContent='Сохраняю…';
+   try{
+    const saved=await saveRecord(item.skill==='writing'?'grammar':'speaking',item.title,value,{
+     kind:item.skill+'_assessment',task_id:item.id,band:item.band,review:'pending',verified:false
+    },status);
+    if(stamp===epoch&&saved){draft.saved=value;store.setItem(draftKey(),JSON.stringify(draft));}
+   }catch{
+    if(stamp===epoch)status.textContent='Не удалось сохранить. Черновик остался в форме.';
+   }finally{
+    if(stamp===epoch){busy=false;update();}
+   }
+  };
+  find('history').onclick=()=>goHistory(task.skill);
+  update();
+ }
+ choice.onchange=()=>{
+  if(!owner||busy||!tasks.has(choice.value))return;
+  task=tasks.get(choice.value);draft=load();render();
+ };
+ return {
+  setAccount(id){
+   if(owner===id)return;
+   epoch++;owner=id;busy=false;task=productionAssessmentTasks[0];choice.value=task.id;
+   store=createStudioDraftStore(storage);draft=owner?load():{text:'',saved:''};render();
+  }
+ };
+}

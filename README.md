@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.3 — Writing and Speaking Tasks
+
+- The Exam Center adds four A2 and B2 tasks for human feedback, with exam-style prompts and skill-specific criteria. Drafts are local until the learner saves a version to their existing writing or speaking history.
+- Saved attempts use the existing journal and review export. Teacher packets include the original task and criteria. Speaking records contain written notes, and neither type awards XP or assigns a CEFR level.
+
 ## Release 15.2.1 — Resume receptive tests
 
 - Reading and listening checks save an unfinished attempt per account in local browser storage, including the selected answers, question order, current passage, and full audio plays.

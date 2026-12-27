@@ -742,5 +742,16 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(state.writes.length,liveWriteCount);assert.equal($('statXp').textContent,'430');
   // Private form drafts must not leak to a different signed-in user.
   form.elements.activity.value='Private draft';cedFields()[0].value='A private proofreading draft';cedFields()[0].dispatchEvent(new window.Event('input'));await app.handleSession(null);window.Storage.prototype.setItem=realSetItem;assert.ok(cedFields().every(field=>!field.value));assert.equal(cedq('choice').value,'station-message');assert.equal(cedq('feedback').textContent,'');assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.equal($('readingRetell'),null);assert.equal($('readPacket'),null);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.doesNotMatch($('journalExternalStudy').textContent,/Imported mock practice/);assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);await app.handleSession({user:state.user});assert.equal(cedFields()[0].value,'A private proofreading draft');assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');assert.equal($('readingResult').textContent,'');assert.equal($('dictationText').value,attempt);assert.equal($('speakingNotes').value,'A synthetic speaking practice note.');
+  app.selectWorkspace('exams');
+  const assessment=$('productionAssessment'),assessmentField=key=>assessment.querySelector('[data-pa-'+key+']');
+  assert.equal(assessmentField('choice').options.length,4);
+  assessmentField('text').value='Synthetic writing assessment response.';
+  assessmentField('text').dispatchEvent(new window.Event('input'));
+  assessmentField('save').click();
+  await waitFor(()=>assessmentField('save').textContent.includes('Эта версия в журнале'));
+  assert.equal(state.writes.filter(write=>write.row.metadata?.kind==='writing_assessment').length,1);
+  assessmentField('history').click();assert.equal($('view-writing').hidden,false);
+  assert.match($('writingHistory').textContent,/Synthetic writing assessment response/);
+  assert.equal($('statXp').textContent,'430');
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
