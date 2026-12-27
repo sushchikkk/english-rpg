@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.9 — Sentence Architecture builder
+
+- Twelve new A1–B1 exercises in Grammar let learners arrange fragments or write their own translation. Each exercise includes a sentence pattern, feedback and a link to the corresponding Academy lesson.
+- The builder compares answers with the model and authored variants. Practice stays on the page and does not change XP or mastery.
+
 ## Release 14.8.1 — Context practice drafts
 
 - Typed articles and prepositions, checked feedback and progress survive switching between the seven context stories or reloading, locally for the current account and exercise content. Retry only incorrect gaps and compare your answer with the accepted model. Reset affects only the selected story; no XP or cloud writes.
