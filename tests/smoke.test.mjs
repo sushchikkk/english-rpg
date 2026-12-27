@@ -129,6 +129,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await waitFor(()=>$('sync').textContent.includes('синхронизировано'));assert.equal($('app').hidden,false);assert.equal($('statXp').textContent,'430');
   // Every section is reachable and renders using a synthetic account, never the real database.
   for(const tab of document.querySelectorAll('[data-tab]')){tab.click();assert.equal($('view-'+tab.dataset.tab).hidden,false,tab.dataset.tab);}
+  app.selectWorkspace('exams');
+  const examCenter=$('view-exams'),examCards=()=>examCenter.querySelectorAll('[data-ec-card]');
+  assert.equal(examCards().length,7);
+  const examFilter=examCenter.querySelector('[data-ec-status]');
+  examFilter.value='locked';examFilter.dispatchEvent(new window.Event('change'));
+  const guardian=examCenter.querySelector('[data-ec-card="campaign-2-9"]');
+  assert.ok(guardian);assert.match(guardian.textContent,/B1 Guardian Trial/);
+  guardian.querySelector('[data-ec-lesson="campaign-2-9"]').click();
+  assert.equal($('view-academy').hidden,false);assert.equal($('submitExam').disabled,true);
+  app.selectWorkspace('exams');
+  examCenter.querySelector('[data-ec-history]').click();
+  assert.equal($('view-journal').hidden,false);assert.equal(document.activeElement,$('examHistory'));
   // Mobile disclosure focuses the current option and restores a visible target on dismiss/navigation.
   app.selectWorkspace('dashboard');const mobile=$('mobileNavToggle'),menu=$('workspaceNav');
   assert.equal(mobile.getAttribute('aria-controls'),menu.id);mobile.click();

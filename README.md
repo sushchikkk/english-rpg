@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.0 — Exam Center
+
+- The Exams workspace lists the seven campaign guardians, their prerequisites, availability, passing thresholds and most recent attempts.
+- Review recommendations and weekly or monthly summaries use existing server-recorded checks. The attempt journal and original exam rules are shared with Academy.
+
 ## Release 14.11 — Foundation Recall
 
 - Twelve new A1–A2 Sentence Architecture constructions now link campaign errors to 24 delayed recall prompts in new contexts.
