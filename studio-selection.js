@@ -27,7 +27,7 @@ export function studioPracticeStatus(kind,item,raw){
  return hasDraft?'Черновик':'Не начато';
 }
 export function localStudioStatus(storage,kind,uid,item){
- try{return studioPracticeStatus(kind,item,JSON.parse(storage.getItem(studioPracticeKey(kind,uid,item))||'null'));}
+ try{const key=studioPracticeKey(kind,uid,item),raw=storage.getItem(key);if(raw===null&&storage.persisted?.(key)===false)return 'Статус недоступен';return studioPracticeStatus(kind,item,JSON.parse(raw||'null'));}
  catch{return 'Статус недоступен';}
 }
 export const studioOptionLabel=(item,status)=>item.level+' · '+(item.name||item.title)+' · '+status;

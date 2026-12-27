@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.0.1 — Private studio drafts
+
+- Listening dictations, reading answers/retellings and speaking notes/timers retain the latest version in the mounted account’s private memory when browser storage is blocked. Switching exercises no longer loses that draft; the warning explicitly explains that refresh/logout removes it. Persisted versions and journal/XP rules are unchanged.
+
 ## Release 15.0 — Exam Center
 
 - The Exams workspace lists the seven campaign guardians, their prerequisites, availability, passing thresholds and most recent attempts.
