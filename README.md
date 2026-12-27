@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.6 — Reading Skill Tree
+
+- Nine reading topics link prerequisites to practice prompts and texts in the Reading Room. All six skill branches and the original microgoals are reachable from the navigation at the top of the tree.
+- Each text shows saved practice activity and the most recent checked score supported by the recorded answers. Retell-only entries remain visible as practice.
+
 ## Release 14.5 — Listening Skill Tree
 
 - Ten listening topics link to original dictations and comprehension scenarios, with prerequisite topics and concrete practice instructions.
