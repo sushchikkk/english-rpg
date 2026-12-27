@@ -129,6 +129,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await waitFor(()=>$('sync').textContent.includes('синхронизировано'));assert.equal($('app').hidden,false);assert.equal($('statXp').textContent,'430');
   // Every section is reachable and renders using a synthetic account, never the real database.
   for(const tab of document.querySelectorAll('[data-tab]')){tab.click();assert.equal($('view-'+tab.dataset.tab).hidden,false,tab.dataset.tab);}
+  // Mobile disclosure focuses the current option and restores a visible target on dismiss/navigation.
+  app.selectWorkspace('dashboard');const mobile=$('mobileNavToggle'),menu=$('workspaceNav');
+  assert.equal(mobile.getAttribute('aria-controls'),menu.id);mobile.click();
+  assert.equal(mobile.getAttribute('aria-expanded'),'true');assert.equal(document.activeElement,menu.querySelector('[data-tab="dashboard"]'));
+  document.activeElement.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+  assert.equal(mobile.getAttribute('aria-expanded'),'false');assert.equal(document.activeElement,mobile);assert.ok(!menu.classList.contains('mobile-open'));
+  mobile.click();menu.querySelector('[data-tab="grammar"]').click();assert.equal(mobile.getAttribute('aria-expanded'),'false');assert.equal(document.activeElement,$('workspaceTitle'));assert.equal($('view-grammar').hidden,false);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   assert.ok(sw&&$('view-grammar').contains(sw));

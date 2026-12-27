@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.12 — Mobile navigation and keyboard focus
+
+- The mobile menu points to its actual navigation region, moves focus to the current section when opened, closes on Escape, and restores focus to the menu button when dismissed.
+- Selecting a section from the mobile menu moves focus to the visible section title instead of leaving it on a hidden button. Mobile navigation controls are at least 44 pixels tall, and the footer shows the current release.
+
 ## Release 13.9.11 — Small words: contextual expansion
 
 - Four original connected stories from A1–C1 cover articles, zero articles, time and location, prepositions after adjectives, verb patterns and fixed expressions. The exercise bank now contains seven stories and 56 typed gaps.
