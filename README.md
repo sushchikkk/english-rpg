@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.5 — Listening Skill Tree
+
+- Ten listening topics link to original dictations and comprehension scenarios, with prerequisite topics and concrete practice instructions.
+- The branch shows saved dictation attempts and the latest word-match score for the corresponding text. Comprehension results remain inside the exercise. Existing dictation drafts and cloud history remain readable.
+
 ## Release 14.4.1 — Vocabulary labels
 
 - Unmarked words no longer appear as passive by default. Dictionary filters, card labels and vocabulary skill topics agree on saved knowledge states; a separate filter shows unmarked words. Existing progress is unchanged.

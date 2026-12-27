@@ -564,6 +564,15 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('saveDictation').click();$('saveDictation').click();await app.syncAccount();
   await waitFor(()=>$('saveDictation').textContent.includes('Эта версия в журнале'));assert.equal($('dictationText'),dictation);assert.match(listenChoice.selectedOptions[0].textContent,/В журнале/);
   $('checkDictation').click();assert.equal($('saveDictation').disabled,true);
+  app.selectWorkspace('skilltree');
+  const listeningTree=$('listeningSkillTree');
+  assert.equal(listeningTree.querySelectorAll('.grammar-tree-list [data-listening-node]').length,10);
+  listeningTree.querySelector('.grammar-tree-list [data-listening-node="contractions"]').click();
+  assert.match(listeningTree.querySelector('[data-listening-progress]').textContent,/попыток: 1/);
+  listeningTree.querySelector('[data-listening-comprehension]').click();
+  assert.equal($('view-listening').hidden,false);assert.equal($('listeningComprehension').querySelector('[data-lc-choice]').value,'borrowed-bike');
+  app.selectWorkspace('skilltree');listeningTree.querySelector('[data-listening-dictation]').click();
+  assert.equal(listenChoice.value,originalChoice);assert.equal(dictation.value,attempt);
   const dictRows=state.writes.filter(w=>w.row.metadata?.kind==='dictation');assert.equal(dictRows.length,1);assert.equal(dictRows[0].row.content,attempt);assert.equal(dictRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');assert.ok([...$('listenChoice').options].every(o=>o.textContent.endsWith('Не начато')));
   await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);

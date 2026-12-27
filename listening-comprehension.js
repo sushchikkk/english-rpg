@@ -112,7 +112,7 @@ export function shuffleComprehensionOptions(count,previous=[],random=Math.random
 }
 export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},isCurrent=()=>true,beforePlay=()=>{},random=Math.random}={}){
  const doc=host.ownerDocument,panel=doc.createElement('div');panel.className='rpg-studio';panel.innerHTML='<div class="eyebrow">LISTENING · COMPREHENSION</div><h2>Понять на слух</h2><p class="rpg-note">Прослушай целиком без текста, пойми основную мысль и детали, затем ответь на четыре вопроса. Озвучка синтезируется браузером. Результат — проверка понимания конкретного текста, не CEFR и не XP.</p><div class="rpg-controls"><label>Сценарий <select data-lc-choice></select></label><label>Скорость <select data-lc-speed><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label><label>Акцент <select data-lc-accent><option>en-GB</option><option>en-US</option></select></label></div><div class="academy-toolbar"><button type="button" data-lc-play>▶ Прослушать</button><button type="button" data-lc-stop>■ Стоп</button><button type="button" data-lc-reset>Начать заново</button></div><p data-lc-audio role="status" class="muted">Готов к прослушиванию.</p><div data-lc-questions></div><button type="button" data-lc-check>Проверить понимание</button> <button type="button" data-lc-retry disabled>Повторить ошибки</button><p class="muted" data-lc-progress aria-live="polite"></p><div data-lc-feedback class="studio-result" aria-live="polite"></div>';
- host.append(panel);
+ panel.id='listeningComprehension';host.append(panel);
  const q=s=>panel.querySelector(s),choice=q('[data-lc-choice]'),questions=q('[data-lc-questions]'),feedback=q('[data-lc-feedback]'),audio=q('[data-lc-audio]');
  const retry=q('[data-lc-retry]'),progress=q('[data-lc-progress]');
  let fields=[],epoch=0,playing=false,plays=0,last=null,orders=[],orderScenario=null;
@@ -155,5 +155,10 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
  choice.onchange=()=>render();q('[data-lc-play]').onclick=play;q('[data-lc-stop]').onclick=()=>stop('Остановлено.');q('[data-lc-reset]').onclick=()=>render();q('[data-lc-check]').onclick=check;
  retry.onclick=()=>{if(!valid()||!last)return;const kept=last.map((r,i)=>r.match?fields[i].value:'');render(kept);fields.find(f=>f.value==='')?.focus();};
  q('[data-lc-speed]').onchange=q('[data-lc-accent]').onchange=()=>stop();
- render();return{stop,reset:()=>render()};
+ function open(id){
+  if(!valid()||!listeningComprehension.some(s=>s.id===id))return false;
+  if(choice.value!==id){choice.value=id;render();}
+  return true;
+ }
+ render();return{stop,reset:()=>render(),open};
 }
