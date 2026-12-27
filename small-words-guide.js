@@ -1,3 +1,4 @@
+import {mountSmallWordContexts} from './small-words-context.js?v=13.9.5';
 // Original A1–B2 reference: choose small words by meaning, not literal translation.
 const A='campaign-1-4',P='campaign-0-5',D='campaign-3-2';
 export const smallWordGroups=[
@@ -74,4 +75,5 @@ export function createSmallWordsGuide(host,goLesson){
  q('[data-sw-reset]').onclick=()=>{group.value='';changeGroup();group.focus();};
  q('[data-sw-copy]').onclick=async()=>{try{await host.ownerDocument.defaultView.navigator.clipboard.writeText(note.value);status.textContent=' Скопировано.';}catch{note.focus();note.select();status.textContent=' Текст выделен; скопируй вручную.';}};
  render();
+ return mountSmallWordContexts(host);
 }

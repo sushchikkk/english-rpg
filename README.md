@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 13.9.5 — Small Words in Context
+
+- Three original connected-text exercises with 24 typed article, preposition, and zero-word gaps (A2–B2). Russian feedback appears after completing the text. Common alternatives are accepted where appropriate; editing clears stale results.
+- The practice runs locally, clears answers when changing scenario or account, and does not award XP or assess free writing.
+
 ## Release 13.9 — Review Export
 
 - Export a chosen saved Writing or Speaking entry from its history card. The editable preview copies to the clipboard or downloads as TXT after an explicit click. It contains the chosen work and a feedback request with the JSON format understood by the journal.
