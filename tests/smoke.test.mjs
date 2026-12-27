@@ -516,6 +516,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(lcq('feedback').textContent,/I went to collect our fruit order/);
   lcq('play').click();const departedLc=listened;app.selectWorkspace('dashboard');departedLc.onend();assert.match(lcq('audio').textContent,/Готов/);app.selectWorkspace('listening');
   assert.equal(state.writes.length,lcWrites);assert.equal($('statXp').textContent,'430');
+  lcq('choice').value='museum-panel';lcq('choice').dispatchEvent(new window.Event('change'));assert.equal(lcq('feedback').textContent,'');
+  lcq('choice').value='market-order';lcq('choice').dispatchEvent(new window.Event('change'));assert.match(lcq('feedback').textContent,/4 \/ 4/);
+  assert.equal(state.writes.length,lcWrites);
   lcq('reset').click();assert.equal(lcq('feedback').textContent,'');
   lcq('choice').value='museum-panel';lcq('choice').dispatchEvent(new window.Event('change'));
   assert.ok(!lcq('feedback').textContent.includes('restoration proposal'));lcq('play').click();assert.match(listened.text,/restoration proposal/);listened.onend();

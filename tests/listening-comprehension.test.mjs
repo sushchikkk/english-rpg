@@ -53,3 +53,33 @@ test('focused retry retains correct selections, hides transcript and reshuffles 
  fields()[0].value=String(s.questions[0].correct);fields()[0].dispatchEvent(new dom.window.Event('change'));q('check').click();assert.match(f.textContent,/4 \/ 4/);assert.equal(q('retry').disabled,true);
  q('reset').click();assert.ok(fields().every(el=>el.value===''));assert.match(q('progress').textContent,/0 из 4/);assert.equal(f.textContent,'');dom.window.close();
 });
+
+test('listening drafts resume per scenario and account and retain only valid checked feedback',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=key=>host.querySelector('[data-lc-'+key+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const mount=accountId=>{host.replaceChildren();return mountListeningComprehension(host,{storage,accountId,random:()=>0});};
+ const update=(i,value)=>{fields()[i].value=value;fields()[i].dispatchEvent(new dom.window.Event('change'));};
+ const s=listeningComprehension.find(s=>s.id==='market-order');
+ let c=mount('alice');update(0,String(s.questions[0].correct));c.open('gallery-report');update(1,'1');c.open(s.id);
+ assert.equal(fields()[0].value,String(s.questions[0].correct));assert.equal(fields()[1].value,'');assert.equal(q('feedback').textContent,'');
+ fields().forEach((_,i)=>update(i,String(s.questions[i].correct)));q('check').click();assert.match(q('feedback').textContent,/4 \/ 4/);
+ c=mount('alice');assert.equal(q('choice').value,s.id);assert.match(q('feedback').textContent,/4 \/ 4/);assert.ok(q('feedback').textContent.includes(s.script));
+ c.open('gallery-report');assert.equal(fields()[1].value,'1');assert.equal(q('feedback').textContent,'');
+ q('reset').click();assert.ok(fields().every(f=>f.value===''));c.open(s.id);assert.match(q('feedback').textContent,/4 \/ 4/);
+ c=mount('bob');assert.ok(fields().every(f=>f.value===''));assert.equal(q('feedback').textContent,'');
+ const key='rpg-listening-comprehension-v1:alice:'+s.id;
+ const damaged=JSON.parse(storage.getItem(key));damaged.signature='old scenario';storage.setItem(key,JSON.stringify(damaged));
+ c=mount('alice');assert.ok(fields().every(f=>f.value===''));assert.equal(q('feedback').textContent,'');
+ dom.window.close();
+});
+
+test('blocked storage keeps practice usable and shows warning',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ const storage={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};
+ mountListeningComprehension(host,{storage,accountId:'alice'});
+ const q=key=>host.querySelector('[data-lc-'+key+']'),fields=[...q('questions').querySelectorAll('select')];
+ assert.match(q('draft').textContent,/недоступно/);
+ const s=listeningComprehension.find(s=>s.id==='market-order');
+ fields.forEach((f,i)=>f.value=String(s.questions[i].correct));q('check').click();assert.match(q('feedback').textContent,/4 \/ 4/);
+ dom.window.close();
+});

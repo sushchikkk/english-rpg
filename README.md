@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.6.1 — Listening comprehension drafts
+
+- In the listening lab, answers and checked feedback are restored for each scenario after switching or reloading, scoped to the current account and current exercise content. Clearing a scenario affects only that scenario. This is browser-local practice, not cloud evidence or XP.
+
 ## Release 14.6 — Reading Skill Tree
 
 - Nine reading topics link prerequisites to practice prompts and texts in the Reading Room. All six skill branches and the original microgoals are reachable from the navigation at the top of the tree.
