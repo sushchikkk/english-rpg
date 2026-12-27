@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 14.7 — Grammar Encyclopedia
+
+- Ten original A1–C2 reference articles include forms, usage, contrasts, common errors and notes on British and American English. Search and level filters narrow the catalogue.
+- Related articles lead to existing Academy practice and show the linked module’s mastery stage. Favorites and personal notes stay in browser storage, scoped to the current account.
+
 ## Release 14.6.1 — Listening comprehension drafts
 
 - In the listening lab, answers and checked feedback are restored for each scenario after switching or reloading, scoped to the current account and current exercise content. Clearing a scenario affects only that scenario. This is browser-local practice, not cloud evidence or XP.

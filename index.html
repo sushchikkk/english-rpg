@@ -125,6 +125,8 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 .grammar-tree-list button[aria-pressed=true]{background:#244367;border-color:#94ceff}
 .grammar-tree-detail{padding:14px;border:1px solid #42627c;border-radius:12px;overflow-wrap:anywhere}
 .grammar-tree-detail details{margin-top:12px}
+.grammar-article-fields dt{font-weight:700;margin-top:12px}
+.grammar-article-fields dd{margin:4px 0 0}
 .skill-tree-activities{display:grid;gap:8px;padding:0;list-style:none}
 .skill-tree-activities button{min-height:44px;text-align:left}
 .skill-tree-activities small{display:block;margin-top:3px}
@@ -175,7 +177,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.6.1 · Listening Drafts</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>14.7 · Grammar Encyclopedia</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -202,6 +204,7 @@ import {createSmallWordsGuide} from "./small-words-guide.js?v=13.9.11";
 import {mountClauseEditor} from "./clause-editor.js?v=13.9.8";
 import {vocabularyFocus,captureVocabularyCards,restoreVocabularyCards,setVocabularyWriteControls} from "./vocabulary-card-view.js";
 import {assessLesson,lessonDiscovery,masteryStages,mixedLessonEvidence} from "./mastery-evidence.js?v=20261226-training-finish";
+import {mountGrammarEncyclopedia} from "./grammar-encyclopedia.js";
 import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from "./vocabulary-engine.js?v=14.4.1";
 import {createVocabularySkillTree,vocabularyTopics,vocabularyKnowledge} from "./vocabulary-topics.js";
 import {wordsOf,splitDictation,alignWords} from "./dictation-review.js?v=1";
@@ -1351,7 +1354,7 @@ function render(){
  const next=nextCampaignLessons().slice(0,4);
  $('quests').innerHTML='<h3 class="eyebrow">⚔ Следующие сюжетные миссии</h3>'+(next.map(l=>'<div class="quest"><div><b>'+e(l.title)+'</b><p>'+e(l.skill)+' · '+l.questions.length+' вопросов</p></div><div class="row"><span class="reward">+'+l.reward+' XP</span><button type="button" data-focus-lesson="'+l.id+'">Учиться →</button></div></div>').join('')||'<p class="muted">Нет доступных новых проверок или история ещё загружается.</p>')+'<details style="margin-top:14px"><summary class="muted">История · '+legacy.length+' ранее пройденных миссий</summary>'+legacy.map(x=>'<div class="quest"><div><b>'+e(x.q[0])+'</b><p>'+e(x.q[1])+'</p></div><span class="done">✓ '+x.q[2]+' XP</span></div>').join('')+'</details>';
  $('quests').querySelectorAll('[data-focus-lesson]').forEach(b=>b.onclick=()=>goLesson(b.dataset.focusLesson));
- renderWorld();renderExamJournal();renderDailyFocus();renderVisibleSkillTrees();
+ renderWorld();renderExamJournal();renderDailyFocus();renderVisibleSkillTrees();grammarEncyclopedia.refreshMastery();
  renderAchievements();renderAcademy();renderInterfaceDetails();ultimate.renderTitles();ultimate.renderPlan();openWorld.renderSummary();openWorld.renderCharacterStyle();universe.render();
  $('characterLevel').textContent='Level '+lvl+' · '+name;$('characterXp').textContent=(p.xp||0)+' XP';
  $('timeline').innerHTML=chapterOrder.map(c=>{const ch=deepCampaign[c],ls=campaignLessons.filter(l=>l.chapter===c),n=ls.filter(l=>passedExam(l.id)).length;return '<div class="quest"><div><b>'+e(ch.chapter)+'</b><p>'+e(ch.level)+' · '+n+'/'+ls.length+' контрольных проверок</p></div><span class="tag '+(chapterComplete(c)?'complete':c===activeChapter()?'current':'locked')+'">'+(chapterComplete(c)?'✓ Проверено':c===activeChapter()?'Сейчас':chapterOpen(c)?'Доступно':'Впереди')+'</span></div>';}).join('');
@@ -1434,6 +1437,7 @@ async function loadLearningHub(){
  ]);
  if(user?.id!==hubUid||stamp!==hubEpoch)return;learningRecords=records;studySessions=sessions;
  writingHistory.update(records);speakingHistory.update(records);campaignWorkHistory.update(records);
+ grammarEncyclopedia.refreshMastery();
  writingSkillTree.update(records,hubUid,!$('view-skilltree').hidden);
  speakingSkillTree.update(records,hubUid,!$('view-skilltree').hidden);
  listeningSkillTree.update(records,hubUid,!$('view-skilltree').hidden);
@@ -1500,7 +1504,7 @@ async function handleSession(session){
  resetVocabFilters();$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
  selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();writingSkillTree.reset();speakingSkillTree.reset();vocabularySkillTree.reset();listeningSkillTree.reset();readingSkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
- user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);clauseEditor.setAccount(user?.id);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
+ user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);clauseEditor.setAccount(user?.id);grammarEncyclopedia.setAccount(user?.id??null);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
 db.auth.onAuthStateChange((event,session)=>{if(event!=='INITIAL_SESSION'&&event!=='TOKEN_REFRESHED')queueMicrotask(()=>handleSession(session));});
 async function initializeAuth(){
@@ -1537,6 +1541,7 @@ $('masteryWeekly').before(delayedGrammarPanel);
 const delayedGrammar=createDelayedGrammar(delayedGrammarPanel,()=>user?.id??null,escapeHtml,()=>{
  renderMastery();
  universe.render();
+ grammarEncyclopedia.refreshMastery();
 },db);
 const masteryEvidencePanel=document.createElement('section');
 masteryEvidencePanel.className='card mastery-library';
@@ -1691,6 +1696,20 @@ const campaignWorkHistory=createProductionHistory($('campaignWorkHistory'),'camp
 const tenseGuide=document.createElement('section');tenseGuide.id='tenseGuide';tenseGuide.className='card';$('view-grammar').prepend(tenseGuide);createTenseGuide(tenseGuide,goLesson);
 const smallWordsGuide=document.createElement('section');smallWordsGuide.id='smallWordsGuide';smallWordsGuide.className='card';tenseGuide.after(smallWordsGuide);const smallWordsPractice=createSmallWordsGuide(smallWordsGuide,goLesson);
 const clauseEditorHost=document.createElement('section');clauseEditorHost.id='clauseEditor';clauseEditorHost.className='card';smallWordsGuide.after(clauseEditorHost);const clauseEditor=mountClauseEditor(clauseEditorHost,{storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}});
+const grammarEncyclopediaPanel=document.createElement('section');
+grammarEncyclopediaPanel.id='grammarEncyclopedia';
+grammarEncyclopediaPanel.className='card';
+tenseGuide.before(grammarEncyclopediaPanel);
+const grammarEncyclopedia=mountGrammarEncyclopedia(grammarEncyclopediaPanel,{
+ escape:escapeHtml,
+ storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},
+ goLesson,
+ getMastery:id=>{
+  if(!examLoaded)return 'история проверок пока недоступна';
+  const lesson=lessonById(id);
+  return masteryStages[lessonEvidence(lesson,masteryStatus(lesson)).level];
+ }
+});
 
 initializeAuth().catch(e=>{$('authMsg').textContent='Ошибка авторизации: '+e.message;console.error(e)});
 </script></body></html>

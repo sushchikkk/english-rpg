@@ -179,6 +179,14 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('vocabReset').click();assert.equal(state.writes.length,writesBeforeTree);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
+  const encyclopedia=$('grammarEncyclopedia'),articleSearch=encyclopedia.querySelector('[data-ge-search]');
+  assert.equal(encyclopedia.querySelectorAll('[data-ge-id]').length,10);
+  articleSearch.value='yesterday ключ';articleSearch.dispatchEvent(new window.Event('input'));
+  assert.match($('grammarArticleTitle').textContent,/Present Perfect/);
+  assert.match(encyclopedia.querySelector('[data-ge-mastery]').textContent,/Связанный модуль/);
+  encyclopedia.querySelector('[data-ge-practice]').click();
+  assert.equal($('view-academy').hidden,false);assert.match($('academyContent').querySelector('h2').textContent,/Perfect Timepiece/);
+  app.selectWorkspace('grammar');
   assert.ok(sw&&$('view-grammar').contains(sw));
   const sg=sw.querySelector('[data-sw-group]'),sc=sw.querySelector('[data-sw-choice]');
   sg.value='time';sg.dispatchEvent(new window.Event('change'));sc.value='deadline';sc.dispatchEvent(new window.Event('change'));

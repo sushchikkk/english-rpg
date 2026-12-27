@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {grammarArticles} from '../grammar-articles.js';
+import {mountGrammarEncyclopedia,searchGrammarArticles} from '../grammar-encyclopedia.js';
+import {campaignLessons} from '../campaign-content.js';
+import {foundationLessons} from '../foundation-expansion.js';
+
+test('reference articles cover six levels and point to real lessons and related articles',()=>{
+ const ids=new Set(grammarArticles.map(article=>article.id));
+ const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
+ assert.equal(ids.size,grammarArticles.length);
+ assert.deepEqual([...new Set(grammarArticles.map(article=>article.level))],['A1','A2','B1','B2','C1','C2']);
+ for(const article of grammarArticles){
+  assert.ok(lessons.has(article.lessonId),article.id);
+  assert.ok(article.related.every(id=>id!==article.id&&ids.has(id)),article.id);
+  for(const key of ['rule','formula','example','negative','question','exception','mistake','comparison','dialect'])assert.ok(article[key]?.length>8);
+ }
+ assert.deepEqual(searchGrammarArticles('yesterday ключ','B1').map(article=>article.id),['perfect']);
+ assert.equal(searchGrammarArticles('yesterday ключ','A1').length,0);
+ assert.deepEqual(searchGrammarArticles('наречие','C1',new Set(['inversion'])).map(article=>article.id),['inversion']);
+});
+
+test('reference favorites and notes are account scoped and retain unsaved local edits on storage failure',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'});
+ const host=dom.window.document.querySelector('div'),stored=new Map(),opened=[];
+ let blocked=false;
+ const guide=mountGrammarEncyclopedia(host,{
+  escape:value=>value,storage:{getItem:key=>stored.get(key),setItem(key,value){if(blocked)throw Error('offline');stored.set(key,value);}},
+  goLesson:id=>opened.push(id),getMastery:()=> 'Discovered'
+ });
+ const find=key=>host.querySelector('[data-ge-'+key+']');
+ const input=(key,value)=>{find(key).value=value;find(key).dispatchEvent(new dom.window.Event('input'));};
+ try{
+  guide.setAccount('one');
+  input('search','yesterday ключ');assert.match(find('detail').textContent,/Present Perfect/);
+  input('note','Сохранённая заметка');find('star').click();find('favorites').click();
+  assert.equal(find('star').getAttribute('aria-pressed'),'true');
+  find('practice').click();assert.deepEqual(opened,['campaign-1-3']);
+  blocked=true;input('note','Временная заметка');
+  assert.match(find('storage').textContent,/до выхода/);
+  find('related').click();input('search','yesterday ключ');assert.equal(find('note').value,'Временная заметка');
+  guide.setAccount('two');input('search','yesterday ключ');assert.equal(find('note').value,'');assert.equal(find('star').getAttribute('aria-pressed'),'false');
+  guide.setAccount('one');input('search','yesterday ключ');assert.equal(find('note').value,'Сохранённая заметка');assert.equal(find('star').getAttribute('aria-pressed'),'true');
+  guide.setAccount(null);assert.equal(find('note'),null);
+ }finally{dom.window.close();}
+});
