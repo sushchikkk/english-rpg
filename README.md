@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.17 — Original short stories
+
+- Three new original narrative reading passages at A2, B1 and B2: The Lantern on the Hill, The Door Below the Map Room, and The Bargain at the River. Twelve comprehension questions distinguish facts, assumptions and inference; bilingual glosses support independent reading and retelling.
+- New stories are linked to recognition, inference and literature in the reading skill tree. Existing reader IDs and question sets are unchanged. No automatic proficiency or XP claims.
+
 ## Release 15.5.16 — Active vocabulary in context
 
 - Two original connected recall texts (16 gaps) in the Vocabulary tab practise common expressions including get used to, figure out, end up, be worth, settle in and make a detour. Russian meaning cues require the appropriate English form within a coherent story; explanations distinguish the requested target expression from other possible paraphrases.

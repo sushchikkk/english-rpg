@@ -35,3 +35,16 @@ test('reading choice shuffles preserve canonical answers and change every retry 
   assert.equal(validReadingChoiceOrder(qs,null),false);
  }
 });
+
+
+test('new original stories have stable appended IDs and test details versus inference',()=>{
+ const readers=additionalReading.slice(-3);
+ assert.deepEqual(readers.map(r=>r.id),['reader-31','reader-32','reader-33']);
+ assert.deepEqual(readers.map(r=>r.level),['A2','B1','B2']);
+ assert.equal(additionalReading[29].name,'When a correction becomes a convention');
+ for(const r of readers){assert.ok(r.text.includes('\n\n'));assert.equal(r.questions.length,4);assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);assert.ok(r.words.length>=5);}
+ assert.match(readers[0].questions[2][3],/предположение/);
+ assert.match(readers[1].questions[3][1][readers[1].questions[3][2]],/not proof/);
+ assert.match(readers[2].questions[3][1][readers[2].questions[3][2]],/assist/);
+ const packet=readingCoachPacket(readers[1],'A synthetic retelling.',null);assert.ok(packet.includes(readers[1].text));assert.ok(packet.includes('A synthetic retelling.'));
+});

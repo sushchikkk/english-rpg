@@ -1,13 +1,13 @@
-import {scoreReading} from './reading-expansion.js?v=13.9.3';
+import {scoreReading} from './reading-expansion.js?v=15.5.17';
 
 export const readingSkills=[
- ['recognition','Vocabulary Recognition','Попробуй понять два незнакомых слова по соседним фразам, затем проверь себя по списку выражений.',[],['reader-1','reader-16']],
+ ['recognition','Vocabulary Recognition','Попробуй понять два незнакомых слова по соседним фразам, затем проверь себя по списку выражений.',[],['reader-1','reader-16','reader-31']],
  ['comprehension','Reading Comprehension','Сформулируй главную мысль и найди в тексте два предложения, которые её подтверждают.',['recognition'],['reader-1','reader-2']],
  ['speed','Reading Speed','Засеки время первого чтения. После вопросов перечитай текст и сравни, сколько деталей ты сохранил при той же скорости.',['comprehension'],['reader-19','reader-21']],
  ['skimming','Skimming','Быстро прочитай заголовок и начало абзацев. Скажи, о чём текст, и проверь догадку после полного чтения.',['comprehension'],['reader-15','reader-28']],
  ['scanning','Scanning','До чтения выбери одну конкретную деталь: имя, время или место. Найди её и проверь контекст.',['recognition'],['reader-3','reader-26']],
- ['inference','Inference','Сделай вывод, которого нет в тексте дословно. Назови слова или события, на которых он основан.',['comprehension'],['reader-5','reader-23']],
- ['literature','Literature','Выдели значимую деталь и объясни, как она меняет представление о герое или сцене.',['inference'],['The portrait','reader-27']],
+ ['inference','Inference','Сделай вывод, которого нет в тексте дословно. Назови слова или события, на которых он основан.',['comprehension'],['reader-5','reader-23','reader-32']],
+ ['literature','Literature','Выдели значимую деталь и объясни, как она меняет представление о герое или сцене.',['inference'],['The portrait','reader-27','reader-32','reader-33']],
  ['academic','Academic Reading','Отдели исследовательский вопрос, результат и ограничения. Перескажи их тремя предложениями.',['skimming','scanning'],['reader-17','reader-29']],
  ['critical','Critical Reading','Сформулируй авторский тезис, проверь одно допущение и предложи другое объяснение.',['inference','academic'],['reader-24','reader-30']]
 ].map(([id,title,practice,requires,texts])=>({id,title,practice,requires,texts}));
