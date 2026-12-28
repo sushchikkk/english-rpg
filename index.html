@@ -179,7 +179,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.8 · Reliable reading saves</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.9 · Reliable speaking saves</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -1031,8 +1031,9 @@ function renderReadingStudio(){
  selector.onchange=()=>{if(!readingOpen?.(Number(selector.value)))selector.value=selected;};
  show();
 }
-let speakingOwner=null,speakingLeave=null,speakingSelect=null;
-function resetSpeakingMedia(){speakingLeave?.();speakingLeave=null;speakingSelect=null;speakingOwner=null;}
+let speakingOwner=null,speakingLeave=null,speakingSelect=null,speakingRefresh=null;
+const speakingSubmissions=createStudioSubmissionTracker(studioStorage);
+function resetSpeakingMedia(){speakingLeave?.();speakingLeave=null;speakingSelect=null;speakingRefresh=null;speakingOwner=null;}
 function renderSpeakingStudio(){
  const host=$('speakStudio'),uid=user?.id||null;
  if(uid&&speakingOwner===uid&&host.querySelector('#speakingNotes'))return;
@@ -1045,6 +1046,7 @@ function renderSpeakingStudio(){
  const chosen=()=>speakingScenarios[Number(selector.value)],lastKey='rpg-speaking-last:'+uid,key=()=> 'rpg-speaking-v1:'+uid+':'+chosen().title;
  let idx=0,elapsed=0,started=0,timer=null,lastSaved='',busy=false,storageOK=true,stream=null,recorder=null,url=null,captureEpoch=0,capturePending=false;
  const mark=()=>JSON.stringify([chosen().title,notes.value.trim(),elapsed]);
+ const snapshot=()=>({notes:notes.value,idx,elapsed,lastSaved});
  const timeText=()=>String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0');
  function update(){
   selector.disabled=busy;notes.readOnly=busy;prev.disabled=busy||idx===0;next.disabled=busy||idx===chosen().turns.length-1;
@@ -1052,9 +1054,9 @@ function renderSpeakingStudio(){
   save.disabled=busy||notes.value.trim().length<10||lastSaved===mark();save.textContent=lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить заметки для разбора';
   $('speakingCoach').disabled=busy;$('speakingReview').disabled=busy||!notes.value.trim();
   record.disabled=capturePending||!!recorder;stopRecord.disabled=!recorder;
-  local.textContent=storageOK?'Заметки, вопрос и таймер сохраняются локально для этого аккаунта.':'Локальное сохранение недоступно. Заметки хранятся до выхода из аккаунта или обновления страницы; скопируй их.';
+  local.textContent=busy?'Сохраняется отправленная версия. Не отправляй её повторно.':storageOK?'Заметки, вопрос и таймер сохраняются локально для этого аккаунта.':speakingSubmissions.restore(key())?'Хранилище браузера недоступно. Отправленная версия доступна в этой вкладке для этого аккаунта до перезагрузки.':'Локальное сохранение недоступно. Заметки хранятся до выхода из аккаунта или обновления страницы; скопируй их.';
  }
- function persist(){if(!current())return;draftStore.setItem(lastKey,chosen().title);storageOK=draftStore.setItem(key(),JSON.stringify({notes:notes.value,idx,elapsed,lastSaved}));refreshStudioOption(selector,speakingScenarios,'speaking',uid,draftStore);update();}
+ function persist(){if(!current()||busy)return;speakingSubmissions.clearSettled(key());draftStore.setItem(lastKey,chosen().title);storageOK=draftStore.setItem(key(),JSON.stringify(snapshot()));refreshStudioOption(selector,speakingScenarios,'speaking',uid,draftStore);update();}
  function clearExport(){$('speakingExport').hidden=true;$('speakingPacket').value='';}
  function show(){const l=chosen();clearExport();$('speakingPrompt').innerHTML='<div class="eyebrow">'+e(l.title)+' · '+(idx+1)+'/'+l.turns.length+'</div><h3>'+e(l.turns[idx])+'</h3>';$('speakPhrases').innerHTML=l.phrases.map(p=>'<p>'+e(p)+'</p>').join('');update();}
  function stopTimer(){if(timer!==null){elapsed=Math.min(600,Math.max(0,Math.floor((Date.now()-started)/1000)));clearInterval(timer);timer=null;}persist();}
@@ -1069,11 +1071,12 @@ function renderSpeakingStudio(){
  function leave(){stopTimer();discardCapture();clearExport();}
  speakingLeave=leave;
  function restore(){
-  let data={};try{data=JSON.parse(draftStore.getItem(key())||'{}')||{};storageOK=draftStore.persisted(key());}catch{storageOK=false;}
+  let data={};try{const submitted=speakingSubmissions.restore(key());data=submitted??(JSON.parse(draftStore.getItem(key())||'{}')||{});storageOK=!submitted&&draftStore.persisted(key());}catch{storageOK=false;}
+  busy=speakingSubmissions.pending(key());
   notes.value=typeof data.notes==='string'?data.notes.slice(0,12000):'';
   idx=Number.isInteger(data.idx)?Math.min(chosen().turns.length-1,Math.max(0,data.idx)):0;
   elapsed=Number.isInteger(data.elapsed)?Math.min(600,Math.max(0,data.elapsed)):0;
-  lastSaved=typeof data.lastSaved==='string'?data.lastSaved:'';status.textContent='';show();
+  lastSaved=typeof data.lastSaved==='string'?data.lastSaved:'';status.textContent=busy?'Сохраняю…':'';show();
  }
  try{const id=draftStore.getItem(lastKey),i=speakingScenarios.findIndex(x=>x.title===id);if(i>=0)selector.value=String(i);}catch{storageOK=false;}
  // A change event fires after the selector value changes. The previous scenario has already
@@ -1123,11 +1126,18 @@ function renderSpeakingStudio(){
  stopRecord.onclick=()=>{const active=recorder;if(!active)return;try{if(active.state!=='inactive')active.stop();}catch{discardCapture();}finally{stopTracks(stream);}};
  save.onclick=async()=>{
   if(!current()||busy||save.disabled)return;
-  stopTimer();const scenario=chosen(),value=notes.value.trim(),seconds=elapsed,savedMark=mark();
-  busy=true;update();status.textContent='Сохраняю…';
-  try{const ok=await saveStudioRecord('speaking','Roleplay · '+scenario.title,value,{kind:'roleplay',scenario_title:scenario.title,level:scenario.level,seconds,review:'pending',verified:false},status);if(current()&&ok){lastSaved=savedMark;persist();}}
-  catch(err){if(current())status.textContent='Не удалось сохранить. Заметки остались.';}
-  finally{if(current()){busy=false;update();}}
+  stopTimer();const scenario=chosen(),value=notes.value.trim(),seconds=elapsed,op=speakingSubmissions.start(key(),snapshot(),mark());
+  if(!op)return;busy=true;update();status.textContent='Сохраняю…';const feedback={textContent:''};let ok=false;
+  try{ok=await saveStudioRecord('speaking','Roleplay · '+scenario.title,value,{kind:'roleplay',scenario_title:scenario.title,level:scenario.level,seconds,review:'pending',verified:false},feedback);}catch{}
+  finally{const outcome=speakingSubmissions.finish(op,ok);if(outcome)speakingRefresh?.(op.key,outcome,feedback.textContent||(ok?'✓ Сохранено в учебном журнале. XP не начислены.':'Не удалось сохранить. Заметки остались.'));}
+ };
+ speakingRefresh=(completedKey,outcome,feedback)=>{
+  if(!current()||completedKey!==key())return;
+  const latest=outcome.state;storageOK=draftStore.setItem(key(),JSON.stringify(latest));
+  notes.value=typeof latest.notes==='string'?latest.notes.slice(0,12000):'';
+  idx=Number.isInteger(latest.idx)?Math.min(chosen().turns.length-1,Math.max(0,latest.idx)):0;
+  elapsed=Number.isInteger(latest.elapsed)?Math.min(600,Math.max(0,latest.elapsed)):0;
+  lastSaved=typeof latest.lastSaved==='string'?latest.lastSaved:'';busy=false;show();refreshStudioOption(selector,speakingScenarios,'speaking',uid,draftStore);status.textContent=feedback;
  };
  restore();
 }
