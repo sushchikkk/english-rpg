@@ -689,7 +689,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(delayedDictationRecords.length,1);assert.equal(delayedDictationRecords[0].row.user_id,state.user.id);assert.equal(delayedDictationRecords[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   $('listenChoice').value=originalChoice;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
-  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,21);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
+  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,24);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
   notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));assert.match(speakingChoice.selectedOptions[0].textContent,/Черновик/);$('speakNext').click();
   $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.ok(!$('speakingPacket').value.includes(notes.value));
   $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);

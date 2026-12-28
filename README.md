@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.13 — Practical speaking quests
+
+- Three new original fictional roleplays at A2–B2: a municipal appointment, a workplace misunderstanding and choosing a phone plan. Each has five progressive conversational turns, five reusable phrases and a focused coaching packet for a natural ten-minute dialogue or notes review.
+- The speaking skill tree links these scenarios to accuracy, interaction and conversation strategies. No personal identifiers, actual service advice, automated assessment or XP changes.
+
 ## Release 15.5.12 — Focused writing quests
 
 - Three new original extended writing quests at A2–B2 target articles/prepositions, gerund/infinitive patterns, and coherent sentences with participle/relative clauses and punctuation. Each gives a connected 150–230-word task, planning prompts and five targeted revision checks.
