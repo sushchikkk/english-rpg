@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.29 — Mobile text entry readability
+
+- On narrow screens, study text fields, textareas and selects use a 16px font and stay within their available width. This helps avoid iOS focus-zoom caused by very small edit controls, without preventing manual page zoom. Radio buttons, checkboxes, sliders and button/file controls remain unchanged.
+- Only responsive presentation changes; no data, progress or XP effects.
+
 ## Release 15.5.28 — Resume comprehension audio practice
 
 - Listening comprehension now resumes the speed, accent and number of completed synthetic playbacks separately for each scenario and account. Interrupted, failed or stale playback callbacks do not count; reopening never starts audio automatically.
