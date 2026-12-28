@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createWritingWorkshop,writingStateLabel,writingSnapshot,writingQuests,writingPacket} from '../writing-workshop.js';
+import {createWritingWorkshop,writingStateLabel,writingSnapshot,writingQuests,writingPacket,countWritingWords} from '../writing-workshop.js';
 test('writing quest status is local practice, not evidence of mastery',()=>{
  const state={draft:'Original',revision:'Revision',stage:'revision',lastSaved:''};
  assert.equal(writingStateLabel(state),'Редактура');
@@ -199,4 +199,24 @@ test('focused writing quests supply substantial linked texts and transfer gramma
  assert.match(focus[1].coachingFocus,/gerund\/infinitive/);
  assert.match(focus[2].coachingFocus,/semicolon is optional/);
  assert.doesNotMatch(writingPacket(writingQuests[0],{draft:'Synthetic response.',stage:'draft'}),/Specific focus/);
+});
+
+
+test('independent writing lab hides its worked response until a full draft and revision, without changing text or XP',()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ const host=document.getElementById('workshop'),$=id=>document.getElementById(id);let writes=0,uid='lab-one';
+ const create=()=>createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>{writes++;return true},goJournal:()=>{}});
+ try{
+  const quest=writingQuests.find(q=>q.id==='model-cinema-evening');assert.ok(quest);assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+  let panel=create();panel.setAccount(uid);$('writingQuest').value=quest.id;$('writingQuest').dispatchEvent(new dom.window.Event('change'));
+  assert.equal($('writingModelToggle'),null);assert.ok(!host.textContent.includes(quest.model));
+  const synthetic='A synthetic test sentence. '.repeat(40);
+  $('writingDraft').value=synthetic;$('writingDraft').dispatchEvent(new dom.window.Event('input'));$('writingReview').click();
+  assert.ok($('writingModelToggle'));assert.equal($('writingModelToggle').disabled,false);assert.equal($('writingModel').textContent,'');
+  $('writingModelToggle').click();assert.equal($('writingModel').hidden,false);assert.ok($('writingModel').textContent.includes(quest.model));assert.equal($('writingRevision').value,synthetic);assert.equal(writes,0);
+  $('writingModelToggle').click();assert.equal($('writingModel').textContent,'');assert.equal($('writingModel').hidden,true);
+  panel=create();panel.setAccount(uid);assert.equal($('writingRevision').value,synthetic);assert.equal($('writingModel').textContent,'');assert.equal(writes,0);
+  uid='lab-two';panel.setAccount(uid);assert.equal($('writingDraft').value,'');assert.equal($('writingModelToggle'),null);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });

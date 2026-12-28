@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.14 — Independent writing lab
+
+- A new original A2–B1 long-form cinema-planning email (150–190 words) combines real-world English, comparison, questions, time calculations and plausible decision-making. All scenario facts are fictional; guidance avoids presenting uncertain travel as confirmed.
+- An optional original worked response and four comparison notes are revealed only on demand after the learner writes a draft of the target minimum length and enters revision. The model neither replaces the learner’s document nor gives an automatic score or XP. Existing per-account draft and journal handling is unchanged.
+
 ## Release 15.5.13 — Practical speaking quests
 
 - Three new original fictional roleplays at A2–B2: a municipal appointment, a workplace misunderstanding and choosing a phone plan. Each has five progressive conversational turns, five reusable phrases and a focused coaching packet for a natural ten-minute dialogue or notes review.
