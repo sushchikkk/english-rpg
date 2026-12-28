@@ -97,7 +97,32 @@ export const listeningComprehension=[
    ['What distinction does the speaker initially make?',['Lifetime alterations versus subsequent storage damage','Public museums versus private collectors','Reversible repairs versus digital reproductions'],0,'Two rather different things: изменения при жизни художника и позднейшие повреждения.'],
    ['Why might a later repair still matter?',['It necessarily increases the object’s market value','It may shape the public understanding of the object','It proves the artist approved it'],1,'Later repair may carry historical significance if it shaped public understanding.'],
    ['What should a defensible proposal do?',['Remove every later layer automatically','Avoid mentioning irreversible decisions','Identify significant layers and disclose irreversible choices'],2,'Последнее предложение прямо формулирует критерий: establish which layers carry significance and make irreversible decisions explicit.']
+  ]),
+ scenario('appointment-change','A2–B1','A changed appointment',
+  "Hello, this is a message about your appointment. It was booked for Tuesday the sixteenth at quarter past ten. We now need to move it to Thursday the eighteenth, at ten to eleven. You don't need to make a new booking, but please reply before Tuesday evening to confirm the new time. Bring the same documents as before. If you cannot come on Thursday, tell us when you are available; don't simply arrive on Tuesday.",
+  [
+   ['When was the original appointment?',['Tuesday the sixteenth at 10:15','Thursday the eighteenth at 11:10','Tuesday the sixteenth at 10:50'],0,'Quarter past ten — 10:15; Tuesday the sixteenth относится к старой записи.'],
+   ['What is the new appointment time?',['Thursday at 11:10','Thursday at 10:50','Tuesday at 10:50'],1,'Ten to eleven = за десять минут до одиннадцати, то есть 10:50.'],
+   ['What should the listener do before Tuesday evening?',['Book a completely new appointment','Collect a new set of documents','Reply to confirm the new appointment'],2,'Reply before Tuesday evening to confirm — ответить для подтверждения, а не создавать новую запись.'],
+   ['What should you do if Thursday is impossible?',['Tell the office when you are available','Arrive on Tuesday as planned','Wait without replying'],0,'If you cannot come on Thursday, tell us when you are available.']
+  ]),
+ scenario('ticket-choice-voice','B1','A ticket with a catch',
+  "I've found two possible routes for our fictional day trip. The direct train costs eighteen euros each way. The cheaper ticket is twelve euros for the return journey, but it's only valid on the bus and we would have to change at the library. It leaves twenty minutes earlier than the train and arrives forty minutes later. I know you want to get home quickly, so I would rather take the bus there and the train back, provided that we can buy a single bus ticket at the station. I haven't checked that yet.",
+  [
+   ['What is the quoted price of a return journey by direct train?',['Eighteen euros','Twelve euros','Thirty-six euros'],2,'Each way — в одну сторону: 18 × 2 = 36 евро за туда-обратно.'],
+   ['What does the twelve-euro ticket cover?',['The return bus journey','A return journey on the direct train','A single bus ticket'],0,'Twelve euros for the return journey, only valid on the bus.'],
+   ['Which route does the speaker prefer?',['Train both ways','Bus there, train back','Bus both ways'],1,'I would rather take the bus there and the train back.'],
+   ['What is still uncertain?',['Whether the bus needs a transfer','Whether the direct train exists','Whether a single bus ticket can be bought at the station'],2,'Provided that — при условии, что. I haven’t checked that yet означает, что покупка билета не подтверждена.']
+  ]),
+ scenario('quiet-recommendation','B1–B2','A recommendation between the lines',
+  "A colleague asked whether I'd recommend the language course I took last month. I enjoyed the conversations, and the teacher never made us feel embarrassed about mistakes. The problem was that everyone in the group worked at a different level, so we spent much of the lesson waiting for each other. I wouldn't say it was a waste of money. Still, if my colleague mainly wants to work on grammar, I'd suggest trying a smaller group first. For someone who is afraid of speaking, the course might be exactly what they need.",
+  [
+   ['What did the speaker appreciate?',['The teacher made mistakes feel safe','Every learner had the same level','Lessons focused entirely on grammar'],0,'Never made us feel embarrassed about mistakes — преподаватель создавал комфортную атмосферу.'],
+   ['What made the lessons inefficient for the speaker?',['The course was cancelled','The group contained different levels','The teacher gave no speaking practice'],1,'Different levels meant learners waited for one another.'],
+   ['Why does the speaker recommend a smaller group to the colleague?',['The original course was definitely a waste of money','Smaller groups are always cheaper','The colleague mainly wants grammar practice'],2,'Условие if my colleague mainly wants to work on grammar определяет рекомендацию.'],
+   ['What is the speaker implying about the original course?',['It can be useful depending on the learner’s needs','Nobody should take it','It guarantees fluent speech'],0,'Still и might выражают взвешенную оценку, а не безусловную рекомендацию.']
   ])
+
 ];
 export function checkComprehension(scenario,answers){
  if(!scenario||!Array.isArray(answers)||answers.length!==scenario.questions.length||answers.some((a,i)=>!Number.isInteger(a)||a<0||a>=scenario.questions[i].options.length))return null;

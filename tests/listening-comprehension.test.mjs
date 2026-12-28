@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
- assert.equal(listeningComprehension.length,12);
- assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,12);
- assert.equal(listeningComprehension.flatMap(s=>s.questions).length,48);
+ assert.equal(listeningComprehension.length,15);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,15);
+ assert.equal(listeningComprehension.flatMap(s=>s.questions).length,60);
  assert.ok(listeningComprehension.some(s=>s.level==='A0–A1'));assert.ok(listeningComprehension.some(s=>s.level==='C2+'));
  for(const s of listeningComprehension){
   assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
@@ -82,4 +82,18 @@ test('blocked storage keeps practice usable and shows warning',()=>{
  const s=listeningComprehension.find(s=>s.id==='market-order');
  fields.forEach((f,i)=>f.value=String(s.questions[i].correct));q('check').click();assert.match(q('feedback').textContent,/4 \/ 4/);
  dom.window.close();
+});
+
+
+test('new practical listening tasks test spoken time, return fare and implied recommendations accurately',()=>{
+ const appointment=listeningComprehension.find(s=>s.id==='appointment-change'),ticket=listeningComprehension.find(s=>s.id==='ticket-choice-voice'),recommendation=listeningComprehension.find(s=>s.id==='quiet-recommendation');
+ assert.ok(appointment&&ticket&&recommendation);
+ assert.match(appointment.script,/ten to eleven/);assert.equal(appointment.questions[1].options[appointment.questions[1].correct],'Thursday at 10:50');
+ assert.match(ticket.script,/eighteen euros each way/);assert.equal(ticket.questions[0].options[ticket.questions[0].correct],'Thirty-six euros');assert.match(ticket.questions[3].why,/не подтверждена/);
+ assert.equal(recommendation.questions[3].options[recommendation.questions[3].correct],'It can be useful depending on the learner’s needs');
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');let spoken,done;
+ const controller=mountListeningComprehension(host,{speak:(script,rate,lang,finish)=>{spoken=script;done=finish;return true;}});
+ assert.equal(controller.open(appointment.id),true);assert.ok(!host.textContent.includes(appointment.script));host.querySelector('[data-lc-play]').click();assert.equal(spoken,appointment.script);done(true);
+ [...host.querySelector('[data-lc-questions]').querySelectorAll('select')].forEach((el,i)=>el.value=String(appointment.questions[i].correct));
+ host.querySelector('[data-lc-check]').click();assert.match(host.querySelector('[data-lc-feedback]').textContent,/4 \/ 4/);assert.ok(host.querySelector('[data-lc-feedback]').textContent.includes(appointment.script));dom.window.close();
 });

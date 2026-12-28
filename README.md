@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.15 — Practical listening comprehension
+
+- Three new original synthetic-speech passages at A2–B2 and twelve objective comprehension questions train changed appointment dates and spoken times, ticket conditions and return prices, and a nuanced recommendation. Russian feedback explains the exact cue or inference.
+- All scenarios remain fictional; transcript feedback, local account-scoped answers and targeted retries use the existing listening studio. The skill tree links the new exercises without affecting saved results, proficiency or XP.
+
 ## Release 15.5.14 — Independent writing lab
 
 - A new original A2–B1 long-form cinema-planning email (150–190 words) combines real-world English, comparison, questions, time calculations and plausible decision-making. All scenario facts are fictional; guidance avoids presenting uncertain travel as confirmed.

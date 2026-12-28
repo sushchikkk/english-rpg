@@ -4,11 +4,11 @@ export const listeningSkills=[
  ['connected','Connected Speech','Послушай по предложениям. Отметь места, где конец одного слова звучит слитно с началом следующего.',['words'],'A neighbour on the phone'],
  ['contractions','Contractions','Запиши сокращённые формы, которые услышишь. После проверки восстанови полные формы.',['words'],'A missed train','borrowed-bike'],
  ['reductions','Reductions','Отметь короткие служебные слова. Их часто произносят слабее главных слов фразы. Сравни со своим чтением вслух.',['connected','contractions'],'A briefing on a delayed opening'],
- ['speed','Speech Speed','Сначала послушай на обычной скорости, потом выбери 1.15× и перескажи основную мысль.',['connected'],'Cinema queue instructions','late-train'],
+ ['speed','Speech Speed','Сначала послушай на обычной скорости, потом выбери 1.15× и перескажи основную мысль.',['connected'],'Cinema queue instructions','ticket-choice-voice'],
  ['accents','Accents','Сравни две озвучки браузера, если доступны оба голоса. Запиши одно услышанное различие.',['words'],'An interview about repair'],
  ['intonation','Intonation','Найди слово, на котором голос делает акцент. Повтори фразу, меняя главное слово и смысл.',['connected'],'The apartment visit'],
- ['comprehension','Listening Comprehension','Выдели главную мысль и две детали, прежде чем открыть оригинал.',['words'],null,'market-order'],
- ['inference','Inference','Отметь, что сказано прямо, и сформулируй, какой вывод следует из услышанного.',['comprehension'],'The survey and the silence','gallery-report'],
+ ['comprehension','Listening Comprehension','Выдели главную мысль и две детали, прежде чем открыть оригинал.',['words'],null,'appointment-change'],
+ ['inference','Inference','Отметь, что сказано прямо, и сформулируй, какой вывод следует из услышанного.',['comprehension'],'The survey and the silence','quiet-recommendation'],
  ['dictation','Dictation','Запиши фрагмент на слух, сравни с оригиналом и снова прослушай предложение с пропуском.',['words','connected'],'A voice message from the shop']
 ].map(([id,title,practice,requires,dictation,comprehension])=>({id,title,practice,requires,dictation,comprehension}));
 
