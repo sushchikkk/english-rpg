@@ -694,6 +694,20 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));assert.match(speakingChoice.selectedOptions[0].textContent,/Черновик/);$('speakNext').click();
   $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.ok(!$('speakingPacket').value.includes(notes.value));
   $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
+  // Explicit clipboard export: editable redaction is separate from the journal notes.
+  assert.equal($('speakingPacket').readOnly,false);let copiedSpeaking=[];
+  Object.defineProperty(window.navigator,'clipboard',{value:{writeText:async value=>copiedSpeaking.push(value)},configurable:true});
+  assert.deepEqual(copiedSpeaking,[]);$('speakingPacket').value='Redacted synthetic speaking packet';$('speakingPacket').dispatchEvent(new window.Event('input'));
+  $('speakingReview').click();assert.equal($('speakingPacket').value,'Redacted synthetic speaking packet');
+  await $('speakingSendCopy').onclick();assert.deepEqual(copiedSpeaking,['Redacted synthetic speaking packet']);assert.match($('speakingCopyStatus').textContent,/скопирован/);
+  assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
+  let speakingCopyResolve;Object.defineProperty(window.navigator,'clipboard',{value:{writeText:()=>new Promise(resolve=>{speakingCopyResolve=resolve;})},configurable:true});
+  const pendingSpeakingCopy=$('speakingSendCopy').onclick();$('speakingCloseExport').click();speakingCopyResolve();await pendingSpeakingCopy;
+  assert.equal($('speakingExport').hidden,true);assert.equal($('speakingCopyStatus').textContent,'');assert.equal($('speakingPacket').value,'');
+  $('speakingReview').click();assert.ok($('speakingPacket').value.includes(notes.value));
+  Object.defineProperty(window.navigator,'clipboard',{value:{writeText:async()=>{throw Error('clipboard unavailable');}},configurable:true});
+  await $('speakingSendCopy').onclick();assert.match($('speakingCopyStatus').textContent,/вручную/);
+  Object.defineProperty(window.navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true});
   const savedPrompt=$('speakingPrompt').textContent;
   speakingChoice.value='0';speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'');assert.equal($('speakingExport').hidden,true);assert.equal($('speakingPacket').value,'');
   speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingPrompt').textContent,savedPrompt);

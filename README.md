@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.18 — Mobile speaking export
+
+- Speaking dialogue/review packets now have an editable preview and explicit Copy button, with fallback selection if clipboard access is unavailable. Users can redact details before transferring text; edits do not change original notes or the study journal.
+- Reopening the same packet preserves redactions. Changing the scenario, modifying notes, leaving the studio or switching accounts clears the preview; stale clipboard callbacks cannot display misleading status. Nothing is sent automatically, saved to a new data source or awarded XP.
+
 ## Release 15.5.17 — Original short stories
 
 - Three new original narrative reading passages at A2, B1 and B2: The Lantern on the Hill, The Door Below the Map Room, and The Bargain at the River. Twelve comprehension questions distinguish facts, assumptions and inference; bilingual glosses support independent reading and retelling.
