@@ -121,7 +121,32 @@ export const listeningComprehension=[
    ['What made the lessons inefficient for the speaker?',['The course was cancelled','The group contained different levels','The teacher gave no speaking practice'],1,'Different levels meant learners waited for one another.'],
    ['Why does the speaker recommend a smaller group to the colleague?',['The original course was definitely a waste of money','Smaller groups are always cheaper','The colleague mainly wants grammar practice'],2,'Условие if my colleague mainly wants to work on grammar определяет рекомендацию.'],
    ['What is the speaker implying about the original course?',['It can be useful depending on the learner’s needs','Nobody should take it','It guarantees fluent speech'],0,'Still и might выражают взвешенную оценку, а не безусловную рекомендацию.']
+  ]),
+ scenario('exchange-jacket','A2','An exchange at the clothes shop',
+  "You can exchange the jacket for a different size within thirty days, as long as you have the receipt and the jacket has not been worn. We have a large in the same colour, but it is at our other branch. I can ask them to send it here by Friday. If you would rather have your money back, you will need to bring the card you paid with.",
+  [
+   ['How long is the exchange period?',['Fourteen days','Thirty days','Until Friday'],1,'Within thirty days означает в течение тридцати дней. Friday относится к доставке вещи из другого филиала.'],
+   ['What must the customer have for an exchange?',['The receipt and an unworn jacket','A new bank card','A printed online advertisement'],0,'As long as вводит условия: чек и куртку не носили.'],
+   ['Where is the large jacket now?',['At the same shop','With the customer','At another branch'],2,'At our other branch — в другом филиале.'],
+   ['What is needed for a refund?',['A larger jacket','The original payment card','A different receipt'],1,'The card you paid with — именно карта, которой оплачивали покупку.']
+  ]),
+ scenario('viewing-voice-message','B1','A flat viewing voice message',
+  "Hello, this is Daniel from Lake Street Properties. There's been a change to tomorrow's viewing. We can still show you the flat, but the current tenant won't be leaving until half past five, so the appointment has been moved back by forty-five minutes, from five to quarter to six. Please wait outside the main entrance rather than ringing the bell. I'll meet you there. The advertised rent includes water, but electricity is billed separately. If the new time doesn't suit you, reply before noon tomorrow and we'll try to arrange another one.",
+  [
+   ['When is the new viewing time?',['5:15 p.m.','5:30 p.m.','5:45 p.m.'],2,'Quarter to six — без четверти шесть, то есть 17:45. Half past five — время ухода жильца.'],
+   ['What should the visitor do on arrival?',['Wait outside the main entrance','Ring the tenant’s bell','Enter the flat alone'],0,'Rather than ringing the bell означает вместо звонка в дверь.'],
+   ['Which cost is separate from the advertised rent?',['Water','Electricity','Both water and electricity'],1,'Water is included; electricity is billed separately.'],
+   ['What if the new time is unsuitable?',['Cancel without replying','Arrive at the original time','Reply before noon tomorrow'],2,'If the time doesn’t suit you — если время неудобно, нужно ответить до полудня.']
+  ]),
+ scenario('repair-cafe-evidence','B2–C1','A repair café interview',
+  "The repair café claims to have reduced household waste: last year, volunteers repaired nearly six hundred objects. That sounds impressive, but the organiser was quick to point out that not every repair prevents something from being thrown away. Some visitors would have paid a professional to fix their belongings anyway. Others brought in objects they had already stopped using. The café has therefore started asking visitors what they would have done if the service had not been available. Even those answers may be imperfect, because people's intentions don't always match their actions. Nevertheless, the new survey could help distinguish successful repairs from genuine reductions in waste.",
+  [
+   ['What is the initial claim based on?',['A fall in household bills','The number of repairs completed','A survey of professional repairers'],1,'Число почти 600 отремонтированных предметов — исходный показатель.'],
+   ['Why might a successful repair not reduce waste?',['Some owners would have arranged a repair anyway','Volunteers refuse to fix broken objects','The café only repairs brand-new items'],0,'Would have paid a professional anyway — владельцы и без кафе починили бы вещь.'],
+   ['What is the new survey trying to establish?',['Which volunteer is fastest','How much every object originally cost','What visitors would otherwise have done'],2,'Условный вопрос о том, что случилось бы без сервиса, помогает оценить его дополнительный эффект.'],
+   ['How does the speaker view the survey?',['It is useless in every respect','It can help, but its answers have limitations','It provides exact proof of waste reduction'],1,'Nevertheless выражает умеренно положительный вывод, несмотря на несовпадение намерений и действий.']
   ])
+
 
 ];
 export function checkComprehension(scenario,answers){

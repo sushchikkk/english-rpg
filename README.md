@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.20 — Practical listening situations
+
+- Three original listening situations (A2–C1) practise a clothing exchange, a spoken viewing appointment and evaluating an environmental claim. Each has four objectively scored questions with Russian explanations, transcript unlocked after checking, and optional replays.
+- The comprehension bank now contains 18 scenarios and 72 questions. No personal data, cloud progress, or XP is written by these exercises.
+
 ## Release 15.5.19 — Resume dictation audio settings
 
 - Dictation mode, selected sentence, speech speed and accent now resume with the account’s local exercise draft. Other accounts and exercises retain independent settings; older or invalid drafts receive safe defaults. Audio never starts automatically.

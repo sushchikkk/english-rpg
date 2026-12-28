@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
- assert.equal(listeningComprehension.length,15);
- assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,15);
- assert.equal(listeningComprehension.flatMap(s=>s.questions).length,60);
+ assert.equal(listeningComprehension.length,18);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,18);
+ assert.equal(listeningComprehension.flatMap(s=>s.questions).length,72);
  assert.ok(listeningComprehension.some(s=>s.level==='A0–A1'));assert.ok(listeningComprehension.some(s=>s.level==='C2+'));
  for(const s of listeningComprehension){
   assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
@@ -96,4 +96,21 @@ test('new practical listening tasks test spoken time, return fare and implied re
  assert.equal(controller.open(appointment.id),true);assert.ok(!host.textContent.includes(appointment.script));host.querySelector('[data-lc-play]').click();assert.equal(spoken,appointment.script);done(true);
  [...host.querySelector('[data-lc-questions]').querySelectorAll('select')].forEach((el,i)=>el.value=String(appointment.questions[i].correct));
  host.querySelector('[data-lc-check]').click();assert.match(host.querySelector('[data-lc-feedback]').textContent,/4 \/ 4/);assert.ok(host.querySelector('[data-lc-feedback]').textContent.includes(appointment.script));dom.window.close();
+});
+
+test('new practical scenarios distinguish exchange conditions, spoken viewing times and evidence from claims',()=>{
+ const scenarios=['exchange-jacket','viewing-voice-message','repair-cafe-evidence'].map(id=>listeningComprehension.find(s=>s.id===id));
+ assert.equal(scenarios[0].questions[1].options[scenarios[0].questions[1].correct],'The receipt and an unworn jacket');
+ assert.equal(scenarios[1].questions[0].options[scenarios[1].questions[0].correct],'5:45 p.m.');
+ assert.equal(scenarios[2].questions[3].options[scenarios[2].questions[3].correct],'It can help, but its answers have limitations');
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');let spoken;
+ const controller=mountListeningComprehension(host,{speak:(script,rate,lang,finish)=>{spoken=script;finish(true);return true;}});
+ for(const scenario of scenarios){
+  assert.equal(controller.open(scenario.id),true);assert.ok(!host.textContent.includes(scenario.script));
+  host.querySelector('[data-lc-play]').click();assert.equal(spoken,scenario.script);
+  [...host.querySelectorAll('[data-lc-questions] select')].forEach((el,i)=>el.value=String(scenario.questions[i].correct));
+  host.querySelector('[data-lc-check]').click();assert.match(host.querySelector('[data-lc-feedback]').textContent,/4 \/ 4/);
+  assert.ok(host.querySelector('[data-lc-feedback]').textContent.includes(scenario.script));
+ }
+ dom.window.close();
 });
