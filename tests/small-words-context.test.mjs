@@ -46,3 +46,17 @@ test('blocked storage warns and retains current account answers only in memory',
  fields()[0].value='on';fields()[0].dispatchEvent(new dom.window.Event('input'));assert.match(q('status').textContent,/1\/8.*недоступно/);
  controller.setAccount('another');assert.ok(fields().every(f=>!f.value));dom.window.close();
 });
+
+test('last selected context survives remount, remains isolated by account and rejects unknown IDs',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=key=>host.querySelector('[data-swc-'+key+']'),fields=()=>[...host.querySelectorAll('input')];
+ let controller=mountSmallWordContexts(host,{storage});controller.setAccount('a');
+ q('choice').value='first-week';q('choice').dispatchEvent(new dom.window.Event('change'));
+ fields()[0].value='to';fields()[0].dispatchEvent(new dom.window.Event('input'));
+ host.replaceChildren();controller=mountSmallWordContexts(host,{storage});controller.setAccount('a');
+ assert.equal(q('choice').value,'first-week');assert.equal(fields()[0].value,'to');
+ controller.setAccount('b');assert.equal(q('choice').value,smallWordContexts[0].id);assert.ok(fields().every(f=>!f.value));
+ controller.setAccount('a');assert.equal(q('choice').value,'first-week');assert.equal(fields()[0].value,'to');
+ storage.setItem('english-rpg:small-word-drafts:v1:a:@selected','unknown-story');controller.reset();controller.setAccount('a');assert.equal(q('choice').value,smallWordContexts[0].id);
+ dom.window.close();
+});

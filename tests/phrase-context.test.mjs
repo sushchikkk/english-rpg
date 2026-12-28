@@ -28,3 +28,14 @@ test('new stories practise inflected phrasal verbs and accepted alternatives in 
  const models=workshop.gaps.map(g=>g.answer);models[3]='calculate';models[4]='contribute';assert.ok(checkSmallWordContext(workshop,models).every(r=>r.match));
  models[1]='went up';assert.equal(checkSmallWordContext(workshop,models)[1].match,false);
 });
+
+test('phrase context remembers its own story without changing small-word story selection',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ storage.setItem('english-rpg:small-word-drafts:v1:one:@selected','first-week');
+ let controller=mountPhraseContexts(host,{storage});controller.setAccount('one');
+ const q=key=>host.querySelector('[data-swc-'+key+']');
+ q('choice').value='second-hand-find';q('choice').dispatchEvent(new dom.window.Event('change'));
+ host.replaceChildren();controller=mountPhraseContexts(host,{storage});controller.setAccount('one');assert.equal(q('choice').value,'second-hand-find');
+ controller.setAccount('other');assert.equal(q('choice').value,phraseContexts[0].id);
+ assert.equal(storage.getItem('english-rpg:small-word-drafts:v1:one:@selected'),'first-week');dom.window.close();
+});

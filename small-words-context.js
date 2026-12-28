@@ -47,6 +47,17 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
  const q=s=>panel.querySelector(s),choice=q('[data-swc-choice]'),passage=q('[data-swc-text]'),feedback=q('[data-swc-feedback]'),retry=q('[data-swc-retry]'),status=q('[data-swc-status]');let fields=[],owner=null,generation=0,drafts=new Map(),storageOK=true,last=null;
  const signature=c=>JSON.stringify([c.parts,c.gaps.map(g=>[g.answer,g.alternatives])]);
  const key=c=>storagePrefix+encodeURIComponent(owner)+':'+c.id;
+ const selectionKey=()=>storagePrefix+encodeURIComponent(owner)+':@selected';
+ function restoreSelection(){
+  if(!owner)return contexts[0].id;
+  try{const id=storage?.getItem(selectionKey());return contexts.some(c=>c.id===id)?id:contexts[0].id;}
+  catch{storageOK=false;return contexts[0].id;}
+ }
+ function rememberSelection(){
+  if(!owner)return;
+  try{if(!storage)throw Error('Storage unavailable');storage.setItem(selectionKey(),choice.value);}
+  catch{storageOK=false;showStatus();}
+ }
  function load(c){
   if(!owner)return {values:[],checked:false};
   if(drafts.has(c.id))return drafts.get(c.id);
@@ -90,9 +101,9 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
   text.textContent=c.parts.map((part,i)=>part+(i<c.gaps.length&&norm(c.gaps[i].answer)!=='ø'?c.gaps[i].answer:'')).join('').replace(/\s+([,.!?;:])/g,'$1').replace(/ {2,}/g,' ');
   model.append(label,text);feedback.append(model);
  }
- choice.onchange=render;q('[data-swc-check]').onclick=()=>check();
+ choice.onchange=()=>{if(!current())return;render();rememberSelection();};q('[data-swc-check]').onclick=()=>check();
  retry.onclick=()=>{if(!last)return;const first=last.findIndex(r=>!r.match);last.forEach((r,i)=>{if(!r.match)fields[i].value='';});invalidate();save(current());fields[first]?.focus();};
  q('[data-swc-reset]').onclick=()=>{fields.forEach(f=>f.value='');invalidate();save(current());fields[0]?.focus();};render();
- function setAccount(next){next=next?String(next):null;if(next===owner)return;owner=next;drafts=new Map();storageOK=true;choice.value=contexts[0].id;render();panel.open=false;}
+ function setAccount(next){next=next?String(next):null;if(next===owner)return;owner=next;drafts=new Map();storageOK=true;choice.value=restoreSelection();render();panel.open=false;}
  return {setAccount,reset(){owner=null;drafts=new Map();storageOK=true;choice.value=contexts[0].id;render();panel.open=false;}};
 }

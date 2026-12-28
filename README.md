@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.23 — Resume contextual practice
+
+- Both contextual practice labs now reopen the last selected story for the same account and lab, including the existing draft and checked results. A different account, or an invalid or missing selection, starts at the first story.
+- The selection is browser-local, separate from study evidence; no cloud writes or XP.
+
 ## Release 15.5.22 — Active vocabulary stories
 
 - Two original connected recall stories (A2–B2) add 16 gaps about a second-hand clothing find and a community workshop. Practise phrasal verbs, idioms, collocations and inflected forms in context, with Russian meaning cues and explanations. Reasonable equivalent expressions are accepted where specified.

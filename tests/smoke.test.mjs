@@ -224,6 +224,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(phraseLab.textContent,/закончился запас/);const phraseInputs=[...phraseLab.querySelectorAll('input')];
   ['run out of','put off','try on','make up her mind','turned out','bring down','worth','ended up'].forEach((answer,i)=>{phraseInputs[i].value=answer;phraseInputs[i].dispatchEvent(new window.Event('input'));});
   phraseLab.querySelector('[data-swc-check]').click();assert.match(phraseLab.querySelector('[data-swc-feedback]').textContent,/8 \/ 8/);assert.equal(state.writes.length,phraseWrites);
+  assert.equal(localStorage.getItem('english-rpg:phrase-context-drafts:v1:'+encodeURIComponent(state.user.id)+':@selected'),'second-hand-find');
+  app.selectWorkspace('dashboard');app.selectWorkspace('vocabulary');assert.equal(phraseChoice.value,'second-hand-find');assert.match(phraseLab.querySelector('[data-swc-feedback]').textContent,/8 \/ 8/);assert.equal(state.writes.length,phraseWrites);
   phraseChoice.value='wrong-turn-weekend';phraseChoice.dispatchEvent(new window.Event('change'));
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   const builder=$('sentenceBuilder'),builderField=key=>builder.querySelector('[data-sb-'+key+']');
