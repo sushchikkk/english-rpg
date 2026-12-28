@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -59,4 +60,13 @@ test('last selected context survives remount, remains isolated by account and re
  controller.setAccount('a');assert.equal(q('choice').value,'first-week');assert.equal(fields()[0].value,'to');
  storage.setItem('english-rpg:small-word-drafts:v1:a:@selected','unknown-story');controller.reset();controller.setAccount('a');assert.equal(q('choice').value,smallWordContexts[0].id);
  dom.window.close();
+});
+
+test('both real entry paths use one cache-versioned context implementation',()=>{
+ const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
+ const entry=read('index.html'),version=entry.match(/small-words-guide\.js\?v=([\d.]+)/)?.[1];assert.ok(version);
+ for(const module of ['small-words-guide.js','phrase-context.js']){
+  assert.ok(entry.includes(module+'?v='+version));
+  assert.ok(read(module).includes('small-words-context.js?v='+version));
+ }
 });

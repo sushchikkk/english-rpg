@@ -1,4 +1,4 @@
-import {mountSmallWordContexts} from './small-words-context.js?v=15.5.16';
+import {mountSmallWordContexts} from './small-words-context.js?v=15.5.24';
 // Original A1–B2 reference: choose small words by meaning, not literal translation.
 const A='campaign-1-4',P='campaign-0-5',D='campaign-3-2';
 export const smallWordGroups=[

@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.24 — Context module cache refresh
+
+- Both Grammar and Vocabulary entry modules now explicitly import the same versioned context-practice implementation so cached older browser assets cannot hide the new resume behaviour on refresh.
+- No data or XP changes.
+
 ## Release 15.5.23 — Resume contextual practice
 
 - Both contextual practice labs now reopen the last selected story for the same account and lab, including the existing draft and checked results. A different account, or an invalid or missing selection, starts at the first story.
