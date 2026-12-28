@@ -32,3 +32,13 @@ test('new leisure and negotiation scenarios create focused dialogue packets, not
   const packet=speakingCoachPacket(scenario,'Private sample','dialogue');assert.match(packet,/one question at a time/);assert.ok(packet.includes(scenario.coachingFocus));assert.ok(!packet.includes('Private sample'));assert.match(packet,/do not assign XP/i);}
  assert.match(additionalSpeaking.find(s=>s.title===titles[1]).coachingFocus,/spoiler-free retelling/);
 });
+
+test('dialogue and notes review request evidence-based corrections plus useful vocabulary, not fabricated assessment',()=>{
+ const sample=additionalSpeaking[0],notes='I did went to the station.';
+ for(const mode of ['dialogue','review']){
+  const packet=speakingCoachPacket(sample,notes,mode);
+  assert.match(packet,/Как я сказал/);assert.match(packet,/Как звучит естественно/);assert.match(packet,/Почему/);
+  assert.match(packet,/at most two/);assert.match(packet,/5–10 useful English expressions/);assert.match(packet,/Russian meaning and one brief natural example/);assert.match(packet,/do not invent mistakes/);assert.match(packet,/rather than words I already used or mastered/);
+  if(mode==='dialogue'){assert.ok(!packet.includes(notes));assert.match(packet,/only at the end or when I ask/);}else{assert.ok(packet.includes(notes));assert.match(packet,/Review ONLY/);assert.match(packet,/If the notes are insufficient/);}
+ }
+});

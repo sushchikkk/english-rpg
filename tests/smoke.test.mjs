@@ -716,7 +716,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('speakingCoach').click();assert.match($('speakingPacket').value,/spoiler-free retelling/);assert.match($('speakingPacket').value,/one question at a time/);
   assert.equal(state.writes.length,beforeFantasy);speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));
   notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));assert.match(speakingChoice.selectedOptions[0].textContent,/Черновик/);$('speakNext').click();
-  $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.ok(!$('speakingPacket').value.includes(notes.value));
+  $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.match($('speakingPacket').value,/5–10 useful English expressions/);assert.match($('speakingPacket').value,/Как звучит естественно/);assert.ok(!$('speakingPacket').value.includes(notes.value));
   $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
   // Explicit clipboard export: editable redaction is separate from the journal notes.
   assert.equal($('speakingPacket').readOnly,false);let copiedSpeaking=[];

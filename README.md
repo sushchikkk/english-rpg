@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.26 — Speaking feedback format
+
+- Dialogue and notes-review coaching packets now request up to two meaningful, evidenced corrections in a learner's actual words → natural alternative → short Russian explanation format. The tutor must not invent errors or overcorrect.
+- The wrap-up also requests 5–10 useful expressions with Russian meanings and fresh examples, explicitly labelled as suggestions rather than mastered vocabulary. Dialogue feedback waits until the end or a learner request; written notes cannot establish spoken proficiency. Nothing changes XP.
+
 ## Release 15.5.25 — Everyday speaking scenarios
 
 - Three original dialogue scenarios A2–B2 (game-night invitation, spoiler-free fantasy recommendation, shared kitchen agreement) with natural sequential questions, useful phrases and focused language coaching.
