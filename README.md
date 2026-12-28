@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.27 — Mixing tenses writing lab
+
+- Added a 150–200-word connected email quest, The Borrowed Camera, for A2–B1. It practises Past Simple, Past Continuous, Past Perfect and Present Perfect in a coherent fictional chronology, with a self-check and explanatory original model gated until the learner has drafted and opened revision.
+- Linked from the Grammar Range branch; 31 writing quests in total. Model and local review are not verified assessment or XP.
+
 ## Release 15.5.26 — Speaking feedback format
 
 - Dialogue and notes-review coaching packets now request up to two meaningful, evidenced corrections in a learner's actual words → natural alternative → short Russian explanation format. The tutor must not invent errors or overcorrect.

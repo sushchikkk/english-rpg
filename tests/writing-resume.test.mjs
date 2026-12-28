@@ -208,7 +208,7 @@ test('independent writing lab hides its worked response until a full draft and r
  const host=document.getElementById('workshop'),$=id=>document.getElementById(id);let writes=0,uid='lab-one';
  const create=()=>createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>{writes++;return true},goJournal:()=>{}});
  try{
-  const quest=writingQuests.find(q=>q.id==='model-cinema-evening');assert.ok(quest);assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+  const quest=writingQuests.find(q=>q.id==='model-borrowed-camera');assert.ok(quest);assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
   let panel=create();panel.setAccount(uid);$('writingQuest').value=quest.id;$('writingQuest').dispatchEvent(new dom.window.Event('change'));
   assert.equal($('writingModelToggle'),null);assert.ok(!host.textContent.includes(quest.model));
   const synthetic='A synthetic test sentence. '.repeat(40);
@@ -219,4 +219,12 @@ test('independent writing lab hides its worked response until a full draft and r
   panel=create();panel.setAccount(uid);assert.equal($('writingRevision').value,synthetic);assert.equal($('writingModel').textContent,'');assert.equal(writes,0);
   uid='lab-two';panel.setAccount(uid);assert.equal($('writingDraft').value,'');assert.equal($('writingModelToggle'),null);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('both independent writing models meet the word range and mixing tenses model preserves the timeline',()=>{
+ for(const id of ['model-cinema-evening','model-borrowed-camera']){
+  const quest=writingQuests.find(q=>q.id===id);assert.ok(quest);assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+ }
+ const quest=writingQuests.find(q=>q.id==='model-borrowed-camera');
+ assert.match(quest.model,/had left the memory card/);assert.match(quest.model,/While my friend was buying coffee/);assert.match(quest.model,/twenty past ten/);assert.match(quest.model,/Since then, I have started/);assert.match(quest.coachingFocus,/Accept simpler natural alternatives/);
 });
