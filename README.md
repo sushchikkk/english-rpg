@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.11 — Account-scoped study journal
+
+- Manual practice notes, study sessions and weekly reviews lock pending saves to their original account and form. Switching accounts no longer blocks another user’s form or reveals its text. Returning during a save restores the pending fields; failed submissions remain available in the current page and successful writes clear only the submitted version.
+- Edits made while saving are preserved. No schema, grading or XP changes.
+
 ## Release 15.5.10 — Reliable dictation journal saves
 
 - Dictation attempts and checked results remain isolated by account and exercise during a pending journal save. Returning to the original account locks the submitted version until its response arrives; duplicate submissions are prevented.

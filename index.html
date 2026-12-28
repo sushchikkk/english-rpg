@@ -179,7 +179,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.10 · Reliable dictation saves</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.11 · Account-scoped study journal</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -1502,20 +1502,46 @@ async function loadLearningHub(){
 }
 // Keep the form and account captured before the first await. Disable duplicate submissions.
 const journalForms=['grammarForm','listeningForm','speakingForm','readingForm','sessionForm','weeklyForm'];
-const pendingJournalForms=new WeakSet();
+const journalWrites=new Map();
+const journalKey=(uid,form)=>JSON.stringify([uid,form.id]);
+const journalFields=form=>[...new FormData(form)];
+function restoreJournalFields(form,fields){form.reset();for(const [name,value] of fields){const field=form.elements.namedItem(name);if(field)field.value=value;}}
 function journalStatus(form){let status=form.querySelector('.journal-write-status');if(!status){status=document.createElement('p');status.className='journal-write-status muted';status.setAttribute('role','status');status.setAttribute('aria-live','polite');form.appendChild(status);}return status;}
 function journalValue(fd,key){return String(fd.get(key)||'').trim();}
+function journalBusy(form,busy){form.querySelector('button[type="submit"]').disabled=busy;if(busy)form.setAttribute('aria-busy','true');else form.removeAttribute('aria-busy');}
+function switchJournalAccount(previous,next){
+ for(const id of journalForms){
+  const form=$(id),old=previous?journalWrites.get(journalKey(previous,form)):null;
+  if(old?.pending)old.fields=journalFields(form);
+  form.reset();journalBusy(form,false);journalStatus(form).textContent='';
+  const key=next?journalKey(next,form):null,op=key?journalWrites.get(key):null;
+  if(!op)continue;
+  restoreJournalFields(form,op.fields);journalBusy(form,op.pending);journalStatus(form).textContent=op.message;
+  if(!op.pending)journalWrites.delete(key);
+ }
+}
 async function submitJournalForm(event,table,build){
- event.preventDefault();const form=event.currentTarget,uid=user?.id,epoch=sessionEpoch;if(!uid||pendingJournalForms.has(form))return;
- const status=journalStatus(form),button=form.querySelector('button[type="submit"]');let row;
+ event.preventDefault();const form=event.currentTarget,uid=user?.id;if(!uid)return;
+ const key=journalKey(uid,form);if(journalWrites.get(key)?.pending)return;
+ const status=journalStatus(form);let row;
  try{row=build(new FormData(form),uid);}catch(err){status.textContent=err.message;return;}
- pendingJournalForms.add(form);button.disabled=true;form.setAttribute('aria-busy','true');status.textContent='Сохраняю…';
- const current=()=>user?.id===uid&&sessionEpoch===epoch,submitted=JSON.stringify([...new FormData(form)]);
+ const submitted=journalFields(form),op={pending:true,fields:submitted,message:'Сохраняю…'};
+ journalWrites.set(key,op);journalBusy(form,true);status.textContent=op.message;
+ const current=()=>user?.id===uid;
  let saved=false;
- try{const {error}=await db.from(table).insert(row);if(error)throw error;saved=true;if(!current())return;const changed=JSON.stringify([...new FormData(form)])!==submitted;if(!changed)form.reset();status.textContent=changed?'✓ Предыдущая запись сохранена. Новые правки остались в форме.':'✓ Сохранено в облаке';
-  try{await loadLearningHub();}catch(err){if(current()){status.textContent='✓ Запись сохранена, но журнал не удалось обновить. Повтори загрузку, не отправляй запись заново.';showSync('● Частичная синхронизация',true);}console.error(err);}
- }catch(err){if(current())status.textContent=saved?'✓ Запись уже сохранена.':'Не удалось сохранить: '+err.message+'. Текст оставлен в форме.';}
- finally{pendingJournalForms.delete(form);button.disabled=false;form.removeAttribute('aria-busy');}
+ try{const {error}=await db.from(table).insert(row);if(error)throw error;saved=true;
+  if(current()){try{await loadLearningHub();}catch(err){if(current())showSync('● Частичная синхронизация',true);op.message='✓ Запись сохранена, но журнал не удалось обновить. Повтори загрузку, не отправляй запись заново.';console.error(err);}}
+ }catch(err){op.message=saved?'✓ Запись уже сохранена.':'Не удалось сохранить: '+err.message+'. Текст оставлен в форме.';}
+ finally{
+  if(current())op.fields=journalFields(form);
+  const changed=JSON.stringify(op.fields)!==JSON.stringify(submitted);
+  if(saved){
+   if(!changed)op.fields=[];
+   if(op.message==='Сохраняю…')op.message=changed?'✓ Предыдущая запись сохранена. Новые правки остались в форме.':'✓ Сохранено в облаке';
+  }
+  op.pending=false;
+  if(current()){restoreJournalFields(form,op.fields);journalBusy(form,false);status.textContent=op.message;journalWrites.delete(key);}
+ }
 }
 function learningRow(type,fd,uid){const value=k=>journalValue(fd,k),recordType=type==='grammar'&&value('kind')==='mistake'?'mistake':type;if(!value('title')||!value('content'))throw Error('Заполни тему и содержание.');return {user_id:uid,record_type:recordType,title:value('title'),content:value('content'),correction:value('correction')||null,example:value('example')||null,source:value('source')||null,skill:type,status:'active'};}
 [['grammarForm','grammar'],['listeningForm','listening'],['speakingForm','speaking'],['readingForm','reading']].forEach(([id,type])=>$(id).addEventListener('submit',ev=>submitJournalForm(ev,'rpg_learning_records',(fd,uid)=>learningRow(type,fd,uid))));
@@ -1553,7 +1579,7 @@ async function handleSession(session){
  if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashDirection='en-ru';flashGuess='';flashEnded=false;flashBaseline=new Map();flashSkipped=0;flashRestored=false;flashStorageOK=true;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards','journalExternalStudy'])$(id).textContent='Загружаю данные аккаунта…';
  resetVocabFilters();$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
- for(const id of journalForms){const form=$(id);form.reset();journalStatus(form).textContent='';}
+ switchJournalAccount(user?.id,next?.id);
  selectedEpoch=null;$('world').replaceChildren();grammarSkillTree.reset();writingSkillTree.reset();speakingSkillTree.reset();vocabularySkillTree.reset();listeningSkillTree.reset();readingSkillTree.reset();universe.reset();delayedGrammar.reset();writingHistory.reset();speakingHistory.reset();campaignWorkHistory.reset();examJournal.reset();examCenter.reset();smallWordsPractice.reset();clauseEditor.reset();$('universeControl').textContent='Загружаю личный маршрут…';renderFlashStudio();}
  user=next;renderListeningStudio();renderReadingStudio();renderSpeakingStudio();writingWorkshop.setAccount(user?.id);clauseEditor.setAccount(user?.id);smallWordsPractice.setAccount(user?.id);grammarEncyclopedia.setAccount(user?.id??null);placementDiagnostic.setAccount(user?.id??null);receptiveTest.setAccount(user?.id??null);productionAssessment.setAccount(user?.id??null);mockAssessment.setAccount(user?.id??null);sentenceBuilder.setAccount(user?.id??null);if(user){const resume=rememberedLesson();if(resume)selectedLesson=resume.id;}show();if(user)await syncAccount();
 }
