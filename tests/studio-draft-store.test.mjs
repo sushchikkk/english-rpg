@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createStudioDraftStore} from '../studio-draft-store.js';
+import {createStudioDraftStore,createStudioSubmissionTracker} from '../studio-draft-store.js';
 test('failed writes supersede previously persisted values; successful retry removes fallback',()=>{
  const disk=new Map([['first','old']]);let block=false;
  const storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>{if(block)throw Error('blocked');disk.set(k,v);}};
@@ -23,4 +23,19 @@ test('studio markers distinguish an unreadable draft from a known empty draft',a
  assert.equal(localStudioStatus(store,'listening','uid',item),'Статус недоступен');
  store.setItem(studioPracticeKey('listening','uid',item),JSON.stringify({attempt:'Hi',checked:false,reference:item.text}));
  assert.equal(localStudioStatus(store,'listening','uid',item),'Черновик');
+});
+
+test('pending submissions stay scoped to the original key, acknowledge only that draft, and retry after failure',()=>{
+ const disk=new Map();let blocked=false;
+ const store={getItem:k=>disk.get(k)??null,setItem:(k,v)=>{if(blocked)throw Error('blocked');disk.set(k,v);}};
+ const tracker=createStudioSubmissionTracker(store),one='a:exercise',other='b:exercise',state={signature:'questions',retell:'Private submission',lastSaved:''};
+ const op=tracker.start(one,state,'mark-one');assert.ok(op);assert.equal(tracker.start(one,state,'duplicate'),null);assert.equal(tracker.pending(one),true);assert.equal(tracker.pending(other),false);assert.equal(tracker.restore(other),null);
+ blocked=true;const failed=tracker.finish(op,false);assert.equal(failed.persisted,false);assert.equal(tracker.restore(one).retell,state.retell);assert.equal(tracker.restore(one).lastSaved,'');assert.equal(tracker.pending(one),false);
+ const retry=tracker.start(one,state,'mark-one');tracker.finish(retry,true);assert.equal(tracker.restore(one).lastSaved,'mark-one');assert.equal(tracker.restore(other),null);tracker.clearSettled(one);assert.equal(tracker.restore(one),null);
+});
+test('successful delayed acknowledgement preserves a newer durable version and never overwrites newer acknowledgement',()=>{
+ const disk=new Map(),storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)},tracker=createStudioSubmissionTracker(storage);
+ const old={signature:'questions',retell:'Old',lastSaved:''},key='one:reading';disk.set(key,JSON.stringify(old));
+ const first=tracker.start(key,old,'old-mark');disk.set(key,JSON.stringify({...old,retell:'New'}));const end=tracker.finish(first,true);assert.equal(end.state.retell,'New');assert.equal(end.state.lastSaved,'old-mark');
+ const second=tracker.start(key,end.state,'new-mark');disk.set(key,JSON.stringify({...end.state,retell:'Newer',lastSaved:'newer-tab-mark'}));const secondEnd=tracker.finish(second,true);assert.equal(secondEnd.state.retell,'Newer');assert.equal(secondEnd.state.lastSaved,'newer-tab-mark');
 });

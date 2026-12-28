@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.8 — Reliable reading journal saves
+
+- Reading practice submissions remain tied to the original account and passage while a journal save is pending. Returning during the save locks the submitted version rather than allowing duplicate writes.
+- Successful responses acknowledge the submitted version on its original local key. Failed writes stay retryable; newer durable drafts are preserved. If browser storage is blocked, the submitted text stays available only to its original account in the current page.
+- Existing learner data, journal schema, scoring and XP remain unchanged.
+
 ## Release 15.5.7 — Reliable writing quest saves
 
 - A submitted writing draft or revision stays locked to its original account and quest while the journal insert completes, even after switching accounts and returning.
