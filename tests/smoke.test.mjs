@@ -618,6 +618,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   listened.onend();assert.match($('listenAudioStatus').textContent,/завершено/);
   $('playDictation').click();const departed=listened;app.selectWorkspace('dashboard');departed.onend();
   app.selectWorkspace('listening');assert.match($('listenAudioStatus').textContent,/Готов/);
+  // Audio preferences and sentence position are local to this dictation.
+  $('listenSpeed').value='1.15';$('listenSpeed').dispatchEvent(new window.Event('change'));$('listenAccent').value='en-US';$('listenAccent').dispatchEvent(new window.Event('change'));
+  $('listenChoice').value='0';$('listenChoice').dispatchEvent(new window.Event('change'));assert.equal($('listenMode').value,'full');assert.equal($('listenSpeed').value,'.85');assert.equal($('listenAccent').value,'en-GB');
+  $('listenChoice').value='14';$('listenChoice').dispatchEvent(new window.Event('change'));assert.equal($('listenMode').value,'segments');assert.match($('listenSegment').textContent,/2 \/ 7/);assert.equal($('listenSpeed').value,'1.15');assert.equal($('listenAccent').value,'en-US');assert.match($('listenAudioStatus').textContent,/Готов/);assert.equal(state.writes.length,lcWrites);
   $('listenMode').value='full';$('listenMode').dispatchEvent(new window.Event('change'));
   $('playDictation').click();assert.match(listened.text,/Thank you for your help/);
   $('stopDictation').click();listened.onend();assert.match($('listenAudioStatus').textContent,/Остановлено/);
@@ -668,8 +672,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   app.selectWorkspace('skilltree');listeningTree.querySelector('[data-listening-dictation]').click();
   assert.equal(listenChoice.value,originalChoice);assert.equal(dictation.value,attempt);
   const dictRows=state.writes.filter(w=>w.row.metadata?.kind==='dictation');assert.equal(dictRows.length,1);assert.equal(dictRows[0].row.content,attempt);assert.equal(dictRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  $('listenMode').value='segments';$('listenMode').dispatchEvent(new window.Event('change'));$('listenNext').click();$('listenSpeed').value='.75';$('listenSpeed').dispatchEvent(new window.Event('change'));$('listenAccent').value='en-US';$('listenAccent').dispatchEvent(new window.Event('change'));
+  const audioCheckpoint=$('listenSegment').textContent;
   await app.handleSession(null);assert.equal($('dictationText'),null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('dictationText').value,'');assert.ok([...$('listenChoice').options].every(o=>o.textContent.endsWith('Не начато')));
-  await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);
+  assert.equal($('listenMode').value,'full');assert.equal($('listenSpeed').value,'.85');assert.equal($('listenAccent').value,'en-GB');
+  await app.handleSession({user:state.user});assert.equal($('dictationText').value,attempt);assert.equal($('saveDictation').disabled,true);assert.equal($('dictationResult').textContent,currentFeedback);assert.equal($('listenMode').value,'segments');assert.equal($('listenSpeed').value,'.75');assert.equal($('listenAccent').value,'en-US');assert.equal($('listenSegment').textContent,audioCheckpoint);assert.match($('listenAudioStatus').textContent,/Готов/);
   // A dictation insert may settle after leaving and returning to the same account.
   const delayedAttempt='A synthetic dictation for the delayed journal save.';
   const separateDictation=originalChoice==='0'?'1':'0';

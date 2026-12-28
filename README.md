@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.19 — Resume dictation audio settings
+
+- Dictation mode, selected sentence, speech speed and accent now resume with the account’s local exercise draft. Other accounts and exercises retain independent settings; older or invalid drafts receive safe defaults. Audio never starts automatically.
+- Navigation and speed changes are saved locally without journal writes or changes to score/XP. Pending journal saves lock their audio controls and retain the submitted settings.
+
 ## Release 15.5.18 — Mobile speaking export
 
 - Speaking dialogue/review packets now have an editable preview and explicit Copy button, with fallback selection if clipboard access is unavailable. Users can redact details before transferring text; edits do not change original notes or the study journal.

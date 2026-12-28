@@ -179,7 +179,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>Последние занятия</h2><div id="sessionRecords" class="record-list"></div></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div id="allRecords" class="record-list"></div></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.18 · Mobile speaking export</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.19 · Resume dictation audio settings</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -867,13 +867,20 @@ function renderListeningStudio(){
  const lastKey='rpg-dictation-last:'+uid,current=()=>user?.id===uid&&text.isConnected;
  let last=null,lastSaved='',busy=false,storageOK=true;
  let segment=0,audioEpoch=0,playing=false;
- const mode=$('listenMode'),audioStatus=$('listenAudioStatus'),segmentBar=$('listenSegments'),prev=$('listenPrev'),next=$('listenNext');
+ const mode=$('listenMode'),speed=$('listenSpeed'),accent=$('listenAccent'),audioStatus=$('listenAudioStatus'),segmentBar=$('listenSegments'),prev=$('listenPrev'),next=$('listenNext');
  const chosen=()=>listeningScripts[Number(selector.value)];
  const segments=()=>splitDictation(chosen().text);
- function updateSegments(){const count=segments().length;segment=Math.min(segment,count-1);segmentBar.hidden=mode.value!=='segments';$('listenSegment').textContent='Предложение '+(segment+1)+' / '+count;prev.disabled=segment===0;next.disabled=segment===count-1;}
+ function updateSegments(){const count=segments().length;segment=Math.max(0,Math.min(segment,count-1));segmentBar.hidden=mode.value!=='segments';$('listenSegment').textContent='Предложение '+(segment+1)+' / '+count;prev.disabled=busy||segment===0;next.disabled=busy||segment===count-1;}
+ function audioSnapshot(){return {mode:mode.value,segment,speed:speed.value,accent:accent.value};}
+ function restoreAudio(prefs){
+  mode.value=prefs?.mode==='segments'?'segments':'full';
+  speed.value=['.75','.85','1','1.15'].includes(prefs?.speed)?prefs.speed:'.85';
+  accent.value=prefs?.accent==='en-US'?'en-US':'en-GB';
+  segment=Number.isInteger(prefs?.segment)?prefs.segment:0;updateSegments();
+ }
  function stopAudio(message='Остановлено.',force=false){audioEpoch++;const wasPlaying=playing;playing=false;if((wasPlaying||force)&&'speechSynthesis' in window)window.speechSynthesis.cancel();audioStatus.textContent=message;}
  const comprehension=mountListeningComprehension(host,{speak:speakText,cancel:()=>window.speechSynthesis?.cancel(),isCurrent:current,beforePlay:()=>stopAudio('Готов к прослушиванию.'),accountId:uid,storage:{getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)}});
- const focusedRetry=mountDictationRetry($('dictationRetry'),{isCurrent:current,play:index=>{stopAudio('Готов к прослушиванию.');mode.value='segments';segment=index;updateSegments();playAudio();},onActive:(active,returnFocus)=>{result.hidden=active;if(!active)stopAudio('Готов к прослушиванию.');update();if(returnFocus)result.querySelector('[data-dictation-retry]')?.focus();}});
+ const focusedRetry=mountDictationRetry($('dictationRetry'),{isCurrent:current,play:index=>{stopAudio('Готов к прослушиванию.');mode.value='segments';segment=index;updateSegments();persist();playAudio();},onActive:(active,returnFocus)=>{result.hidden=active;if(!active)stopAudio('Готов к прослушиванию.');update();if(returnFocus)result.querySelector('[data-dictation-retry]')?.focus();}});
  listeningLeave=()=>{focusedRetry.close();stopAudio('Готов к прослушиванию.');comprehension.stop();};
  function playAudio(){
   if(!current())return;comprehension.stop();const version=++audioEpoch;playing=true;audioStatus.textContent='Воспроизведение…';
@@ -881,16 +888,16 @@ function renderListeningStudio(){
   const phrase=mode.value==='segments'?segments()[segment]:chosen().text;
   if(speakText(phrase,Number($('listenSpeed').value),$('listenAccent').value,complete)===false&&playing)complete(false);
  }
- mode.onchange=()=>{stopAudio('Готов к прослушиванию.');segment=0;updateSegments();};
- prev.onclick=()=>{if(segment>0){stopAudio('Готов к прослушиванию.');segment--;updateSegments();}};
- next.onclick=()=>{if(segment<segments().length-1){stopAudio('Готов к прослушиванию.');segment++;updateSegments();}};
+ mode.onchange=()=>{if(!current()||busy)return;stopAudio('Готов к прослушиванию.');segment=0;updateSegments();persist();};
+ prev.onclick=()=>{if(current()&&!busy&&segment>0){stopAudio('Готов к прослушиванию.');segment--;updateSegments();persist();}};
+ next.onclick=()=>{if(current()&&!busy&&segment<segments().length-1){stopAudio('Готов к прослушиванию.');segment++;updateSegments();persist();}};
 
  const key=()=> 'rpg-dictation-v1:'+uid+':'+chosen().name;
  const mark=()=>JSON.stringify([chosen().text,text.value.trim()]);
- const snapshot=()=>({signature:chosen().text,reference:chosen().text,attempt:text.value,checked:!!last,lastSaved});
+ const snapshot=()=>({signature:chosen().text,reference:chosen().text,attempt:text.value,checked:!!last,lastSaved,audio:audioSnapshot()});
  function update(){
   save.disabled=busy||focusedRetry.active||!last||lastSaved===mark();save.textContent=last&&lastSaved===mark()?'✓ Эта версия в журнале':'Сохранить результат';
-  selector.disabled=busy;text.readOnly=busy||focusedRetry.active;check.disabled=busy||focusedRetry.active;
+  selector.disabled=busy;text.readOnly=busy||focusedRetry.active;check.disabled=busy||focusedRetry.active;mode.disabled=busy;speed.disabled=busy;accent.disabled=busy;updateSegments();
   local.textContent=busy?'Сохраняется отправленная версия. Не отправляй её повторно.':storageOK?'Черновик хранится для этого аккаунта в этом браузере.':listeningSubmissions.restore(key())?'Хранилище браузера недоступно. Отправленная версия доступна в этой вкладке для этого аккаунта до перезагрузки.':'Локальное сохранение недоступно. Черновик хранится до выхода из аккаунта или обновления страницы; скопируй его.';
  }
  function persist(){
@@ -915,9 +922,9 @@ function renderListeningStudio(){
    const row=document.createElement('div');row.className='academy-toolbar';
    const label=document.createElement('span');label.textContent='№'+(item.index+1)+' · '+item.total+' расхожд. · '+item.text;
    const button=document.createElement('button');button.type='button';button.dataset.dictationSegment=String(item.index);button.textContent='▶ Повторить №'+(item.index+1);
-   button.onclick=()=>{if(!current()||!button.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');mode.value='segments';segment=item.index;updateSegments();playAudio();};
+   button.onclick=()=>{if(!current()||busy||!button.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');mode.value='segments';segment=item.index;updateSegments();persist();playAudio();};
    const retryButton=document.createElement('button');retryButton.type='button';retryButton.dataset.dictationRetry=String(item.index);retryButton.textContent='Записать заново №'+(item.index+1);
-   retryButton.onclick=()=>{if(!current()||busy||!retryButton.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');comprehension.stop();mode.value='segments';segment=item.index;updateSegments();focusedRetry.open(item);};
+   retryButton.onclick=()=>{if(!current()||busy||!retryButton.isConnected||last!==evaluated)return;stopAudio('Готов к прослушиванию.');comprehension.stop();mode.value='segments';segment=item.index;updateSegments();persist();focusedRetry.open(item);};
    row.append(label,button,retryButton);target.append(row);
   }
   status.textContent='';update();return true;
@@ -925,7 +932,7 @@ function renderListeningStudio(){
  function restore(){
   focusedRetry.close();last=null;lastSaved='';result.replaceChildren();status.textContent='';
   let draft={};try{const submitted=listeningSubmissions.restore(key());draft=submitted??(JSON.parse(draftStore.getItem(key())||'{}')||{});storageOK=!submitted&&draftStore.persisted(key());}catch{storageOK=false;}
-  busy=listeningSubmissions.pending(key());
+  busy=listeningSubmissions.pending(key());restoreAudio(draft.reference===chosen().text?draft.audio:null);
   text.value=typeof draft.attempt==='string'?draft.attempt.slice(0,4000):'';
   if(draft.reference===chosen().text){lastSaved=typeof draft.lastSaved==='string'?draft.lastSaved:'';if(draft.checked===true)evaluate();}
   if(busy)status.textContent='Сохраняю…';update();
@@ -946,7 +953,7 @@ function renderListeningStudio(){
  text.oninput=()=>{if(!current()||busy)return;reset();persist();};
  $('playDictation').onclick=playAudio;
  $('stopDictation').onclick=()=>{comprehension.stop();stopAudio('Остановлено.',true);};
- $('listenSpeed').onchange=$('listenAccent').onchange=()=>stopAudio('Готов к прослушиванию.');
+ speed.onchange=accent.onchange=()=>{if(!current()||busy)return;stopAudio('Готов к прослушиванию.');persist();};
  check.onclick=()=>{if(!current()||busy||focusedRetry.active)return;if(evaluate())persist();};
  save.onclick=async()=>{
   if(!current()||busy||save.disabled||!last)return;
@@ -960,7 +967,7 @@ function renderListeningStudio(){
   const latest=outcome.state;storageOK=draftStore.setItem(key(),JSON.stringify(latest));
   last=null;result.replaceChildren();text.value=typeof latest.attempt==='string'?latest.attempt.slice(0,4000):'';
   lastSaved=latest.reference===chosen().text&&typeof latest.lastSaved==='string'?latest.lastSaved:'';
-  busy=false;if(latest.reference===chosen().text&&latest.checked===true)evaluate();
+  busy=false;restoreAudio(latest.reference===chosen().text?latest.audio:null);if(latest.reference===chosen().text&&latest.checked===true)evaluate();
   refreshStudioOption(selector,listeningScripts,'listening',uid,draftStore);update();status.textContent=feedback;
  };
  updateSegments();restore();
