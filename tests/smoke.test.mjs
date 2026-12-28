@@ -218,6 +218,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('vocabKnowledge').value='unmarked';$('vocabKnowledge').dispatchEvent(new window.Event('change'));assert.ok($('vocabCards').querySelector('[data-word-card="1"]'));
   $('vocabReset').click();assert.equal(state.writes.length,writesBeforeTree);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
+  app.selectWorkspace('vocabulary');const phraseLab=$('phraseContextLab');assert.ok(phraseLab);assert.equal(phraseLab.querySelectorAll('input').length,8);assert.match(phraseLab.textContent,/Active vocabulary/);assert.match(phraseLab.textContent,/с нетерпением/);
   app.selectWorkspace('grammar');const sw=$('smallWordsGuide'),writesBeforeGuide=state.writes.length;
   const builder=$('sentenceBuilder'),builderField=key=>builder.querySelector('[data-sb-'+key+']');
   assert.equal(builderField('choice').options.length,23);

@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.16 — Active vocabulary in context
+
+- Two original connected recall texts (16 gaps) in the Vocabulary tab practise common expressions including get used to, figure out, end up, be worth, settle in and make a detour. Russian meaning cues require the appropriate English form within a coherent story; explanations distinguish the requested target expression from other possible paraphrases.
+- Answers are kept locally per account and exercise, with complete-attempt feedback, the worked text and targeted retries. No vocabulary database, XP or proficiency changes.
+
 ## Release 15.5.15 — Practical listening comprehension
 
 - Three new original synthetic-speech passages at A2–B2 and twelve objective comprehension questions train changed appointment dates and spoken times, ticket conditions and return prices, and a nuanced recommendation. Russian feedback explains the exact cue or inference.
