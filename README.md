@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.21 — Resume reading retell view
+
+- When you hide a reading passage to practise retelling without hints, that choice now survives switching texts or reopening the same account and exercise. The source remains visible by default for new passages and older drafts, and the disclosure button reflects the state.
+- The setting is local to the existing reading draft and is locked while a journal submission is pending. It does not modify saved exercise evidence or award XP.
+
 ## Release 15.5.20 — Practical listening situations
 
 - Three original listening situations (A2–C1) practise a clothing exchange, a spoken viewing appointment and evaluating an environmental claim. Each has four objectively scored questions with Russian explanations, transcript unlocked after checking, and optional replays.
