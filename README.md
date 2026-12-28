@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.31 — Everyday audio dictations
+
+- Three original fictional dictations A1–B2 practise a library reservation message, a change of concert venue and a studio handover. They target everyday contractions, spoken times, short instructions, and mixed tenses.
+- The audio lab now contains 32 scripts. The existing whole-passage/segment replay, local draft, word-match feedback and optional journal flow are unchanged. No new automatic XP.
+
 ## Release 15.5.30 — New reading mysteries
 
 - Added two original A2/B1 stories, The bell at the empty pier and The clockmaker’s apprentice, each with four comprehension questions and a useful vocabulary glossary. The questions distinguish explicit evidence from inference.

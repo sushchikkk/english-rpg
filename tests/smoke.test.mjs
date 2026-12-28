@@ -593,11 +593,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
-  assert.equal($('listenChoice').options.length,29);assert.ok($('listenChoice').querySelectorAll('optgroup').length>5);
+  assert.equal($('listenChoice').options.length,32);assert.ok($('listenChoice').querySelectorAll('optgroup').length>5);
   const initialListen=$('listenChoice').value;let listened;
   $('playDictation').click();assert.match($('listenAudioStatus').textContent,/Не удалось/);
   globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
   globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
+  // An original new dictation is reachable through the actual studio and can be played without changing progress.
+  const newAudio=[...$('listenChoice').options].find(o=>o.textContent.includes('A concert venue update'));assert.ok(newAudio);
+  const dictationWrites=state.writes.length;$('listenChoice').value=newAudio.value;$('listenChoice').dispatchEvent(new window.Event('change'));
+  assert.equal($('dictationText').value,'');$('playDictation').click();assert.match(listened.text,/a quarter past seven/);assert.match(listened.text,/hasn't been cancelled/);
+  listened.onend();assert.equal(state.writes.length,dictationWrites);assert.equal($('statXp').textContent,'430');
+  $('listenChoice').value=initialListen;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Comprehension uses a separate local exercise, no transcript or learning write beforehand.
   const lc=$('listenStudio'),lcq=key=>lc.querySelector('[data-lc-'+key+']'),lcWrites=state.writes.length;
   assert.equal(lcq('choice').options.length,18);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
