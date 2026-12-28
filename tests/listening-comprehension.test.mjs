@@ -114,3 +114,18 @@ test('new practical scenarios distinguish exchange conditions, spoken viewing ti
  }
  dom.window.close();
 });
+
+test('comprehension resumes audio preferences and completed plays, not interrupted playback, per scenario and account',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;let events=[];
+ const mount=accountId=>{host.replaceChildren();return mountListeningComprehension(host,{storage,accountId,speak:(script,rate,lang,finish)=>{events.push({rate,lang,finish});return true;}});};
+ const q=k=>host.querySelector('[data-lc-'+k+']'),change=(k,v)=>{q(k).value=v;q(k).dispatchEvent(new dom.window.Event('change'));};
+ let c=mount('one');change('speed','.85');change('accent','en-US');
+ q('play').click();assert.equal(events[0].rate,.85);assert.equal(events[0].lang,'en-US');events[0].finish(true);assert.match(q('count').textContent,/: 1\./);
+ q('play').click();c.stop();events[1].finish(true);assert.match(q('count').textContent,/: 1\./);
+ c.open('gallery-report');assert.equal(q('speed').value,'1');assert.equal(q('accent').value,'en-GB');assert.match(q('count').textContent,/: 0\./);
+ c.open('market-order');assert.equal(q('speed').value,'.85');assert.equal(q('accent').value,'en-US');assert.match(q('count').textContent,/: 1\./);
+ c=mount('one');assert.equal(events.length,2);assert.equal(q('speed').value,'.85');assert.equal(q('accent').value,'en-US');assert.match(q('count').textContent,/: 1\./);assert.match(q('audio').textContent,/Готов/);
+ c=mount('two');assert.equal(q('speed').value,'1');assert.equal(q('accent').value,'en-GB');assert.match(q('count').textContent,/: 0\./);
+ c=mount('one');q('reset').click();assert.equal(q('speed').value,'.85');assert.equal(q('accent').value,'en-US');assert.match(q('count').textContent,/: 0\./);
+ dom.window.close();
+});

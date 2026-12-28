@@ -605,12 +605,14 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('playDictation').click();oldLc.onend();assert.match(lcq('audio').textContent,/Готов/);
   const oldDictation=listened;lcq('play').click();oldDictation.onend();assert.match($('listenAudioStatus').textContent,/Готов/);
   listened.onend();assert.match(lcq('audio').textContent,/1/);
+  assert.match(lcq('count').textContent,/: 1\./);lcq('speed').value='.85';lcq('speed').dispatchEvent(new window.Event('change'));lcq('accent').value='en-US';lcq('accent').dispatchEvent(new window.Event('change'));
+
   const lcFields=[...lcq('questions').querySelectorAll('select')];[2,0,1,2].forEach((a,i)=>lcFields[i].value=String(a));lcq('check').click();assert.match(lcq('feedback').textContent,/4 \/ 4/);
   assert.match(lcq('feedback').textContent,/I went to collect our fruit order/);
   lcq('play').click();const departedLc=listened;app.selectWorkspace('dashboard');departedLc.onend();assert.match(lcq('audio').textContent,/Готов/);app.selectWorkspace('listening');
   assert.equal(state.writes.length,lcWrites);assert.equal($('statXp').textContent,'430');
   lcq('choice').value='museum-panel';lcq('choice').dispatchEvent(new window.Event('change'));assert.equal(lcq('feedback').textContent,'');
-  lcq('choice').value='market-order';lcq('choice').dispatchEvent(new window.Event('change'));assert.match(lcq('feedback').textContent,/4 \/ 4/);
+  lcq('choice').value='market-order';lcq('choice').dispatchEvent(new window.Event('change'));assert.match(lcq('feedback').textContent,/4 \/ 4/);assert.equal(lcq('speed').value,'.85');assert.equal(lcq('accent').value,'en-US');assert.match(lcq('count').textContent,/: 1\./);
   assert.equal(state.writes.length,lcWrites);
   lcq('reset').click();assert.equal(lcq('feedback').textContent,'');
   lcq('choice').value='museum-panel';lcq('choice').dispatchEvent(new window.Event('change'));

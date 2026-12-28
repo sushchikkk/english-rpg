@@ -161,10 +161,13 @@ export function shuffleComprehensionOptions(count,previous=[],random=Math.random
  return order;
 }
 export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},isCurrent=()=>true,beforePlay=()=>{},random=Math.random,storage=null,accountId=null}={}){
- const doc=host.ownerDocument,panel=doc.createElement('div');panel.className='rpg-studio';panel.innerHTML='<div class="eyebrow">LISTENING · COMPREHENSION</div><h2>Понять на слух</h2><p class="rpg-note">Прослушай целиком без текста, пойми основную мысль и детали, затем ответь на четыре вопроса. Озвучка синтезируется браузером. Результат — проверка понимания конкретного текста, не CEFR и не XP.</p><div class="rpg-controls"><label>Сценарий <select data-lc-choice></select></label><label>Скорость <select data-lc-speed><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label><label>Акцент <select data-lc-accent><option>en-GB</option><option>en-US</option></select></label></div><div class="academy-toolbar"><button type="button" data-lc-play>▶ Прослушать</button><button type="button" data-lc-stop>■ Стоп</button><button type="button" data-lc-reset>Начать заново</button></div><p data-lc-audio role="status" class="muted">Готов к прослушиванию.</p><div data-lc-questions></div><button type="button" data-lc-check>Проверить понимание</button> <button type="button" data-lc-retry disabled>Повторить ошибки</button><p class="muted" data-lc-progress aria-live="polite"></p><div data-lc-feedback class="studio-result" aria-live="polite"></div><p data-lc-draft class="muted" role="status"></p>';
+ const doc=host.ownerDocument,panel=doc.createElement('div');panel.className='rpg-studio';panel.innerHTML='<div class="eyebrow">LISTENING · COMPREHENSION</div><h2>Понять на слух</h2><p class="rpg-note">Прослушай целиком без текста, пойми основную мысль и детали, затем ответь на четыре вопроса. Озвучка синтезируется браузером. Результат — проверка понимания конкретного текста, не CEFR и не XP.</p><div class="rpg-controls"><label>Сценарий <select data-lc-choice></select></label><label>Скорость <select data-lc-speed><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label><label>Акцент <select data-lc-accent><option>en-GB</option><option>en-US</option></select></label></div><div class="academy-toolbar"><button type="button" data-lc-play>▶ Прослушать</button><button type="button" data-lc-stop>■ Стоп</button><button type="button" data-lc-reset>Начать заново</button></div><p data-lc-audio role="status" class="muted">Готов к прослушиванию.</p><p data-lc-count class="muted"></p><div data-lc-questions></div><button type="button" data-lc-check>Проверить понимание</button> <button type="button" data-lc-retry disabled>Повторить ошибки</button><p class="muted" data-lc-progress aria-live="polite"></p><div data-lc-feedback class="studio-result" aria-live="polite"></div><p data-lc-draft class="muted" role="status"></p>';
  panel.id='listeningComprehension';host.append(panel);
  const q=s=>panel.querySelector(s),choice=q('[data-lc-choice]'),questions=q('[data-lc-questions]'),feedback=q('[data-lc-feedback]'),audio=q('[data-lc-audio]');
  const retry=q('[data-lc-retry]'),progress=q('[data-lc-progress]');
+ const speed=q('[data-lc-speed]'),accent=q('[data-lc-accent]'),count=q('[data-lc-count]');
+ function updateCount(){count.textContent='Полных воспроизведений в текущей попытке: '+plays+'. Это не оценка понимания.';}
+
  let fields=[],epoch=0,playing=false,plays=0,last=null,orders=[],orderScenario=null;
  const valid=()=>panel.isConnected&&isCurrent(),current=()=>listeningComprehension.find(s=>s.id===choice.value);
  for(const s of listeningComprehension){const opt=doc.createElement('option');opt.value=s.id;opt.textContent=s.level+' · '+s.title;choice.append(opt);}
@@ -176,8 +179,8 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
   if(!valid()||!prefix)return;
   try{
    storage.setItem(prefix+'last',current().id);
-   storage.setItem(prefix+current().id,JSON.stringify({signature:signature(current()),answers:fields.map(f=>f.value),checked:!!last}));
-   draftStatus.textContent='Ответы хранятся для этого аккаунта в этом браузере.';
+   storage.setItem(prefix+current().id,JSON.stringify({signature:signature(current()),answers:fields.map(f=>f.value),checked:!!last,speed:speed.value,accent:accent.value,plays}));
+   draftStatus.textContent='Ответы и настройки озвучки хранятся для этого аккаунта в этом браузере.';
   }catch{warn();}
  }
  function restore(scenario){
@@ -195,8 +198,12 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
  function updateProgress(){progress.textContent=fields.filter(f=>f.value!=='').length+' из '+fields.length+' вопросов заполнено.';}
  function invalidate(){last=null;retry.disabled=true;feedback.replaceChildren();updateProgress();}
  function render(retained=null){
-  stop();plays=0;fields=[];questions.replaceChildren();
-  const scenario=current(),draft=retained===null?restore(scenario):null,answers=retained??draft?.answers??[];
+  stop();fields=[];questions.replaceChildren();
+  const scenario=current(),saved=restore(scenario),draft=retained===null?saved:null,answers=retained??draft?.answers??[];
+  const prefs=retained===null?saved:{speed:speed.value,accent:accent.value};
+  speed.value=['.85','1','1.15'].includes(prefs?.speed)?prefs.speed:'1';
+  accent.value=['en-GB','en-US'].includes(prefs?.accent)?prefs.accent:'en-GB';
+  plays=Number.isSafeInteger(draft?.plays)&&draft.plays>=0&&draft.plays<=9999?draft.plays:0;updateCount();
   const prior=orderScenario===scenario.id?orders:[];orderScenario=scenario.id;
   orders=scenario.questions.map((q,i)=>shuffleComprehensionOptions(q.options.length,prior[i],random));
   scenario.questions.forEach((question,i)=>{
@@ -211,8 +218,8 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
  function play(){
   if(!valid())return;stop();beforePlay();const version=++epoch;
   playing=true;audio.textContent='Воспроизведение…';
-  const finish=ok=>{if(!valid()||version!==epoch||!playing)return;playing=false;if(ok)plays++;audio.textContent=ok?'Прослушано полностью: '+plays:'Не удалось воспроизвести. Проверь звук и поддержку озвучки.';};
-  if(speak(current().script,Number(q('[data-lc-speed]').value),q('[data-lc-accent]').value,finish)===false)finish(false);
+  const finish=ok=>{if(!valid()||version!==epoch||!playing)return;playing=false;if(ok){plays=Math.min(9999,plays+1);updateCount();persist();}audio.textContent=ok?'Прослушано полностью: '+plays:'Не удалось воспроизвести. Проверь звук и поддержку озвучки.';};
+  if(speak(current().script,Number(speed.value),accent.value,finish)===false)finish(false);
  }
  function check(){
   if(!valid())return;
@@ -228,7 +235,7 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
  }
  choice.onchange=()=>render();q('[data-lc-play]').onclick=play;q('[data-lc-stop]').onclick=()=>stop('Остановлено.');q('[data-lc-reset]').onclick=()=>render([]);q('[data-lc-check]').onclick=check;
  retry.onclick=()=>{if(!valid()||!last)return;const kept=last.map((r,i)=>r.match?fields[i].value:'');render(kept);fields.find(f=>f.value==='')?.focus();};
- q('[data-lc-speed]').onchange=q('[data-lc-accent]').onchange=()=>stop();
+ speed.onchange=accent.onchange=()=>{if(!valid())return;stop();persist();};
  function open(id){
   if(!valid()||!listeningComprehension.some(s=>s.id===id))return false;
   if(choice.value!==id){choice.value=id;render();}

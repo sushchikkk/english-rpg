@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.28 — Resume comprehension audio practice
+
+- Listening comprehension now resumes the speed, accent and number of completed synthetic playbacks separately for each scenario and account. Interrupted, failed or stale playback callbacks do not count; reopening never starts audio automatically.
+- Starting over or retrying errors resets the current-attempt count but preserves audio preferences. The count describes completed playbacks, not understanding, proficiency or XP.
+
 ## Release 15.5.27 — Mixing tenses writing lab
 
 - Added a 150–200-word connected email quest, The Borrowed Camera, for A2–B1. It practises Past Simple, Past Continuous, Past Perfect and Present Perfect in a coherent fictional chronology, with a self-check and explanatory original model gated until the learner has drafted and opened revision.
