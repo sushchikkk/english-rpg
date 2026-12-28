@@ -129,3 +129,63 @@ test('blocked storage keeps latest draft and revision while switching quests, wi
   select('midnight-exhibition');assert.equal($('writingDraft').value,'');
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('writing submission stays single-flight for the original account across sign-out and return',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='one';const host=document.getElementById('workshop'),$=id=>document.getElementById(id),requests=[];
+ const saveRecord=(...args)=>new Promise(resolve=>requests.push({uid,args,resolve}));
+ const input=(id,text)=>{$(id).value=text;$(id).dispatchEvent(new dom.window.Event('input'));};
+ const switchTo=(id,panel)=>{uid=id;panel.setAccount(id);};
+ try{
+  const panel=createWritingWorkshop({host,getUser:()=>uid?{id:uid}:null,saveRecord,goJournal:()=>{}});
+  panel.setAccount(uid);input('writingDraft','Original draft from account one.');$('writingReview').click();input('writingRevision','Private revised version from account one.');
+  const stale=$('writingSave');const first=stale.onclick();assert.equal(requests.length,1);assert.equal($('writingRevision').readOnly,true);assert.match($('writingStatus').textContent,/Сохраняю/);
+  switchTo(null,panel);assert.equal($('writingDraft'),null);switchTo('two',panel);assert.equal($('writingDraft').value,'');
+  input('writingDraft','Unrelated private draft from account two.');await stale.onclick();assert.equal(requests.length,1);
+  switchTo('one',panel);assert.equal($('writingRevision').value,'Private revised version from account one.');assert.equal($('writingSave').disabled,true);assert.equal($('writingQuest').disabled,true);assert.match($('writingStatus').textContent,/Сохраняю/);
+  await $('writingSave').onclick();assert.equal(requests.length,1);
+  requests[0].resolve(true);await first;assert.equal($('writingSave').disabled,true);assert.match($('writingSave').textContent,/Эта версия в журнале/);
+  const saved=JSON.parse(localStorage.getItem('rpg-writing-v1:one:platform-three'));assert.equal(saved.lastSaved,writingSnapshot(saved));
+  switchTo('two',panel);assert.equal($('writingDraft').value,'Unrelated private draft from account two.');assert.equal($('writingSave').disabled,false);
+  const second=$('writingSave').onclick();switchTo('one',panel);assert.equal($('writingSave').disabled,true);
+  requests[1].resolve(true);await second;assert.equal($('writingRevision').value,'Private revised version from account one.');
+  switchTo('two',panel);assert.match($('writingSave').textContent,/Эта версия в журнале/);assert.equal($('writingSave').disabled,true);assert.equal(requests.length,2);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('writing save with blocked browser storage restores only its submitted version and permits retry after failure',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;
+ const backing=dom.window.localStorage;let blocked=true;
+ globalThis.localStorage={getItem:key=>backing.getItem(key),setItem:(key,value)=>{if(blocked)throw Error('QuotaExceeded');backing.setItem(key,value);}};
+ const $=id=>document.getElementById(id),host=$('workshop'),requests=[];let uid='one';
+ const panel=createWritingWorkshop({host,getUser:()=>uid?{id:uid}:null,saveRecord:(...args)=>new Promise(resolve=>requests.push({args,resolve})),goJournal:()=>{}});
+ const switchTo=id=>{uid=id;panel.setAccount(id);};
+ try{
+  switchTo('one');$('writingDraft').value='Only submitted text belongs to user one.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  const first=$('writingSave').onclick();switchTo('two');assert.equal($('writingDraft').value,'');requests[0].resolve(false);await first;assert.equal($('writingDraft').value,'');
+  switchTo('one');assert.equal($('writingDraft').value,'Only submitted text belongs to user one.');assert.equal($('writingSave').disabled,false);
+  const retry=$('writingSave').onclick();switchTo('two');requests[1].resolve(true);await retry;assert.equal($('writingDraft').value,'');
+  switchTo('one');assert.equal($('writingDraft').value,'Only submitted text belongs to user one.');assert.match($('writingSave').textContent,/Эта версия в журнале/);assert.match($('writingStorage').textContent,/Отправленная версия доступна/);
+  await $('writingSave').onclick();assert.equal(requests.length,2);blocked=false;
+  $('writingDraft').value='New editable version.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));assert.equal($('writingSave').disabled,false);
+  const persisted=JSON.parse(backing.getItem('rpg-writing-v1:one:platform-three'));assert.equal(persisted.draft,'New editable version.');assert.notEqual(persisted.lastSaved,writingSnapshot(persisted));
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('writing acknowledgement preserves a newer durable draft from another tab',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='one',finish;const $=id=>document.getElementById(id);
+ try{
+  const panel=createWritingWorkshop({host:$('workshop'),getUser:()=>({id:uid}),saveRecord:()=>new Promise(resolve=>finish=resolve),goJournal:()=>{}});
+  panel.setAccount(uid);$('writingDraft').value='First submitted version.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  const write=$('writingSave').onclick(),key='rpg-writing-v1:one:platform-three';
+  uid='two';panel.setAccount(uid);
+  const old=JSON.parse(localStorage.getItem(key));const next={...old,draft:'A later edit in another tab.'};localStorage.setItem(key,JSON.stringify(next));
+  finish(true);await write;assert.equal($('writingDraft').value,'');
+  uid='one';panel.setAccount(uid);assert.equal($('writingDraft').value,next.draft);assert.equal($('writingSave').disabled,false);
+  const stored=JSON.parse(localStorage.getItem(key));assert.equal(stored.lastSaved,writingSnapshot(old));assert.notEqual(stored.lastSaved,writingSnapshot(stored));
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});

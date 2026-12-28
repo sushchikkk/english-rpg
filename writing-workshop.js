@@ -149,34 +149,38 @@ export function writingPacket(q,s){
   'Please evaluate the version I submitted, consider the original only for comparison, and tell me whether I fulfilled the task. Identify the TWO most important recurring grammar errors with examples from my text, the corrected form and a short explanation in Russian. If fewer than two are present, do not invent errors: discuss one useful language improvement instead. Distinguish a grammar error from a stylistic preference. Do not rewrite the entire text before explaining. Suggest one focused follow-up exercise. Do not assign XP or claim a verified CEFR level.'].join('\n\n');
 }
 export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
- let owner=null,quest=writingQuests[0],state=empty(),storageOK=true,busy=false,epoch=0,copyGeneration=0;
- const volatileDrafts=new Map();
+ let owner=null,quest=writingQuests[0],state=empty(),storageOK=true,epoch=0,copyGeneration=0;
+ // A submitted version stays tied to its account and quest until the journal answers.
+ const volatileDrafts=new Map(),pending=new Map(),settled=new Map();
  const volatileNotice='Хранилище браузера недоступно. Черновик сохранён только до выхода из аккаунта или перезагрузки. Скопируй текст перед уходом.';
  const find=id=>host.querySelector('#'+id),key=(uid,q)=>'rpg-writing-v1:'+uid+':'+q.id,selectionKey=uid=>'rpg-writing-selection-v1:'+uid;
- const optionLabel=(q,s)=>q.level+' · '+q.title+' · '+writingStateLabel(s);
- function readForLabel(uid,q){if(volatileDrafts.has(q.id))return normalizeWritingState(volatileDrafts.get(q.id),q);try{return normalizeWritingState(JSON.parse(localStorage.getItem(key(uid,q))||'null'),q);}catch{return empty();}}
+ const isBusy=()=>Boolean(owner&&pending.has(key(owner,quest)));
+ const optionLabel=(q,s)=>q.level+' · '+q.title+' · '+(owner&&pending.has(key(owner,q))?'Сохраняется…':writingStateLabel(s));
+ const pendingState=(uid,q)=>pending.get(key(uid,q))?.state;
+ const settledState=(uid,q)=>settled.get(key(uid,q));
+ function readForLabel(uid,q){const local=pendingState(uid,q)??volatileDrafts.get(q.id)??settledState(uid,q);if(local)return normalizeWritingState(local,q);try{return normalizeWritingState(JSON.parse(localStorage.getItem(key(uid,q))||'null'),q);}catch{return empty();}}
  function rememberSelection(){if(!owner||owner!==getUser()?.id)return;try{localStorage.setItem(selectionKey(owner),quest.id);}catch{}}
  function resumeQuest(uid){try{return writingQuests.find(q=>q.id===localStorage.getItem(selectionKey(uid)))||writingQuests[0];}catch{return writingQuests[0];}}
- const read=(uid,q)=>{if(volatileDrafts.has(q.id)){storageOK=false;return normalizeWritingState(volatileDrafts.get(q.id),q);}try{const saved=normalizeWritingState(JSON.parse(localStorage.getItem(key(uid,q))||'null'),q);storageOK=true;return saved;}catch{storageOK=false;return empty();}};
- function storageNotice(){if(!storageOK)return volatileNotice;return 'Черновик хранится локально в этом браузере для этого аккаунта.'+(volatileDrafts.size?' Другие задания содержат временные черновики: скопируй их до выхода или перезагрузки.':'');}
- function persist(){if(!owner||owner!==getUser()?.id)return;try{localStorage.setItem(key(owner,quest),JSON.stringify(state));volatileDrafts.delete(quest.id);storageOK=true;}catch{volatileDrafts.set(quest.id,normalizeWritingState(state,quest));storageOK=false;}if(find('writingStorage'))find('writingStorage').textContent=storageNotice();}
+ const read=(uid,q)=>{const local=pendingState(uid,q)??volatileDrafts.get(q.id)??settledState(uid,q);if(local){storageOK=false;return normalizeWritingState(local,q);}try{const saved=normalizeWritingState(JSON.parse(localStorage.getItem(key(uid,q))||'null'),q);storageOK=true;return saved;}catch{storageOK=false;return empty();}};
+ function storageNotice(){if(isBusy())return 'Сохраняется именно отправленная версия. Не отправляй её повторно.';if(settledState(owner,quest)&&!storageOK)return 'Хранилище браузера недоступно. Отправленная версия доступна в этой вкладке для этого аккаунта до перезагрузки. Скопируй текст перед уходом.';if(!storageOK)return volatileNotice;return 'Черновик хранится локально в этом браузере для этого аккаунта.'+(volatileDrafts.size?' Другие задания содержат временные черновики: скопируй их до выхода или перезагрузки.':'');}
+ function persist(){if(!owner||owner!==getUser()?.id)return;try{localStorage.setItem(key(owner,quest),JSON.stringify(state));volatileDrafts.delete(quest.id);settled.delete(key(owner,quest));storageOK=true;}catch{volatileDrafts.set(quest.id,normalizeWritingState(state,quest));storageOK=false;}if(find('writingStorage'))find('writingStorage').textContent=storageNotice();}
  function snapshot(){return writingSnapshot(state);}
  function valid(){return !!(state.stage==='revision'?state.revision:state.draft).trim();}
  function update(){
-  const q=quest,d=find('writingDraft'),rev=find('writingRevision');
+  const q=quest,d=find('writingDraft'),rev=find('writingRevision'),busy=isBusy();
   const select=find('writingQuest'),option=[...select.options].find(x=>x.value===q.id);if(option)option.textContent=optionLabel(q,state);
   for(const [el,id] of [[d,'writingCount'],[rev,'writingRevisionCount']])if(el&&find(id)){
    const n=countWritingWords(el.value);find(id).textContent=n+' слов · цель '+q.min+'–'+q.max+(n>=q.min&&n<=q.max?' · по объёму подходит':'');
   }
   find('writingReview').disabled=busy||!state.draft.trim();find('writingSave').disabled=busy||!valid()||state.lastSaved===snapshot();
-  find('writingSave').textContent=state.lastSaved===snapshot()?'✓ Эта версия в журнале':'Сохранить версию в журнал';
+  find('writingSave').textContent=busy?'Сохраняю…':state.lastSaved===snapshot()?'✓ Эта версия в журнале':'Сохранить версию в журнал';
   find('writingCopy').disabled=!valid();
   if(find('writingChecklistCount'))find('writingChecklistCount').textContent=state.checks.length+'/'+q.checks.length+' отмечено тобой (не оценка)';
   find('writingStorage').textContent=storageNotice();
  }
  function render(){
   if(!owner){host.replaceChildren();return;}
-  const q=quest,inReview=state.stage==='revision';
+  const q=quest,inReview=state.stage==='revision',busy=isBusy();
   host.innerHTML='<div class="eyebrow">WRITING QUEST · A0–C2+</div><h2>Письменное приключение</h2><p class="rpg-note">Один цельный текст, затем самостоятельная редактура. Не смотри подсказки до первого черновика.</p>'+
    '<label for="writingQuest">Выбери историю · '+writingQuests.length+' заданий</label><select id="writingQuest"></select><p class="muted">Статусы показывают черновики в этом браузере, а не оценку навыка. Последняя выбранная история открывается снова после входа.</p><h3 id="writingTitle"></h3><div id="writingSource" class="writing-review" hidden></div><div id="writingTimeline" class="writing-review" hidden></div><p id="writingPrompt"></p><p class="muted" id="writingTarget"></p>'+
    '<details><summary>План текста (без готовых предложений)</summary><ol id="writingPlan"></ol></details>'+
@@ -201,10 +205,10 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   find('writingPrompt').textContent=q.prompt;find('writingTarget').textContent='Цель: '+q.min+'–'+q.max+' слов.';
   q.plan.forEach(text=>{const li=document.createElement('li');li.textContent=text;find('writingPlan').append(li);});
   const invalidateExport=()=>{copyGeneration++;find('writingExport').hidden=true;find('writingPacket').value='';find('writingStatus').textContent='';};
-  const edit=(field,id)=>{const el=find(id);el.value=state[field];el.readOnly=busy||(field==='draft'&&inReview);el.oninput=()=>{if(busy||owner!==getUser()?.id)return;if(state[field]===el.value)return;state[field]=el.value;invalidateExport();if(state.checks.length){state.checks=[];find('writingChecks')?.querySelectorAll('input').forEach(x=>x.checked=false);}persist();update();};};
-  edit('draft','writingDraft');if(inReview){edit('revision','writingRevision');q.checks.forEach((text,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=state.checks.includes(i);input.disabled=busy;input.onchange=()=>{state.checks=input.checked?[...new Set([...state.checks,i])]:state.checks.filter(n=>n!==i);persist();update();};label.append(input,document.createTextNode(text));find('writingChecks').append(label);});find('writingResetChecks').disabled=busy;find('writingResetChecks').onclick=()=>{state.checks=[];find('writingChecks').querySelectorAll('input').forEach(x=>x.checked=false);persist();update();};}
-  select.onchange=()=>openQuest(select.value);
-  find('writingReview').onclick=()=>{if(!state.draft.trim()||busy)return;if(inReview){state.stage='draft';}else{state.stage='revision';if(!state.revision.trim())state.revision=state.draft;state.checks=[];}persist();render();if(state.stage==='revision')find('writingRevision').focus();};
+  const edit=(field,id)=>{const el=find(id);el.value=state[field];el.readOnly=busy||(field==='draft'&&inReview);el.oninput=()=>{if(isBusy()||!el.isConnected||owner!==getUser()?.id)return;if(state[field]===el.value)return;state[field]=el.value;invalidateExport();if(state.checks.length){state.checks=[];find('writingChecks')?.querySelectorAll('input').forEach(x=>x.checked=false);}persist();update();};};
+  edit('draft','writingDraft');if(inReview){edit('revision','writingRevision');q.checks.forEach((text,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=state.checks.includes(i);input.disabled=busy;input.onchange=()=>{if(isBusy()||!input.isConnected||owner!==getUser()?.id)return;state.checks=input.checked?[...new Set([...state.checks,i])]:state.checks.filter(n=>n!==i);persist();update();};label.append(input,document.createTextNode(text));find('writingChecks').append(label);});const resetChecks=find('writingResetChecks');resetChecks.disabled=busy;resetChecks.onclick=()=>{if(!resetChecks.isConnected||isBusy()||owner!==getUser()?.id)return;state.checks=[];find('writingChecks').querySelectorAll('input').forEach(x=>x.checked=false);persist();update();};}
+  select.onchange=()=>{if(select.isConnected&&!openQuest(select.value))select.value=quest.id;};
+  const reviewButton=find('writingReview');reviewButton.onclick=()=>{if(!reviewButton.isConnected||!state.draft.trim()||isBusy()||owner!==getUser()?.id)return;if(inReview){state.stage='draft';}else{state.stage='revision';if(!state.revision.trim())state.revision=state.draft;state.checks=[];}persist();render();if(state.stage==='revision')find('writingRevision').focus();};
   find('writingJournal').onclick=goJournal;
   const packet=find('writingPacket'),exportPanel=find('writingExport'),copyButton=find('writingSendCopy'),copyStatus=find('writingStatus');
   const currentExport=()=>owner===getUser()?.id&&packet.isConnected&&!exportPanel.hidden;
@@ -212,13 +216,46 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   packet.oninput=()=>{copyGeneration++;copyStatus.textContent='';copyButton.disabled=!packet.value.trim();};
   find('writingCloseExport').onclick=()=>{invalidateExport();find('writingCopy').focus();};
   copyButton.onclick=async()=>{if(!currentExport()||!packet.value.trim())return;const stamp=epoch,copyStamp=++copyGeneration,value=packet.value;try{await host.ownerDocument.defaultView.navigator.clipboard.writeText(value);if(epoch===stamp&&copyStamp===copyGeneration&&currentExport())copyStatus.textContent='✓ Пакет скопирован. Вставь его в чат преподавателя.';}catch{if(epoch===stamp&&copyStamp===copyGeneration&&currentExport()){packet.focus();packet.select();copyStatus.textContent='Пакет готов. Скопируй выделенный текст вручную.';}}};
-  find('writingSave').onclick=async()=>{if(busy||!valid()||state.lastSaved===snapshot()||owner!==getUser()?.id)return;const stamp=epoch,savedState=state,savedQuest=quest,mark=snapshot();busy=true;render();const liveStatus=find('writingStatus');liveStatus.textContent='Сохраняю…';let ok=false;try{ok=await saveRecord('grammar','Writing quest · '+savedQuest.title,writingPacket(savedQuest,savedState),{kind:'writing_quest',quest_id:savedQuest.id,stage:savedState.stage,review:'pending',verified:false,word_count:countWritingWords(savedState.stage==='revision'?savedState.revision:savedState.draft)},liveStatus);}catch{if(epoch===stamp)liveStatus.textContent='Не удалось сохранить. Черновик остался.';}finally{if(epoch!==stamp||owner!==getUser()?.id)return;busy=false;const result=liveStatus.textContent;if(ok){state.lastSaved=mark;persist();}render();find('writingStatus').textContent=result||'Черновик остался; попробуй снова.';}};
+  const saveButton=find('writingSave');
+  saveButton.onclick=async()=>{
+   if(!saveButton.isConnected||isBusy()||!valid()||state.lastSaved===snapshot()||owner!==getUser()?.id)return;
+   const uid=owner,savedQuest=quest,savedState=normalizeWritingState(state,quest),mark=writingSnapshot(savedState),operationKey=key(uid,savedQuest);
+   let baseRaw=null,baseRead=false;try{baseRaw=localStorage.getItem(operationKey);baseRead=true;}catch{}
+   const feedback={textContent:''},isCurrent=()=>owner===uid&&getUser()?.id===uid&&quest.id===savedQuest.id;
+   pending.set(operationKey,{state:savedState});render();find('writingStatus').textContent='Сохраняю…';
+   let ok=false;
+   try{
+    ok=await saveRecord('grammar','Writing quest · '+savedQuest.title,writingPacket(savedQuest,savedState),{kind:'writing_quest',quest_id:savedQuest.id,stage:savedState.stage,review:'pending',verified:false,word_count:countWritingWords(savedState.stage==='revision'?savedState.revision:savedState.draft)},feedback);
+   }catch{}
+   finally{
+    pending.delete(operationKey);
+    // Do not discard the acknowledgement merely because the learner changed accounts.
+    // Preserve a newer durable draft if another tab edited it while the insert ran.
+    let latest=normalizeWritingState(savedState,savedQuest);
+    try{
+     const raw=localStorage.getItem(operationKey);
+     if(baseRead&&raw!==null&&raw!==baseRaw)latest=normalizeWritingState(JSON.parse(raw),savedQuest);
+    }catch{}
+    if(ok&&(latest.lastSaved===savedState.lastSaved||writingSnapshot(latest)===mark))latest.lastSaved=mark;
+    if(isCurrent()){
+     state=latest;
+     // If storage is unavailable, the submitted text is the only special account-scoped fallback.
+     settled.set(operationKey,normalizeWritingState(latest,savedQuest));persist();
+     render();find('writingStatus').textContent=ok?(feedback.textContent||'✓ Сохранено в учебном журнале. XP не начислены.'):(feedback.textContent||'Не удалось сохранить. Черновик остался.');
+    }else{
+     try{localStorage.setItem(operationKey,JSON.stringify(latest));settled.delete(operationKey);}
+     catch{settled.set(operationKey,normalizeWritingState(latest,savedQuest));}
+     if(owner===uid&&getUser()?.id===uid){const option=[...find('writingQuest').options].find(o=>o.value===savedQuest.id);if(option)option.textContent=optionLabel(savedQuest,latest);}
+    }
+   }
+  };
+  if(busy)find('writingStatus').textContent='Сохраняю…';
   update();
  }
- function setAccount(uid){const next=uid||null;if(owner===next)return;epoch++;volatileDrafts.clear();owner=next;busy=false;storageOK=true;quest=owner?resumeQuest(owner):writingQuests[0];state=owner?read(owner,quest):empty();render();}
+ function setAccount(uid){const next=uid||null;if(owner===next)return;epoch++;volatileDrafts.clear();owner=next;storageOK=true;quest=owner?resumeQuest(owner):writingQuests[0];state=owner?read(owner,quest):empty();render();}
  function openQuest(id){
   const next=writingQuests.find(item=>item.id===id);
-  if(!next||!owner||owner!==getUser()?.id||busy)return false;
+  if(!next||!owner||owner!==getUser()?.id||isBusy())return false;
   if(next!==quest){
    persist();
    quest=next;

@@ -2,6 +2,12 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.7 — Reliable writing quest saves
+
+- A submitted writing draft or revision stays locked to its original account and quest while the journal insert completes, even after switching accounts and returning.
+- Successful writes acknowledge the submitted version on its original local key; unsuccessful writes remain retryable. If browser storage is blocked, submitted text stays available only to its original account in the current page. Existing newer durable drafts are preserved.
+- No changes to cloud data schemas, grading, or XP.
+
 ## Release 15.5.6 — Clearer lesson practice
 
 - Practice opened from a lesson or error now checks essential relative-clause punctuation consistently with Sentence Builder. Correct words with missing or misplaced commas receive separate feedback.
