@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.25 — Everyday speaking scenarios
+
+- Three original dialogue scenarios A2–B2 (game-night invitation, spoiler-free fantasy recommendation, shared kitchen agreement) with natural sequential questions, useful phrases and focused language coaching.
+- The speaking arena now offers 27 scenarios. Dialogue and review packets stay distinct; the new practice does not assess proficiency or award XP.
+
 ## Release 15.5.24 — Context module cache refresh
 
 - Both Grammar and Vocabulary entry modules now explicitly import the same versioned context-practice implementation so cached older browser assets cannot hide the new resume behaviour on refresh.

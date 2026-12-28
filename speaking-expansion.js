@@ -18,7 +18,20 @@ export const additionalSpeaking=[
  {level:'B1–B2',title:'Choosing a phone plan',
   turns:['Welcome. What are you looking for in a phone plan, and how do you usually use your phone?','Our cheaper plan includes fewer calls, but the other plan has more data. How would you compare them?','There is a one-off activation fee. What questions would you ask before agreeing?','If you travel abroad next month, you might need a different option. What would you want to check?','I have explained both offers. Tell me your decision, give a reason and confirm any costs that remain unclear.'],
   phrases:['I mainly use my phone for…','Does that include…?','Would there be an extra charge if…?','In that case, I would prefer…','Before I decide, I would like to confirm…'],
-  coachingFocus:'Practise comparisons, clarifying recurring and one-off costs, conditional questions and expressing a decision. Treat all offers as fictional; do not give real financial or telecom advice.'}
+  coachingFocus:'Practise comparisons, clarifying recurring and one-off costs, conditional questions and expressing a decision. Treat all offers as fictional; do not give real financial or telecom advice.'},
+ {level:'A2',title:'Inviting a friend to a game night',
+  turns:['Hi! You mentioned a game night on Saturday. What are you planning to play?','I have never played that game before. Is it difficult to learn?','I cannot arrive before seven. What time should we start?','Would you like me to bring something to eat or drink?','Confirm the time and place, and tell me what we can do if someone arrives late.'],
+  phrases:['Would you like to join us?','Have you ever played…?','We can show you how to…','You do not have to bring…','Let us meet at…'],
+  coachingFocus:'Practise inviting someone, asking and answering present simple and present perfect questions, making arrangements and confirming plans. Use fictional details and ask only one follow-up at a time.'},
+ {level:'B1',title:'A spoiler-free fantasy book recommendation',
+  turns:['I would like to read a fantasy novel, but I do not know where to start. What kind of story would you recommend?','What makes the main character interesting, without revealing how the story ends?','Tell me about an early event that changes the direction of the story.','I am worried that the language might be too difficult. How would you advise me to approach it?','Give me a short recommendation for a friend who enjoys mysteries but does not usually read fantasy.'],
+  phrases:['It is set in a world where…','The main character finds out that…','Without giving too much away…','What kept me interested was…','I would recommend it to someone who…'],
+  coachingFocus:'Practise a natural spoiler-free retelling, present simple for plot summary, relative clauses, and expressing opinions. Learners may invent a book or briefly describe a work they know; do not reproduce its text or request long quotations.'},
+ {level:'B1–B2',title:'Planning a shared kitchen',
+  turns:['We both use this shared kitchen, but we have different schedules. How could we make it easier for everyone?','Sometimes the person who finishes cooking first leaves dishes for later. What arrangement would be fair?','One housemate says a strict timetable is unnecessary. How would you respond without starting an argument?','We cannot agree on buying new equipment. Could you suggest a cheaper alternative?','Summarise a small trial agreement and explain how we will decide whether it is working.'],
+  phrases:['Would you mind if we…?','I see your point, but…','As long as everyone…','We could split the cost of…','Why do we not try it for a week?'],
+  coachingFocus:'Practise polite requests, gerunds after mind, first and second conditionals, and negotiating without blame. Treat the situation as fictional; do not ask for private addresses or personal circumstances.'}
+
 
 ];
 

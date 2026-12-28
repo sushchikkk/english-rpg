@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {additionalSpeaking,speakingCoachPacket} from '../speaking-expansion.js';
-test('ten original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
- assert.equal(additionalSpeaking.length,10);
- assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,10);
+test('thirteen original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
+ assert.equal(additionalSpeaking.length,13);
+ assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,13);
  assert.ok(new Set(additionalSpeaking.map(s=>s.level)).size>=7);
  for(const s of additionalSpeaking){
   assert.ok(s.turns.length>=5);
@@ -24,4 +24,11 @@ test('practical roleplays have original turns, focused coaching, and no private 
  const titles=['At a municipal appointment','A misunderstanding at work','Choosing a phone plan'];
  for(const title of titles){const scenario=additionalSpeaking.find(s=>s.title===title);assert.ok(scenario);assert.equal(scenario.turns.length,5);assert.equal(scenario.phrases.length,5);assert.ok(scenario.coachingFocus);const live=speakingCoachPacket(scenario,'Private synthetic note','dialogue'),review=speakingCoachPacket(scenario,'Synthetic response','review');assert.ok(live.includes(scenario.coachingFocus));assert.ok(review.includes(scenario.coachingFocus));assert.ok(live.includes('one question at a time'));assert.ok(!live.includes('Private synthetic note'));assert.match(review,/Do not infer pronunciation/);}
  assert.match(additionalSpeaking.find(s=>s.title===titles[0]).coachingFocus,/fictional documents/);
+});
+
+test('new leisure and negotiation scenarios create focused dialogue packets, not assessments',()=>{
+ const titles=['Inviting a friend to a game night','A spoiler-free fantasy book recommendation','Planning a shared kitchen'];
+ for(const title of titles){const scenario=additionalSpeaking.find(s=>s.title===title);assert.ok(scenario);assert.equal(scenario.turns.length,5);assert.equal(scenario.phrases.length,5);
+  const packet=speakingCoachPacket(scenario,'Private sample','dialogue');assert.match(packet,/one question at a time/);assert.ok(packet.includes(scenario.coachingFocus));assert.ok(!packet.includes('Private sample'));assert.match(packet,/do not assign XP/i);}
+ assert.match(additionalSpeaking.find(s=>s.title===titles[1]).coachingFocus,/spoiler-free retelling/);
 });
