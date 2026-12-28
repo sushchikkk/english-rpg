@@ -38,7 +38,7 @@ test('reading choice shuffles preserve canonical answers and change every retry 
 
 
 test('new original stories have stable appended IDs and test details versus inference',()=>{
- const readers=additionalReading.slice(-3);
+ const readers=additionalReading.slice(30,33);
  assert.deepEqual(readers.map(r=>r.id),['reader-31','reader-32','reader-33']);
  assert.deepEqual(readers.map(r=>r.level),['A2','B1','B2']);
  assert.equal(additionalReading[29].name,'When a correction becomes a convention');
@@ -47,4 +47,11 @@ test('new original stories have stable appended IDs and test details versus infe
  assert.match(readers[1].questions[3][1][readers[1].questions[3][2]],/not proof/);
  assert.match(readers[2].questions[3][1][readers[2].questions[3][2]],/assist/);
  const packet=readingCoachPacket(readers[1],'A synthetic retelling.',null);assert.ok(packet.includes(readers[1].text));assert.ok(packet.includes('A synthetic retelling.'));
+});
+
+test('new reading passages preserve existing IDs and distinguish explicit details from inferred meaning',()=>{
+ const [pier,clock]=additionalReading.slice(33);assert.deepEqual([pier.id,clock.id],['reader-34','reader-35']);assert.deepEqual([pier.level,clock.level],['A2','B1']);
+ for(const r of [pier,clock]){assert.ok(r.text.includes('\n\n'));assert.ok(r.words.length>=5);assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);}
+ assert.match(pier.questions[2][1][pier.questions[2][2]],/Waves/);assert.match(clock.questions[3][1][clock.questions[3][2]],/purpose is understood/);
+ assert.ok(readingCoachPacket(clock,'A synthetic retelling.').includes(clock.text));
 });

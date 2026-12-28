@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.30 — New reading mysteries
+
+- Added two original A2/B1 stories, The bell at the empty pier and The clockmaker’s apprentice, each with four comprehension questions and a useful vocabulary glossary. The questions distinguish explicit evidence from inference.
+- Linked from Scanning and Literature skill nodes. 42 reading passages in the studio; original reader IDs remain unchanged. Local practice is not a proficiency measurement or XP.
+
 ## Release 15.5.29 — Mobile text entry readability
 
 - On narrow screens, study text fields, textareas and selects use a 16px font and stay within their available width. This helps avoid iOS focus-zoom caused by very small edit controls, without preventing manual page zoom. Radio buttons, checkboxes, sliders and button/file controls remain unchanged.
