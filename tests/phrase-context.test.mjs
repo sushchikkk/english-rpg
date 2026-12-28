@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {phraseContexts,mountPhraseContexts} from '../phrase-context.js';
 import {checkSmallWordContext} from '../small-words-context.js';
 test('connected phrase tasks have eight targeted answers and cues each',()=>{
- assert.equal(phraseContexts.length,2);
+ assert.equal(phraseContexts.length,4);
  for(const c of phraseContexts){assert.equal(c.parts.length,9);assert.equal(c.gaps.length,8);assert.ok(c.gaps.every(g=>g.cue&&g.why));assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));}
 });
 test('vocabulary context practice saves per account, retries misses and reveals models only after complete answer',()=>{
@@ -19,4 +19,12 @@ test('vocabulary context practice saves per account, retries misses and reveals 
  controller.setAccount('other');assert.ok(fields().every(f=>!f.value));controller.setAccount('one');assert.equal(fields()[1].value,c.gaps[1].answer);
  assert.ok(storage.getItem('english-rpg:phrase-context-drafts:v1:one:'+c.id));assert.equal(storage.getItem('english-rpg:small-word-drafts:v1:one:'+c.id),null);
  dom.window.close();
+});
+
+test('new stories practise inflected phrasal verbs and accepted alternatives in context',()=>{
+ const shopping=phraseContexts.find(c=>c.id==='second-hand-find'),workshop=phraseContexts.find(c=>c.id==='community-workshop-phrases');
+ assert.match(shopping.parts[0],/had already/);assert.equal(shopping.gaps[0].answer,'run out of');
+ assert.match(shopping.parts[3],/trying to/);assert.equal(shopping.gaps[3].answer,'make up her mind');
+ const models=workshop.gaps.map(g=>g.answer);models[3]='calculate';models[4]='contribute';assert.ok(checkSmallWordContext(workshop,models).every(r=>r.match));
+ models[1]='went up';assert.equal(checkSmallWordContext(workshop,models)[1].match,false);
 });

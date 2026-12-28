@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.22 — Active vocabulary stories
+
+- Two original connected recall stories (A2–B2) add 16 gaps about a second-hand clothing find and a community workshop. Practise phrasal verbs, idioms, collocations and inflected forms in context, with Russian meaning cues and explanations. Reasonable equivalent expressions are accepted where specified.
+- Four stories and 32 total gaps; results remain local practice, not proficiency or XP.
+
 ## Release 15.5.21 — Resume reading retell view
 
 - When you hide a reading passage to practise retelling without hints, that choice now survives switching texts or reopening the same account and exercise. The source remains visible by default for new passages and older drafts, and the disclosure button reflects the state.
