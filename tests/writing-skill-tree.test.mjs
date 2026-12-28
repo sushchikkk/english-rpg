@@ -60,3 +60,15 @@ test('writing tree distinguishes unknown, new, draft and revised work and sugges
  tree.reset();
  assert.equal(host.childElementCount,0);
 });
+
+
+test('focused grammar and coherence quests are reachable from writing skill tree',()=>{
+ const doc=new JSDOM('<section id="tree"></section>').window.document,host=doc.getElementById('tree'),opened=[];
+ const tree=createWritingSkillTree(host,{escape:String,openQuest:id=>{opened.push(id);return true;},goHistory:()=>{}});
+ tree.render();
+ for(const [skill,ids] of [['grammar',['focus-small-words-city','focus-verb-patterns-habit']],['cohesion',['focus-cohesion-mystery']]]){
+  host.querySelector('[data-writing-node="'+skill+'"]').click();
+  for(const id of ids){const button=host.querySelector('[data-writing-quest="'+id+'"]');assert.ok(button);button.click();}
+ }
+ assert.deepEqual(opened,['focus-small-words-city','focus-verb-patterns-habit','focus-cohesion-mystery']);
+});

@@ -189,3 +189,14 @@ test('writing acknowledgement preserves a newer durable draft from another tab',
   const stored=JSON.parse(localStorage.getItem(key));assert.equal(stored.lastSaved,writingSnapshot(old));assert.notEqual(stored.lastSaved,writingSnapshot(stored));
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+
+test('focused writing quests supply substantial linked texts and transfer grammar focus to review',()=>{
+ const ids=['focus-small-words-city','focus-verb-patterns-habit','focus-cohesion-mystery'];
+ const focus=ids.map(id=>writingQuests.find(q=>q.id===id));
+ for(const q of focus){assert.ok(q);assert.ok(q.min>=150&&q.max<=250);assert.equal(q.plan.length,3);assert.equal(q.checks.length,5);const packet=writingPacket(q,{draft:'Synthetic response.',stage:'draft'});assert.ok(packet.includes('Specific focus: '+q.coachingFocus));assert.match(packet,/Do not assign XP/);}
+ assert.match(focus[0].coachingFocus,/articles/);
+ assert.match(focus[1].coachingFocus,/gerund\/infinitive/);
+ assert.match(focus[2].coachingFocus,/semicolon is optional/);
+ assert.doesNotMatch(writingPacket(writingQuests[0],{draft:'Synthetic response.',stage:'draft'}),/Specific focus/);
+});

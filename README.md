@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.12 — Focused writing quests
+
+- Three new original extended writing quests at A2–B2 target articles/prepositions, gerund/infinitive patterns, and coherent sentences with participle/relative clauses and punctuation. Each gives a connected 150–230-word task, planning prompts and five targeted revision checks.
+- Open from the writing workshop or skill tree; coaching packets include the specific grammar focus and accept natural alternatives. No automatic assessment, XP or data changes.
+
 ## Release 15.5.11 — Account-scoped study journal
 
 - Manual practice notes, study sessions and weekly reviews lock pending saves to their original account and form. Switching accounts no longer blocks another user’s form or reveals its text. Returning during a save restores the pending fields; failed submissions remain available in the current page and successful writes clear only the submitted version.
