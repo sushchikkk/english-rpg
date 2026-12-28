@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.10 — Reliable dictation journal saves
+
+- Dictation attempts and checked results remain isolated by account and exercise during a pending journal save. Returning to the original account locks the submitted version until its response arrives; duplicate submissions are prevented.
+- Delayed success acknowledges the exact submitted text, not a newer draft. Failed writes remain retryable and blocked browser storage retains the submitted version in the original tab. XP, scoring and cloud schema are unchanged.
+
 ## Release 15.5.9 — Reliable speaking journal saves
 
 - Speaking notes, the selected question and timer remain bound to the original account and scenario during a pending journal save. Returning to the account locks the submitted version until its response arrives; other accounts and scenarios remain isolated.
