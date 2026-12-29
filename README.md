@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.51 — Listening practice navigator
+
+- Comprehension scenarios now show whether the current local attempt is new, a draft, or checked with its actual score. The overview counts only signature-validated answers; resetting or editing an attempt updates the state immediately.
+- Jump to the next unstarted scenario without losing another scenario's saved draft. The local browser status is account-scoped, not a cloud proficiency measurement or XP award.
+
 ## Release 15.5.50 — Verb patterns in context
 
 - A new connected B1–B2 writing task about a vintage jacket repair practices meaning contrasts with try, mean and regret. The 150–200-word model and explanations are available at revision, not before independent writing.

@@ -143,3 +143,46 @@ test('new listening scenarios test precise information using the actual interact
  assert.deepEqual(listeningComprehension.slice(-3).map(s=>s.id),['bus-diversion','secondhand-collection','film-screening']);
  dom.window.close();
 });
+
+test('listening navigator labels valid local attempts, preserves distinct drafts, and skips started texts',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=key=>host.querySelector('[data-lc-'+key+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const mount=accountId=>{host.replaceChildren();return mountListeningComprehension(host,{storage,accountId,random:()=>0});};
+ const op=id=>[...q('choice').options].find(o=>o.value===id).textContent;
+ const set=(i,value)=>{fields()[i].value=String(value);fields()[i].dispatchEvent(new dom.window.Event('change'));};
+ const market=listeningComprehension[1],record=listeningComprehension[2];
+ let c=mount('alice');
+ assert.match(op(market.id),/^Новый/);
+ assert.match(q('catalog-status').textContent,/проверено 0\/21.*новые 21/);
+ set(0,market.questions[0].correct);assert.match(op(market.id),/^Черновик 1\/4/);
+ c.open(record.id);set(0,record.questions[0].correct);c.open(market.id);
+ assert.equal(fields()[0].value,String(market.questions[0].correct));
+ market.questions.forEach((question,i)=>set(i,i===0?(question.correct+1)%3:question.correct));
+ q('check').click();assert.match(op(market.id),/^Проверено 3\/4/);
+ assert.match(q('catalog-status').textContent,/проверено 1\/21.*черновики 1.*новые 19/);
+ q('next').click();assert.equal(q('choice').value,listeningComprehension[3].id);
+ assert.equal(dom.window.document.activeElement,q('choice'));
+ c=mount('alice');assert.match(op(market.id),/^Проверено 3\/4/);assert.match(op(record.id),/^Черновик 1\/4/);
+ c.open(market.id);q('retry').click();assert.match(op(market.id),/^Черновик 3\/4/);
+ set(0,market.questions[0].correct);q('check').click();assert.match(op(market.id),/^Проверено 4\/4/);
+ q('reset').click();assert.match(op(market.id),/^Новый/);
+ // Incorrect or stale saved drafts are never counted.
+ const key='rpg-listening-comprehension-v1:alice:'+record.id;
+ const damaged=JSON.parse(storage.getItem(key));damaged.signature='old';storage.setItem(key,JSON.stringify(damaged));
+ c=mount('alice');assert.match(op(record.id),/^Новый/);assert.match(q('catalog-status').textContent,/проверено 0\/21.*новые 21/);
+ c=mount('bob');assert.match(op(market.id),/^Новый/);
+ dom.window.close();
+});
+
+test('navigator does not invent saved progress if storage is blocked and only suggests unstarted alternatives',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ const storage={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};
+ const c=mountListeningComprehension(host,{storage,accountId:'alice'});
+ const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const s=listeningComprehension[1];fields().forEach((el,i)=>el.value=String(s.questions[i].correct));q('check').click();
+ assert.match(q('catalog-status').textContent,/проверено 1\/21/);
+ assert.match(q('draft').textContent,/недоступно/);
+ q('next').click();assert.equal(q('choice').value,listeningComprehension[2].id);
+ assert.match(q('catalog-status').textContent,/проверено 0\/21/);
+ dom.window.close();
+});
