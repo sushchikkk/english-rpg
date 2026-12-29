@@ -171,7 +171,35 @@ export const writingQuests=[
   coachingFocus:'Prioritise indirect question word order, appropriate tense shifts in reported speech, and faithful reporting of uncertainty. Distinguish the question asked from the decision actually made. Do not require backshift if the original statement is still true and a natural alternative preserves meaning. Explain only the two most important genuine errors, not every stylistic difference.',
   model:'Hi Sam,\n\nI went to the record shop this afternoon because I wanted to find out whether they were getting another copy of that album. I spoke to the owner and asked her when the next shipment was due to arrive. I also asked whether I could reserve a copy in advance.\n\nShe explained that the records were expected on Friday, but she could not confirm the date. She said she would contact me when they arrived. Then she asked me whether I wanted the standard edition or the coloured one. I told her that I preferred the standard edition.\n\nI decided to wait instead of paying immediately. It would be disappointing to spend money before knowing whether the record would actually be available, and I would rather keep the money until I hear from the shop. I have not reserved a copy yet, so I will let you know when the owner gets in touch. Which edition would you choose if both were available?\n\nSee you soon!',
   modelNotes:['When the next shipment was due to arrive: the subject precedes the verb inside the reported question. Compare the direct question When does the next shipment arrive?','Whether I could reserve a copy reports a yes/no question. Do not retain direct-question order after whether.','She said she would contact me: the future promise is reported from a past viewpoint. When the records arrived describes the condition, not an already completed event.','Expected on Friday is not confirmed for Friday. The model keeps the uncertainty and does not invent a reservation.'] }
-
+,
+ {
+  "id": "model-vintage-repair",
+  "level": "B1–B2",
+  "title": "Writing Lab · The Vintage Jacket Repair",
+  "min": 150,
+  "max": 200,
+  "prompt": "A friend bought a vintage jacket with a broken zip. You tried several methods to repair it, had an unexpected problem and eventually asked a tailor for advice. Write a message to your friend explaining the method you tested, what you attempted but could not do, a task you intended to do but forgot, and what keeping the jacket would involve. Explain a decision you regret and suggest a plan for next time.",
+  "plan": [
+    "Describe the jacket and the initial repair attempt.",
+    "Explain the setback, the method you tested and your forgotten intention.",
+    "Reflect on your decision and explain what you plan to do next."
+  ],
+  "checks": [
+    "Я различил попытку достичь результата и способ, который проверяю на практике.",
+    "Я различил намерение и последствия решения.",
+    "Я проверил, означает ли regret сожаление о прошлом или вводит неприятную новость.",
+    "Я проверил времена, формы после глаголов и логическую последовательность.",
+    "Сообщение отвечает на все пункты и понятно другу."
+  ],
+  "coachingFocus": "Prioritise the meaning contrast try to do / try doing and mean to do / mean doing, plus regret doing for a past decision. Accept natural paraphrases and explain the two most important genuine errors only. Do not equate every use of try doing with a successful outcome, or require regret to do in an informal story.",
+  "model": "Hey Sam,\n\nI took your jacket home yesterday because I thought I could fix the zip myself. I tried rubbing a little soap on the teeth to see whether it would help. Unfortunately, the zip still got stuck near the pocket. I tried to remove the slider without damaging the fabric, but it was too tightly attached.\n\nI meant to take a photo of the damaged area before I started, but I completely forgot. When I visited the tailor, she explained that keeping the original zip would mean replacing several teeth by hand. She suggested replacing the whole zip instead, which would be cheaper and probably more reliable.\n\nI regret pulling the slider so hard when I first noticed the problem. It only made the repair more difficult. Next time, I will ask someone for advice before trying to fix something unfamiliar. We can choose a replacement together on Saturday. I think the jacket is worth saving, especially because the rest of the fabric is still in such good condition. What colour would you prefer?\n\nSee you soon!",
+  "modelNotes": [
+    "Tried rubbing = tested a possible method. Tried to remove = attempted to achieve a result, but could not.",
+    "Meant to take = intended to take a photo. Would mean replacing = would involve an extra task or consequence.",
+    "Regret pulling refers to a previous decision. Regret to inform is a formal way of introducing bad news, not an ordinary account of a past mistake.",
+    "Suggested replacing takes an -ing form; before trying uses -ing because before introduces the action here."
+  ]
+}
 ];
 export function countWritingWords(value){return (String(value).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}
 const empty=()=>({draft:'',revision:'',stage:'draft',checks:[],lastSaved:''});

@@ -242,3 +242,11 @@ test('record shop writing lab teaches indirect questions and preserves uncertain
  assert.match(quest.model,/asked her when the next shipment was due/);assert.match(quest.model,/asked whether I could reserve/);assert.match(quest.model,/could not confirm the date/);assert.match(quest.model,/I have not reserved a copy yet/);
  const packet=writingPacket(quest,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/indirect question word order/);assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
 });
+
+test('vintage repair writing lab teaches meaning contrasts without revealing the model in the draft packet',()=>{
+ const quest=writingQuests.find(q=>q.id==='model-vintage-repair');assert.ok(quest);assert.equal(quest.level,'B1–B2');
+ assert.equal(quest.plan.length,3);assert.equal(quest.checks.length,5);
+ assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+ for(const pattern of [/tried rubbing/,/tried to remove/,/meant to take/,/mean replacing/,/regret pulling/])assert.match(quest.model,pattern);
+ const packet=writingPacket(quest,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/try to do \/ try doing/);assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
+});

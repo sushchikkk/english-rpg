@@ -98,7 +98,7 @@ test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
 });
 
 test('writing quest content and draft normalization',()=>{
- assert.equal(writingQuests.length,33);assert.equal(new Set(writingQuests.map(q=>q.id)).size,33);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,33);
+ assert.equal(writingQuests.length,34);assert.equal(new Set(writingQuests.map(q=>q.id)).size,34);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,34);
  for(const level of ['A0–A1','A2','B1','B2','C1','C1–C2','C2+'])assert.ok(writingQuests.some(q=>q.level===level));
  for(const q of writingQuests){assert.ok(q.min<q.max);assert.ok(q.prompt.length>100);assert.equal(q.checks.length,5);}
  assert.equal(countWritingWords("I didn't find my second-hand bag."),6);

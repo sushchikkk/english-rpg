@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.50 — Verb patterns in context
+
+- A new connected B1–B2 writing task about a vintage jacket repair practices meaning contrasts with try, mean and regret. The 150–200-word model and explanations are available at revision, not before independent writing.
+- Linked from Grammar Range; no automatic grade or XP and no changes to existing drafts.
+
 ## Release 15.5.49 — Natural contractions
 
 - Controlled sentence practice now accepts natural auxiliary contractions when they exactly match the model in context (for example, the parcel's arrived and the station's not crowded). Ambiguous 's and 'd are matched against the target forms, not expanded indiscriminately.
