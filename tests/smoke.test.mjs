@@ -274,6 +274,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   cedFields()[0].value=editScenario.edits[0].source;cedq('check').click();assert.match(cedq('feedback').textContent,/5 \/ 6/);
   cedq('retry').click();assert.equal(cedFields()[0].value,'');assert.equal(cedFields()[1].value,editScenario.edits[1].model);
   cedFields()[0].value=editScenario.edits[0].model;cedq('check').click();assert.match(cedq('feedback').textContent,/6 \/ 6/);
+  assert.equal(localStorage.getItem('english-rpg-clause-draft:v1:'+encodeURIComponent(state.user.id)+':@selected'),editScenario.id);
+  cedq('choice').value='rehearsal-report';cedq('choice').dispatchEvent(new window.Event('change'));assert.equal(cedq('feedback').textContent,'');
+  cedq('choice').value=editScenario.id;cedq('choice').dispatchEvent(new window.Event('change'));assert.match(cedq('feedback').textContent,/6 \/ 6/);
+
   assert.equal(state.writes.length,writesBeforeGuide);assert.equal($('statXp').textContent,'430');
 
   app.selectWorkspace('universe');assert.equal($('view-universe').hidden,false);assert.match($('universeControl').textContent,/MISSION CONTROL/);

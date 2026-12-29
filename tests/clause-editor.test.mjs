@@ -84,3 +84,17 @@ test('new connected rehearsal editing distinguishes active subjects and complete
  assert.match(models[1],/Having been checked/);assert.match(scenario.edits[1].why,/пассивный/);
  const wrong=models.slice();wrong[0]=scenario.edits[0].source;wrong[1]=scenario.edits[1].source;assert.equal(checkClauseEditing(scenario,wrong).filter(e=>e.match).length,4);
 });
+
+test('editor restores selected scenario and checked feedback without leaking across accounts',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=key=>host.querySelector('[data-ced-'+key+']'),fields=()=>[...host.querySelectorAll('textarea')],s=clauseEditingScenarios.at(-1);
+ let ctl=mountClauseEditor(host,{storage});ctl.setAccount('alpha');
+ q('choice').value=s.id;q('choice').dispatchEvent(new dom.window.Event('change'));fields().forEach((f,i)=>f.value=s.edits[i].model);q('check').click();assert.match(q('feedback').textContent,/6 \/ 6/);
+ ctl=mountClauseEditor(host,{storage});ctl.setAccount('alpha');assert.equal(q('choice').value,s.id);assert.match(q('feedback').textContent,/6 \/ 6/);
+ ctl.setAccount('beta');assert.equal(q('choice').value,clauseEditingScenarios[0].id);assert.ok(fields().every(f=>!f.value));assert.equal(q('feedback').textContent,'');
+ ctl.setAccount('alpha');assert.equal(q('choice').value,s.id);assert.match(q('feedback').textContent,/6 \/ 6/);
+ const key='english-rpg-clause-draft:v1:alpha:'+s.id,data=JSON.parse(storage.getItem(key));data.checkedSignature='old model';storage.setItem(key,JSON.stringify(data));
+ ctl=mountClauseEditor(host,{storage});ctl.setAccount('alpha');assert.equal(fields()[0].value,s.edits[0].model);assert.equal(q('feedback').textContent,'');
+ q('check').click();fields()[0].value='changed';fields()[0].dispatchEvent(new dom.window.Event('input'));ctl=mountClauseEditor(host,{storage});ctl.setAccount('alpha');assert.equal(fields()[0].value,'changed');assert.equal(q('feedback').textContent,'');
+ dom.window.close();
+});

@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.33 — Resume grammar editing
+
+- The sentence editor now restores the selected scenario and explicitly checked feedback along with its local draft, separately by account. Changes, reset and targeted retry invalidate feedback; older drafts or changed answer models cannot silently reopen old results.
+- The scenario count is derived from the bank. This is local practice state, not XP or cloud evidence.
+
 ## Release 15.5.32 — Participle and clause editing
 
 - Added an original B1–B2 connected rehearsal report with six controlled corrections. It targets dangling participles, completed passive participles, defining relative clauses and punctuation between independent clauses.

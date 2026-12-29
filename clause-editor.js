@@ -77,33 +77,40 @@ export function checkClauseEditing(scenario,values){
 }
 export function mountClauseEditor(host,{storage=null}={}){
  const doc=host.ownerDocument;
- host.innerHTML='<div class="eyebrow">Grammar · Sentence Editing</div><h2>Редактор предложений: связи и знаки</h2><p class="muted">Четыре связных текста (A2–C1), по шесть исправлений. Перепиши каждое предложение целиком: сохранены слова и смысл, если в задании не сказано иначе. Сверяемся с конкретными моделями, сохраняя различия между , : ; и точкой; регистр букв и пробелы вокруг знаков не учитываем. Другие естественные формулировки могут быть правильными. Это локальная практика, не оценка свободного письма, не XP.</p><details class="record"><summary>Короткий конспект для тетради</summary><ul><li><b>:</b> — объяснение или список после завершённой мысли: <i>We have one goal: a safer road.</i></li><li><b>;</b> — две самостоятельные, тесно связанные части: <i>It was late; nobody wanted to leave.</i> Также разделяет сложный список, если в пунктах есть запятые.</li><li><b>,</b> — вводная зависимая часть, дополнительная информация, список или граница перед союзом: <i>When it rains, we work inside.</i> Сама запятая не соединяет два независимых предложения без союза.</li><li><b>.</b> — отдельная завершённая мысль. Перед however / therefore между двумя полными частями возможна точка или точка с запятой.</li><li>В participle clause действие должно относиться к подлежащему главной части.</li></ul></details><div class="rpg-controls"><label>Текст <select data-ced-choice></select></label></div><p data-ced-situation class="section-note"></p><p data-ced-draft class="muted" aria-live="polite"></p><div data-ced-fields></div><div class="academy-toolbar"><button type="button" data-ced-check>Проверить весь текст</button><button type="button" data-ced-retry disabled>Повторить несовпадения</button><button type="button" data-ced-reset>Очистить текст</button></div><div data-ced-feedback aria-live="polite"></div>';
+ host.innerHTML='<div class="eyebrow">Grammar · Sentence Editing</div><h2>Редактор предложений: связи и знаки</h2><p class="muted">'+clauseEditingScenarios.length+' связных текстов (A2–C1), по шесть исправлений. Перепиши каждое предложение целиком: сохранены слова и смысл, если в задании не сказано иначе. Сверяемся с конкретными моделями, сохраняя различия между , : ; и точкой; регистр букв и пробелы вокруг знаков не учитываем. Другие естественные формулировки могут быть правильными. Это локальная практика, не оценка свободного письма, не XP.</p><details class="record"><summary>Короткий конспект для тетради</summary><ul><li><b>:</b> — объяснение или список после завершённой мысли: <i>We have one goal: a safer road.</i></li><li><b>;</b> — две самостоятельные, тесно связанные части: <i>It was late; nobody wanted to leave.</i> Также разделяет сложный список, если в пунктах есть запятые.</li><li><b>,</b> — вводная зависимая часть, дополнительная информация, список или граница перед союзом: <i>When it rains, we work inside.</i> Сама запятая не соединяет два независимых предложения без союза.</li><li><b>.</b> — отдельная завершённая мысль. Перед however / therefore между двумя полными частями возможна точка или точка с запятой.</li><li>В participle clause действие должно относиться к подлежащему главной части.</li></ul></details><div class="rpg-controls"><label>Текст <select data-ced-choice></select></label></div><p data-ced-situation class="section-note"></p><p data-ced-draft class="muted" aria-live="polite"></p><div data-ced-fields></div><div class="academy-toolbar"><button type="button" data-ced-check>Проверить весь текст</button><button type="button" data-ced-retry disabled>Повторить несовпадения</button><button type="button" data-ced-reset>Очистить текст</button></div><div data-ced-feedback aria-live="polite"></div>';
  const q=s=>host.querySelector(s),choice=q('[data-ced-choice]'),situation=q('[data-ced-situation]'),body=q('[data-ced-fields]'),feedback=q('[data-ced-feedback]'),retry=q('[data-ced-retry]');
  let fields=[],last=null,owner=null,generation=0,drafts=new Map(),storageOK=true;
  const draftStatus=q('[data-ced-draft]');
  const draftKey=s=>'english-rpg-clause-draft:v1:'+encodeURIComponent(owner)+':'+s.id;
  const signature=s=>JSON.stringify(s.edits.map(e=>[e.source,e.instruction]));
+ const checkedSignature=s=>JSON.stringify(s.edits.map(e=>[e.source,e.instruction,e.model,e.alternatives,e.why]));
+ const selectionKey=()=>draftKey({id:'@selected'});
+ function resumeSelection(){
+  if(!owner)return clauseEditingScenarios[0].id;
+  try{const id=storage?.getItem(selectionKey());return clauseEditingScenarios.some(s=>s.id===id)?id:clauseEditingScenarios[0].id;}catch{storageOK=false;return clauseEditingScenarios[0].id;}
+ }
+
  function readDraft(s){
-  if(!owner)return [];
+  if(!owner)return {values:[],checked:false};
   if(drafts.has(s.id))return drafts.get(s.id);
-  let values=[];
+  let values=[],checked=false;
   try{
    if(!storage)throw Error('Storage unavailable');
    const raw=storage.getItem(draftKey(s));
-   if(raw){const data=JSON.parse(raw);if(data.signature===signature(s)&&Array.isArray(data.values)&&data.values.length===s.edits.length&&data.values.every(v=>typeof v==='string'&&v.length<=500))values=data.values;}
+   if(raw){const data=JSON.parse(raw);if(data.signature===signature(s)&&Array.isArray(data.values)&&data.values.length===s.edits.length&&data.values.every(v=>typeof v==='string'&&v.length<=500)){values=data.values;checked=data.checkedSignature===checkedSignature(s);}}
   }catch{storageOK=false;}
-  drafts.set(s.id,values);return values;
+  const draft={values,checked};drafts.set(s.id,draft);return draft;
  }
  function status(){
   const filled=fields.filter(f=>f.value.trim()).length;
   draftStatus.textContent=filled+'/'+fields.length+' заполнено. '+(!owner?'Черновик не сохраняется без входа.':storageOK?'Черновик хранится для этого аккаунта в этом браузере.':'Локальное сохранение недоступно. Скопируй ответы перед выходом.');
  }
- function persist(s){
+ function persist(s,checked=false){
   if(owner){
-   const values=fields.map(f=>f.value.slice(0,500));drafts.set(s.id,values);
+   const values=fields.map(f=>f.value.slice(0,500));drafts.set(s.id,{values,checked});
    try{
     if(!storage)throw Error('Storage unavailable');
-    storage.setItem(draftKey(s),JSON.stringify({signature:signature(s),values}));storageOK=true;
+    storage.setItem(draftKey(s),JSON.stringify({signature:signature(s),values,checkedSignature:checked?checkedSignature(s):null}));storageOK=true;
    }catch{storageOK=false;}
   }
   status();
@@ -119,11 +126,11 @@ export function mountClauseEditor(host,{storage=null}={}){
    label.textContent=(i+1)+'. '+edit.instruction;
    const source=doc.createElement('p');source.className='studio-text';source.textContent=edit.source;
    const input=doc.createElement('textarea');input.className='academy-note';input.rows=2;input.maxLength=500;input.id='clause-edit-answer-'+i;label.htmlFor=input.id;source.id='clause-edit-source-'+i;input.setAttribute('aria-describedby',source.id);input.autocomplete='off';input.spellcheck=false;input.placeholder='Перепиши предложение целиком…';
-   input.value=restored[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();persist(s);});fields.push(input);card.append(label,source,input);body.append(card);
+   input.value=restored.values[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();persist(s);});fields.push(input);card.append(label,source,input);body.append(card);
   });
-  status();
+  status();if(restored.checked&&fields.every(f=>f.value.trim()))check(false);
  }
- function check(){
+ function check(save=true){
   invalidate();const s=current(),result=checkClauseEditing(s,fields.map(input=>input.value));
   if(!result){feedback.textContent='Исправь все шесть предложений перед проверкой.';fields.find(f=>!f.value.trim())?.focus();return;}
   last=result;const matches=result.filter(r=>r.match).length;retry.disabled=matches===result.length;
@@ -137,10 +144,10 @@ export function mountClauseEditor(host,{storage=null}={}){
    const why=doc.createElement('p');why.textContent=r.why;li.append(status,your,model,why);list.append(li);
   }
   const whole=doc.createElement('details'),summary=doc.createElement('summary'),text=doc.createElement('p');whole.className='record';summary.textContent='Прочитать весь исправленный текст';text.textContent=s.edits.map(edit=>edit.model).join(' ');whole.append(summary,text);
-  feedback.append(heading,caveat,list,whole);
+  feedback.append(heading,caveat,list,whole);if(save)persist(s,true);
  }
- choice.onchange=render;
- q('[data-ced-check]').onclick=check;
+ choice.onchange=()=>{if(!current())return;render();if(owner){try{if(!storage)throw Error('Storage unavailable');storage.setItem(selectionKey(),choice.value);}catch{storageOK=false;status();}}};
+ q('[data-ced-check]').onclick=()=>check();
  retry.onclick=()=>{
   if(!last)return;
   const first=last.findIndex(r=>!r.match);last.forEach((r,i)=>{if(!r.match)fields[i].value='';});invalidate();persist(current());if(first>=0)fields[first]?.focus();
@@ -150,7 +157,7 @@ export function mountClauseEditor(host,{storage=null}={}){
  return {
   setAccount(uid){
    const next=uid?String(uid):null;if(next===owner)return;
-   owner=next;drafts=new Map();storageOK=true;choice.value=clauseEditingScenarios[0].id;render();
+   owner=next;drafts=new Map();storageOK=true;choice.value=resumeSelection();render();
   },
   reset(){owner=null;drafts=new Map();storageOK=true;choice.value=clauseEditingScenarios[0].id;render();}
  };
