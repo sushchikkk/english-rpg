@@ -1,6 +1,6 @@
 import {productionAssessmentTasks} from './production-assessment-tasks.js';
 import {createStudioDraftStore} from './studio-draft-store.js?v=15.0.1';
-import {countWritingWords} from './writing-workshop.js?v=14.2.0';
+import {countWritingWords} from './writing-workshop.js?v=15.5.39';
 
 export function mountProductionAssessment(host,{escape,storage,saveRecord,goHistory}){
  const tasks=new Map(productionAssessmentTasks.map(task=>[task.id,task]));

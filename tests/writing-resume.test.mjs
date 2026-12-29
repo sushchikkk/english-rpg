@@ -221,10 +221,17 @@ test('independent writing lab hides its worked response until a full draft and r
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
 
-test('both independent writing models meet the word range and mixing tenses model preserves the timeline',()=>{
- for(const id of ['model-cinema-evening','model-borrowed-camera']){
+test('independent writing models meet the word range and mixing tenses model preserves the timeline',()=>{
+ for(const id of ['model-cinema-evening','model-borrowed-camera','model-community-exhibit']){
   const quest=writingQuests.find(q=>q.id===id);assert.ok(quest);assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
  }
  const quest=writingQuests.find(q=>q.id==='model-borrowed-camera');
  assert.match(quest.model,/had left the memory card/);assert.match(quest.model,/While my friend was buying coffee/);assert.match(quest.model,/twenty past ten/);assert.match(quest.model,/Since then, I have started/);assert.match(quest.coachingFocus,/Accept simpler natural alternatives/);
+});
+
+test('verb-pattern lab model teaches meaning contrasts through a substantial connected response',()=>{
+ const q=writingQuests.find(q=>q.id==='model-community-exhibit');assert.equal(q.level,'B1–B2');assert.equal(q.checks.length,5);assert.equal(q.plan.length,3);
+ assert.match(q.model,/stopped checking/);assert.match(q.model,/stopped to measure/);assert.match(q.model,/remember helping/);assert.match(q.model,/remember to ask/);
+ assert.match(writingPacket(q,{draft:'Synthetic essay.',stage:'draft'}),/contrast stop doing \/ stop to do/);
+ assert.ok(!writingPacket(q,{draft:'Synthetic essay.',stage:'draft'}).includes(q.model));
 });

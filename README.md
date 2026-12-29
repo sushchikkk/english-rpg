@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.39 — Writing with verb patterns
+
+- Added an independent B1–B2 writing lab for a connected 150–200-word email on a fictional community exhibit. Targets gerunds and infinitives, especially the meaning contrasts stop doing / stop to do and remember doing / remember to do.
+- Includes a worked response and explanations revealed only at revision; 32 writing quests total, with the exercise linked from Grammar Range. No automatic grade or XP.
+
 ## Release 15.5.38 — Listen for the real details
 
 - Three original A2–B2 audio-comprehension scenarios: a diverted bus, a second-hand jacket collection and distinguishing soundtrack from subtitle information at a fictional cinema. Twelve questions distinguish precise details, reasons and qualified claims.
