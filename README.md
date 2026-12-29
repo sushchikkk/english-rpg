@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.42 — Everyday listening dictations
+
+- Three original A1–B2 audio dictations: an appointment message, a parcel locker reminder, and a delayed rehearsal. Practise numbers and times, negative contractions, present results, and past-event chronology.
+- Thirty-five dictation scripts total; available in the existing browser-speech studio with sentence playback and word-by-word review. No real-world instructions, verified proficiency or XP.
+
 ## Release 15.5.41 — Reading stories and inference
 
 - Two original graded stories: an A2 mystery about a theatre key and a B1 fictional island navigation school. Eight questions test factual recall, cause and effect, and inference; thirteen vocabulary notes support retelling.
