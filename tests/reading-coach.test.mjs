@@ -70,8 +70,25 @@ test('reading coaching uses checked mistakes as evidence and asks for useful fol
 });
 
 test('new graded stories append stable IDs and distinguish stated facts from inference',()=>{
- const [key,compass]=additionalReading.slice(-2);assert.deepEqual([key.id,compass.id],['reader-36','reader-37']);assert.deepEqual([key.level,compass.level],['A2','B1']);
+ const [key,compass]=additionalReading.slice(35,37);assert.deepEqual([key.id,compass.id],['reader-36','reader-37']);assert.deepEqual([key.level,compass.level],['A2','B1']);
  for(const r of [key,compass]){assert.equal(r.questions.length,4);assert.ok(r.words.length>=6);assert.ok(r.text.includes('\n\n'));assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);}
  const question=compass.questions[2];assert.match(question[1][question[2]],/already at the school/);assert.match(question[3],/does not claim their tools were worse/);
  const answers=compass.questions.map(q=>q[2]);answers[2]=(answers[2]+1)%3;assert.ok(readingCoachPacket(compass,'Synthetic reply.',answers).includes(question[3]));
+});
+
+
+test('advanced reading texts preserve IDs and distinguish evidence from conclusions',()=>{
+ const [record,exchange]=additionalReading.slice(37,39);
+ assert.deepEqual([record.id,exchange.id],['reader-38','reader-39']);
+ assert.deepEqual([record.level,exchange.level],['B2','C1']);
+ for(const r of [record,exchange]){
+  assert.equal(r.questions.length,4);assert.ok(r.words.length>=8);assert.ok(r.text.split(' ').length>200);
+  assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);
+ }
+ const answer=q=>q[1][q[2]];
+ assert.match(answer(record.questions[2]),/accurate observation.*incorrect conclusion/);
+ assert.match(answer(exchange.questions[1]),/no purchase at all/);
+ assert.match(answer(exchange.questions[2]),/intentions may not become actions/);
+ const answers=exchange.questions.map(q=>q[2]);answers[1]=(answers[1]+1)%3;
+ assert.ok(readingCoachPacket(exchange,'Synthetic retelling.',answers).includes(exchange.questions[1][3]));
 });

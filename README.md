@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.48 — Reading beyond the facts
+
+- Two original B2 and C1 reading texts explore a mystery record and a fictional clothing-exchange pilot. Eight questions practise distinguishing observations from conclusions, counterfactual assumptions, self-reported intentions and bounded claims.
+- Forty-six reading texts in total, with seventeen new vocabulary notes and links from Inference, Academic Reading and Critical Reading. Existing passage IDs and drafts stay unchanged; no automatic proficiency estimate or XP.
+
 ## Release 15.5.47 — Flexible vocabulary search
 
 - Vocabulary search recognises Russian е/ё and hyphen/space variants in English and Russian, including nonbreaking hyphens; literal headwords and translations still rank above spelling equivalents.
