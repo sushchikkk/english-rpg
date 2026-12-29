@@ -262,7 +262,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(swc('status').textContent,/1\/8.*аккаунта/);
   swc('choice').value='repair-room';swc('choice').dispatchEvent(new window.Event('change'));
   assert.ok(swcFields().every(f=>!f.value));
-  assert.equal(swc('choice').options.length,9);swc('choice').value='market-stall-time';swc('choice').dispatchEvent(new window.Event('change'));assert.match(swc('text').textContent,/handmade bags/);assert.equal(swcFields().length,8);
+  assert.equal(swc('choice').options.length,11);swc('choice').value='market-stall-time';swc('choice').dispatchEvent(new window.Event('change'));assert.match(swc('text').textContent,/handmade bags/);assert.equal(swcFields().length,8);
   swc('choice').value='missed-train';swc('choice').dispatchEvent(new window.Event('change'));
   assert.equal(swcFields()[0].value,'on');assert.equal(state.writes.length,writesBeforeGuide);
   // Connected sentence editing is reachable in Grammar and does not write or award XP.

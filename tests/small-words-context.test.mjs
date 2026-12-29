@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {smallWordContexts,checkSmallWordContext,mountSmallWordContexts} from '../small-words-context.js';
 test('each original contextual story has eight answerable gaps and a complete model',()=>{
- assert.equal(smallWordContexts.length,9);
- assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,72);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,9);
+ assert.equal(smallWordContexts.length,11);
+ assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,88);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,11);
  for(const c of smallWordContexts){assert.equal(c.parts.length,c.gaps.length+1);assert.equal(c.gaps.length,8);assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));assert.equal(checkSmallWordContext(c,c.gaps.map(()=>'')),null);}
  assert.ok(checkSmallWordContext(smallWordContexts[0],[' ON ','to','an','the','at','for','-','to']).every(r=>r.match));
  assert.ok(!checkSmallWordContext(smallWordContexts[0],['at','to','an','the','at','for','-','to'])[0].match);
@@ -72,9 +72,16 @@ test('both real entry paths use one cache-versioned context implementation',()=>
 });
 
 test('new connected texts test articles, time and dependent prepositions with valid alternatives',()=>{
- const [market,studio]=smallWordContexts.slice(-2);assert.equal(market.id,'market-stall-time');assert.equal(studio.id,'studio-feedback');
+ const [market,studio]=smallWordContexts.slice(7,9);assert.equal(market.id,'market-stall-time');assert.equal(studio.id,'studio-feedback');
  assert.deepEqual(market.gaps.slice(0,4).map(g=>g.answer),['at','on','an','the']);
  assert.deepEqual(studio.gaps.map(g=>g.answer),['on','with','from','with','with','of','on','on']);
  const answers=studio.gaps.map(g=>g.answer);answers[0]='upon';answers[2]='to';assert.ok(checkSmallWordContext(studio,answers).every(r=>r.match));
  answers[6]='for';assert.equal(checkSmallWordContext(studio,answers)[6].match,false);
+});
+
+test('tailor and book contexts teach dependent prepositions and distinguish deadlines',()=>{
+ const [tailor,book]=smallWordContexts.slice(-2);assert.equal(tailor.id,'tailor-measurements');assert.equal(book.id,'book-review-response');
+ assert.deepEqual(tailor.gaps.map(g=>g.answer),['to','on','a','in','from','by','in','for']);
+ assert.deepEqual(book.gaps.map(g=>g.answer),['of','by','with','to','with','of','to','in']);
+ const answers=book.gaps.map(g=>g.answer);answers[1]='with';assert.ok(checkSmallWordContext(book,answers).every(r=>r.match));answers[7]='to';assert.equal(checkSmallWordContext(book,answers)[7].match,false);
 });

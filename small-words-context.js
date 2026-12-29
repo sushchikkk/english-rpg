@@ -45,7 +45,19 @@ export const smallWordContexts=[
   'A designer asked me to comment ',' three photographs for a portfolio. I was pleased ',' the overall result, but one photograph seemed different ',' the others. I suggested replacing it ',' a clearer image. She agreed ',' my suggestion, although she was worried that the new photo might not reflect her style. We discussed the advantages ',' keeping the original and eventually decided to rely ',' a small test with two readers. Their comments helped us focus ',' the actual purpose of the portfolio.'
  ],[
   ['on','Comment on something — прокомментировать что-либо.',['upon']],['with','Pleased with the result — довольный результатом.',['about','by','at']],['from','Different from — отличающийся от; в некоторых вариантах английского также to или than.',['to','than']],['with','Replace X with Y — заменить X на Y.'],['with','Agree with a suggestion — согласиться с предложением; agree to тоже возможно как согласие выполнить его.',['to']],['of','Advantages of + V-ing — преимущества действия.',['to']],['on','Rely on — полагаться на.',['upon']],['on','Focus on — сосредотачиваться на.',['upon']]
-  ])
+  ]),
+ practice('tailor-measurements','A2–B1','A visit to a tailor',[
+  'I went ',' a tailor yesterday because my trousers were too long. The shop was ',' the corner of our street. I brought ',' pair of shoes that I usually wear with the trousers. The tailor asked me to stand ',' front of a mirror. She measured the fabric ',' the knee down to the hem. She said the work would be ready ',' Friday at the latest. I paid ',' cash and thanked her ',' the advice.'
+ ],[
+  ['to','Go to a place — движение к месту.'],['on','On the corner — на углу улицы.',['at']],['a','A pair of shoes — одна пара обуви.'],['in','In front of — перед чем-либо.'],['from','From the knee down to the hem — от колена до подгиба.'],['by','At the latest указывает крайний срок: by Friday.',['on']],['in','Pay in cash — платить наличными.'],['for','Thank somebody for something — благодарить за что-либо.']
+ ]),
+ practice('book-review-response','B1–B2','A response to a book review',[
+  'I had never heard ',' the author before joining the book club. I was impressed ',' the way she described the characters, although I struggled ',' some of the vocabulary. One reviewer objected ',' the ending because it left several questions unanswered. I disagreed ',' that interpretation and suggested a different explanation. The discussion made me aware ',' several details I had missed. I was grateful ',' the other readers for their comments, and I finally succeeded ',' finishing the book without relying on a translation.'
+ ],[
+  ['of','Hear of somebody — знать о существовании человека.',['about']],['by','Be impressed by — быть впечатлённым.',['with','at']],['with','Struggle with — испытывать трудности с чем-либо.'],['to','Object to + существительное или V-ing — возражать против.'],['with','Disagree with an interpretation — не соглашаться с трактовкой.'],['of','Be aware of — осознавать, знать о.'],['to','Grateful to somebody for something — благодарен кому-то за что-то.'],['in','Succeed in + V-ing — успешно справиться с действием.']
+ ])
+
+
 
 ];
 const norm=v=>{const t=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');return ['-','–','—','ø','0'].includes(t)?'ø':t;};

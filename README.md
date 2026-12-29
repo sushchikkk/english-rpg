@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.44 — Small words in real contexts
+
+- Two original A2–B2 connected grammar contexts, a tailor visit and a response to a book review. Sixteen gaps practise movement, position, deadlines, articles, and dependent verb/adjective prepositions.
+- Eleven texts and 88 gaps in total. Existing local drafts and selective retries stay unchanged; answers remain model-based and no XP is awarded.
+
 ## Release 15.5.43 — Editing clauses and meaning
 
 - Added six connected B1–B2 editing tasks for fictional museum labels. Target active and passive perfect participles, reduced defining clauses, non-defining clauses, colons and independent-clause punctuation.
