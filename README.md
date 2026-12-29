@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.37 — Everyday speaking challenges
+
+- Three new original A2–B2 scenarios: clothing alterations, conflicting sets at a fictional music festival, and explaining a learned skill during a fictional interview. Fifteen dialogue turns and fifteen suggested phrases help practise natural negotiation, future arrangements and mixed tenses.
+- Thirty total speaking scenarios; existing dialogue/review exports, draft handling and no-XP practice remain unchanged.
+
 ## Release 15.5.36 — Reading feedback that teaches
 
 - Reading coaching packets include the original explanation for each missed checked question, request passage-grounded explanations rather than guessing the learner’s reasoning, and ask for 5–10 useful expressions with Russian meanings and original examples (fewer when appropriate).

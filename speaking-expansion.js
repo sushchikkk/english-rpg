@@ -30,7 +30,20 @@ export const additionalSpeaking=[
  {level:'B1–B2',title:'Planning a shared kitchen',
   turns:['We both use this shared kitchen, but we have different schedules. How could we make it easier for everyone?','Sometimes the person who finishes cooking first leaves dishes for later. What arrangement would be fair?','One housemate says a strict timetable is unnecessary. How would you respond without starting an argument?','We cannot agree on buying new equipment. Could you suggest a cheaper alternative?','Summarise a small trial agreement and explain how we will decide whether it is working.'],
   phrases:['Would you mind if we…?','I see your point, but…','As long as everyone…','We could split the cost of…','Why do we not try it for a week?'],
-  coachingFocus:'Practise polite requests, gerunds after mind, first and second conditionals, and negotiating without blame. Treat the situation as fictional; do not ask for private addresses or personal circumstances.'}
+  coachingFocus:'Practise polite requests, gerunds after mind, first and second conditionals, and negotiating without blame. Treat the situation as fictional; do not ask for private addresses or personal circumstances.'},
+ {level:'A2–B1',title:'At a clothes alteration shop',
+  turns:['Hello! What would you like us to change about these trousers?','How should the fabric sit when you are wearing shoes?','If we shorten them by three centimetres, they may look different. What would you prefer?','We can finish them on Friday, but there is an extra charge for keeping the original hem. Would you like us to do that?','Please confirm the alterations, ask for the total price and arrange when to collect them.'],
+  phrases:['They are a little too long.','I would like them to sit over my shoes.','Could you keep the original hem?','How much would that cost altogether?','When can I pick them up?'],
+  coachingFocus:'Practise describing fit, comparatives, would like, polite requests and confirming details. Use fictional measurements and prices. The learner can negotiate and ask clarifying questions rather than accept every suggestion.'},
+ {level:'B1',title:'Two stages at a music festival',
+  turns:['Two artists we both want to see are playing almost at the same time. Which set would you choose?','One stage is a fifteen-minute walk away. How much time would you leave for getting there?','Suppose the first performance starts late. How could we change our plan?','Our friend wants to stay near the front, but you would rather leave early. How would you explain your preference?','Summarise the plan and agree on a meeting point if the group becomes separated.'],
+  phrases:['Their sets overlap.','We might miss the beginning of…','I would rather leave a bit earlier.','If the first set runs late…','Let us agree on a meeting point.'],
+  coachingFocus:'Practise future arrangements, first conditionals, expressing preferences and coordinating a group. All performers, times and festival logistics are fictional; no song lyrics or real event advice.'},
+ {level:'B1–B2',title:'Explaining a skill in a job interview',
+  turns:['Could you tell me about a skill you have learned recently and why you decided to learn it?','Describe a moment when you had difficulty applying it. What did you do?','What had you already tried before asking for help?','Imagine that a colleague needs to learn the same skill quickly. How would you teach them?','What are you still working on, and how would you know that you have improved?'],
+  phrases:['I decided to learn… because…','At first, I struggled with…','By that point, I had already…','What helped me most was…','I am still working on…'],
+  coachingFocus:'Practise explaining a specific experience using a clear sequence of events, mixing past simple, past perfect and present continuous or present perfect where meaningful. Allow fictional experience and do not request personal employment records.'}
+
 
 
 ];

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {additionalSpeaking,speakingCoachPacket} from '../speaking-expansion.js';
-test('thirteen original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
- assert.equal(additionalSpeaking.length,13);
- assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,13);
+test('sixteen original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
+ assert.equal(additionalSpeaking.length,16);
+ assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,16);
  assert.ok(new Set(additionalSpeaking.map(s=>s.level)).size>=7);
  for(const s of additionalSpeaking){
   assert.ok(s.turns.length>=5);
@@ -41,4 +41,11 @@ test('dialogue and notes review request evidence-based corrections plus useful v
   assert.match(packet,/at most two/);assert.match(packet,/5–10 useful English expressions/);assert.match(packet,/Russian meaning and one brief natural example/);assert.match(packet,/do not invent mistakes/);assert.match(packet,/rather than words I already used or mastered/);
   if(mode==='dialogue'){assert.ok(!packet.includes(notes));assert.match(packet,/only at the end or when I ask/);}else{assert.ok(packet.includes(notes));assert.match(packet,/Review ONLY/);assert.match(packet,/If the notes are insufficient/);}
  }
+});
+
+test('new everyday speaking situations supply five distinct prompts and vocabulary without fictional assessment',()=>{
+ const topics=additionalSpeaking.slice(13);
+ assert.deepEqual(topics.map(s=>s.title),['At a clothes alteration shop','Two stages at a music festival','Explaining a skill in a job interview']);
+ for(const scenario of topics){assert.equal(scenario.turns.length,5);assert.equal(scenario.phrases.length,5);assert.match(scenario.coachingFocus,/fictional/i);const packet=speakingCoachPacket(scenario,'Synthetic private note','dialogue');assert.ok(packet.includes(scenario.coachingFocus));assert.ok(!packet.includes('Synthetic private note'));assert.match(packet,/one question at a time/);}
+ assert.match(topics[2].coachingFocus,/past perfect/);
 });
