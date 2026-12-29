@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.32 — Participle and clause editing
+
+- Added an original B1–B2 connected rehearsal report with six controlled corrections. It targets dangling participles, completed passive participles, defining relative clauses and punctuation between independent clauses.
+- Five original editing scenarios and 30 controlled corrections in total. Existing browser-local drafts, feedback and selective retries remain separate from proficiency and XP.
+
 ## Release 15.5.31 — Everyday audio dictations
 
 - Three original fictional dictations A1–B2 practise a library reservation message, a change of concert venue and a studio handover. They target everyday contractions, spoken times, short instructions, and mixed tenses.

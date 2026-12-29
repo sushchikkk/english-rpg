@@ -49,7 +49,20 @@ export const clauseEditingScenarios=[
    exercise('The committee discussed three options: a weekday extension, which would cost more, a Saturday trial, which would require new signage, and a digital service, which could reach remote users.','Сохрани двоеточие и запятые внутри пунктов; раздели три сложных пункта точками с запятой.','The committee discussed three options: a weekday extension, which would cost more; a Saturday trial, which would require new signage; and a digital service, which could reach remote users.','Двоеточие раскрывает three options; точки с запятой разделяют сами варианты, а запятые сохраняют дополнительные relative clauses.'),
    exercise('The branches, that have step-free access, should host the first events.','Речь только о доступных филиалах, не обо всех. Убери обособление ограничительного оборота; that оставь.','The branches that have step-free access should host the first events.','That have step-free access определяет подмножество филиалов. Restrictive relative clause не выделяется запятыми.')
   ]
+ },
+ {
+  id:'rehearsal-report',level:'B1–B2',title:'A rehearsal that nearly went wrong',
+  situation:'Ты редактируешь короткий отчёт о репетиции. В каждом предложении сохрани смысл, но проверь субъект причастного оборота, очередность действий и грамматическую границу.',
+  edits:[
+   exercise('Walking into the rehearsal room, the lights were already on.','Сохрани Walking into… и укажи Nina как человека, который вошёл и увидел свет.','Walking into the rehearsal room, Nina noticed that the lights were already on.','Вошла Nina, не лампы. У начального V-ing оборота должен быть тот же логический субъект, что у главного предложения.'),
+   exercise('Having checked by a technician, the keyboard was ready to use.','Клавиатуру проверил мастер до репетиции. Добавь форму пассивного причастного оборота, слова дальше не меняй.','Having been checked by a technician, the keyboard was ready to use.','Having been + V3 — перфектный пассивный оборот: инструмент подвергся проверке раньше, чем был готов к использованию.'),
+   exercise('Having finished the first song the band took a short break.','Поставь запятую после начального причастного оборота, не меняя слов.','Having finished the first song, the band took a short break.','Having finished показывает действие, завершённое до перерыва. Запятая отделяет начальный оборот от главной части.'),
+   exercise('The guitarist who had forgotten his sheet music, asked for a copy.','Речь только о том гитаристе, который забыл ноты. Убери лишнюю запятую.','The guitarist who had forgotten his sheet music asked for a copy.','Ограничительное who had forgotten… определяет, о каком гитаристе речь. Запятая не должна отделять подлежащее от сказуемого.'),
+   exercise('The microphone stopped working, nevertheless, the band continued.','Оставь nevertheless, соедини самостоятельные части точкой с запятой.','The microphone stopped working; nevertheless, the band continued.','Nevertheless — связующее наречие, не сочинительный союз. Между самостоятельными предложениями в этой конструкции нужна точка с запятой.'),
+   exercise('The organiser explained the reason for the delay, a missing cable.','После законченного сообщения введи пояснение двоеточием, слова не меняй.','The organiser explained the reason for the delay: a missing cable.','После полной мысли двоеточие вводит поясняющую именную группу; a missing cable раскрывает reason.')
+  ]
  }
+
 ];
 export function normalizeClauseEdit(value){
  return String(value??'').normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[“”]/g,'"').trim()

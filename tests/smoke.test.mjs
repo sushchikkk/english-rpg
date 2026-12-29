@@ -266,7 +266,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(swcFields()[0].value,'on');assert.equal(state.writes.length,writesBeforeGuide);
   // Connected sentence editing is reachable in Grammar and does not write or award XP.
   const ced=$('clauseEditor'),cedq=key=>ced.querySelector('[data-ced-'+key+']'),cedFields=()=>[...ced.querySelectorAll('textarea')],editScenario=clauseEditingScenarios[1];
-  assert.ok($('view-grammar').contains(ced));assert.equal(cedq('choice').options.length,4);
+  assert.ok($('view-grammar').contains(ced));assert.equal(cedq('choice').options.length,5);
+  cedq('choice').value='rehearsal-report';cedq('choice').dispatchEvent(new window.Event('change'));assert.match(ced.textContent,/Having checked by a technician/);assert.equal(cedFields().length,6);
   cedq('choice').value=editScenario.id;cedq('choice').dispatchEvent(new window.Event('change'));
   assert.ok(!ced.textContent.includes(editScenario.edits[0].model));cedq('check').click();assert.match(cedq('feedback').textContent,/все шесть/);
   cedFields().forEach((field,i)=>field.value=editScenario.edits[i].model);

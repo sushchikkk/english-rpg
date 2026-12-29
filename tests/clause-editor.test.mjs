@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {clauseEditingScenarios,normalizeClauseEdit,checkClauseEditing,mountClauseEditor} from '../clause-editor.js';
 
-test('all four original connected editing scenarios have six controlled corrections',()=>{
- assert.equal(clauseEditingScenarios.length,4);assert.equal(new Set(clauseEditingScenarios.map(s=>s.id)).size,4);
- assert.equal(clauseEditingScenarios.flatMap(s=>s.edits).length,24);
+test('all five original connected editing scenarios have six controlled corrections',()=>{
+ assert.equal(clauseEditingScenarios.length,5);assert.equal(new Set(clauseEditingScenarios.map(s=>s.id)).size,5);
+ assert.equal(clauseEditingScenarios.flatMap(s=>s.edits).length,30);
  const prompts=new Set();
  for(const s of clauseEditingScenarios){
   assert.equal(s.edits.length,6);
@@ -75,4 +75,12 @@ test('failed local storage has an honest warning, and active retry saves only ma
  controller=mountClauseEditor(host,{storage});controller.setAccount('one');
  assert.equal(fields()[0].value,s.edits[0].model);assert.equal(fields()[1].value,'');assert.match(q('draft').textContent,/5\/6/);assert.equal(q('feedback').textContent,'');
  dom.window.close();
+});
+
+test('new connected rehearsal editing distinguishes active subjects and completed passive actions',()=>{
+ const scenario=clauseEditingScenarios.find(s=>s.id==='rehearsal-report');assert.ok(scenario);
+ const models=scenario.edits.map(e=>e.model);assert.ok(checkClauseEditing(scenario,models).every(e=>e.match));
+ assert.match(models[0],/Walking into the rehearsal room, Nina/);
+ assert.match(models[1],/Having been checked/);assert.match(scenario.edits[1].why,/пассивный/);
+ const wrong=models.slice();wrong[0]=scenario.edits[0].source;wrong[1]=scenario.edits[1].source;assert.equal(checkClauseEditing(scenario,wrong).filter(e=>e.match).length,4);
 });
