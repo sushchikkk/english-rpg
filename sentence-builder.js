@@ -1,5 +1,5 @@
 import {shuffled} from './mixed-grammar.js';
-import {checkControlledAnswer} from './sentence-transform.js?v=15.5.6';
+import {checkControlledAnswer} from './sentence-transform.js?v=15.5.49';
 
 export const builderExercises=[
  ['svo','A1','Подлежащее, глагол, дополнение','campaign-0-3','Моя сестра печёт хлеб по воскресеньям.',

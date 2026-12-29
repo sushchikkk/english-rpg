@@ -1,6 +1,6 @@
 import {addReviewDays} from './grammar-review.js';
 import {localDay} from './universe-engine.js';
-import {matchesTransform} from './sentence-transform.js';
+import {matchesTransform} from './sentence-transform.js?v=15.5.49';
 import {recallExpansion} from './delayed-grammar-expansion.js?v=14.11.0';
 import {mergeRecallOutcomes,normalizeRecallOutcomes,syncRecallOutcomes} from './recall-sync.js';
 

@@ -34,6 +34,7 @@ test('fragment selection and unaided translation check a model and reset previou
   assert.equal(find('constructor').hidden,true);
   set('typed','The train has arrived yet.','input');find('check').click();assert.match(find('feedback').textContent,/Сравни с образцом/);
   set('typed','The train hasn’t arrived yet.','input');find('check').click();assert.match(find('feedback').textContent,/^Совпало/);
+  set('typed','The train’s not arrived yet.','input');find('check').click();assert.match(find('feedback').textContent,/^Совпало/);
   find('lesson').click();assert.deepEqual(opened,['campaign-1-3']);
   panel.reset();assert.equal(find('choice').value,'svo');assert.equal(find('check').disabled,true);assert.equal(find('feedback').textContent,'');
  }finally{dom.window.close();}

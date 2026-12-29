@@ -58,7 +58,28 @@ export function normalizeTransform(value){
  .replace(/\b(did|do|does|has|have|is|are|was|were|should|could|would|must)n't\b/g,'$1 not')
  .replace(/\bi'm not\b/g,'i am not');
 }
-export function matchesTransform(q,value){return [q.answer,...(q.alternatives||[])].some(answer=>normalizeTransform(answer)===normalizeTransform(value));}
+// Compare contractions against the intended model rather than blindly
+// expanding ambiguous 's (is/has) and 'd (had/would) everywhere.
+const contractedAux={m:['am'],s:['is','has'],re:['are'],ve:['have'],d:['had','would'],ll:['will']};
+function matchesModel(value,model){
+ const actual=normalizeTransform(value),expected=normalizeTransform(model);
+ if(actual===expected)return true;
+ const words=actual.split(' '),target=expected.split(' ');
+ let j=0;
+ for(let i=0;i<words.length;i++){
+  const word=words[i];
+  if(word===target[j]){j++;continue;}
+  const suffix=word.match(/^([a-z]+)'(m|s|re|ve|d|ll)$/);
+  if(!suffix||i===words.length-1||suffix[1]!==target[j]||
+     !contractedAux[suffix[2]].includes(target[j+1]))return false;
+  const [,stem,aux]=suffix;
+  if(aux==='m'&&stem!=='i')return false;
+  if(aux==='s'&&['i','you','we','they'].includes(stem))return false;
+  j+=2;
+ }
+ return j===target.length;
+}
+export function matchesTransform(q,value){return [q.answer,...(q.alternatives||[])].some(answer=>matchesModel(value,answer));}
 // For exercises that explicitly assess punctuation, preserve the position of internal marks.
 // A terminal full stop or question mark remains optional in controlled practice.
 function punctuationSignature(value){
@@ -67,8 +88,11 @@ function punctuationSignature(value){
 export function checkControlledAnswer(item,value,requireInternalPunctuation=false){
  if(!matchesTransform(item,value))return {correct:false,punctuation:false};
  if(!requireInternalPunctuation)return {correct:true,punctuation:false};
- const signature=JSON.stringify(punctuationSignature(value));
- const correct=[item.answer,...(item.alternatives??[])].some(answer=>JSON.stringify(punctuationSignature(answer))===signature);
+ const signature=punctuationSignature(value);
+ const correct=[item.answer,...(item.alternatives??[])].some(answer=>{
+  const model=punctuationSignature(answer);
+  return model.length===signature.length&&signature.every((part,i)=>i%2?part===model[i]:matchesModel(part,model[i]));
+ });
  return {correct,punctuation:!correct};
 }
 export function makeTransformRound(recent=[],random=Math.random){

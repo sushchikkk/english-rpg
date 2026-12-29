@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.49 — Natural contractions
+
+- Controlled sentence practice now accepts natural auxiliary contractions when they exactly match the model in context (for example, the parcel's arrived and the station's not crowded). Ambiguous 's and 'd are matched against the target forms, not expanded indiscriminately.
+- Incorrect auxiliaries, omitted words and required internal punctuation remain errors. No changes to the exercise bank, XP, stored answers or server grading.
+
 ## Release 15.5.48 — Reading beyond the facts
 
 - Two original B2 and C1 reading texts explore a mystery record and a fictional clothing-exchange pilot. Eight questions practise distinguishing observations from conclusions, counterfactual assumptions, self-reported intentions and bounded claims.

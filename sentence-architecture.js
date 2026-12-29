@@ -1,4 +1,4 @@
-import {checkControlledAnswer} from './sentence-transform.js?v=15.5.6';
+import {checkControlledAnswer} from './sentence-transform.js?v=15.5.49';
 
 // Original controlled prompts. Campaign IDs link practice to the existing lesson.
 const rows = [

@@ -1,4 +1,4 @@
-import {checkArchitectureAnswer} from './sentence-architecture.js?v=15.5.6';
+import {checkArchitectureAnswer} from './sentence-architecture.js?v=15.5.49';
 
 let fieldSequence=0;
 

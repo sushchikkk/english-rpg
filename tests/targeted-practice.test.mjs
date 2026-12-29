@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {architectureExercises,checkArchitectureAnswer,architectureFocus} from '../sentence-architecture.js';
-import {transformBank} from '../sentence-transform.js';
+import {transformBank,matchesTransform,checkControlledAnswer} from '../sentence-transform.js';
 import {mountTargetedPractice} from '../targeted-practice.js';
 
 test('lesson practice differentiates relative commas from wording errors',()=>{
@@ -15,6 +15,32 @@ test('lesson practice differentiates relative commas from wording errors',()=>{
   assert.equal(checkArchitectureAnswer(q,q.answer).correct,true,q.id);
   for(const answer of q.alternatives??[])assert.equal(checkArchitectureAnswer(q,answer).correct,true,q.id);
  }
+});
+
+test('natural contractions use the intended auxiliary and preserve punctuation',()=>{
+ const examples=[
+  ['The station is not crowded.',"The station’s not crowded."],
+  ['I wonder if the parcel has arrived.',"I wonder if the parcel's arrived."],
+  ['She had already left when I called.',"She'd already left when I called."],
+  ['We would wait outside.',"We'd wait outside."],
+  ['I am learning English.',"I'm learning English."],
+  ['They are still waiting.',"They're still waiting."],
+  ['We have finished the work.',"We've finished the work."],
+  ['You will see the result.',"You'll see the result."],
+  ['He said that she would wait and they had arrived.',"He said that she'd wait and they'd arrived."]
+ ];
+ for(const [answer,value] of examples)assert.ok(matchesTransform({answer},value),value);
+ for(const [answer,value] of [
+  ['The parcel has arrived.',"The parcel is arrived."],
+  ['She had left.',"She would left."],
+  ['We have finished.',"We've finish."],
+  ['She is ready.',"She's."],
+  ['I am ready.',"I's ready."],
+  ['I know where she is.',"I know where she's."]
+ ])assert.equal(matchesTransform({answer},value),false,value);
+ const q={answer:'When she has finished, we will leave.'};
+ assert.deepEqual(checkControlledAnswer(q,"When she's finished, we'll leave.",true),{correct:true,punctuation:false});
+ assert.deepEqual(checkControlledAnswer(q,"When she's finished we'll leave.",true),{correct:false,punctuation:true});
 });
 
 test('targeted practice starts at linked prompt, clears stale feedback, moves to next and wraps',()=>{
