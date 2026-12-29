@@ -47,3 +47,17 @@ test('deck eligibility reports full totals, respects mode and excludes blank mea
  for(const mode of ['mixed','due','new'])assert.equal(reviewDeckStats(pool,tracked,{mode,limit:5,now}).selected,selectReviewDeck(pool,tracked,{mode,limit:5,now}).length);
  assert.equal(reviewDeckStats([pool[6]],tracked,{mode:'new',now}).eligible,0);
 });
+
+test('vocabulary search recognises Russian е/ё and hyphen variants while preferring literal matches',()=>{
+ const pool=[{id:10,word:'everybody',translation:'все',cefr:'A1'},{id:11,word:'everything',translation:'всё',cefr:'A1'},
+  {id:12,word:'second-hand',translation:'подержанный',cefr:'B1'},
+  {id:13,word:'second hand',translation:'секундная стрелка',cefr:'B2'},
+  {id:14,word:'hedgehog',translation:'ёж',example:'A small hedgehog.'},
+  {id:15,word:'clumsy',translation:'неуклюжий',usage_note:'тяжёлый шаг'}];
+ const search=createVocabularySearch(pool);
+ assert.deepEqual(search({q:'всё'}).slice(0,2).map(w=>w.id),[11,10]);assert.deepEqual(search({q:'все'}).slice(0,2).map(w=>w.id),[10,11]);
+ assert.deepEqual(search({q:'еж'}).map(w=>w.id),[14]);assert.deepEqual(search({q:'тяжелый'}).map(w=>w.id),[15]);
+ assert.deepEqual(search({q:'second hand'}).slice(0,2).map(w=>w.id),[13,12]);assert.deepEqual(search({q:'second‑hand'}).slice(0,2).map(w=>w.id),[12,13]);
+ assert.deepEqual(search({q:'second hand',level:'B1'}).map(w=>w.id),[12]);assert.equal(pool[1].translation,'всё');assert.equal(pool[2].word,'second-hand');
+ assert.deepEqual(search({q:'—'}).map(w=>w.id),[]);
+});

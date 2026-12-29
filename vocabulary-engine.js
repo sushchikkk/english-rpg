@@ -2,7 +2,9 @@
 // The vocabulary and personal review state remain backed by the existing Supabase tables.
 import {matchesVocabularyTopic,vocabularyKnowledge} from './vocabulary-topics.js';
 
-export const normalizeWord=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").trim().replace(/\s+/g,' ');
+export const normalizeWord=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[‐‑‒–—―]/g,'-').trim().replace(/\s+/g,' ');
+// Search-only equivalents: preserve source spelling, definitions and progress.
+const searchFold=value=>normalizeWord(value).replace(/ё/g,'е').replace(/[-‐‑‒–—―]/g,' ').replace(/\s+/g,' ').trim();
 const fieldNames=['word','translation','definition_en','usage_note','category','example','example_translation','part_of_speech','register','dialect','collocations','synonyms','antonyms','topic_tags','word_family'];
 const fieldText=v=>Array.isArray(v)?v.map(fieldText).join(' '):typeof v==='object'&&v?fieldText(v.word||v.form||v.text||''):String(v??'');
 const rank=w=>Number.isFinite(Number(w.frequency_rank))&&Number(w.frequency_rank)>0?Number(w.frequency_rank):9999999;
@@ -11,10 +13,10 @@ const dueTime=p=>p&&p.due_at?new Date(p.due_at).getTime():Infinity;
 const hasTranslation=w=>Boolean(String(w.translation??'').trim());
 const hasMeaning=w=>hasTranslation(w)||Boolean(String(w.definition_en??'').trim());
 export function createVocabularySearch(words){
- const index=words.map(w=>({w,head:head(w),translation:normalizeWord(w.translation),hay:normalizeWord(fieldNames.map(k=>fieldText(w[k])).join(' '))}));
+ const index=words.map(w=>{const literalHead=head(w),translation=normalizeWord(w.translation),hay=normalizeWord(fieldNames.map(k=>fieldText(w[k])).join(' '));return {w,head:literalHead,translation,hay,foldedHead:searchFold(literalHead),foldedTranslation:searchFold(translation),foldedHay:searchFold(hay)};});
  return function search(filters={},progress=new Map(),now=Date.now()){
-  const q=normalizeWord(filters.q),terms=q.split(' ').filter(Boolean),out=[];
-  for(const entry of index){const {w,head,translation,hay}=entry,p=progress.get(w.id),status=p?.status||'new';if(q&&!terms.every(t=>hay.includes(t)))continue;
+  const q=normalizeWord(filters.q),foldedQ=searchFold(q),terms=foldedQ.split(' ').filter(Boolean),out=[];
+  for(const entry of index){const {w,head,translation,hay,foldedHead,foldedTranslation,foldedHay}=entry,p=progress.get(w.id),status=p?.status||'new';if(q&&(!terms.length||!terms.every(t=>foldedHay.includes(t))))continue;
    if(filters.category&&w.category!==filters.category)continue;
    if(filters.level==='ungraded'&&w.cefr||filters.level&&filters.level!=='ungraded'&&w.cefr!==filters.level)continue;
    if(filters.status==='due'&&(!p||!(dueTime(p)<=now)))continue;
@@ -22,7 +24,7 @@ export function createVocabularySearch(words){
    if(filters.knowledge&&vocabularyKnowledge(p)!==filters.knowledge)continue;
    if(filters.topic&&!matchesVocabularyTopic(w,p,filters.topic))continue;
    if(filters.translation==='bilingual'&&!hasTranslation(w)||filters.translation==='english'&&(hasTranslation(w)||!hasMeaning(w))||filters.translation==='learner'&&!w.learner_gloss)continue;
-   const relevance=!q?0:head===q?0:head.startsWith(q)?1:head.includes(q)?2:translation===q?3:translation.includes(q)?4:hay.includes(q)?5:6;
+   const relevance=!q?0:head===q?0:foldedQ&&foldedHead===foldedQ?1:head.startsWith(q)?2:foldedQ&&foldedHead.startsWith(foldedQ)?3:head.includes(q)?4:foldedQ&&foldedHead.includes(foldedQ)?5:translation===q?6:foldedQ&&foldedTranslation===foldedQ?7:translation.includes(q)?8:foldedQ&&foldedTranslation.includes(foldedQ)?9:hay.includes(q)?10:foldedQ&&foldedHay.includes(foldedQ)?11:12;
    out.push({w,relevance,p});
   }
   const sort=filters.sort||'smart';out.sort((a,b)=>{if(sort==='alpha')return a.w.word.localeCompare(b.w.word)||Number(a.w.id)-Number(b.w.id);if(sort==='frequency')return rank(a.w)-rank(b.w)||a.w.word.localeCompare(b.w.word);if(sort==='due'||!q&&filters.status==='due')return dueTime(a.p)-dueTime(b.p)||rank(a.w)-rank(b.w)||a.w.word.localeCompare(b.w.word);

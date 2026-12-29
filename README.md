@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.47 — Flexible vocabulary search
+
+- Vocabulary search recognises Russian е/ё and hyphen/space variants in English and Russian, including nonbreaking hyphens; literal headwords and translations still rank above spelling equivalents.
+- Original spellings, word IDs, definitions, filters and review schedules remain unchanged. The search index computes equivalents locally once per dictionary load.
+
 ## Release 15.5.46 — Focused dictation controls
 
 - While retrying a specific sentence, the parent dictation player and sentence navigation stay locked; speed and accent can still be adjusted and the retry has its own playback button.
