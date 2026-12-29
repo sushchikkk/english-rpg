@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.54 — Reading retell guide
+
+- The reading room offers an optional outline for independent retelling and a live approximate word count with a passage-length and level-adjusted range. The outline differs for everyday and advanced reading; it does not reveal the answers or grade the text. Existing drafts, saves, XP and assessment rules are unchanged.
+
 ## Release 15.5.53 — Writing quest navigator
 
 - The writing workshop counts unstarted, draft/revision and locally logged quests and offers a new story or another unfinished draft, preferring the current difficulty. Switching retains the original draft and account-specific selection; no automated grade or XP.
