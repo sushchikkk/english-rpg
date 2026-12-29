@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.45 — Reporting conversations
+
+- One connected B1–B2 writing task about a fictional record shop: accurately report direct questions, uncertain dates, promises and personal choices in 150–200 words.
+- A worked response and model notes are available only in the revision stage, and the task is linked from Grammar Range. Existing drafts and journal evidence are preserved; no automatic grade or XP.
+
 ## Release 15.5.44 — Small words in real contexts
 
 - Two original A2–B2 connected grammar contexts, a tailor visit and a response to a book review. Sixteen gaps practise movement, position, deadlines, articles, and dependent verb/adjective prepositions.

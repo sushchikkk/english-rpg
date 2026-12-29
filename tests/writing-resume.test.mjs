@@ -235,3 +235,10 @@ test('verb-pattern lab model teaches meaning contrasts through a substantial con
  assert.match(writingPacket(q,{draft:'Synthetic essay.',stage:'draft'}),/contrast stop doing \/ stop to do/);
  assert.ok(!writingPacket(q,{draft:'Synthetic essay.',stage:'draft'}).includes(q.model));
 });
+
+test('record shop writing lab teaches indirect questions and preserves uncertainty without leaking the model',()=>{
+ const quest=writingQuests.find(q=>q.id==='model-record-shop-message');assert.ok(quest);assert.equal(quest.level,'B1–B2');assert.equal(quest.plan.length,3);assert.equal(quest.checks.length,5);
+ assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+ assert.match(quest.model,/asked her when the next shipment was due/);assert.match(quest.model,/asked whether I could reserve/);assert.match(quest.model,/could not confirm the date/);assert.match(quest.model,/I have not reserved a copy yet/);
+ const packet=writingPacket(quest,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/indirect question word order/);assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
+});
