@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
- assert.equal(listeningComprehension.length,18);
- assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,18);
- assert.equal(listeningComprehension.flatMap(s=>s.questions).length,72);
+ assert.equal(listeningComprehension.length,21);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,21);
+ assert.equal(listeningComprehension.flatMap(s=>s.questions).length,84);
  assert.ok(listeningComprehension.some(s=>s.level==='A0–A1'));assert.ok(listeningComprehension.some(s=>s.level==='C2+'));
  for(const s of listeningComprehension){
   assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
@@ -127,5 +127,19 @@ test('comprehension resumes audio preferences and completed plays, not interrupt
  c=mount('one');assert.equal(events.length,2);assert.equal(q('speed').value,'.85');assert.equal(q('accent').value,'en-US');assert.match(q('count').textContent,/: 1\./);assert.match(q('audio').textContent,/Готов/);
  c=mount('two');assert.equal(q('speed').value,'1');assert.equal(q('accent').value,'en-GB');assert.match(q('count').textContent,/: 0\./);
  c=mount('one');q('reset').click();assert.equal(q('speed').value,'.85');assert.equal(q('accent').value,'en-US');assert.match(q('count').textContent,/: 0\./);
+ dom.window.close();
+});
+
+test('new listening scenarios test precise information using the actual interactive component',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),utterances=[];
+ const ctl=mountListeningComprehension(host,{speak:(script,rate,lang,finish)=>{utterances.push(script);finish(true);return true;}});
+ const q=key=>host.querySelector('[data-lc-'+key+']');
+ for(const item of listeningComprehension.slice(-3)){
+  assert.ok(ctl.open(item.id));assert.ok(!host.textContent.includes(item.script));q('play').click();
+  assert.equal(utterances.at(-1),item.script);
+  [...q('questions').querySelectorAll('select')].forEach((el,i)=>el.value=String(item.questions[i].correct));
+  q('check').click();assert.match(q('feedback').textContent,/4 \/ 4/);assert.ok(q('feedback').textContent.includes(item.script));
+ }
+ assert.deepEqual(listeningComprehension.slice(-3).map(s=>s.id),['bus-diversion','secondhand-collection','film-screening']);
  dom.window.close();
 });

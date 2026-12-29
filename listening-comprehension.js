@@ -145,7 +145,32 @@ export const listeningComprehension=[
    ['Why might a successful repair not reduce waste?',['Some owners would have arranged a repair anyway','Volunteers refuse to fix broken objects','The café only repairs brand-new items'],0,'Would have paid a professional anyway — владельцы и без кафе починили бы вещь.'],
    ['What is the new survey trying to establish?',['Which volunteer is fastest','How much every object originally cost','What visitors would otherwise have done'],2,'Условный вопрос о том, что случилось бы без сервиса, помогает оценить его дополнительный эффект.'],
    ['How does the speaker view the survey?',['It is useless in every respect','It can help, but its answers have limitations','It provides exact proof of waste reduction'],1,'Nevertheless выражает умеренно положительный вывод, несмотря на несовпадение намерений и действий.']
+  ]),
+ scenario('bus-diversion','A2','A bus diversion',
+  "This is a message for passengers travelling to the harbour. The usual stop outside the station is closed today. Bus eight will leave from the library, on the other side of the square. The bus still follows its normal route after the bridge. If you have already bought a ticket, you can use it on the diverted service. Please allow an extra ten minutes to reach the new stop.",
+  [
+   ['Where should passengers board?',['Outside the station','At the library','At the harbour'],1,'The usual station stop is closed; the announcement names the library as the boarding point.'],
+   ['When does the bus return to its normal route?',['After the bridge','After the harbour','Before the square'],0,'After the bridge — после моста.'],
+   ['What should someone with a ticket do?',['Buy another ticket','Ask for a refund','Use the same ticket'],2,'You can use it on the diverted service — билет остаётся действительным в этом вымышленном сценарии.'],
+   ['What does the extra ten minutes refer to?',['Waiting for the driver','Walking to the new stop','The whole bus journey'],1,'Allow extra time to reach the new stop, not the journey itself.']
+  ]),
+ scenario('secondhand-collection','B1','Collecting a second-hand jacket',
+  "I arranged to collect the jacket on Saturday, but the seller sent me a message saying she had to leave unexpectedly. She offered to post it instead, although that would have made it more expensive. Since I was going past her neighbourhood on Monday anyway, we agreed to meet outside a café near the tram stop. I asked her to send me the measurements first, because a large label doesn't necessarily mean a loose fit. She agreed to send them that evening.",
+  [
+   ['Why was Saturday no longer possible?',['The jacket had been sold','The seller had to leave','The café was closed'],1,'The seller had to leave unexpectedly — ей неожиданно пришлось уехать.'],
+   ['Why did they not choose postage?',['It would cost more','It was illegal','The jacket was too heavy'],0,'Although that would have made it more expensive.'],
+   ['Where will they meet?',['Inside the tram','At the seller’s house','Outside a café near the tram stop'],2,'The café is near the tram stop; they meet outside it.'],
+   ['Why did the speaker request measurements?',['To check the actual fit','To complain about the label','To calculate postage'],0,'A large label does not guarantee a loose fit, so measurements are useful.']
+  ]),
+ scenario('film-screening','B1–B2','What the cinema announcement means',
+  "The film society received several complaints about its programme. Readers thought that an English-language screening would automatically have English subtitles. In fact, the programme only specified the language of the soundtrack. The organisers have therefore listed the spoken language and the subtitle language separately. They have also introduced one accessible screening for each film, although they cannot guarantee that every screening will use the same format. The change should make the information clearer, even if it does not increase the number of subtitled screenings.",
+  [
+   ['What did readers initially assume?',['Every film was dubbed','English sound meant English subtitles','The society showed only silent films'],1,'The first assumption concerns subtitles, not dubbing.'],
+   ['What did the old programme actually specify?',['Only the soundtrack language','All accessibility details','The subtitle language only'],0,'Only specified the language of the soundtrack.'],
+   ['What is the new policy?',['All screenings have identical subtitles','No screenings have subtitles','Sound and subtitle languages are listed separately'],2,'Separately distinguishes the two kinds of language information.'],
+   ['What improvement is the speaker certain about?',['More subtitled screenings','Clearer information','Lower prices'],1,'Even if signals that clearer information does not necessarily mean more screenings.']
   ])
+
 
 
 ];

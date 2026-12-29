@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.38 — Listen for the real details
+
+- Three original A2–B2 audio-comprehension scenarios: a diverted bus, a second-hand jacket collection and distinguishing soundtrack from subtitle information at a fictional cinema. Twelve questions distinguish precise details, reasons and qualified claims.
+- Twenty-one scenarios and 84 comprehension questions in total. Existing local drafts and browser speech practice are unchanged; no real-world travel or cinema advice, assessment or XP.
+
 ## Release 15.5.37 — Everyday speaking challenges
 
 - Three new original A2–B2 scenarios: clothing alterations, conflicting sets at a fictional music festival, and explaining a learned skill during a fictional interview. Fifteen dialogue turns and fifteen suggested phrases help practise natural negotiation, future arrangements and mixed tenses.
