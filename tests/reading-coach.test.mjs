@@ -50,7 +50,7 @@ test('new original stories have stable appended IDs and test details versus infe
 });
 
 test('new reading passages preserve existing IDs and distinguish explicit details from inferred meaning',()=>{
- const [pier,clock]=additionalReading.slice(33);assert.deepEqual([pier.id,clock.id],['reader-34','reader-35']);assert.deepEqual([pier.level,clock.level],['A2','B1']);
+ const [pier,clock]=additionalReading.slice(33,35);assert.deepEqual([pier.id,clock.id],['reader-34','reader-35']);assert.deepEqual([pier.level,clock.level],['A2','B1']);
  for(const r of [pier,clock]){assert.ok(r.text.includes('\n\n'));assert.ok(r.words.length>=5);assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);}
  assert.match(pier.questions[2][1][pier.questions[2][2]],/Waves/);assert.match(clock.questions[3][1][clock.questions[3][2]],/purpose is understood/);
  assert.ok(readingCoachPacket(clock,'A synthetic retelling.').includes(clock.text));
@@ -67,4 +67,11 @@ test('reading coaching uses checked mistakes as evidence and asks for useful fol
  assert.match(packet,/5–10 useful expressions actually found in the passage/);
  assert.match(packet,/Russian meaning and one original English example/);
  assert.match(packet,/wait for my answer/);
+});
+
+test('new graded stories append stable IDs and distinguish stated facts from inference',()=>{
+ const [key,compass]=additionalReading.slice(-2);assert.deepEqual([key.id,compass.id],['reader-36','reader-37']);assert.deepEqual([key.level,compass.level],['A2','B1']);
+ for(const r of [key,compass]){assert.equal(r.questions.length,4);assert.ok(r.words.length>=6);assert.ok(r.text.includes('\n\n'));assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);}
+ const question=compass.questions[2];assert.match(question[1][question[2]],/already at the school/);assert.match(question[3],/does not claim their tools were worse/);
+ const answers=compass.questions.map(q=>q[2]);answers[2]=(answers[2]+1)%3;assert.ok(readingCoachPacket(compass,'Synthetic reply.',answers).includes(question[3]));
 });
