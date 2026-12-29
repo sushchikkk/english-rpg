@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.40 — Vocabulary in connected stories
+
+- Two original A2–B2 connected vocabulary exercises: a first book club discussion and a festival plan that changes. Sixteen new gaps practise phrasal verbs, idiomatic expressions and their inflections.
+- Six stories and 48 gaps total. Local drafts and focused retry remain unchanged; legitimate alternatives are accepted where specified, without awarding XP.
+
 ## Release 15.5.39 — Writing with verb patterns
 
 - Added an independent B1–B2 writing lab for a connected 150–200-word email on a fictional community exhibit. Targets gerunds and infinitives, especially the meaning contrasts stop doing / stop to do and remember doing / remember to do.

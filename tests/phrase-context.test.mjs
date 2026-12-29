@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {phraseContexts,mountPhraseContexts} from '../phrase-context.js';
 import {checkSmallWordContext} from '../small-words-context.js';
 test('connected phrase tasks have eight targeted answers and cues each',()=>{
- assert.equal(phraseContexts.length,4);
+ assert.equal(phraseContexts.length,6);
  for(const c of phraseContexts){assert.equal(c.parts.length,9);assert.equal(c.gaps.length,8);assert.ok(c.gaps.every(g=>g.cue&&g.why));assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));}
 });
 test('vocabulary context practice saves per account, retries misses and reveals models only after complete answer',()=>{
@@ -38,4 +38,13 @@ test('phrase context remembers its own story without changing small-word story s
  host.replaceChildren();controller=mountPhraseContexts(host,{storage});controller.setAccount('one');assert.equal(q('choice').value,'second-hand-find');
  controller.setAccount('other');assert.equal(q('choice').value,phraseContexts[0].id);
  assert.equal(storage.getItem('english-rpg:small-word-drafts:v1:one:@selected'),'first-week');dom.window.close();
+});
+
+test('new reading and festival stories require meaningful phrasal verb forms and accept natural alternatives',()=>{
+ const [book,festival]=phraseContexts.slice(-2);assert.equal(book.id,'book-club-discussion');assert.equal(festival.id,'festival-team-plan');
+ assert.match(book.parts[2],/look it $/);assert.equal(book.gaps[2].answer,'up');
+ assert.equal(book.gaps[0].answer,'take up');assert.equal(book.gaps[5].answer,'catch up');
+ const values=festival.gaps.map(g=>g.answer);values[2]='postponed';values[4]='reach';values[6]='showed up';
+ assert.ok(checkSmallWordContext(festival,values).every(r=>r.match));values[5]='stick to';
+ assert.equal(checkSmallWordContext(festival,values)[5].match,false);
 });

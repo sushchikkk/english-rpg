@@ -219,7 +219,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('vocabReset').click();assert.equal(state.writes.length,writesBeforeTree);
   // A read-only reference must never alter XP or save evidence, even when opening a linked lesson.
   app.selectWorkspace('vocabulary');const phraseLab=$('phraseContextLab');assert.ok(phraseLab);assert.equal(phraseLab.querySelectorAll('input').length,8);assert.match(phraseLab.textContent,/Active vocabulary/);assert.match(phraseLab.textContent,/с нетерпением/);
-  const phraseChoice=phraseLab.querySelector('[data-swc-choice]'),phraseWrites=state.writes.length;assert.equal(phraseChoice.options.length,4);
+  const phraseChoice=phraseLab.querySelector('[data-swc-choice]'),phraseWrites=state.writes.length;assert.equal(phraseChoice.options.length,6);
   phraseChoice.value='second-hand-find';phraseChoice.dispatchEvent(new window.Event('change'));
   assert.match(phraseLab.textContent,/закончился запас/);const phraseInputs=[...phraseLab.querySelectorAll('input')];
   ['run out of','put off','try on','make up her mind','turned out','bring down','worth','ended up'].forEach((answer,i)=>{phraseInputs[i].value=answer;phraseInputs[i].dispatchEvent(new window.Event('input'));});
