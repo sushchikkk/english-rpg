@@ -316,13 +316,14 @@ export function readingCoachPacket(item,retell,checkedAnswers=null){
  const score=scoreReading(item.questions,checkedAnswers);
  const checked=score===null?[]:[
   'Completed local comprehension check: '+score+'/'+item.questions.length+' (not a CEFR or mastery score).',
-  ...item.questions.map((q,i)=>'Q'+(i+1)+': '+q[0]+'\nMy answer: '+q[1][checkedAnswers[i]]+'\nExpected: '+q[1][q[2]])
+  ...item.questions.map((q,i)=>'Q'+(i+1)+': '+q[0]+'\nMy answer: '+q[1][checkedAnswers[i]]+'\nExpected: '+q[1][q[2]]+
+   (checkedAnswers[i]!==q[2]&&typeof q[3]==='string'&&q[3].trim()?'\nExplanation from the exercise: '+q[3]:''))
  ];
  return [
   'Reading practice: '+item.name+' ('+item.level+', approximate)',
   'Original fictional learning passage:\n'+item.text,
   'My retelling:\n'+reply,
   ...checked,
-  'Act as my English reading coach. First compare my retelling with the passage: identify what I understood correctly, one important detail I missed or misunderstood if any, and any claims unsupported by the passage. Do not penalise a concise retelling for omitting minor details. Then explain the TWO most important genuine English grammar or wording problems in Russian, quoting my own phrases, giving corrected versions and explaining why. If fewer than two problems exist, do not invent errors. Distinguish errors from stylistic choices; preserve my meaning. Give 3–5 useful expressions from the passage with Russian meanings and one short follow-up question in English. Do not assign XP, a verified CEFR level, or a full rewrite unless I ask.'
+  'Act as my English reading coach. First compare my retelling with the passage: identify what I understood correctly, one important detail I missed or misunderstood if any, and any claims unsupported by the passage. Do not penalise a concise retelling for omitting minor details. Then explain the TWO most important genuine English grammar or wording problems in Russian, quoting my own phrases, giving corrected versions and explaining why. If fewer than two problems exist, do not invent errors. Distinguish errors from stylistic choices; preserve my meaning. For any missed comprehension question, explain why my chosen answer does not follow from the text, distinguishing an explicit fact from an inference. Use the exercise explanation if included, but do not assume my reasoning. Give 5–10 useful expressions actually found in the passage (fewer if needed), each with a Russian meaning and one original English example. Distinguish passage quotations from your own examples. End with one short follow-up question in English that lets me practise a corrected form or new expression; wait for my answer. Do not assign XP, a verified CEFR level, or a full rewrite unless I ask.'
  ].join('\n\n');
 }

@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.36 — Reading feedback that teaches
+
+- Reading coaching packets include the original explanation for each missed checked question, request passage-grounded explanations rather than guessing the learner’s reasoning, and ask for 5–10 useful expressions with Russian meanings and original examples (fewer when appropriate).
+- The follow-up question targets a corrected form or new expression; the learner still reviews and copies the packet manually. No automatic AI call, grade, or XP.
+
 ## Release 15.5.35 — Focused pronunciation retry
 
 - The minimal-pair lab now shows missed pairs with their sound explanations after each round, and offers a fresh round containing only those pairs. The repeat has its own score and requires a newly completed playback before each answer.

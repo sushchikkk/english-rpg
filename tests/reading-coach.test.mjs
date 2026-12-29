@@ -55,3 +55,16 @@ test('new reading passages preserve existing IDs and distinguish explicit detail
  assert.match(pier.questions[2][1][pier.questions[2][2]],/Waves/);assert.match(clock.questions[3][1][clock.questions[3][2]],/purpose is understood/);
  assert.ok(readingCoachPacket(clock,'A synthetic retelling.').includes(clock.text));
 });
+
+test('reading coaching uses checked mistakes as evidence and asks for useful follow-up practice',()=>{
+ const book=additionalReading[0],answers=book.questions.map(q=>q[2]);
+ answers[0]=(answers[0]+1)%book.questions[0][1].length;
+ const packet=readingCoachPacket(book,'Synthetic retelling.',answers);
+ assert.ok(packet.includes('Explanation from the exercise: '+book.questions[0][3]));
+ assert.equal((packet.match(/Explanation from the exercise:/g)||[]).length,1);
+ assert.doesNotMatch(readingCoachPacket(book,'Synthetic retelling.'),/Explanation from the exercise:/);
+ assert.match(packet,/explicit fact from an inference/);
+ assert.match(packet,/5–10 useful expressions actually found in the passage/);
+ assert.match(packet,/Russian meaning and one original English example/);
+ assert.match(packet,/wait for my answer/);
+});

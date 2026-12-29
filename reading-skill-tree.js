@@ -1,4 +1,4 @@
-import {scoreReading} from './reading-expansion.js?v=15.5.30';
+import {scoreReading} from './reading-expansion.js?v=15.5.36';
 
 export const readingSkills=[
  ['recognition','Vocabulary Recognition','Попробуй понять два незнакомых слова по соседним фразам, затем проверь себя по списку выражений.',[],['reader-1','reader-16','reader-31']],
