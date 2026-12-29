@@ -250,3 +250,25 @@ test('vintage repair writing lab teaches meaning contrasts without revealing the
  for(const pattern of [/tried rubbing/,/tried to remove/,/meant to take/,/mean replacing/,/regret pulling/])assert.match(quest.model,pattern);
  const packet=writingPacket(quest,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/try to do \/ try doing/);assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
 });
+
+test('writing navigator counts browser drafts and resumes another quest without losing text or crossing accounts',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='one';const host=document.getElementById('workshop'),$=id=>document.getElementById(id);
+ const panel=createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>true,goJournal:()=>{}});
+ const input=text=>{$('writingDraft').value=text;$('writingDraft').dispatchEvent(new dom.window.Event('input'));};
+ try{
+  panel.setAccount(uid);assert.match($('writingOverview').textContent,new RegExp(writingQuests.length+' новых'));
+  assert.equal($('writingResumeDraft').disabled,true);input('My original private draft.');
+  assert.match($('writingOverview').textContent,/1 черновиков/);
+  const origin=$('writingQuest').value;$('writingNextNew').click();
+  assert.notEqual($('writingQuest').value,origin);
+  assert.equal(writingQuests.find(q=>q.id===$('writingQuest').value).level,writingQuests.find(q=>q.id===origin).level);
+  assert.equal($('writingDraft').value,'');input('My other story.');
+  $('writingResumeDraft').click();assert.equal($('writingQuest').value,origin);
+  assert.equal($('writingDraft').value,'My original private draft.');
+  await $('writingSave').onclick();assert.match($('writingOverview').textContent,/1 в журнале/);
+  uid='two';panel.setAccount(uid);assert.equal($('writingDraft').value,'');assert.equal($('writingResumeDraft').disabled,true);
+  assert.match($('writingOverview').textContent,new RegExp(writingQuests.length+' новых'));
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});

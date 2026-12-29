@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.53 — Writing quest navigator
+
+- The writing workshop counts unstarted, draft/revision and locally logged quests and offers a new story or another unfinished draft, preferring the current difficulty. Switching retains the original draft and account-specific selection; no automated grade or XP.
+
 ## Release 15.5.52 — Speaking practice duration
 
 - Choose a 10- or 15-minute speaking session; the target and elapsed time stay with each account's scenario draft. The stopwatch pauses on navigation as before, and editing the target does not erase practice time already recorded.

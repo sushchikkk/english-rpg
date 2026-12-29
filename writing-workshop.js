@@ -234,6 +234,22 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
  const find=id=>host.querySelector('#'+id),key=(uid,q)=>'rpg-writing-v1:'+uid+':'+q.id,selectionKey=uid=>'rpg-writing-selection-v1:'+uid;
  const isBusy=()=>Boolean(owner&&pending.has(key(owner,quest)));
  const optionLabel=(q,s)=>q.level+' · '+q.title+' · '+(owner&&pending.has(key(owner,q))?'Сохраняется…':writingStateLabel(s));
+ function updateNavigator(){
+  const controls=find('writingNavigator');if(!controls)return;
+  const options=[...find('writingQuest').options],status=o=>o.textContent.split(' · ').at(-1);
+  const recent=options.filter(o=>['Черновик','Редактура','Есть исправленная версия'].includes(status(o)));
+  const fresh=options.filter(o=>status(o)==='Не начато');
+  const logged=options.filter(o=>status(o)==='В журнале');
+  const preferred=rows=>rows.find(o=>o.value!==quest.id&&writingQuests.find(q=>q.id===o.value)?.level===quest.level)??rows.find(o=>o.value!==quest.id);
+  const configure=(id,rows,label)=>{
+   const button=find(id),next=preferred(rows);button.disabled=isBusy()||!next;
+   button.textContent=next?label+' · '+writingQuests.find(q=>q.id===next.value).title:label;
+   button.onclick=()=>{if(button.isConnected&&!button.disabled)openQuest(next.value);};
+  };
+  find('writingOverview').textContent=fresh.length+' новых · '+recent.length+' черновиков/редактур · '+logged.length+' в журнале (этот браузер, не оценка)';
+  configure('writingNextNew',fresh,'Новая история');configure('writingResumeDraft',recent,'Продолжить другой черновик');
+ }
+
  const pendingState=(uid,q)=>pending.get(key(uid,q))?.state;
  const settledState=(uid,q)=>settled.get(key(uid,q));
  function readForLabel(uid,q){const local=pendingState(uid,q)??volatileDrafts.get(q.id)??settledState(uid,q);if(local)return normalizeWritingState(local,q);try{return normalizeWritingState(JSON.parse(localStorage.getItem(key(uid,q))||'null'),q);}catch{return empty();}}
@@ -256,12 +272,13 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   if(find('writingModelToggle'))find('writingModelToggle').disabled=busy||countWritingWords(state.draft)<q.min||!state.revision.trim();
   if(find('writingChecklistCount'))find('writingChecklistCount').textContent=state.checks.length+'/'+q.checks.length+' отмечено тобой (не оценка)';
   find('writingStorage').textContent=storageNotice();
+  updateNavigator();
  }
  function render(){
   if(!owner){host.replaceChildren();return;}
   const q=quest,inReview=state.stage==='revision',busy=isBusy();
   host.innerHTML='<div class="eyebrow">WRITING QUEST · A0–C2+</div><h2>Письменное приключение</h2><p class="rpg-note">Один цельный текст, затем самостоятельная редактура. Не смотри подсказки до первого черновика.</p>'+
-   '<label for="writingQuest">Выбери историю · '+writingQuests.length+' заданий</label><select id="writingQuest"></select><p class="muted">Статусы показывают черновики в этом браузере, а не оценку навыка. Последняя выбранная история открывается снова после входа.</p><h3 id="writingTitle"></h3><div id="writingSource" class="writing-review" hidden></div><div id="writingTimeline" class="writing-review" hidden></div><p id="writingPrompt"></p><p class="muted" id="writingTarget"></p>'+
+   '<label for="writingQuest">Выбери историю · '+writingQuests.length+' заданий</label><select id="writingQuest"></select><div id="writingNavigator"><p class="muted" id="writingOverview" role="status"></p><div class="academy-toolbar"><button type="button" id="writingNextNew">Новая история</button><button type="button" id="writingResumeDraft">Продолжить другой черновик</button></div></div><p class="muted">Статусы показывают черновики в этом браузере, а не оценку навыка. Последняя выбранная история открывается снова после входа.</p><h3 id="writingTitle"></h3><div id="writingSource" class="writing-review" hidden></div><div id="writingTimeline" class="writing-review" hidden></div><p id="writingPrompt"></p><p class="muted" id="writingTarget"></p>'+
    '<details><summary>План текста (без готовых предложений)</summary><ol id="writingPlan"></ol></details>'+
    '<label for="writingDraft">01 · Первый черновик</label><textarea id="writingDraft" class="academy-note" maxlength="20000" rows="8" placeholder="Write your story in English…"></textarea><p class="muted" id="writingCount"></p>'+
    '<button type="button" id="writingReview">'+(inReview?'Редактировать первый черновик (версия сохранится)':'Закончил черновик → самопроверка')+'</button>'+
@@ -339,7 +356,7 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
     }else{
      try{localStorage.setItem(operationKey,JSON.stringify(latest));settled.delete(operationKey);}
      catch{settled.set(operationKey,normalizeWritingState(latest,savedQuest));}
-     if(owner===uid&&getUser()?.id===uid){const option=[...find('writingQuest').options].find(o=>o.value===savedQuest.id);if(option)option.textContent=optionLabel(savedQuest,latest);}
+     if(owner===uid&&getUser()?.id===uid){const option=[...find('writingQuest').options].find(o=>o.value===savedQuest.id);if(option)option.textContent=optionLabel(savedQuest,latest);updateNavigator();}
     }
    }
   };
