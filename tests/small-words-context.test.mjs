@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {smallWordContexts,checkSmallWordContext,mountSmallWordContexts} from '../small-words-context.js';
 test('each original contextual story has eight answerable gaps and a complete model',()=>{
- assert.equal(smallWordContexts.length,7);
- assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,56);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,7);
+ assert.equal(smallWordContexts.length,9);
+ assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,72);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,9);
  for(const c of smallWordContexts){assert.equal(c.parts.length,c.gaps.length+1);assert.equal(c.gaps.length,8);assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));assert.equal(checkSmallWordContext(c,c.gaps.map(()=>'')),null);}
  assert.ok(checkSmallWordContext(smallWordContexts[0],[' ON ','to','an','the','at','for','-','to']).every(r=>r.match));
  assert.ok(!checkSmallWordContext(smallWordContexts[0],['at','to','an','the','at','for','-','to'])[0].match);
@@ -69,4 +69,12 @@ test('both real entry paths use one cache-versioned context implementation',()=>
   assert.ok(entry.includes(module+'?v='+version));
   assert.ok(read(module).includes('small-words-context.js?v='+version));
  }
+});
+
+test('new connected texts test articles, time and dependent prepositions with valid alternatives',()=>{
+ const [market,studio]=smallWordContexts.slice(-2);assert.equal(market.id,'market-stall-time');assert.equal(studio.id,'studio-feedback');
+ assert.deepEqual(market.gaps.slice(0,4).map(g=>g.answer),['at','on','an','the']);
+ assert.deepEqual(studio.gaps.map(g=>g.answer),['on','with','from','with','with','of','on','on']);
+ const answers=studio.gaps.map(g=>g.answer);answers[0]='upon';answers[2]='to';assert.ok(checkSmallWordContext(studio,answers).every(r=>r.match));
+ answers[6]='for';assert.equal(checkSmallWordContext(studio,answers)[6].match,false);
 });

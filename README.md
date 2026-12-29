@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.34 — New small-word stories
+
+- Added two connected original A2–B2 texts: a market stall and a studio portfolio. Sixteen new gaps help practise articles, time prepositions and dependent prepositions in context; legitimate alternative forms are accepted where specified.
+- Nine grammar-context stories and 72 gaps total. Existing local drafts/selection/feedback and no-XP practice remain unchanged.
+
 ## Release 15.5.33 — Resume grammar editing
 
 - The sentence editor now restores the selected scenario and explicitly checked feedback along with its local draft, separately by account. Changes, reset and targeted retry invalidate feedback; older drafts or changed answer models cannot silently reopen old results.

@@ -35,7 +35,18 @@ export const smallWordContexts=[
   'Access to ',' public space can influence how people experience a city. The council has proposed a room for study, and residents disagree about how it should be used. Some argue that ',' room should remain open to everyone. Others are concerned ',' noise during evening hours. The proposal is based ',' the assumption that most visitors will need silence. In practice, the demand ',' quiet study may vary by day. We should distinguish ',' people who want to work alone and those who need to meet in groups. Any decision must take these different needs ',' account. A successful policy would respond ',' them without excluding either group.'
  ],[
   ['Ø','Public space в общем неисчисляемом значении употребляется без артикля.',['a']],['the','Речь о конкретной комнате, только что предложенной советом.'],['about','Concerned about — обеспокоенный чем-либо.',['over','by']],['on','Based on — основанный на.'],['for','Demand for — спрос или потребность в чём-либо.'],['between','Distinguish between X and Y — различать два типа.'],['into','Take something into account — принять во внимание.'],['to','Respond to needs — реагировать на потребности.']
+  ]),
+ practice('market-stall-time','A2–B1','A morning at a market stall',[
+  'I wanted to help a friend sell handmade bags. We agreed to meet ',' seven o’clock ',' Saturday. I arrived early and found ',' empty table next to a fruit stall. My friend put the bags on ',' table I had found. We had been waiting ',' customers for almost an hour when the first visitor arrived. She asked ',' the price of a bag, and I explained that each bag was made ',' hand. We stayed at the market ',' noon, when the other stalls began to close.'
+ ],[
+  ['at','Точное время: at seven o’clock.'],['on','День недели: on Saturday.'],['an','Новый предмет и гласный звук: an empty table.'],['the','Стол уже упомянут и определён придаточным I had found.'],['for','Wait for somebody — ждать кого-либо; for an hour дальше обозначает длительность.'],['about','Ask about the price — спросить о цене.',['for']],['by','Made by hand — сделано вручную.'],['until','До какого момента продолжалось действие: until noon.',['till']]
+ ]),
+ practice('studio-feedback','B1–B2','Preparing a studio portfolio',[
+  'A designer asked me to comment ',' three photographs for a portfolio. I was pleased ',' the overall result, but one photograph seemed different ',' the others. I suggested replacing it ',' a clearer image. She agreed ',' my suggestion, although she was worried that the new photo might not reflect her style. We discussed the advantages ',' keeping the original and eventually decided to rely ',' a small test with two readers. Their comments helped us focus ',' the actual purpose of the portfolio.'
+ ],[
+  ['on','Comment on something — прокомментировать что-либо.',['upon']],['with','Pleased with the result — довольный результатом.',['about','by','at']],['from','Different from — отличающийся от; в некоторых вариантах английского также to или than.',['to','than']],['with','Replace X with Y — заменить X на Y.'],['with','Agree with a suggestion — согласиться с предложением; agree to тоже возможно как согласие выполнить его.',['to']],['of','Advantages of + V-ing — преимущества действия.',['to']],['on','Rely on — полагаться на.',['upon']],['on','Focus on — сосредотачиваться на.',['upon']]
   ])
+
 ];
 const norm=v=>{const t=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');return ['-','–','—','ø','0'].includes(t)?'ø':t;};
 export function checkSmallWordContext(context,values){
