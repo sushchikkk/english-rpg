@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {clauseEditingScenarios,normalizeClauseEdit,checkClauseEditing,mountClauseEditor} from '../clause-editor.js';
 
-test('all five original connected editing scenarios have six controlled corrections',()=>{
- assert.equal(clauseEditingScenarios.length,5);assert.equal(new Set(clauseEditingScenarios.map(s=>s.id)).size,5);
- assert.equal(clauseEditingScenarios.flatMap(s=>s.edits).length,30);
+test('all six original connected editing scenarios have six controlled corrections',()=>{
+ assert.equal(clauseEditingScenarios.length,6);assert.equal(new Set(clauseEditingScenarios.map(s=>s.id)).size,6);
+ assert.equal(clauseEditingScenarios.flatMap(s=>s.edits).length,36);
  const prompts=new Set();
  for(const s of clauseEditingScenarios){
   assert.equal(s.edits.length,6);
@@ -97,4 +97,10 @@ test('editor restores selected scenario and checked feedback without leaking acr
  ctl=mountClauseEditor(host,{storage});ctl.setAccount('alpha');assert.equal(fields()[0].value,s.edits[0].model);assert.equal(q('feedback').textContent,'');
  q('check').click();fields()[0].value='changed';fields()[0].dispatchEvent(new dom.window.Event('input'));ctl=mountClauseEditor(host,{storage});ctl.setAccount('alpha');assert.equal(fields()[0].value,'changed');assert.equal(q('feedback').textContent,'');
  dom.window.close();
+});
+
+test('museum labels practise both earlier active and passive participles and defining boundaries',()=>{
+ const s=clauseEditingScenarios.at(-1),models=s.edits.map(e=>e.model);assert.equal(s.id,'museum-object-labels');assert.match(models[0],/^Having found/);assert.match(models[1],/^Having been stored/);
+ assert.ok(checkClauseEditing(s,models).every(e=>e.match));models[0]=s.edits[0].source;models[1]=s.edits[1].source;models[2]=s.edits[2].source;
+ assert.equal(checkClauseEditing(s,models).filter(e=>e.match).length,3);
 });

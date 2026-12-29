@@ -61,7 +61,21 @@ export const clauseEditingScenarios=[
    exercise('The microphone stopped working, nevertheless, the band continued.','Оставь nevertheless, соедини самостоятельные части точкой с запятой.','The microphone stopped working; nevertheless, the band continued.','Nevertheless — связующее наречие, не сочинительный союз. Между самостоятельными предложениями в этой конструкции нужна точка с запятой.'),
    exercise('The organiser explained the reason for the delay, a missing cable.','После законченного сообщения введи пояснение двоеточием, слова не меняй.','The organiser explained the reason for the delay: a missing cable.','После полной мысли двоеточие вводит поясняющую именную группу; a missing cable раскрывает reason.')
   ]
+ },
+ {
+  id:'museum-object-labels',level:'B1–B2',title:'Labels for a museum display',
+  situation:'Ты редактируешь подписи к экспонатам вымышленного музея. Следи за тем, кто выполняет действие, что произошло раньше и какая информация является дополнительной.',
+  edits:[
+   exercise('Found the old photograph in a drawer, the curator decided to display it.','Куратор сначала нашёл снимок, а затем решил его выставить. Замени Found на активный перфектный причастный оборот.','Having found the old photograph in a drawer, the curator decided to display it.','Having + V3 показывает завершённое более раннее действие. Нашёл снимок куратор — субъект главной части.'),
+   exercise('Having stored in a dry room for decades, the painting was still in good condition.','Картину хранили в сухой комнате. Исправь оборот на перфектный пассивный, дальнейшие слова не меняй.','Having been stored in a dry room for decades, the painting was still in good condition.','Картина подверглась действию: having been + V3 показывает предшествующее пассивное действие.'),
+   exercise('The visitors standing near the display, asked about its history.','Речь только о посетителях, стоящих рядом. Убери запятую, которая отделяет подлежащее от сказуемого.','The visitors standing near the display asked about its history.','Standing near the display — сокращённый ограничительный оборот (= who were standing near the display). Он уточняет, какие посетители задавали вопросы.'),
+   exercise('The silver clock which was donated last spring still works.','Часы уже определены, а пожертвование — дополнительная информация. Обособь придаточное с обеих сторон.','The silver clock, which was donated last spring, still works.','Non-defining relative clause содержит дополнительную информацию и выделяется парными запятыми.'),
+   exercise('The label explains two things; the object’s origin and its purpose.','Замени точку с запятой двоеточием, которое вводит поясняющий список.','The label explains two things: the object’s origin and its purpose.','Первая часть — полное предложение, следующие две именные группы раскрывают two things.'),
+   exercise('The original owner is unknown, however, the date is recorded.','Оставь however и одно предложение; поставь точку с запятой между самостоятельными частями.','The original owner is unknown; however, the date is recorded.','Обе главные части могут быть отдельными предложениями. However — связующее наречие; одной запятой перед ним недостаточно.')
+  ]
  }
+
+
 
 ];
 export function normalizeClauseEdit(value){

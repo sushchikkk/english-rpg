@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.43 — Editing clauses and meaning
+
+- Added six connected B1–B2 editing tasks for fictional museum labels. Target active and passive perfect participles, reduced defining clauses, non-defining clauses, colons and independent-clause punctuation.
+- Six scenarios and 36 controlled corrections in total. Existing local account-scoped editing drafts and focused retries remain unchanged; no automatic proficiency or XP.
+
 ## Release 15.5.42 — Everyday listening dictations
 
 - Three original A1–B2 audio dictations: an appointment message, a parcel locker reminder, and a delayed rehearsal. Practise numbers and times, negative contractions, present results, and past-event chronology.
