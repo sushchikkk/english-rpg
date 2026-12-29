@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {mountDictationRetry} from '../dictation-retry.js';
 test('focused retry hides the transcript until answering, compares and resets independently',()=>{
  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),active=[],played=[];
- const ctrl=mountDictationRetry(host,{onActive:a=>active.push(a),play:i=>played.push(i)});
+ const ctrl=mountDictationRetry(host,{onActive:(a,focus,index)=>active.push([a,focus,index]),play:i=>played.push(i)});
  const q=k=>host.querySelector('[data-dr-'+k+']'),item={index:2,text:'We left it at home.'};
  assert.equal(host.hidden,true);assert.ok(ctrl.open(item));assert.equal(ctrl.active,true);assert.equal(host.hidden,false);
  assert.equal(host.textContent.includes(item.text),false);q('play').click();assert.deepEqual(played,[2]);
@@ -12,7 +12,7 @@ test('focused retry hides the transcript until answering, compares and resets in
  q('answer').value='We left it at work.';q('check').click();assert.match(q('feedback').textContent,/80%/);assert.match(q('feedback').textContent,/work → home/);
  q('reset').click();assert.equal(q('answer').value,'');assert.equal(q('feedback').textContent,'');
  q('answer').value=item.text;q('check').click();assert.match(q('feedback').textContent,/100%/);
- q('close').click();assert.equal(ctrl.active,false);assert.equal(host.hidden,true);assert.equal(q('answer').value,'');assert.deepEqual(active,[true,false]);
+ q('close').click();assert.equal(ctrl.active,false);assert.equal(host.hidden,true);assert.equal(q('answer').value,'');assert.deepEqual(active,[[true,false,2],[false,true,2]]);
  dom.window.close();
 });
 test('disconnected or switched account cannot score or play a stale retry',()=>{

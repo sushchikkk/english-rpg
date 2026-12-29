@@ -676,11 +676,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   globalThis.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
   globalThis.speechSynthesis=window.speechSynthesis={cancel(){},speak(u){listened=u;}};
   replay.click();assert.equal($('listenMode').value,'segments');assert.match($('listenSegment').textContent,new RegExp('Предложение '+(Number(replay.dataset.dictationSegment)+1)));assert.ok(listened.text.length>10);const replayed=listened;replayed.onend();assert.match($('listenAudioStatus').textContent,/завершено/);
-  const retryFocus=$('dictationFocus').querySelector('[data-dictation-retry]'),retryHost=$('dictationRetry'),dr=k=>retryHost.querySelector('[data-dr-'+k+']'),beforeRetryWrites=state.writes.length;
+  const retryButtons=$('dictationFocus').querySelectorAll('[data-dictation-retry]'),retryFocus=retryButtons[retryButtons.length-1],retryHost=$('dictationRetry'),dr=k=>retryHost.querySelector('[data-dr-'+k+']'),beforeRetryWrites=state.writes.length;
   retryFocus.click();assert.equal(retryHost.hidden,false);assert.equal($('dictationResult').hidden,true);assert.equal(dictation.readOnly,true);assert.equal($('saveDictation').disabled,true);
+  for(const id of ['listenMode','listenPrev','listenNext','playDictation'])assert.equal($(id).disabled,true,id);
+  const retrySegment=$('listenSegment').textContent;$('listenMode').value='full';$('listenMode').dispatchEvent(new window.Event('change'));assert.equal($('listenMode').value,'segments');$('listenPrev').click();$('listenNext').click();assert.equal($('listenSegment').textContent,retrySegment);
   dr('play').click();const sentence=listened.text;assert.equal(retryHost.textContent.includes(sentence),false);
   dr('answer').value=sentence;dr('check').click();assert.match(dr('feedback').textContent,/100%/);
-  dr('close').click();assert.equal(retryHost.hidden,true);assert.equal($('dictationResult').hidden,false);assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);assert.equal(state.writes.length,beforeRetryWrites);assert.equal($('statXp').textContent,'430');
+  dr('close').click();assert.equal(document.activeElement,retryFocus);assert.equal($('listenMode').disabled,false);assert.equal($('playDictation').disabled,false);assert.equal(retryHost.hidden,true);assert.equal($('dictationResult').hidden,false);assert.equal(dictation.value,attempt);assert.equal($('dictationResult').textContent,currentFeedback);assert.equal(state.writes.length,beforeRetryWrites);assert.equal($('statXp').textContent,'430');
   const retryAudio=listened;
   delete globalThis.speechSynthesis;delete window.speechSynthesis;delete globalThis.SpeechSynthesisUtterance;
   listenChoice.value='0';listenChoice.dispatchEvent(new window.Event('change'));assert.equal(dictation.value,'');assert.equal($('dictationResult').textContent,'');

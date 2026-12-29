@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.46 — Focused dictation controls
+
+- While retrying a specific sentence, the parent dictation player and sentence navigation stay locked; speed and accent can still be adjusted and the retry has its own playback button.
+- Returning to the original result puts keyboard focus on the exact sentence selected, even when it was not the first. No changes to scores, saved drafts or XP.
+
 ## Release 15.5.45 — Reporting conversations
 
 - One connected B1–B2 writing task about a fictional record shop: accurately report direct questions, uncertain dates, promises and personal choices in 150–200 words.

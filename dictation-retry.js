@@ -9,14 +9,14 @@ export function mountDictationRetry(host,{isCurrent=()=>true,play=()=>{},onActiv
  const valid=()=>!!current&&isCurrent()&&host.isConnected;
  function invalidate(){feedback.replaceChildren();}
  function close(returnFocus=false){
-  const wasActive=!!current;current=null;host.hidden=true;answer.value='';invalidate();
-  if(wasActive)onActive(false,returnFocus);
+  const item=current;current=null;host.hidden=true;answer.value='';invalidate();
+  if(item)onActive(false,returnFocus,item.index);
  }
  function open(item){
   if(!isCurrent()||!item||!Number.isInteger(item.index)||item.index<0||typeof item.text!=='string'||!item.text.trim())return false;
   current={index:item.index,text:item.text};host.hidden=false;answer.value='';invalidate();
   q('title').textContent='Повторить предложение №'+(item.index+1);
-  onActive(true);answer.focus();return true;
+  onActive(true,false,current.index);answer.focus();return true;
  }
  q('play').onclick=()=>{if(valid())play(current.index);};
  q('close').onclick=()=>close(true);
