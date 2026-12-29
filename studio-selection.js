@@ -1,4 +1,5 @@
 // Local practice markers, not completion or mastery evidence.
+import {restoreSpeakingTimer} from "./speaking-timer.js?v=15.5.52";
 export function studioPracticeKey(kind,uid,item){
  const id=kind==='speaking'?item.title:kind==='reading'?(item.id||item.name):item.name;
  return 'rpg-'+(kind==='listening'?'dictation':kind)+'-v1:'+uid+':'+id;
@@ -18,7 +19,7 @@ export function studioPracticeStatus(kind,item,raw){
   // Never identify a saved version if the question set has changed.
   if(x.signature!==signature)mark=null;
  }else if(kind==='speaking'){
-  const notes=trimmed(x.notes),elapsed=Number.isInteger(x.elapsed)?Math.max(0,Math.min(600,x.elapsed)):0;
+  const notes=trimmed(x.notes),{elapsed}=restoreSpeakingTimer(x);
   hasDraft=!!notes||elapsed>0||(Number.isInteger(x.idx)&&x.idx>0);
   if(notes)mark=JSON.stringify([item.title,notes,elapsed]);
  }

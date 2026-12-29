@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.52 — Speaking practice duration
+
+- Choose a 10- or 15-minute speaking session; the target and elapsed time stay with each account's scenario draft. The stopwatch pauses on navigation as before, and editing the target does not erase practice time already recorded.
+- The explicit live-dialogue coaching packet uses the selected duration. Old ten-minute drafts and saved-version markers remain compatible. This timer is self-directed practice, not assessed speaking, CEFR or XP.
+
 ## Release 15.5.51 — Listening practice navigator
 
 - Comprehension scenarios now show whether the current local attempt is new, a draft, or checked with its actual score. The overview counts only signature-validated answers; resetting or editing an attempt updates the state immediately.

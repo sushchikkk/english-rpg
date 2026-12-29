@@ -48,11 +48,11 @@ export const additionalSpeaking=[
 
 ];
 
-export function speakingCoachPacket(scenario,notes='',mode='dialogue'){
+export function speakingCoachPacket(scenario,notes='',mode='dialogue',minutes=10){
  const prompts=scenario.turns.map((turn,i)=>(i+1)+'. '+turn).join('\n');
  const context=['Speaking roleplay: '+scenario.title+' ('+scenario.level+')','Scenario prompts (adapt naturally):\n'+prompts,...(scenario.coachingFocus?['Practice focus: '+scenario.coachingFocus]:[])].join('\n\n');
  const feedback='Feedback format (in Russian, with English examples): identify at most two genuinely important errors or recurring patterns. For each, show “Как я сказал” (my actual words), “Как звучит естественно” (a natural English version), and “Почему” (a short explanation). If no important error is evidenced, say so; do not invent mistakes. Give 5–10 useful English expressions related to the conversation, each with a Russian meaning and one brief natural example. Label genuinely new suggestions as suggestions rather than words I already used or mastered. Finish with one short natural follow-up question in English.';
  if(mode==='review')return [context,'My written notes / remembered spoken answers (not a recording):\n'+String(notes).trim(),
  'Review ONLY the language in my notes. If the notes are insufficient, say so and ask me for an example instead of inventing a review. Do not infer pronunciation, fluency, CEFR or XP from these notes.',feedback].join('\n\n');
- return [context,'Be my English conversation partner for about 10 minutes. Ask only one question at a time, wait for my answer, and respond naturally rather than reading a rigid script. Use English at the stated level. Do not show model answers before I speak. Correct only mistakes that materially obstruct communication or recur. Keep the dialogue flowing and give the feedback below only at the end or when I ask for it. Do not assign XP or claim a verified CEFR level.',feedback].join('\n\n');
+ return [context,'Be my English conversation partner for about '+(minutes===15?15:10)+' minutes. Ask only one question at a time, wait for my answer, and respond naturally rather than reading a rigid script. Use English at the stated level. Do not show model answers before I speak. Correct only mistakes that materially obstruct communication or recur. Keep the dialogue flowing and give the feedback below only at the end or when I ask for it. Do not assign XP or claim a verified CEFR level.',feedback].join('\n\n');
 }
