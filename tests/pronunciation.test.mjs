@@ -53,3 +53,24 @@ test('asynchronous pronunciation search refuses stale input and previous account
   assert.doesNotMatch(s.$('pronunciationResult').textContent,/sheep/);
  }finally{globalThis.fetch=original;s.dom.window.close();}
 });
+
+test('minimal-pair review retries only missed pairs with a fresh audio gate and separate result',()=>{
+ const s=setup();try{
+  s.$('pronunciationStart').click();const missed=[];
+  for(let i=0;i<10;i++){
+   s.$('pronunciationPlay').click();s.spoken.at(-1).finish(true);
+   const answer=s.spoken.at(-1).word,fail=i===0||i===4;
+   if(fail)missed.push(s.choices().map(b=>b.textContent).join('/'));
+   s.choices().find(b=>fail?b.textContent!==answer:b.textContent===answer).click();s.$('pronunciationNext').click();
+  }
+  assert.match(s.$('pronunciationPairs').textContent,/8 \/ 10/);assert.match(s.$('pronunciationRetryMisses').textContent,/2/);
+  const old=s.$('pronunciationRetryMisses');old.click();old.onclick();assert.ok(s.choices().every(b=>b.disabled));
+  const seen=[];
+  for(let i=0;i<2;i++){
+   seen.push(s.choices().map(b=>b.textContent).join('/'));
+   s.$('pronunciationPlay').click();s.spoken.at(-1).finish(true);s.choices().find(b=>b.textContent===s.spoken.at(-1).word).click();s.$('pronunciationNext').click();
+  }
+  assert.deepEqual(seen.sort(),missed.sort());assert.match(s.$('pronunciationPairs').textContent,/2 \/ 2/);assert.match(s.$('pronunciationPairs').textContent,/Повтор сложных пар/);assert.equal(s.$('pronunciationRetryMisses'),null);
+  s.lab.reset();s.lab.renderLab();assert.ok(s.$('pronunciationStart'));
+ }finally{s.dom.window.close();}
+});

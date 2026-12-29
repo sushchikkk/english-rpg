@@ -2,6 +2,11 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.35 — Focused pronunciation retry
+
+- The minimal-pair lab now shows missed pairs with their sound explanations after each round, and offers a fresh round containing only those pairs. The repeat has its own score and requires a newly completed playback before each answer.
+- Review remains in the current session; no claimed pronunciation assessment, account changes, or XP.
+
 ## Release 15.5.34 — New small-word stories
 
 - Added two connected original A2–B2 texts: a market stall and a studio portfolio. Sixteen new gaps help practise articles, time prepositions and dependent prepositions in context; legitimate alternative forms are accepted where specified.

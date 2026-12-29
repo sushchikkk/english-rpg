@@ -34,7 +34,7 @@ export function createPronunciation(api){
  ['bite','bike','/t/ и /k/ — различай положение языка в конце слова.'],
  ['sin','sing','/n/ и /ŋ/ — для /ŋ/ задняя часть языка поднимается.']
  ];
- function renderLab(){const h=$('pronunciationLab');if(!h)return;h.innerHTML='<div class="eyebrow">PRONUNCIATION LAB · US ENGLISH</div><h2>Произношение и фонетика</h2><p class="rpg-note">10 965 английских заголовков с американскими вариантами CMUdict. Отображается широкая конвертация в IPA без знаков ударения; слоги с ударением указаны отдельно. Британские варианты не выдумываются. Озвучка — голос браузера, не запись CMU.</p><div class="rpg-controls"><input id="pronunciationQuery" placeholder="Например: pronunciation, work, beautiful" maxlength="100"><button type="button" id="pronunciationFind">Найти</button></div><div id="pronunciationResult" role="status"></div><p class="muted">Источник: <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noopener noreferrer">Carnegie Mellon Pronouncing Dictionary</a> · <a href="./CMUDICT-LICENSE.txt" target="_blank" rel="noopener">лицензия</a></p><section class="phonetic-pairs"><h3>Minimal pairs · тренажёр различения звуков</h3><p class="muted">Прослушай слово до конца, затем выбери услышанный вариант. В каждом раунде 10 разных пар из 20. Это тренировка с синтезированным голосом, не оценка произношения.</p><div id="pronunciationPairs"></div></section>';
+ function renderLab(){const h=$('pronunciationLab');if(!h)return;h.innerHTML='<div class="eyebrow">PRONUNCIATION LAB · US ENGLISH</div><h2>Произношение и фонетика</h2><p class="rpg-note">10 965 английских заголовков с американскими вариантами CMUdict. Отображается широкая конвертация в IPA без знаков ударения; слоги с ударением указаны отдельно. Британские варианты не выдумываются. Озвучка — голос браузера, не запись CMU.</p><div class="rpg-controls"><input id="pronunciationQuery" placeholder="Например: pronunciation, work, beautiful" maxlength="100"><button type="button" id="pronunciationFind">Найти</button></div><div id="pronunciationResult" role="status"></div><p class="muted">Источник: <a href="https://github.com/cmusphinx/cmudict" target="_blank" rel="noopener noreferrer">Carnegie Mellon Pronouncing Dictionary</a> · <a href="./CMUDICT-LICENSE.txt" target="_blank" rel="noopener">лицензия</a></p><section class="phonetic-pairs"><h3>Minimal pairs · тренажёр различения звуков</h3><p class="muted">Прослушай слово до конца, затем выбери услышанный вариант. В полном раунде 10 разных пар из 20; затем можно повторить только сложные пары. Это тренировка с синтезированным голосом, не оценка произношения.</p><div id="pronunciationPairs"></div></section>';
   const search=async()=>{const input=$('pronunciationQuery'),q=norm(input.value),r=$('pronunciationResult'),version=++searchVersion;
    const current=()=>version===searchVersion&&$('pronunciationQuery')===input&&norm(input.value)===q;
    if(!q){r.textContent='Введи слово.';return;}r.textContent='Загрузка…';
@@ -44,14 +44,18 @@ export function createPronunciation(api){
   $('pronunciationFind').onclick=search;$('pronunciationQuery').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();search();}};renderPair();
  }
  function nextPair(r){r.index++;r.revealed=false;r.selected=null;r.answer=Math.random()<.5?0:1;r.heard=false;r.audioStatus='';playVersion++;renderPair();}
- function newRound(){
-  const bank=[...pairs];for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}
-  return{pairs:bank.slice(0,10),index:0,correct:0,revealed:false,selected:null,answer:Math.random()<.5?0:1,heard:false,audioStatus:''};
+ function newRound(source=pairs,focused=false){
+  const bank=[...source];for(let i=bank.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bank[i],bank[j]]=[bank[j],bank[i]];}
+  return{pairs:bank.slice(0,10),index:0,correct:0,misses:[],focused,revealed:false,selected:null,answer:Math.random()<.5?0:1,heard:false,audioStatus:''};
  }
  function renderPair(){
   const h=$('pronunciationPairs');if(!h)return;
   if(!round){h.innerHTML='<button id="pronunciationStart" type="button">Начать раунд · 10 пар</button>';$('pronunciationStart').onclick=()=>{round=newRound();renderPair();};return;}
-  const r=round;if(r.index>=r.pairs.length){h.innerHTML='<h3>'+r.correct+' / '+r.pairs.length+'</h3><p class="muted">Результат различения слов с синтезированным голосом. XP не начисляются.</p><button id="pronunciationAgain" type="button">Новый раунд</button>';$('pronunciationAgain').onclick=()=>{round=newRound();renderPair();};return;}
+  const r=round;if(r.index>=r.pairs.length){
+   h.innerHTML='<h3>'+r.correct+' / '+r.pairs.length+'</h3><p class="muted">'+(r.focused?'Повтор сложных пар. ':'')+'Результат различения слов с синтезированным голосом. XP не начисляются.</p>'+(r.misses.length?'<h3>Что повторить</h3><ul>'+r.misses.map(pair=>'<li><b>'+E(pair[0])+' / '+E(pair[1])+'</b> · '+E(pair[2])+'</li>').join('')+'</ul><button id="pronunciationRetryMisses" type="button">Повторить сложные пары · '+r.misses.length+'</button>':'')+'<button id="pronunciationAgain" type="button">Новый раунд</button>';
+   if(r.misses.length)$('pronunciationRetryMisses').onclick=()=>{if(round!==r)return;playVersion++;round=newRound(r.misses,true);renderPair();};
+   $('pronunciationAgain').onclick=()=>{if(round!==r)return;playVersion++;round=newRound();renderPair();};return;
+  }
   const pair=r.pairs[r.index],step=r.index;
   h.innerHTML='<div class="phonetic-pair"><small>'+ (r.index+1)+' / '+r.pairs.length+'</small><button type="button" id="pronunciationPlay">🔊 Прослушать слово</button><div id="pronunciationAudioStatus" role="status" class="muted">'+E(r.audioStatus||'Сначала прослушай слово.')+'</div><div class="ow-match-grid">'+pair.slice(0,2).map((w,i)=>'<button type="button" data-pair-choice="'+i+'" '+(r.revealed||!r.heard?'disabled':'')+'>'+E(w)+'</button>').join('')+'</div>'+(r.revealed?'<p class="studio-result">'+(r.selected===r.answer?'✓ Верно. ':'Ответ: '+E(pair[r.answer])+'. ')+E(pair[2])+'</p><button type="button" id="pronunciationNext">Следующая пара →</button>':'')+'<button type="button" id="pronunciationRestart">Начать заново</button></div>';
   const updateAudio=()=>{const status=$('pronunciationAudioStatus');if(status)status.textContent=r.audioStatus||'Сначала прослушай слово.';h.querySelectorAll('[data-pair-choice]').forEach(b=>b.disabled=r.revealed||!r.heard);};
@@ -67,7 +71,7 @@ export function createPronunciation(api){
    };
    try{if(speak(pair[r.answer],.8,'en-US',finish)===false)finish(false);}catch{finish(false);}
   };
-  h.querySelectorAll('[data-pair-choice]').forEach(b=>b.onclick=()=>{if(round!==r||r.index!==step||!r.heard||r.revealed)return;r.selected=Number(b.dataset.pairChoice);r.correct+=r.selected===r.answer?1:0;r.revealed=true;renderPair();});
+  h.querySelectorAll('[data-pair-choice]').forEach(b=>b.onclick=()=>{if(round!==r||r.index!==step||!r.heard||r.revealed)return;r.selected=Number(b.dataset.pairChoice);if(r.selected===r.answer)r.correct++;else r.misses.push(pair);r.revealed=true;renderPair();});
   if(r.revealed)$('pronunciationNext').onclick=()=>{if(round===r&&r.index===step)nextPair(r);};
   $('pronunciationRestart').onclick=()=>{if(round===r){playVersion++;round=null;renderPair();}};
  }
