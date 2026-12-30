@@ -741,6 +741,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(state.writes.length,beforeFantasy);speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));
   assert.equal($('speakingDuration').value,'600');$('speakingDuration').value='900';$('speakingDuration').dispatchEvent(new window.Event('change'));assert.match($('speakingClock').textContent,/15:00/);
   notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));assert.match(speakingChoice.selectedOptions[0].textContent,/Черновик/);$('speakNext').click();
+  assert.match($('speakingLevelStatus').textContent,/A2–B1.*черновики 1/);
+  const originalLevel=speakingChoice.selectedOptions[0].parentElement.label;
+  assert.equal($('speakingNextNew').disabled,false);$('speakingNextNew').click();
+  assert.notEqual(speakingChoice.value,speakIndex);assert.equal(speakingChoice.selectedOptions[0].parentElement.label,originalLevel);assert.equal(notes.value,'');
+  assert.equal($('speakingResumeDraft').disabled,false);$('speakingResumeDraft').click();
+  assert.equal(speakingChoice.value,speakIndex);assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingDuration').value,'900');
   $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.match($('speakingPacket').value,/about 15 minutes/);assert.match($('speakingPacket').value,/5–10 useful English expressions/);assert.match($('speakingPacket').value,/Как звучит естественно/);assert.ok(!$('speakingPacket').value.includes(notes.value));
   $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
   // Explicit clipboard export: editable redaction is separate from the journal notes.
@@ -760,7 +766,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const savedPrompt=$('speakingPrompt').textContent;
   speakingChoice.value='0';speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'');assert.equal($('speakingDuration').value,'600');assert.equal($('speakingExport').hidden,true);assert.equal($('speakingPacket').value,'');
   speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingPrompt').textContent,savedPrompt);assert.equal($('speakingDuration').value,'900');
-  $('startTimer').click();assert.equal($('startTimer').disabled,true);assert.equal($('speakingDuration').disabled,true);await app.syncAccount();assert.equal($('speakingNotes'),notes);assert.equal($('stopTimer').disabled,false);
+  $('startTimer').click();assert.equal($('startTimer').disabled,true);assert.equal($('speakingDuration').disabled,true);assert.equal($('speakingNextNew').disabled,true);assert.equal($('speakingResumeDraft').disabled,true);await app.syncAccount();assert.equal($('speakingNotes'),notes);assert.equal($('stopTimer').disabled,false);
   $('stopTimer').click();assert.equal($('startTimer').disabled,false);assert.equal($('speakingDuration').disabled,false);
   state.failNextWrite=true;$('saveSpeakingStudio').click();assert.equal(notes.readOnly,true);await waitFor(()=>$('speakSaved').textContent.includes('Ошибка сохранения'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,false);
   $('saveSpeakingStudio').click();$('saveSpeakingStudio').click();await waitFor(()=>$('saveSpeakingStudio').textContent.includes('Эта версия в журнале'));

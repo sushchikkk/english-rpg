@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.60 — Speaking navigator
+
+- Speaking Arena displays the selected difficulty’s local journal/draft/new counts and offers the next unstarted situation at that level or another unfinished draft. It skips unreadable statuses, pauses navigation while practising or recording, and preserves existing account-specific notes, timers, and XP.
+
 ## Release 15.5.59 — Writing comparison
 
 - In revision, compare your original and revised text in a responsive, optional read-only panel. A word-count difference and unchanged/empty state are descriptive only, with no automatic grading. Compare privately; no new storage or XP writes.

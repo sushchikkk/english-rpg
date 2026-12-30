@@ -35,9 +35,23 @@ export const studioOptionLabel=(item,status)=>item.level+' · '+(item.name||item
 export function studioOptions(items,kind,uid,storage,escape){
  const groups=new Map();
  items.forEach((item,index)=>{if(!groups.has(item.level))groups.set(item.level,[]);groups.get(item.level).push({item,index});});
- return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([level,entries])=>'<optgroup label="'+escape(level)+'">'+entries.map(({item,index})=>'<option value="'+index+'"'+(index===1?' selected':'')+'>'+escape(studioOptionLabel(item,localStudioStatus(storage,kind,uid,item)))+'</option>').join('')+'</optgroup>').join('');
+ return [...groups].sort(([a],[b])=>a.localeCompare(b)).map(([level,entries])=>'<optgroup label="'+escape(level)+'">'+entries.map(({item,index})=>{const status=localStudioStatus(storage,kind,uid,item);return '<option value="'+index+'" data-practice-status="'+escape(status)+'"'+(index===1?' selected':'')+'>'+escape(studioOptionLabel(item,status))+'</option>';}).join('')+'</optgroup>').join('');
 }
 export function refreshStudioOption(selector,items,kind,uid,storage){
  const index=Number(selector.value),item=items[index],option=Array.from(selector.options).find(o=>o.value===selector.value);
- if(item&&option)option.textContent=studioOptionLabel(item,localStudioStatus(storage,kind,uid,item));
+ if(item&&option){const status=localStudioStatus(storage,kind,uid,item);option.dataset.practiceStatus=status;option.textContent=studioOptionLabel(item,status);}
+}
+
+// Use the exact local status, never a guess about a missing or unreadable draft.
+export function studioNavigation(items,selected,statusByIndex){
+ const level=items[selected]?.level;
+ const same=items.map((item,index)=>({index,level:item.level,status:statusByIndex.get(index)})).filter(item=>item.level===level);
+ const ordered=items.map((item,index)=>({index,level:item.level,status:statusByIndex.get(index)}));
+ const alternatives=ordered.slice(selected+1).concat(ordered.slice(0,selected));
+ const drafts=alternatives.filter(item=>item.status==='Черновик');
+ const count=status=>same.filter(item=>item.status===status).length;
+ return {level,total:same.length,newCount:count('Не начато'),draftCount:count('Черновик'),savedCount:count('В журнале'),
+  unknownCount:same.filter(item=>!['Не начато','Черновик','В журнале','Проверено локально'].includes(item.status)).length,
+  nextNew:alternatives.find(item=>item.level===level&&item.status==='Не начато')?.index??null,
+  nextDraft:(drafts.find(item=>item.level===level)??drafts[0])?.index??null};
 }
