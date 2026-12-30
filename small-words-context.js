@@ -103,7 +103,7 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
   }
   showStatus();refreshNavigation();
  }
- function invalidate(){last=null;retry.disabled=true;feedback.replaceChildren();}
+ function invalidate(){last=null;retry.disabled=true;feedback.replaceChildren();for(const f of fields){f.removeAttribute('aria-invalid');f.style.outline='';}}
  contexts.forEach(c=>{const o=doc.createElement('option');o.value=c.id;o.textContent=c.level+' · '+c.title;choice.append(o);});
  const current=()=>contexts.find(c=>c.id===choice.value);
  function draftStatus(c){
@@ -135,7 +135,7 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
   const c=current(),token=++generation,draft=load(c);fields=[];passage.replaceChildren();invalidate();
   c.parts.forEach((part,i)=>{
    passage.append(doc.createTextNode(part));if(i===c.gaps.length)return;
-   const input=doc.createElement('input');input.type='text';input.maxLength=maxLength;input.setAttribute('aria-label','Пропуск '+(i+1)+(showCues&&c.gaps[i].cue?' · '+c.gaps[i].cue:''));input.autocomplete='off';input.spellcheck=false;input.style.cssText='display:inline-block;width:'+(showCues?'12em':'5.2em')+';max-width:100%;margin:0 2px;padding:4px;box-sizing:border-box';input.placeholder=String(i+1);input.value=draft.values[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();save(c);});fields.push(input);passage.append(input);if(showCues&&c.gaps[i].cue){const clue=doc.createElement('small');clue.className='muted';clue.textContent=' ('+c.gaps[i].cue+')';passage.append(clue);}
+   const input=doc.createElement('input');input.type='text';input.maxLength=maxLength;input.setAttribute('aria-label','Пропуск '+(i+1)+(showCues&&c.gaps[i].cue?' · '+c.gaps[i].cue:''));input.autocomplete='off';input.spellcheck=false;input.setAttribute('enterkeyhint',i===c.gaps.length-1?'done':'next');input.style.cssText='display:inline-block;width:'+(showCues?'12em':'5.2em')+';max-width:100%;margin:0 2px;padding:4px;box-sizing:border-box';input.placeholder=String(i+1);input.value=draft.values[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();save(c);});input.addEventListener('keydown',event=>{if(token!==generation||event.key!=='Enter'||event.isComposing)return;event.preventDefault();const target=fields.slice(i+1).find(f=>!f.value.trim())||fields.find(f=>!f.value.trim());if(target){target.focus();return;}if(i<fields.length-1){fields[i+1].focus();return;}check();});fields.push(input);passage.append(input);if(showCues&&c.gaps[i].cue){const clue=doc.createElement('small');clue.className='muted';clue.textContent=' ('+c.gaps[i].cue+')';passage.append(clue);}
   });
   refreshNavigation();showStatus();if(draft.checked&&fields.every(f=>f.value.trim()))check(false);
  }
@@ -144,7 +144,7 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
   if(!result){feedback.textContent=missingHint;fields.find(f=>!f.value.trim())?.focus();return;}
   last=result;retry.disabled=result.every(r=>r.match);if(persist)save(c,true);
   const heading=doc.createElement('h3');heading.textContent=result.filter(r=>r.match).length+' / '+result.length+' совпадений с моделями';feedback.append(heading);
-  const list=doc.createElement('ol');for(const [i,r] of result.entries()){const li=doc.createElement('li');li.textContent=(r.match?'✓ ':'✗ ')+'Твой ответ: '+fields[i].value+' · Модель: '+r.answer+(r.alternatives.length?' / '+r.alternatives.join(' / '):'')+' — '+r.why;list.append(li);}feedback.append(list);
+  const token=generation,list=doc.createElement('ol');for(const [i,r] of result.entries()){const li=doc.createElement('li');li.textContent=(r.match?'✓ ':'✗ ')+'Твой ответ: '+fields[i].value+' · Модель: '+r.answer+(r.alternatives.length?' / '+r.alternatives.join(' / '):'')+' — '+r.why;if(!r.match){fields[i].setAttribute('aria-invalid','true');fields[i].style.outline='2px solid #e87979';const jump=doc.createElement('button');jump.type='button';jump.textContent='К пропуску '+(i+1);jump.setAttribute('data-swc-jump',String(i));jump.addEventListener('click',()=>{if(token===generation&&last===result)fields[i]?.focus();});li.append(' ',jump);}list.append(li);}feedback.append(list);
   const model=doc.createElement('details'),label=doc.createElement('summary'),text=doc.createElement('p');label.textContent='Прочитать весь текст с ответами';
   text.textContent=c.parts.map((part,i)=>part+(i<c.gaps.length&&norm(c.gaps[i].answer)!=='ø'?c.gaps[i].answer:'')).join('').replace(/\s+([,.!?;:])/g,'$1').replace(/ {2,}/g,' ');
   model.append(label,text);feedback.append(model);

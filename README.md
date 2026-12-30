@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.71 — Context error review
+
+- In all 21 connected stories, Enter advances to the next empty gap (or checks from the final filled gap), while incorrect gaps are marked accessibly and each error links back to its field. Editing clears stale marks and detached controls cannot move focus across stories or accounts. Draft and XP rules are unchanged.
+
 ## Release 15.5.70 — Context practice navigator
 
 - Small-word and active-vocabulary stories now display each story's local draft/check state, next unused story at the current level, and another unfinished or imperfectly checked story. Unreadable or changed drafts are not suggested as new; account and practice namespaces remain isolated. These markers do not imply mastery or award XP.

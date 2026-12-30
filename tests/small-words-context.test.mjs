@@ -112,3 +112,19 @@ test('story navigator distinguishes new, imperfect and complete local practice, 
  q('next').click();assert.equal(q('choice').value,b.id);
  controller.reset();assert.equal(q('next').disabled,true);assert.equal(q('resume').disabled,true);dom.window.close();
 });
+
+test('context review identifies wrong fields and supports keyboard and feedback navigation without stale marks',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),c=smallWordContexts[0];
+ const ctrl=mountSmallWordContexts(host,{storage:dom.window.localStorage});ctrl.setAccount('one');
+ const q=key=>host.querySelector('[data-swc-'+key+']'),fields=()=>[...q('text').querySelectorAll('input')];
+ const enter=f=>f.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+ fields()[0].value='in';enter(fields()[0]);assert.equal(dom.window.document.activeElement,fields()[1]);
+ c.gaps.forEach((g,i)=>fields()[i].value=i===0?'in':g.answer);
+ enter(fields().at(-1));assert.match(q('feedback').textContent,/7 \/ 8/);
+ assert.equal(fields()[0].getAttribute('aria-invalid'),'true');assert.equal(fields()[1].hasAttribute('aria-invalid'),false);
+ const jump=q('jump');jump.click();assert.equal(dom.window.document.activeElement,fields()[0]);
+ fields()[0].value=c.gaps[0].answer;fields()[0].dispatchEvent(new dom.window.Event('input'));
+ assert.equal(fields()[0].hasAttribute('aria-invalid'),false);assert.equal(q('feedback').textContent,'');
+ fields()[0].value='in';q('check').click();const stale=q('jump');ctrl.setAccount('two');fields()[2].focus();stale.click();assert.equal(dom.window.document.activeElement,fields()[2]);assert.ok(fields().every(f=>!f.hasAttribute('aria-invalid')));
+ dom.window.close();
+});
