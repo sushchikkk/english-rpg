@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.59 — Writing comparison
+
+- In revision, compare your original and revised text in a responsive, optional read-only panel. A word-count difference and unchanged/empty state are descriptive only, with no automatic grading. Compare privately; no new storage or XP writes.
+
 ## Release 15.5.58 — Listening for conditions
 
 - Three original B1–C1 listening scenarios add 12 comprehension questions: parcel collection requirements, headphone return costs, and interpreting market attendance evidence. The 24 scenarios now have 96 questions. Existing IDs, local drafts and XP are unchanged.

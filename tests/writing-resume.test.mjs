@@ -272,3 +272,33 @@ test('writing navigator counts browser drafts and resumes another quest without 
   assert.match($('writingOverview').textContent,new RegExp(writingQuests.length+' новых'));
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('revision comparison is descriptive, updates live, and never leaks across accounts or alters saved text',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'});
+ const oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='comparison-owner',writes=0;
+ const host=document.getElementById('workshop'),$=id=>document.getElementById(id);
+ const input=(id,text)=>{$(id).value=text;$(id).dispatchEvent(new dom.window.Event('input'));};
+ try{
+  const c=createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>{writes++;return true;},goJournal:()=>{}});
+  c.setAccount(uid);assert.equal($('writingComparison'),null);
+  const original='I bought a book.\nIt was interesting.';
+  input('writingDraft',original);$('writingReview').click();
+  assert.match($('writingComparisonStatus').textContent,/7 → 7 слов \(0\).*совпадает/);
+  assert.equal($('writingComparison').open,false);
+  $('writingComparison').open=true;$('writingComparison').dispatchEvent(new dom.window.Event('toggle'));
+  assert.equal($('writingCompareOriginal').textContent,original);assert.equal($('writingCompareRevision').textContent,original);
+  input('writingRevision','I bought a book yesterday.\nIt was interesting.');
+  assert.match($('writingComparisonStatus').textContent,/7 → 8 слов \(\+1\).*не оценка/);
+  assert.match($('writingCompareRevision').textContent,/yesterday/);assert.equal($('writingCompareOriginal').textContent,original);
+  input('writingRevision','');assert.match($('writingComparisonStatus').textContent,/пока пустая/);
+  input('writingRevision','<img src=x> revised.');
+  assert.equal($('writingCompareRevision').querySelector('img'),null);
+  $('writingComparison').open=false;$('writingComparison').dispatchEvent(new dom.window.Event('toggle'));
+  assert.equal($('writingCompareOriginal').textContent,'');assert.equal($('writingDraft').value,original);
+  assert.equal(writes,0);
+  uid='other';c.setAccount(uid);assert.equal($('writingComparison'),null);assert.equal($('writingDraft').value,'');
+  uid='comparison-owner';c.setAccount(uid);assert.equal($('writingDraft').value,original);assert.equal($('writingRevision').value,'<img src=x> revised.');
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});

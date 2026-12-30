@@ -208,6 +208,12 @@ export function normalizeWritingState(raw,quest){
  return {draft:str(x.draft),revision:str(x.revision),stage:x.stage==='revision'&&str(x.draft).trim()?'revision':'draft',
   checks:Array.isArray(x.checks)?[...new Set(x.checks.filter(n=>Number.isInteger(n)&&n>=0&&n<quest.checks.length))]:[],lastSaved:typeof x.lastSaved==='string'?x.lastSaved.slice(0,85000):''};
 }
+// A descriptive comparison only; a change in length is not a language score.
+export function writingComparison(draft,revision){
+ const original=String(draft??''),revised=String(revision??'');
+ const before=countWritingWords(original),after=countWritingWords(revised);
+ return {before,after,delta:after-before,unchanged:original.trim()===revised.trim(),hasRevision:!!revised.trim()};
+}
 export function writingSnapshot(s){return JSON.stringify([s.draft.trim(),s.stage==='revision'?s.revision.trim():null]);}
 export function writingStateLabel(s){
  const content=(s.stage==='revision'?s.revision:s.draft).trim();
@@ -271,6 +277,13 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   find('writingCopy').disabled=!valid();
   if(find('writingModelToggle'))find('writingModelToggle').disabled=busy||countWritingWords(state.draft)<q.min||!state.revision.trim();
   if(find('writingChecklistCount'))find('writingChecklistCount').textContent=state.checks.length+'/'+q.checks.length+' отмечено тобой (не оценка)';
+  const comparison=find('writingComparison');
+  if(comparison){
+   const info=writingComparison(state.draft,state.revision);
+   const delta=info.delta>0?'+'+info.delta:String(info.delta);
+   find('writingComparisonStatus').textContent=info.before+' → '+info.after+' слов ('+delta+'). '+(!info.hasRevision?'Исправленная версия пока пустая.':info.unchanged?'Текст пока совпадает с черновиком.':'Текст изменён; проверь смысл и грамматику.')+' Это не оценка.';
+   if(comparison.open){find('writingCompareOriginal').textContent=state.draft;find('writingCompareRevision').textContent=state.revision;}
+  }
   find('writingStorage').textContent=storageNotice();
   updateNavigator();
  }
@@ -282,7 +295,7 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
    '<details><summary>План текста (без готовых предложений)</summary><ol id="writingPlan"></ol></details>'+
    '<label for="writingDraft">01 · Первый черновик</label><textarea id="writingDraft" class="academy-note" maxlength="20000" rows="8" placeholder="Write your story in English…"></textarea><p class="muted" id="writingCount"></p>'+
    '<button type="button" id="writingReview">'+(inReview?'Редактировать первый черновик (версия сохранится)':'Закончил черновик → самопроверка')+'</button>'+
-   (inReview?'<div class="writing-review"><h3>02 · Самопроверка</h3><p class="rpg-note">Проверяй текст по одному пункту за раз. Галочка — твоя отметка, а не подтверждение правильности. При изменении текста отметки сбрасываются: проверь новую версию заново.</p><div id="writingChecks"></div><p class="muted" id="writingChecklistCount"></p><button type="button" id="writingResetChecks">Сбросить отметки (текст останется)</button><label for="writingRevision">03 · Исправленная версия</label><textarea id="writingRevision" class="academy-note" rows="8" maxlength="20000" placeholder="Revise your draft…"></textarea><p class="muted" id="writingRevisionCount"></p></div>':'')+
+   (inReview?'<div class="writing-review"><h3>02 · Самопроверка</h3><p class="rpg-note">Проверяй текст по одному пункту за раз. Галочка — твоя отметка, а не подтверждение правильности. При изменении текста отметки сбрасываются: проверь новую версию заново.</p><div id="writingChecks"></div><p class="muted" id="writingChecklistCount"></p><button type="button" id="writingResetChecks">Сбросить отметки (текст останется)</button><label for="writingRevision">03 · Исправленная версия</label><textarea id="writingRevision" class="academy-note" rows="8" maxlength="20000" placeholder="Revise your draft…"></textarea><p class="muted" id="writingRevisionCount"></p><p class="muted" id="writingComparisonStatus" role="status"></p><details id="writingComparison"><summary>Сравнить обе версии текста</summary><div class="writing-compare-grid"><section><h4>Первый черновик</h4><div id="writingCompareOriginal" class="writing-compare-text"></div></section><section><h4>Исправленная версия</h4><div id="writingCompareRevision" class="writing-compare-text"></div></section></div></details></div>':'')+
    (inReview&&q.model?'<div class="writing-review"><h3>04 · Сравни с примером</h3><p class="muted">После собственного черновика нужного объёма и самопроверки открой один возможный вариант. Это не эталонная оценка и не обязательные фразы.</p><button type="button" id="writingModelToggle" aria-controls="writingModel" aria-expanded="false">Показать пример и разбор</button><div id="writingModel" hidden></div></div>':'')+
    '<p id="writingStorage" class="muted" role="status"></p><div class="academy-toolbar"><button type="button" id="writingCopy">Пакет для преподавателя</button><button type="button" id="writingSave">Сохранить версию в журнал</button><button type="button" id="writingJournal">Открыть журнал →</button></div><div id="writingExport" hidden><label for="writingPacket">Проверь пакет и убери личные сведения перед копированием. Правки здесь не меняют твою работу в журнале.</label><textarea id="writingPacket" class="academy-note" rows="7"></textarea><div class="academy-toolbar"><button type="button" id="writingSendCopy">Скопировать пакет</button><button type="button" id="writingCloseExport">Закрыть</button></div></div><p id="writingStatus" class="muted" role="status"></p><p class="rpg-note">Текст и отметки — практика. Без автоматической оценки, XP и изменения CEFR.</p>';
   const select=find('writingQuest');for(const level of [...new Set(writingQuests.map(x=>x.level))].sort((a,b)=>a.localeCompare(b))){const group=document.createElement('optgroup');group.label=level;for(const x of writingQuests.filter(item=>item.level===level)){const option=document.createElement('option');option.value=x.id;option.textContent=optionLabel(x,x.id===q.id?state:readForLabel(owner,x));group.append(option);}select.append(group);}select.value=q.id;select.disabled=busy;
@@ -304,6 +317,12 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   const invalidateExport=()=>{copyGeneration++;find('writingExport').hidden=true;find('writingPacket').value='';find('writingStatus').textContent='';};
   const edit=(field,id)=>{const el=find(id);el.value=state[field];el.readOnly=busy||(field==='draft'&&inReview);el.oninput=()=>{if(isBusy()||!el.isConnected||owner!==getUser()?.id)return;if(state[field]===el.value)return;state[field]=el.value;invalidateExport();if(state.checks.length){state.checks=[];find('writingChecks')?.querySelectorAll('input').forEach(x=>x.checked=false);}persist();update();};};
   edit('draft','writingDraft');if(inReview){edit('revision','writingRevision');q.checks.forEach((text,i)=>{const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=state.checks.includes(i);input.disabled=busy;input.onchange=()=>{if(isBusy()||!input.isConnected||owner!==getUser()?.id)return;state.checks=input.checked?[...new Set([...state.checks,i])]:state.checks.filter(n=>n!==i);persist();update();};label.append(input,document.createTextNode(text));find('writingChecks').append(label);});const resetChecks=find('writingResetChecks');resetChecks.disabled=busy;resetChecks.onclick=()=>{if(!resetChecks.isConnected||isBusy()||owner!==getUser()?.id)return;state.checks=[];find('writingChecks').querySelectorAll('input').forEach(x=>x.checked=false);persist();update();};}
+  const comparison=find('writingComparison');
+  if(comparison)comparison.ontoggle=()=>{
+   if(!comparison.isConnected||owner!==getUser()?.id)return;
+   if(comparison.open){find('writingCompareOriginal').textContent=state.draft;find('writingCompareRevision').textContent=state.revision;}
+   else{find('writingCompareOriginal').textContent='';find('writingCompareRevision').textContent='';}
+  };
   const modelButton=find('writingModelToggle');
   if(modelButton){
    const modelPanel=find('writingModel');
