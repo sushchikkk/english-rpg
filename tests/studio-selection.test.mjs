@@ -35,8 +35,16 @@ test('grouped options retain original indices, selection and account-scoped loca
 test('navigation skips unreadable and saved situations, preferring current level for drafts',()=>{
  const items=['B1','A2','B1','B1','B1','A2','B1'].map((level,i)=>({level,title:String(i)}));
  const status=new Map([[0,'Черновик'],[1,'Черновик'],[2,'Статус недоступен'],[3,'В журнале'],[4,'Не начато'],[5,'Не начато'],[6,'Черновик']]);
- assert.deepEqual(studioNavigation(items,0,status),{level:'B1',total:5,newCount:1,draftCount:2,savedCount:1,unknownCount:1,nextNew:4,nextDraft:6});
+ assert.deepEqual(studioNavigation(items,0,status),{level:'B1',total:5,newCount:1,draftCount:2,savedCount:1,checkedCount:0,unknownCount:1,nextNew:4,nextDraft:6});
  status.set(4,'В журнале');assert.equal(studioNavigation(items,6,status).nextNew,null);
  assert.equal(studioNavigation(items,6,status).nextDraft,0);
  status.set(0,'В журнале');assert.equal(studioNavigation(items,6,status).nextDraft,1);
+});
+
+test('reading can resume a checked local exercise that is not yet logged',()=>{
+ const items=[{level:'B1'},{level:'B1'},{level:'B2'},{level:'B1'}];
+ const status=new Map([[0,'Не начато'],[1,'Проверено локально'],[2,'Черновик'],[3,'Статус недоступен']]);
+ const nav=studioNavigation(items,0,status,{resumeChecked:true});
+ assert.equal(nav.checkedCount,1);assert.equal(nav.nextDraft,1);assert.equal(nav.nextNew,null);
+ assert.equal(studioNavigation(items,0,status).nextDraft,2);
 });

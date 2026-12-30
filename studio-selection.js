@@ -43,14 +43,14 @@ export function refreshStudioOption(selector,items,kind,uid,storage){
 }
 
 // Use the exact local status, never a guess about a missing or unreadable draft.
-export function studioNavigation(items,selected,statusByIndex){
+export function studioNavigation(items,selected,statusByIndex,{resumeChecked=false}={}){
  const level=items[selected]?.level;
  const same=items.map((item,index)=>({index,level:item.level,status:statusByIndex.get(index)})).filter(item=>item.level===level);
  const ordered=items.map((item,index)=>({index,level:item.level,status:statusByIndex.get(index)}));
  const alternatives=ordered.slice(selected+1).concat(ordered.slice(0,selected));
- const drafts=alternatives.filter(item=>item.status==='Черновик');
+ const drafts=alternatives.filter(item=>item.status==='Черновик'||(resumeChecked&&item.status==='Проверено локально'));
  const count=status=>same.filter(item=>item.status===status).length;
- return {level,total:same.length,newCount:count('Не начато'),draftCount:count('Черновик'),savedCount:count('В журнале'),
+ return {level,total:same.length,newCount:count('Не начато'),draftCount:count('Черновик'),savedCount:count('В журнале'),checkedCount:count('Проверено локально'),
   unknownCount:same.filter(item=>!['Не начато','Черновик','В журнале','Проверено локально'].includes(item.status)).length,
   nextNew:alternatives.find(item=>item.level===level&&item.status==='Не начато')?.index??null,
   nextDraft:(drafts.find(item=>item.level===level)??drafts[0])?.index??null};

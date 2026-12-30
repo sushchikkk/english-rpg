@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.61 — Reading navigator
+
+- Reading Room displays local saved, checked, draft and new counts for the selected level, with navigation to another unstarted passage at that level or an unfinished checked/draft passage. Selection preserves answer order, retell and source visibility; unavailable statuses are excluded from suggestions, and saving locks navigation. No XP changes.
+
 ## Release 15.5.60 — Speaking navigator
 
 - Speaking Arena displays the selected difficulty’s local journal/draft/new counts and offers the next unstarted situation at that level or another unfinished draft. It skips unreadable statuses, pauses navigation while practising or recording, and preserves existing account-specific notes, timers, and XP.
