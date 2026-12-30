@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.72 — Mixed question rotation
+
+- Mixed Challenge now prioritises unseen questions across every topic using available saved practice records and this session. After exhausting a topic it selects its least recently encountered question instead of randomly repeating recent material. All 160 IDs, topic balance, evidence and XP rules remain unchanged.
+
 ## Release 15.5.71 — Context error review
 
 - In all 21 connected stories, Enter advances to the next empty gap (or checks from the final filled gap), while incorrect gaps are marked accessibly and each error links back to its field. Editing clears stale marks and detached controls cannot move focus across stories or accounts. Draft and XP rules are unchanged.

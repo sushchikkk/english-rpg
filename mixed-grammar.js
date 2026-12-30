@@ -167,13 +167,18 @@ const rows = [
 ];
 export const mixedGrammarBank = rows.map(([topic,prompt,answer,...rest],i)=>({id:`mixed-${i+1}`,topic,prompt,answer,choices:[answer,...rest.slice(0,3)],explanation:rest[3]}));
 export function shuffled(items, random=Math.random){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;}
+// History is newest first. Prefer unseen questions in every topic; once a
+// topic is exhausted, rotate back to its least recently encountered question.
 export function makeMixedRound(recent=[], random=Math.random){
- const prior=new Set(recent),groups=new Map();
- for(const q of mixedGrammarBank){if(!groups.has(q.topic))groups.set(q.topic,[]);groups.get(q.topic).push(q);}
- const picked=[...groups.values()].map(group=>shuffled(group.filter(q=>!prior.has(q.id)),random)[0]||shuffled(group,random)[0]);
- const remaining=mixedGrammarBank.filter(q=>!picked.includes(q));const extras=shuffled(remaining.filter(q=>!prior.has(q.id)),random);
- for(const q of [...extras,...shuffled(remaining,random)]){if(picked.length>=10)break;if(!picked.includes(q))picked.push(q);}
- return shuffled(picked,random).map(q=>({...q,choices:shuffled(q.choices,random)}));
+ const recency=new Map();
+ for(const id of recent){if(!recency.has(id))recency.set(id,recency.size);}
+ const groups=new Map();for(const q of mixedGrammarBank){if(!groups.has(q.topic))groups.set(q.topic,[]);groups.get(q.topic).push(q);}
+ const pick=group=>{
+  const unseen=group.filter(q=>!recency.has(q.id));if(unseen.length)return shuffled(unseen,random)[0];
+  const oldest=Math.max(...group.map(q=>recency.get(q.id)));
+  return shuffled(group.filter(q=>recency.get(q.id)===oldest),random)[0];
+ };
+ return shuffled([...groups.values()].map(pick),random).map(q=>({...q,choices:shuffled(q.choices,random)}));
 }
 
 export const legacyMixedReviewLessons={
