@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
- assert.equal(listeningComprehension.length,24);
- assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,24);
- assert.equal(listeningComprehension.flatMap(s=>s.questions).length,96);
+ assert.equal(listeningComprehension.length,27);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,27);
+ assert.equal(listeningComprehension.flatMap(s=>s.questions).length,108);
  assert.ok(listeningComprehension.some(s=>s.level==='A0–A1'));assert.ok(listeningComprehension.some(s=>s.level==='C2+'));
  for(const s of listeningComprehension){
   assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
@@ -153,13 +153,13 @@ test('listening navigator labels valid local attempts, preserves distinct drafts
  const market=listeningComprehension[1],record=listeningComprehension[2];
  let c=mount('alice');
  assert.match(op(market.id),/^Новый/);
- assert.match(q('catalog-status').textContent,/проверено 0\/24.*новые 24/);
+ assert.match(q('catalog-status').textContent,/проверено 0\/27.*новые 27/);
  set(0,market.questions[0].correct);assert.match(op(market.id),/^Черновик 1\/4/);
  c.open(record.id);set(0,record.questions[0].correct);c.open(market.id);
  assert.equal(fields()[0].value,String(market.questions[0].correct));
  market.questions.forEach((question,i)=>set(i,i===0?(question.correct+1)%3:question.correct));
  q('check').click();assert.match(op(market.id),/^Проверено 3\/4/);
- assert.match(q('catalog-status').textContent,/проверено 1\/24.*черновики 1.*новые 22/);
+ assert.match(q('catalog-status').textContent,/проверено 1\/27.*черновики 1.*новые 25/);
  q('next').click();assert.equal(q('choice').value,listeningComprehension[3].id);
  assert.equal(dom.window.document.activeElement,q('choice'));
  c=mount('alice');assert.match(op(market.id),/^Проверено 3\/4/);assert.match(op(record.id),/^Черновик 1\/4/);
@@ -169,7 +169,7 @@ test('listening navigator labels valid local attempts, preserves distinct drafts
  // Incorrect or stale saved drafts are never counted.
  const key='rpg-listening-comprehension-v1:alice:'+record.id;
  const damaged=JSON.parse(storage.getItem(key));damaged.signature='old';storage.setItem(key,JSON.stringify(damaged));
- c=mount('alice');assert.match(op(record.id),/^Новый/);assert.match(q('catalog-status').textContent,/проверено 0\/24.*новые 24/);
+ c=mount('alice');assert.match(op(record.id),/^Новый/);assert.match(q('catalog-status').textContent,/проверено 0\/27.*новые 27/);
  c=mount('bob');assert.match(op(market.id),/^Новый/);
  dom.window.close();
 });
@@ -180,10 +180,10 @@ test('navigator does not invent saved progress if storage is blocked and only su
  const c=mountListeningComprehension(host,{storage,accountId:'alice'});
  const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')];
  const s=listeningComprehension[1];fields().forEach((el,i)=>el.value=String(s.questions[i].correct));q('check').click();
- assert.match(q('catalog-status').textContent,/проверено 1\/24/);
+ assert.match(q('catalog-status').textContent,/проверено 1\/27/);
  assert.match(q('draft').textContent,/недоступно/);
  q('next').click();assert.equal(q('choice').value,listeningComprehension[2].id);
- assert.match(q('catalog-status').textContent,/проверено 0\/24/);
+ assert.match(q('catalog-status').textContent,/проверено 0\/27/);
  dom.window.close();
 });
 
@@ -203,7 +203,7 @@ test('level navigator offers only unstarted scenarios at the selected level and 
  assert.equal(q('resume').disabled,false);q('resume').click();assert.equal(q('choice').value,appointment.id);
  assert.equal(fields()[1].value,String(appointment.questions[1].correct));assert.equal(fields()[0].value,'');
  q('resume').click();assert.equal(q('choice').value,market.id);assert.equal(fields()[0].value,String(market.questions[0].correct));
- ctl.open('museum-panel');assert.equal(q('next-level').disabled,true);assert.equal(q('next').disabled,false);
+ ctl.open('museum-panel');assert.equal(q('next-level').disabled,false);q('next-level').click();assert.equal(q('choice').value,'archive-interview-inference');assert.equal(q('next-level').disabled,false);set(0,0);ctl.open('museum-panel');set(0,0);assert.equal(q('next-level').disabled,true);assert.equal(q('next').disabled,false);
  dom.window.close();
 });
 
@@ -223,6 +223,25 @@ test('three new comprehension scenarios test conditions, implied costs, and caus
   [...host.querySelectorAll('[data-lc-questions] select')].forEach((el,i)=>el.value=String(scenario.questions[i].correct));
   host.querySelector('[data-lc-check]').click();
   assert.match(host.querySelector('[data-lc-feedback]').textContent,/4 \/ 4/);
+  assert.ok(host.querySelector('[data-lc-feedback]').textContent.includes(scenario.script));
+ }
+ dom.window.close();
+});
+
+test('new listening scenarios broaden beginner and advanced practice without revealing transcripts early',()=>{
+ const ids=['cafe-order-basics','shop-hours-basics','archive-interview-inference'];
+ const scenarios=ids.map(id=>listeningComprehension.find(s=>s.id===id));
+ assert.deepEqual(scenarios.map(s=>s.level),['A0–A1','A0–A1','C2+']);
+ assert.equal(scenarios[0].questions[0].options[scenarios[0].questions[0].correct],'Two euros');
+ assert.equal(scenarios[1].questions[1].options[scenarios[1].questions[1].correct],'At nine');
+ assert.equal(scenarios[2].questions[3].options[scenarios[2].questions[3].correct],'Simplification is wrongly treated as non-interpretive');
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');let spoken;
+ const controller=mountListeningComprehension(host,{speak:(script,rate,lang,finish)=>{spoken=script;finish(true);return true;}});
+ for(const scenario of scenarios){
+  assert.equal(controller.open(scenario.id),true);assert.ok(!host.textContent.includes(scenario.script));
+  host.querySelector('[data-lc-play]').click();assert.equal(spoken,scenario.script);
+  [...host.querySelectorAll('[data-lc-questions] select')].forEach((el,i)=>el.value=String(scenario.questions[i].correct));
+  host.querySelector('[data-lc-check]').click();assert.match(host.querySelector('[data-lc-feedback]').textContent,/4 \/ 4/);
   assert.ok(host.querySelector('[data-lc-feedback]').textContent.includes(scenario.script));
  }
  dom.window.close();

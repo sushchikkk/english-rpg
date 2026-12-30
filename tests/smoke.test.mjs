@@ -620,7 +620,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('listenChoice').value=initialListen;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Comprehension uses a separate local exercise, no transcript or learning write beforehand.
   const lc=$('listenStudio'),lcq=key=>lc.querySelector('[data-lc-'+key+']'),lcWrites=state.writes.length;
-  assert.equal(lcq('choice').options.length,24);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
+  assert.equal(lcq('choice').options.length,27);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
   lcq('play').click();assert.match(listened.text,/I went to collect our fruit order/);const oldLc=listened;
   $('playDictation').click();oldLc.onend();assert.match(lcq('audio').textContent,/Готов/);
   const oldDictation=listened;lcq('play').click();oldDictation.onend();assert.match($('listenAudioStatus').textContent,/Готов/);

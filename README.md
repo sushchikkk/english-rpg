@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.63 — Listening range
+
+- Two original A0–A1 café and opening-hours situations and a C2+ archive interview add twelve comprehension questions, giving 27 scenarios and 108 questions. These broaden the least represented levels with practical spoken prices, dates and nuanced concessions/implications. Existing scenario IDs, drafts and XP remain unchanged.
+
 ## Release 15.5.62 — Conditional writing
 
 - A new original B1–B2 connected writing mission contrasts realistic future plans with imagined alternatives at a fictional collectors’ market. A 150–200-word model and meaning-based notes appear only during revision. The teacher packet requests feedback on genuine errors, not an automatic grade or XP. Existing quests and drafts are unchanged.

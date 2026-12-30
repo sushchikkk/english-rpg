@@ -197,7 +197,28 @@ export const listeningComprehension=[
 
 
 
-
+,
+ scenario("cafe-order-basics","A0–A1","At a café","Hello! We have tea, coffee and orange juice. Tea is two euros, and coffee is three euros. You can have a sandwich for four euros. Please pay at the counter. Your drinks will be ready in five minutes.",
+  [
+   ["How much is tea?", ["One euro", "Two euros", "Three euros"], 1, "Tea is two euros: чай стоит два евро."],
+   ["What costs four euros?", ["A sandwich", "Coffee", "Orange juice"], 0, "A sandwich for four euros — сэндвич за четыре евро."],
+   ["Where do you pay?", ["At the table", "Outside", "At the counter"], 2, "Pay at the counter: платить у стойки."],
+   ["When will the drinks be ready?", ["In three minutes", "In five minutes", "In ten minutes"], 1, "In five minutes означает через пять минут."]
+  ]),
+ scenario("shop-hours-basics","A0–A1","The shop is closed","Hi, this is Green Street Books. Today is Monday, and our shop is closed. We open again tomorrow at nine in the morning. We close at six in the evening. If you have an order, please bring your receipt. Thank you.",
+  [
+   ["What day is it today?", ["Monday", "Tuesday", "Wednesday"], 0, "Today is Monday — сегодня понедельник."],
+   ["When does the shop open tomorrow?", ["At six", "At nine", "At ten"], 1, "Tomorrow at nine in the morning."],
+   ["What time does it close?", ["Six in the evening", "Nine in the evening", "Six in the morning"], 0, "Six in the evening — шесть вечера."],
+   ["What should customers with an order bring?", ["A book", "Their passport", "Their receipt"], 2, "Bring your receipt — принести чек."]
+  ]),
+ scenario("archive-interview-inference","C2+","Whose archive is it?","The curator insisted that removing the original handwritten labels would make the collection less intimidating. In fairness, one can see why a visitor unfamiliar with the terminology might welcome a plain-language explanation. But what was described as a neutral act of simplification was anything but: several of the labels recorded the names used by communities whose contributions had previously gone unrecognised. I would not argue that every historical description deserves to stand unchallenged, nor that retaining it precludes a modern explanation. Indeed, displaying both versions might invite readers to interrogate the differences. My objection is to the assumption that an editorial choice ceases to be interpretive merely because the resulting text sounds less technical.",
+  [
+   ["Which concession does the speaker make?", ["All historical terminology is inaccurate", "Plain-language explanations can help unfamiliar visitors", "Removing labels always improves accessibility"], 1, "In fairness signals the limited concession that newcomers may benefit from clearer explanations."],
+   ["Why might removing the original labels be consequential?", ["They identify overlooked community contributions", "They are the only surviving physical artefacts", "They give precise dates for every object"], 0, "The labels recorded community names; removal risks losing recognition, not merely difficult vocabulary."],
+   ["What does the speaker suggest as a possible alternative?", ["Remove both labels and explanations", "Treat the old wording as unquestionable", "Display the original alongside a modern explanation"], 2, "Displaying both versions might invite readers to examine the differences."],
+   ["What is the central objection?", ["All editing should be prohibited", "Simplification is wrongly treated as non-interpretive", "Visitors cannot understand historical language"], 1, "The final sentence rejects the assumption that simpler wording is inherently neutral."]
+  ])
 ];
 export function checkComprehension(scenario,answers){
  if(!scenario||!Array.isArray(answers)||answers.length!==scenario.questions.length||answers.some((a,i)=>!Number.isInteger(a)||a<0||a>=scenario.questions[i].options.length))return null;
