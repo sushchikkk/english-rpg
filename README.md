@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.66 — Participles in writing
+
+- A new original B1–B2 narrative links active, passive and perfect participle clauses to a coherent 150–200-word story about a fictional restored arcade. The revision-only model and teacher packet emphasise subject attachment and meaning, allowing full clauses when clearer. Both the new mission and the previous conditional mission are reachable from the writing grammar tree. Existing drafts and XP are unchanged.
+
 ## Release 15.5.65 — Reading range
 
 - Two original passages at A0–A1 and C2 add eight comprehension questions (41 additional passages). Beginners practise reading simple transit information; advanced readers distinguish archive selection bias from historical evidence and unsupported conclusions. The beginner retelling guide now treats A0–A1 as a beginner level, not B1. Existing IDs and progress remain unchanged.

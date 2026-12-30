@@ -317,3 +317,17 @@ test('collectors market writing mission contrasts a realistic future condition w
  assert.match(packet,/Do not assign XP/);
  assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
 });
+
+test('arcade story models meaningful participle clauses without dangling subjects or early model disclosure',()=>{
+ const quest=writingQuests.find(q=>q.id==='model-arcade-restoration-clauses');
+ assert.equal(quest.level,'B1–B2');assert.equal(quest.plan.length,3);assert.equal(quest.checks.length,5);
+ assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+ assert.match(quest.model,/Walking towards the entrance, I noticed/);
+ assert.match(quest.model,/Having spent several weeks restoring the machines, the volunteers/);
+ assert.match(quest.model,/Having been warned not to touch a damaged cabinet, I stayed away/);
+ assert.match(quest.model,/Having completed a short safety briefing, I helped/);
+ assert.match(quest.model,/damaged cabinet was still being tested/);
+ const packet=writingPacket(quest,{draft:'Synthetic reply.',stage:'draft'});
+ assert.match(packet,/dangling modifier/);assert.match(packet,/Do not assign XP/);
+ assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
+});

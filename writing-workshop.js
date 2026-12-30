@@ -227,6 +227,34 @@ export const writingQuests=[
     "If we had a bigger budget, I would look: would expresses the result in that imagined situation. Could and might can also express ability or possibility in suitable contexts.",
     "The email keeps the original facts and uncertainty. The model is a possible response, not the only valid way to fulfill the task."
   ]
+},
+{
+  "id": "model-arcade-restoration-clauses",
+  "level": "B1–B2",
+  "title": "Writing Lab · The Restored Arcade",
+  "min": 150,
+  "max": 200,
+  "prompt": "Write one connected story for a community website about a fictional arcade reopening. Volunteers repaired the machines before opening day. When you arrived, you saw a queue outside. Staff had warned visitors not to touch a damaged cabinet, and a technician was still testing it. After you completed a short safety briefing, you helped a younger visitor find a working game. Describe what you saw, explain the earlier preparations and the warning, and finish with your reaction to the reopening. Where natural, use participle clauses to combine actions, background and earlier events; keep the person doing or receiving each action clear. Do not invent a successful repair of the damaged cabinet.",
+  "plan": [
+    "Set the scene and describe the earlier preparations.",
+    "Describe what happened at the opening, including the warning and your own actions.",
+    "Finish with a reflection; check that each shortened clause has the right subject."
+  ],
+  "checks": [
+    "Я проверил, кто выполняет действие в каждом причастном обороте и главной части.",
+    "Я различил одновременное действие (V-ing) и более раннее (Having + V3), где это важно.",
+    "Я различил действие, выполненное человеком (Having done), и действие над ним (Having been done).",
+    "Я не сокращал придаточные, если субъект меняется или смысл становится неясным.",
+    "Рассказ связный, сохраняет исходные факты и заканчивается моей реакцией."
+  ],
+  "coachingFocus": "Prioritise subject attachment and the meaning of participle clauses: simultaneous active actions with -ing, earlier active actions with having + past participle, passive earlier actions with having been + past participle, and past participles describing passive states. Explain any dangling modifier with a corrected example. Accept ordinary finite clauses when clearer, and do not demand a particular construction if it changes the intended meaning. Focus on the two most important genuine errors.",
+  "model": "The old arcade reopened on Saturday, and I was curious to see what the volunteers had achieved. Having spent several weeks restoring the machines, the volunteers were ready to welcome their first visitors. Walking towards the entrance, I noticed a queue that stretched along the street.\n\nInside, the room felt surprisingly modern, although many of the games were older than I was. Having been warned not to touch a damaged cabinet, I stayed away from the machine while a technician was testing it. Surrounded by flashing screens and familiar sounds, I almost forgot why I had come.\n\nHaving completed a short safety briefing, I helped a younger visitor find a working game. He wanted to try a racing machine, so we looked for one that was available. Although I had expected to spend most of the morning playing, I enjoyed helping him more than I expected.\n\nBy the time I left, the damaged cabinet was still being tested. The reopening reminded me that preserving old games is not just about repairing machines; it is also about sharing experiences with people who have never played them before.",
+  "modelNotes": [
+    "Walking towards the entrance, I noticed: I am both walking and noticing; a separate subject would make the shortened clause misleading.",
+    "Having spent several weeks restoring the machines, the volunteers were ready: the volunteers performed the earlier action.",
+    "Having been warned, I stayed away: I received the warning. The passive perfect form keeps the earlier event and recipient clear.",
+    "Surrounded by flashing screens describes the narrator’s passive state. A full clause can be clearer when subjects differ. The example is not the only natural version."
+  ]
 }
 ];
 export function countWritingWords(value){return (String(value).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}
