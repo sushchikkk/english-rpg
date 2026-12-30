@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.67 — Dictation navigator
+
+- Dictation Lab shows the selected level’s local new, draft, checked and journal counts. Open another unused dictation of the same level or resume another local unfinished or checked draft. Suggestions exclude unreadable states, and navigation is disabled while saving or retrying a sentence. Existing audio preferences, drafts, saved attempts and XP are unchanged.
+
 ## Release 15.5.66 — Participles in writing
 
 - A new original B1–B2 narrative links active, passive and perfect participle clauses to a coherent 150–200-word story about a fictional restored arcade. The revision-only model and teacher packet emphasise subject attachment and meaning, allowing full clauses when clearer. Both the new mission and the previous conditional mission are reachable from the writing grammar tree. Existing drafts and XP are unchanged.

@@ -671,6 +671,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const listenChoice=$('listenChoice'),originalChoice=listenChoice.value,dictation=$('dictationText');
   const attempt='Yesterday I was walking to the station.';
   dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));assert.match(listenChoice.selectedOptions[0].textContent,/Черновик/);
+  assert.match($('dictationLevelStatus').textContent,/черновики 1/);
+  const ownLevel=listenChoice.selectedOptions[0].parentElement.label;
+  assert.equal($('dictationNextNew').disabled,false);
+  $('dictationNextNew').click();assert.notEqual(listenChoice.value,originalChoice);assert.equal(listenChoice.selectedOptions[0].parentElement.label,ownLevel);assert.equal(dictation.value,'');
+  assert.equal($('dictationResumeDraft').disabled,false);
+  $('dictationResumeDraft').click();assert.equal(listenChoice.value,originalChoice);assert.equal(dictation.value,attempt);assert.equal(state.writes.length,lcWrites);
+
   assert.equal($('dictationResult').textContent,'');assert.equal($('saveDictation').disabled,true);
   $('checkDictation').click();assert.match($('dictationResult').textContent,/Совпадение слов:/);
   assert.match(listenChoice.selectedOptions[0].textContent,/Проверено локально/);const currentFeedback=$('dictationResult').textContent;
@@ -693,7 +700,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('dictationFocus'),null);replay.click();assert.equal(listened,retryAudio);assert.equal($('saveDictation').disabled,true);
   dictation.value='a '.repeat(501);dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();assert.match($('dictationSaved').textContent,/500 слов/);assert.equal($('saveDictation').disabled,true);
   dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();
-  state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);
+  state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);assert.equal($('dictationNextNew').disabled,true);assert.equal($('dictationResumeDraft').disabled,true);
   await waitFor(()=>$('dictationSaved').textContent.includes('Ошибка сохранения'));assert.equal(dictation.value,attempt);assert.equal($('saveDictation').disabled,false);
   $('saveDictation').click();$('saveDictation').click();await app.syncAccount();
   await waitFor(()=>$('saveDictation').textContent.includes('Эта версия в журнале'));assert.equal($('dictationText'),dictation);assert.match(listenChoice.selectedOptions[0].textContent,/В журнале/);
