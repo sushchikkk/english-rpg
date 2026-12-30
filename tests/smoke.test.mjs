@@ -69,8 +69,8 @@ function mockedDatabase(){
 async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
 
 test('mixed grammar bank is balanced, unique, and gives ten questions without repeating the previous round',()=>{
- assert.equal(mixedGrammarBank.length,150);assert.equal(new Set(mixedGrammarBank.map(q=>q.id)).size,150);assert.equal(new Set(mixedGrammarBank.map(q=>q.prompt)).size,150);
- assert.equal(new Set(mixedGrammarBank.map(q=>q.topic)).size,10);for(const topic of new Set(mixedGrammarBank.map(q=>q.topic)))assert.equal(mixedGrammarBank.filter(q=>q.topic===topic).length,15);
+ assert.equal(mixedGrammarBank.length,160);assert.equal(new Set(mixedGrammarBank.map(q=>q.id)).size,160);assert.equal(new Set(mixedGrammarBank.map(q=>q.prompt)).size,160);
+ assert.equal(new Set(mixedGrammarBank.map(q=>q.topic)).size,10);for(const topic of new Set(mixedGrammarBank.map(q=>q.topic)))assert.equal(mixedGrammarBank.filter(q=>q.topic===topic).length,16);
  for(const q of mixedGrammarBank){assert.equal(q.choices.length,4);assert.equal(new Set(q.choices).size,4);assert.equal(q.choices.filter(x=>x===q.answer).length,1);assert.ok(q.explanation.length>15);}
  const fresh=makeMixedRound(mixedGrammarBank.slice(0,140).map(q=>q.id));assert.equal(fresh.length,10);assert.ok(fresh.every(q=>Number(q.id.slice(6))>140));assert.equal(new Set(fresh.map(q=>q.topic)).size,10);
  const one=makeMixedRound();const two=makeMixedRound(one.map(q=>q.id));assert.equal(one.length,10);assert.equal(new Set(one.map(q=>q.topic)).size,10);assert.equal(new Set(one.map(q=>q.id)).size,10);assert.ok(two.every(q=>!one.some(p=>q.id===p.id)));

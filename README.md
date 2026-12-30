@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.68 — Mixed grammar practice
+
+- Ten original A2–B2 mixed grammar questions add a new context per topic (160 total), including passive perfect participles, arranged future plans, conditional meaning and indirect question order. Existing IDs and evidence compatibility are preserved; the new questions remain formative and do not award XP.
+
 ## Release 15.5.67 — Dictation navigator
 
 - Dictation Lab shows the selected level’s local new, draft, checked and journal counts. Open another unused dictation of the same level or resume another local unfinished or checked draft. Suggestions exclude unreadable states, and navigation is disabled while saving or retrying a sentence. Existing audio preferences, drafts, saved attempts and XP are unchanged.

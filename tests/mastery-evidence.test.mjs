@@ -58,7 +58,8 @@ test('legacy eight-topic rounds remain valid after adding two new topics; incomp
  assert.equal(mixedLessonEvidence([makeRow(hybrid)],now).size,0);
  assert.equal(old.every(q=>topics.includes(q.topic)),true);
  assert.equal(mixedGrammarBank.slice(112,140).every(q=>newTopics.includes(q.topic)),true);
- const expansion=mixedGrammarBank.slice(140);
+ const expansion=mixedGrammarBank.slice(140,150);
  assert.equal(expansion.length,10);assert.equal(new Set(expansion.map(q=>q.topic)).size,10);
  assert.equal(mixedLessonEvidence([makeRow(expansion)],now).size,10);
+ const latest=mixedGrammarBank.slice(150);assert.equal(latest.length,10);assert.equal(new Set(latest.map(q=>q.topic)).size,10);assert.equal(mixedLessonEvidence([makeRow(latest)],now).size,10);
 });
