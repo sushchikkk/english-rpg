@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.69 — Active vocabulary stories
+
+- Two original connected recall stories extend A2–B1 practical shift communication and B2–C1 evaluation of a strong claim. Sixteen additional gaps practise inflection, separable phrasal verbs and evidence-sensitive expressions, yielding ten stories and 80 gaps. Natural alternatives are accepted where appropriate. Existing draft keys, model-based checking and XP rules are unchanged.
+
 ## Release 15.5.68 — Mixed grammar practice
 
 - Ten original A2–B2 mixed grammar questions add a new context per topic (160 total), including passive perfect participles, arranged future plans, conditional meaning and indirect question order. Existing IDs and evidence compatibility are preserved; the new questions remain formative and do not award XP.

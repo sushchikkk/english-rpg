@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {phraseContexts,mountPhraseContexts} from '../phrase-context.js';
 import {checkSmallWordContext} from '../small-words-context.js';
 test('connected phrase tasks have eight targeted answers and cues each',()=>{
- assert.equal(phraseContexts.length,8);
+ assert.equal(phraseContexts.length,10);
  for(const c of phraseContexts){assert.equal(c.parts.length,9);assert.equal(c.gaps.length,8);assert.ok(c.gaps.every(g=>g.cue&&g.why));assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));}
 });
 test('vocabulary context practice saves per account, retries misses and reveals models only after complete answer',()=>{
@@ -50,7 +50,7 @@ test('new reading and festival stories require meaningful phrasal verb forms and
 });
 
 test('collecting and shared-house stories accept contextual alternatives but not incorrect inflections',()=>{
- const [market,neighbours]=phraseContexts.slice(-2);
+ const [market,neighbours]=phraseContexts.slice(6,8);
  assert.equal(market.id,'collectors-market');assert.equal(neighbours.id,'neighbours-arrangement');
  let answers=market.gaps.map(g=>g.answer);answers[0]='found';answers[2]='inspect';answers[4]='decline';answers[5]='reserve';
  assert.ok(checkSmallWordContext(market,answers).every(r=>r.match));
@@ -58,4 +58,11 @@ test('collecting and shared-house stories accept contextual alternatives but not
  answers=neighbours.gaps.map(g=>g.answer);answers[0]='get on with';answers[2]='resolve';answers[5]='drew up';answers[7]='solve';
  assert.ok(checkSmallWordContext(neighbours,answers).every(r=>r.match));
  answers[1]='misunderstand';assert.equal(checkSmallWordContext(neighbours,answers)[1].match,false);
+});
+
+
+test('shift and evidence stories practise contextual form and meaning without changing existing IDs',()=>{
+ const [shift,claim]=phraseContexts.slice(8);assert.equal(shift.id,'unexpected-shift-swap');assert.equal(claim.id,'reading-a-strong-claim');
+ const a=shift.gaps.map(g=>g.answer);a[1]='check';a[3]='step in';a[7]='identifying';assert.ok(checkSmallWordContext(shift,a).every(r=>r.match));a[6]='hand over';assert.equal(checkSmallWordContext(shift,a)[6].match,false);a[7]='spot';assert.equal(checkSmallWordContext(shift,a)[7].match,false);
+ const b=claim.gaps.map(g=>g.answer);b[1]='take into account';b[4]='substantiate';b[6]='keep in mind';assert.ok(checkSmallWordContext(claim,b).every(r=>r.match));b[2]='point out';assert.equal(checkSmallWordContext(claim,b)[2].match,false);
 });
