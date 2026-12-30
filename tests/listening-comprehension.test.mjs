@@ -186,3 +186,23 @@ test('navigator does not invent saved progress if storage is blocked and only su
  assert.match(q('catalog-status').textContent,/проверено 0\/21/);
  dom.window.close();
 });
+
+test('level navigator offers only unstarted scenarios at the selected level and resumes another valid draft',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const ctl=mountListeningComprehension(host,{storage,accountId:'alice'});
+ const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const set=(i,v)=>{fields()[i].value=String(v);fields()[i].dispatchEvent(new dom.window.Event('change'));};
+ const market=listeningComprehension.find(s=>s.id==='market-order');
+ const appointment=listeningComprehension.find(s=>s.id==='appointment-change');
+ assert.match(q('level-status').textContent,/A2–B1.*0\/2.*новых 1/);
+ assert.equal(q('resume').disabled,true);
+ set(0,market.questions[0].correct);q('next-level').click();
+ assert.equal(q('choice').value,appointment.id);assert.equal(q('next-level').disabled,true);
+ set(1,appointment.questions[1].correct);
+ ctl.open('record-collection');set(0,0);ctl.open(market.id);
+ assert.equal(q('resume').disabled,false);q('resume').click();assert.equal(q('choice').value,appointment.id);
+ assert.equal(fields()[1].value,String(appointment.questions[1].correct));assert.equal(fields()[0].value,'');
+ q('resume').click();assert.equal(q('choice').value,market.id);assert.equal(fields()[0].value,String(market.questions[0].correct));
+ ctl.open('museum-panel');assert.equal(q('next-level').disabled,true);assert.equal(q('next').disabled,false);
+ dom.window.close();
+});

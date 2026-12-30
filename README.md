@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.56 — Listening level navigator
+
+- Listening comprehension now shows the selected level’s checked and remaining new scenarios, offers a new task at that level without jumping difficulty, and resumes another unfinished local draft, preferring the current level. Existing scenario signatures, draft data, scores and XP are unchanged.
+
 ## Release 15.5.55 — Everyday vocabulary quests
 
 - Two original A2–B2 connected recall stories about a collectible market and a shared-house misunderstanding. Sixteen gaps practise useful expressions, verb patterns, inflections and natural alternatives. Eight stories and 64 gaps in total; existing draft keys, model-based checking and XP rules unchanged.
