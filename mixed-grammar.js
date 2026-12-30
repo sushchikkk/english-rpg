@@ -142,7 +142,19 @@ const rows = [
  ['Reported speech and embedded questions','“Please send me the address,” Ana said. Ana asked me ___ her the address.','to send','send to','sending to','that send','Ask + me + to-infinitive передаёт просьбу: asked me to send.'],
  ['Reported speech and embedded questions','I wanted to know how much ___.','the jacket cost','did the jacket cost','cost did the jacket','the jacket costing','How much в косвенном вопросе не требует did; cost — форма Past Simple.'],
  ['Reported speech and embedded questions','He said ___ tired after the journey.','he was','was he','he were','that was he','Reported statement: said (that) + подлежащее + сказуемое. He was.'],
- ['Reported speech and embedded questions','“Don’t wait for me,” Leo said. Leo told us ___ for him.','not to wait','don’t to wait','to waiting not','not wait to','Tell + us + not to + V1 передаёт отрицательное указание.']
+ ['Reported speech and embedded questions','“Don’t wait for me,” Leo said. Leo told us ___ for him.','not to wait','don’t to wait','to waiting not','not wait to','Tell + us + not to + V1 передаёт отрицательное указание.'],
+ // New A2–B2 contextual questions: append only, preserving existing IDs.
+ ['Present Simple / Continuous','This jacket usually fits me, but it ___ much tighter over this thick jumper today.','feels','is feel','feel','has feeling','Feel описывает ощущение от посадки одежды. С it употребляем feels.'],
+ ['Present Perfect / Past Simple','I ___ the seller three times since Monday, but there is still no reply.','have contacted','contacted yesterday','has contacted','am contact','Since Monday и отсутствие ответа сейчас связывают попытки с настоящим: have contacted.'],
+ ['Past Simple / Continuous / Perfect','When I got to the pick-up point, I realised that I ___ the collection code at home.','had left','have leave','was leave','had leaving','Код оставили дома раньше, чем это обнаружили: had + V3.'],
+ ['Future and plans','I’ll check the jacket size before I ___ the order tomorrow.','place','will places','placed','am place','После before, когда придаточное обозначает будущее время, ставим Present Simple: before I place.'],
+ ['Articles and prepositions','We are waiting ___ a reply from the landlord, not for the repair itself.','for','to','at','on of','Wait for + объект ожидания: wait for a reply.'],
+ ['Modals and conditionals','If the second shop had offered free delivery yesterday, we ___ it instead.','would have chosen','will choose tomorrow','would chose','had choose','Условие и гипотетический результат относятся к завершённому прошлому: would have + V3.'],
+ ['Passive voice','The mug was damaged during delivery, so it ___ by the seller next week.','will be replaced','will replace','will be replacing itself','will replaced','Кружку заменит продавец: will be + V3.'],
+ ['Verb patterns and participles','The card reader was not responding, so the cashier suggested ___ a different card as an experiment.','trying','to trying','try to','tried','Suggest + V-ing: suggested trying. Try doing — испытать способ, посмотреть, поможет ли он; try to do — попытаться выполнить действие.'],
+ ['Question structure and word order','___ chose the red boots? I thought you preferred the brown ones.','Who','Whom did','Who did chose','Who were','Who — подлежащее, а chose — прошедшая форма; обычный вопрос к подлежащему без did.'],
+ ['Reported speech and embedded questions','Before the shop closed, I asked the assistant whether ___.','the mug came with a box','did the mug come with a box','came the mug with a box','the mug come with a box','После whether в косвенном вопросе сохраняем порядок утверждения: the mug came.']
+
 
 ];
 export const mixedGrammarBank = rows.map(([topic,prompt,answer,...rest],i)=>({id:`mixed-${i+1}`,topic,prompt,answer,choices:[answer,...rest.slice(0,3)],explanation:rest[3]}));

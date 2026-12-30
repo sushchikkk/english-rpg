@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.57 — Mixed grammar contexts
+
+- Ten new everyday A2–B2 questions cover each of the ten topics in the balanced, local Mixed Challenge (150 total). Contextual choices and explanations cover indirect questions, earlier past events, verb patterns and other essentials. Existing question IDs, evidence mapping and XP rules stay unchanged.
+
 ## Release 15.5.56 — Listening level navigator
 
 - Listening comprehension now shows the selected level’s checked and remaining new scenarios, offers a new task at that level without jumping difficulty, and resumes another unfinished local draft, preferring the current level. Existing scenario signatures, draft data, scores and XP are unchanged.

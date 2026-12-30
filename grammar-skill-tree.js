@@ -1,5 +1,5 @@
 import {examReview, questionHistory} from './grammar-review.js';
-import {masteryStages} from './mastery-evidence.js?v=20261226-training-finish';
+import {masteryStages} from './mastery-evidence.js?v=15.5.57';
 
 export const grammarSkillArticles={
  sentence:'word-order',order:'word-order',auxiliaries:'questions',forms:'verb-forms',

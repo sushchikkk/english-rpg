@@ -1,4 +1,4 @@
-import {mixedGrammarBank,mixedReviewLessons,legacyMixedReviewLessons} from './mixed-grammar.js?v=20261226-mixed10';
+import {mixedGrammarBank,mixedReviewLessons,legacyMixedReviewLessons} from './mixed-grammar.js?v=15.5.57';
 import {localDay} from './universe-engine.js';
 
 export const masteryStages=['Не изучено','Discovered','Understood','Practiced','Mastered','Automatic'];
