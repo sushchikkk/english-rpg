@@ -66,8 +66,8 @@ export function checkSmallWordContext(context,values){
  return context.gaps.map((gap,i)=>({match:[gap.answer,...gap.alternatives].map(norm).includes(norm(values[i])),answer:gap.answer,why:gap.why,alternatives:gap.alternatives}));
 }
 export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,label='Контекстная практика',instructions='Выбери один связный текст. Впиши пропущенные маленькие слова без вариантов ответа. Если слово не нужно, напиши «-». Проверка сверяет конкретные пропуски с моделями, не оценивает уровень и не начисляет XP.',missingHint='Заполни все пропуски; если слово не нужно, напиши «-».',storagePrefix='english-rpg:small-word-drafts:v1:',maxLength=20,showCues=false}={}){
- const doc=host.ownerDocument, panel=doc.createElement('details');panel.className='record';panel.innerHTML='<summary>'+label+' · '+contexts.length+' историй</summary><p class="muted">'+instructions+'</p><label>История <select data-swc-choice></select></label><p class="muted" data-swc-status role="status"></p><div data-swc-text style="line-height:2.6;margin:1em 0;overflow-wrap:anywhere"></div><button type="button" data-swc-check>Проверить текст</button> <button type="button" data-swc-retry disabled>Повторить ошибки</button> <button type="button" data-swc-reset>Очистить ответы</button><div data-swc-feedback aria-live="polite"></div>';host.append(panel);
- const q=s=>panel.querySelector(s),choice=q('[data-swc-choice]'),passage=q('[data-swc-text]'),feedback=q('[data-swc-feedback]'),retry=q('[data-swc-retry]'),status=q('[data-swc-status]');let fields=[],owner=null,generation=0,drafts=new Map(),storageOK=true,last=null;
+ const doc=host.ownerDocument, panel=doc.createElement('details');panel.className='record';panel.innerHTML='<summary>'+label+' · '+contexts.length+' историй</summary><p class="muted">'+instructions+'</p><label>История <select data-swc-choice></select></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button type="button" data-swc-next>Следующая новая этого уровня</button><button type="button" data-swc-resume>Продолжить черновик</button></div><p class="muted" data-swc-nav role="status"></p><p class="muted" data-swc-status role="status"></p><div data-swc-text style="line-height:2.6;margin:1em 0;overflow-wrap:anywhere"></div><button type="button" data-swc-check>Проверить текст</button> <button type="button" data-swc-retry disabled>Повторить ошибки</button> <button type="button" data-swc-reset>Очистить ответы</button><div data-swc-feedback aria-live="polite"></div>';host.append(panel);
+ const q=s=>panel.querySelector(s),choice=q('[data-swc-choice]'),passage=q('[data-swc-text]'),feedback=q('[data-swc-feedback]'),retry=q('[data-swc-retry]'),status=q('[data-swc-status]'),nav=q('[data-swc-nav]'),next=q('[data-swc-next]'),resume=q('[data-swc-resume]');let fields=[],owner=null,generation=0,drafts=new Map(),storageOK=true,last=null;
  const signature=c=>JSON.stringify([c.parts,c.gaps.map(g=>[g.answer,g.alternatives])]);
  const key=c=>storagePrefix+encodeURIComponent(owner)+':'+c.id;
  const selectionKey=()=>storagePrefix+encodeURIComponent(owner)+':@selected';
@@ -88,8 +88,8 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
   try{
    if(!storage)throw Error('Storage unavailable');
    const raw=storage.getItem(key(c));
-   if(raw){const data=JSON.parse(raw);if(data.signature===signature(c)&&Array.isArray(data.values)&&data.values.length===c.gaps.length&&data.values.every(v=>typeof v==='string'&&v.length<=maxLength))draft={values:data.values,checked:data.checked===true};}
-  }catch{storageOK=false;}
+   if(raw!==null){const data=JSON.parse(raw);if(data?.signature===signature(c)&&Array.isArray(data.values)&&data.values.length===c.gaps.length&&data.values.every(v=>typeof v==='string'&&v.length<=maxLength))draft={values:data.values,checked:data.checked===true};else draft.unavailable=true;}
+  }catch{storageOK=false;draft.unavailable=true;}
   drafts.set(c.id,draft);return draft;
  }
  function showStatus(){
@@ -101,18 +101,43 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
    drafts.set(c.id,draft);
    try{if(!storage)throw Error('Storage unavailable');storage.setItem(key(c),JSON.stringify({signature:signature(c),...draft}));storageOK=true;}catch{storageOK=false;}
   }
-  showStatus();
+  showStatus();refreshNavigation();
  }
  function invalidate(){last=null;retry.disabled=true;feedback.replaceChildren();}
  contexts.forEach(c=>{const o=doc.createElement('option');o.value=c.id;o.textContent=c.level+' · '+c.title;choice.append(o);});
  const current=()=>contexts.find(c=>c.id===choice.value);
+ function draftStatus(c){
+  if(!owner)return {kind:'unknown',label:'Без входа'};
+  const d=load(c);
+  if(d.unavailable)return {kind:'unknown',label:'Статус недоступен'};
+  const result=d.checked?checkSmallWordContext(c,d.values):null;
+  if(result){
+   const score=result.filter(r=>r.match).length;
+   return {kind:score===result.length?'complete':'retry',label:'Проверено '+score+'/'+result.length};
+  }
+  return d.values.some(v=>v.trim())?{kind:'draft',label:'Черновик'}:{kind:'new',label:'Не начато'};
+ }
+ function refreshNavigation(){
+  const selected=current(),states=new Map(contexts.map(c=>[c.id,draftStatus(c)]));
+  for(const option of choice.options){const c=contexts.find(c=>c.id===option.value);option.textContent=c.level+' · '+c.title+(owner?' · '+states.get(c.id).label:'');}
+  const same=contexts.filter(c=>c.level===selected.level),count=kind=>same.filter(c=>states.get(c.id).kind===kind).length;
+  const i=contexts.indexOf(selected),others=contexts.slice(i+1).concat(contexts.slice(0,i));
+  const nextTarget=others.find(c=>c.level===selected.level&&states.get(c.id).kind==='new');
+  const unfinished=others.filter(c=>['draft','retry'].includes(states.get(c.id).kind));
+  const resumeTarget=unfinished.find(c=>c.level===selected.level)||unfinished[0];
+  next.disabled=!nextTarget;resume.disabled=!resumeTarget;
+  next.onclick=()=>{if(nextTarget)openContext(nextTarget.id);};
+  resume.onclick=()=>{if(resumeTarget)openContext(resumeTarget.id);};
+  nav.textContent=owner?selected.level+' · '+same.length+' историй: новые '+count('new')+', черновики '+count('draft')+', стоит повторить '+count('retry')+', все ответы совпали '+count('complete')+(count('unknown')?', статус недоступен '+count('unknown'):'')+'. Только локальная практика, не XP.':'Войди, чтобы отслеживать черновики и проверенные истории.';
+ }
+ function openContext(id){choice.value=id;if(!current())return;render();rememberSelection();}
  function render(){
   const c=current(),token=++generation,draft=load(c);fields=[];passage.replaceChildren();invalidate();
   c.parts.forEach((part,i)=>{
    passage.append(doc.createTextNode(part));if(i===c.gaps.length)return;
    const input=doc.createElement('input');input.type='text';input.maxLength=maxLength;input.setAttribute('aria-label','Пропуск '+(i+1)+(showCues&&c.gaps[i].cue?' · '+c.gaps[i].cue:''));input.autocomplete='off';input.spellcheck=false;input.style.cssText='display:inline-block;width:'+(showCues?'12em':'5.2em')+';max-width:100%;margin:0 2px;padding:4px;box-sizing:border-box';input.placeholder=String(i+1);input.value=draft.values[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();save(c);});fields.push(input);passage.append(input);if(showCues&&c.gaps[i].cue){const clue=doc.createElement('small');clue.className='muted';clue.textContent=' ('+c.gaps[i].cue+')';passage.append(clue);}
   });
-  showStatus();if(draft.checked&&fields.every(f=>f.value.trim()))check(false);
+  refreshNavigation();showStatus();if(draft.checked&&fields.every(f=>f.value.trim()))check(false);
  }
  function check(persist=true){
   const c=current(),result=checkSmallWordContext(c,fields.map(input=>input.value));invalidate();
@@ -124,7 +149,7 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
   text.textContent=c.parts.map((part,i)=>part+(i<c.gaps.length&&norm(c.gaps[i].answer)!=='ø'?c.gaps[i].answer:'')).join('').replace(/\s+([,.!?;:])/g,'$1').replace(/ {2,}/g,' ');
   model.append(label,text);feedback.append(model);
  }
- choice.onchange=()=>{if(!current())return;render();rememberSelection();};q('[data-swc-check]').onclick=()=>check();
+ choice.onchange=()=>{if(current())openContext(choice.value);};q('[data-swc-check]').onclick=()=>check();
  retry.onclick=()=>{if(!last)return;const first=last.findIndex(r=>!r.match);last.forEach((r,i)=>{if(!r.match)fields[i].value='';});invalidate();save(current());fields[first]?.focus();};
  q('[data-swc-reset]').onclick=()=>{fields.forEach(f=>f.value='');invalidate();save(current());fields[0]?.focus();};render();
  function setAccount(next){next=next?String(next):null;if(next===owner)return;owner=next;drafts=new Map();storageOK=true;choice.value=restoreSelection();render();panel.open=false;}

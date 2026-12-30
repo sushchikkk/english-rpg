@@ -1,4 +1,4 @@
-import {mountSmallWordContexts} from './small-words-context.js?v=15.5.69';
+import {mountSmallWordContexts} from './small-words-context.js?v=15.5.70';
 // Original connected recall texts: use the target expression in the correct form.
 const phrase=(answer,cue,why,alternatives=[])=>({answer,cue,why,alternatives});
 export const phraseContexts=[

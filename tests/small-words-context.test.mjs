@@ -85,3 +85,30 @@ test('tailor and book contexts teach dependent prepositions and distinguish dead
  assert.deepEqual(book.gaps.map(g=>g.answer),['of','by','with','to','with','of','to','in']);
  const answers=book.gaps.map(g=>g.answer);answers[1]='with';assert.ok(checkSmallWordContext(book,answers).every(r=>r.match));answers[7]='to';assert.equal(checkSmallWordContext(book,answers)[7].match,false);
 });
+
+test('story navigator distinguishes new, imperfect and complete local practice, skips unknown drafts',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const contexts=smallWordContexts.filter(c=>c.level==='B1–B2').slice(0,3);assert.equal(contexts.length,3);
+ const [a,b,c]=contexts;
+ const controller=mountSmallWordContexts(host,{storage,contexts});
+ const q=key=>host.querySelector('[data-swc-'+key+']'),fields=()=>[...q('text').querySelectorAll('input')];
+ const signature=x=>JSON.stringify([x.parts,x.gaps.map(g=>[g.answer,g.alternatives])]);
+ const key=x=>'english-rpg:small-word-drafts:v1:one:'+x.id;
+ storage.setItem(key(b),JSON.stringify({signature:signature(b),values:b.gaps.map((g,i)=>i===0?'WRONG':g.answer),checked:true}));
+ storage.setItem(key(c),'{unreadable');
+ assert.equal(q('next').disabled,true);
+ controller.setAccount('one');
+ assert.match(q('choice').options[0].textContent,/Не начато/);
+ assert.match(q('choice').options[1].textContent,/Проверено 7\/8/);
+ assert.match(q('choice').options[2].textContent,/Статус недоступен/);
+ assert.match(q('nav').textContent,/стоит повторить 1/);
+ q('resume').click();assert.equal(q('choice').value,b.id);assert.match(q('feedback').textContent,/7 \/ 8/);
+ fields()[0].value=b.gaps[0].answer;fields()[0].dispatchEvent(new dom.window.Event('input'));
+ assert.match(q('choice').selectedOptions[0].textContent,/Черновик/);
+ q('check').click();assert.match(q('choice').selectedOptions[0].textContent,/Проверено 8\/8/);
+ assert.match(q('nav').textContent,/все ответы совпали 1/);
+ q('next').click();assert.equal(q('choice').value,a.id);assert.equal(q('resume').disabled,true);
+ controller.setAccount('two');assert.equal(q('choice').value,a.id);assert.match(q('choice').options[1].textContent,/Не начато/);
+ q('next').click();assert.equal(q('choice').value,b.id);
+ controller.reset();assert.equal(q('next').disabled,true);assert.equal(q('resume').disabled,true);dom.window.close();
+});

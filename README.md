@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.70 — Context practice navigator
+
+- Small-word and active-vocabulary stories now display each story's local draft/check state, next unused story at the current level, and another unfinished or imperfectly checked story. Unreadable or changed drafts are not suggested as new; account and practice namespaces remain isolated. These markers do not imply mastery or award XP.
+
 ## Release 15.5.69 — Active vocabulary stories
 
 - Two original connected recall stories extend A2–B1 practical shift communication and B2–C1 evaluation of a strong claim. Sixteen additional gaps practise inflection, separable phrasal verbs and evidence-sensitive expressions, yielding ten stories and 80 gaps. Natural alternatives are accepted where appropriate. Existing draft keys, model-based checking and XP rules are unchanged.
