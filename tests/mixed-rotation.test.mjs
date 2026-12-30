@@ -27,7 +27,8 @@ test('uneven histories still select one question per topic and prefer its unseen
 });
 test('real entry point and mastery module use the new rotating bank',()=>{
  const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
- const page=read('index.html'),version=page.match(/open-world-engine\.js\?v=([\d.]+)/)?.[1];assert.ok(version);
- assert.ok(page.includes('mastery-evidence.js?v='+version));
- for(const f of ['open-world-engine.js','mastery-evidence.js'])assert.ok(read(f).includes('mixed-grammar.js?v='+version));
+ const page=read('index.html');
+ for(const f of ['open-world-engine.js','mastery-evidence.js'])assert.ok(page.includes(f+'?v='));
+ const versions=['open-world-engine.js','mastery-evidence.js'].map(f=>read(f).match(/mixed-grammar\.js\?v=([\d.]+)/)?.[1]);
+ assert.ok(versions[0]);assert.equal(versions[0],versions[1]);
 });

@@ -95,9 +95,18 @@ export function checkControlledAnswer(item,value,requireInternalPunctuation=fals
  });
  return {correct,punctuation:!correct};
 }
+// History is newest first; prefer unseen exercises, then the least recently
+// encountered exercise in each topic to keep rounds balanced without early repeats.
 export function makeTransformRound(recent=[],random=Math.random){
- const seen=new Set(recent),groups=new Map();
+ const recency=new Map(),groups=new Map();
+ for(const id of recent){if(!recency.has(id))recency.set(id,recency.size);}
  for(const q of transformBank){if(!groups.has(q.topic))groups.set(q.topic,[]);groups.get(q.topic).push(q);}
- return shuffled([...groups.values()].map(group=>shuffled(group.filter(q=>!seen.has(q.id)),random)[0]||shuffled(group,random)[0]),random);
+ const pick=group=>{
+  const unseen=group.filter(q=>!recency.has(q.id));
+  if(unseen.length)return shuffled(unseen,random)[0];
+  const oldest=Math.max(...group.map(q=>recency.get(q.id)));
+  return shuffled(group.filter(q=>recency.get(q.id)===oldest),random)[0];
+ };
+ return shuffled([...groups.values()].map(pick),random);
 }
 export const transformReviewLessons={'Do / does':'campaign-1-0','Did / Past Simple':'campaign-1-1','Have / has + V3':'campaign-1-3','Be / Continuous':'campaign-1-0','Will / modal verbs':'campaign-1-2','Verb patterns':'campaign-1-8','Embedded questions':'campaign-2-3','Participle clauses':'campaign-2-4'};
