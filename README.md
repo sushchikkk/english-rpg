@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.55 — Everyday vocabulary quests
+
+- Two original A2–B2 connected recall stories about a collectible market and a shared-house misunderstanding. Sixteen gaps practise useful expressions, verb patterns, inflections and natural alternatives. Eight stories and 64 gaps in total; existing draft keys, model-based checking and XP rules unchanged.
+
 ## Release 15.5.54 — Reading retell guide
 
 - The reading room offers an optional outline for independent retelling and a live approximate word count with a passage-length and level-adjusted range. The outline differs for everyday and advanced reading; it does not reveal the answers or grade the text. Existing drafts, saves, XP and assessment rules are unchanged.

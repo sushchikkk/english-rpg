@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {phraseContexts,mountPhraseContexts} from '../phrase-context.js';
 import {checkSmallWordContext} from '../small-words-context.js';
 test('connected phrase tasks have eight targeted answers and cues each',()=>{
- assert.equal(phraseContexts.length,6);
+ assert.equal(phraseContexts.length,8);
  for(const c of phraseContexts){assert.equal(c.parts.length,9);assert.equal(c.gaps.length,8);assert.ok(c.gaps.every(g=>g.cue&&g.why));assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));}
 });
 test('vocabulary context practice saves per account, retries misses and reveals models only after complete answer',()=>{
@@ -41,10 +41,21 @@ test('phrase context remembers its own story without changing small-word story s
 });
 
 test('new reading and festival stories require meaningful phrasal verb forms and accept natural alternatives',()=>{
- const [book,festival]=phraseContexts.slice(-2);assert.equal(book.id,'book-club-discussion');assert.equal(festival.id,'festival-team-plan');
+ const [book,festival]=phraseContexts.slice(4,6);assert.equal(book.id,'book-club-discussion');assert.equal(festival.id,'festival-team-plan');
  assert.match(book.parts[2],/look it $/);assert.equal(book.gaps[2].answer,'up');
  assert.equal(book.gaps[0].answer,'take up');assert.equal(book.gaps[5].answer,'catch up');
  const values=festival.gaps.map(g=>g.answer);values[2]='postponed';values[4]='reach';values[6]='showed up';
  assert.ok(checkSmallWordContext(festival,values).every(r=>r.match));values[5]='stick to';
  assert.equal(checkSmallWordContext(festival,values)[5].match,false);
+});
+
+test('collecting and shared-house stories accept contextual alternatives but not incorrect inflections',()=>{
+ const [market,neighbours]=phraseContexts.slice(-2);
+ assert.equal(market.id,'collectors-market');assert.equal(neighbours.id,'neighbours-arrangement');
+ let answers=market.gaps.map(g=>g.answer);answers[0]='found';answers[2]='inspect';answers[4]='decline';answers[5]='reserve';
+ assert.ok(checkSmallWordContext(market,answers).every(r=>r.match));
+ answers[0]='come across';assert.equal(checkSmallWordContext(market,answers)[0].match,false);
+ answers=neighbours.gaps.map(g=>g.answer);answers[0]='get on with';answers[2]='resolve';answers[5]='drew up';answers[7]='solve';
+ assert.ok(checkSmallWordContext(neighbours,answers).every(r=>r.match));
+ answers[1]='misunderstand';assert.equal(checkSmallWordContext(neighbours,answers)[1].match,false);
 });
