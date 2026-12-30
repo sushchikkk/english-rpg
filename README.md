@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.58 — Listening for conditions
+
+- Three original B1–C1 listening scenarios add 12 comprehension questions: parcel collection requirements, headphone return costs, and interpreting market attendance evidence. The 24 scenarios now have 96 questions. Existing IDs, local drafts and XP are unchanged.
+
 ## Release 15.5.57 — Mixed grammar contexts
 
 - Ten new everyday A2–B2 questions cover each of the ten topics in the balanced, local Mixed Challenge (150 total). Contextual choices and explanations cover indirect questions, earlier past events, verb patterns and other essentials. Existing question IDs, evidence mapping and XP rules stay unchanged.

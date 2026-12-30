@@ -169,7 +169,32 @@ export const listeningComprehension=[
    ['What did the old programme actually specify?',['Only the soundtrack language','All accessibility details','The subtitle language only'],0,'Only specified the language of the soundtrack.'],
    ['What is the new policy?',['All screenings have identical subtitles','No screenings have subtitles','Sound and subtitle languages are listed separately'],2,'Separately distinguishes the two kinds of language information.'],
    ['What improvement is the speaker certain about?',['More subtitled screenings','Clearer information','Lower prices'],1,'Even if signals that clearer information does not necessarily mean more screenings.']
+  ]),
+ scenario('parcel-counter','B1','A parcel at the collection point',
+  "Your parcel was delivered to our shop yesterday, but it won't be available at the counter until this afternoon. We have to scan the entire delivery first. If you come before five, bring the collection code and either your passport or a driving licence. You don't need the card you paid with. If someone else collects it on your behalf, they'll need their own identification as well as the code. We'll hold the parcel until next Tuesday, not including Tuesday itself.",
+  [
+   ['Why can the customer not collect the parcel immediately?',['The delivery has not arrived','The shop has not finished scanning the delivery','The collection code has expired'],1,'It was delivered yesterday, but the staff must scan the delivery before collection.'],
+   ['What must the customer bring?',['The payment card and the code','Both passport and driving licence','The code and one accepted ID'],2,'Either means one of the two documents, plus the code; the payment card is unnecessary.'],
+   ['If a friend collects it, whose identification is required?',['The friend’s','The original buyer’s only','The delivery driver’s'],0,'Their own refers to the person collecting on your behalf.'],
+   ['When is the last day the parcel can be collected?',['Tuesday','Monday','Wednesday'],1,'Until next Tuesday, not including Tuesday itself: Monday is the last day.']
+  ]),
+ scenario('headphone-return','B2','What the return policy covers',
+  "I bought a pair of headphones because the website advertised a thirty-day trial. When I read the conditions, however, I discovered that returning them free of charge was only possible if the company had sent the wrong model or if they were faulty. If I simply disliked the sound, I could still return them within thirty days, but I would have to cover the postage myself. I decided to keep them for another week before making up my mind. What annoyed me wasn't the policy itself so much as the fact that the advertisement made no distinction between the right to return something and the cost of doing so.",
+  [
+   ['What did the advertisement promise?',['A thirty-day trial','A thirty-day replacement warranty','Free postage in every case'],0,'The stated promise is a trial; free postage in every case is not stated.'],
+   ['What happens if the headphones work but the buyer dislikes the sound?',['The buyer cannot return them','The company pays return postage','The buyer may return them but pays postage'],2,'The buyer can still return them within thirty days, but covers postage.'],
+   ['What has the speaker decided to do?',['Send them back immediately','Try them for another week','Request a replacement instead'],1,'The speaker decides to keep them another week before deciding.'],
+   ['What is the main criticism?',['The trial should last longer','The sound quality was unacceptable','The advertisement obscured a distinction between eligibility and cost'],2,'Not the policy itself so much as the missing distinction between the right and its cost.']
+  ]),
+ scenario('market-footfall','C1','A promising market report',
+  "The organisers of an independent market reported a twelve percent rise in visitor numbers after they moved indoors. At first glance, the figure appears to vindicate their decision. What complicates that interpretation is that the indoor venue stayed open two hours longer than the old one. Once attendance is expressed per hour, visitor numbers actually fall slightly. That does not necessarily mean the relocation was a mistake: traders reported fewer weather-related cancellations, and several said they sold more than usual. The problem is that we cannot attribute those sales increases to the change in venue alone, since the event also featured a wider range of exhibitors. The figures justify further investigation, rather than a definitive verdict.",
+  [
+   ['What makes the twelve percent rise harder to interpret?',['The indoor event ran for longer','The previous venue was larger','Organisers excluded some visitors'],0,'The comparison ignores a two-hour difference in opening hours.'],
+   ['What happened to visitors per hour?',['They rose by twelve percent','They stayed unchanged','They fell slightly'],2,'Once figures are adjusted for time, the rate falls slightly.'],
+   ['Why is the speaker cautious about attributing higher sales to the relocation?',['Traders reported no sales increase','The range of exhibitors also changed','The old market was never open'],1,'Since introduces another changed factor, so the venue cannot be isolated as the cause.'],
+   ['Which conclusion best reflects the speaker’s position?',['The relocation was definitely successful','There are encouraging signs but the causal claim is not established','The relocation should immediately be reversed'],1,'Further investigation rather than a definitive verdict: promising evidence, not proof.']
   ])
+
 
 
 
