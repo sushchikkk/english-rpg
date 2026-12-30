@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.75 — Error Hunter practice
+
+- Extends Error Hunter from 10 to 40 controlled corrections, including everyday auxiliary errors, tenses, word order, passive, verb patterns and advanced clauses. Eight exercises rotate through saved and session history before repeating. Recognised variants are accepted; comparisons remain formative, with no change to XP or old records.
+
 ## Release 15.5.74 — Echo Chamber listening
 
 - Adds 38 original dictation phrases, bringing the bank to 48, with everyday listening and progressively complex structures. Eight phrases per round use available session and saved listening history, prioritising unseen phrases, then oldest encounters. Normal and slower speech are selectable. Saved partial rounds retain only answered IDs; no XP or mastery evidence is awarded.
