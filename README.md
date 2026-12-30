@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.64 — Speaking range
+
+- Three original interactive speaking situations extend the A0–A1, C1 and C2+ levels: second-hand bookshop, uncertain event announcement and a museum label revision. Beginner practice accepts short answers; advanced dialogue develops evidence-based qualification and register shifts. The existing 10/15-minute conversation packets, notes and progress remain unchanged; no automatic grading or XP.
+
 ## Release 15.5.63 — Listening range
 
 - Two original A0–A1 café and opening-hours situations and a C2+ archive interview add twelve comprehension questions, giving 27 scenarios and 108 questions. These broaden the least represented levels with practical spoken prices, dates and nuanced concessions/implications. Existing scenario IDs, drafts and XP remain unchanged.

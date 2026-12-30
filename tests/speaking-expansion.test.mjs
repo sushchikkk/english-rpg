@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {additionalSpeaking,speakingCoachPacket} from '../speaking-expansion.js';
-test('sixteen original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
- assert.equal(additionalSpeaking.length,16);
- assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,16);
+test('nineteen original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
+ assert.equal(additionalSpeaking.length,19);
+ assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,19);
  assert.ok(new Set(additionalSpeaking.map(s=>s.level)).size>=7);
  for(const s of additionalSpeaking){
   assert.ok(s.turns.length>=5);
@@ -44,8 +44,19 @@ test('dialogue and notes review request evidence-based corrections plus useful v
 });
 
 test('new everyday speaking situations supply five distinct prompts and vocabulary without fictional assessment',()=>{
- const topics=additionalSpeaking.slice(13);
+ const topics=additionalSpeaking.slice(13,16);
  assert.deepEqual(topics.map(s=>s.title),['At a clothes alteration shop','Two stages at a music festival','Explaining a skill in a job interview']);
  for(const scenario of topics){assert.equal(scenario.turns.length,5);assert.equal(scenario.phrases.length,5);assert.match(scenario.coachingFocus,/fictional/i);const packet=speakingCoachPacket(scenario,'Synthetic private note','dialogue');assert.ok(packet.includes(scenario.coachingFocus));assert.ok(!packet.includes('Synthetic private note'));assert.match(packet,/one question at a time/);}
  assert.match(topics[2].coachingFocus,/past perfect/);
+});
+
+
+test('range expansion supports short beginner answers and evidence-sensitive advanced dialogue without scores',()=>{
+ const topics=additionalSpeaking.slice(16);
+ assert.deepEqual(topics.map(s=>s.level),['A0–A1','C1','C2+']);
+ assert.deepEqual(topics.map(s=>s.title),['At a second-hand bookshop','A delayed announcement','A museum label under review']);
+ for(const s of topics){assert.equal(s.turns.length,5);assert.equal(s.phrases.length,5);assert.match(s.coachingFocus,/fictional/i);const packet=speakingCoachPacket(s,'synthetic private answer','dialogue',15);assert.ok(packet.includes(s.coachingFocus));assert.match(packet,/15 minutes/);assert.match(packet,/Do not assign XP/);assert.ok(!packet.includes('synthetic private answer'));}
+ assert.match(topics[0].coachingFocus,/short understandable answers/);
+ assert.match(topics[1].coachingFocus,/evidence and inference/);
+ assert.match(topics[2].coachingFocus,/register shifts/);
 });

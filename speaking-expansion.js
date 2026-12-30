@@ -42,10 +42,19 @@ export const additionalSpeaking=[
  {level:'B1–B2',title:'Explaining a skill in a job interview',
   turns:['Could you tell me about a skill you have learned recently and why you decided to learn it?','Describe a moment when you had difficulty applying it. What did you do?','What had you already tried before asking for help?','Imagine that a colleague needs to learn the same skill quickly. How would you teach them?','What are you still working on, and how would you know that you have improved?'],
   phrases:['I decided to learn… because…','At first, I struggled with…','By that point, I had already…','What helped me most was…','I am still working on…'],
-  coachingFocus:'Practise explaining a specific experience using a clear sequence of events, mixing past simple, past perfect and present continuous or present perfect where meaningful. Allow fictional experience and do not request personal employment records.'}
-
-
-
+  coachingFocus:'Practise explaining a specific experience using a clear sequence of events, mixing past simple, past perfect and present continuous or present perfect where meaningful. Allow fictional experience and do not request personal employment records.'},
+ {level:'A0–A1',title:'At a second-hand bookshop',
+  turns:['Hello! Are you looking for a book today?','Do you want a book in English or another language?','This one costs six euros. Is that OK?','There is another copy on that shelf. Which one do you like?','Would you like to buy it? Ask for the price again.'],
+  phrases:['I am looking for a book.','In English, please.','How much is it?','I like this one.','No, thank you.'],
+  coachingFocus:'Practise basic noun phrases, this/that, prices, and simple preferences. Use fictional titles and prices; accept short understandable answers and invite a longer sentence only when the learner is ready.'},
+ {level:'C1',title:'A delayed announcement',
+  turns:['A small arts festival has received conflicting reports about a possible venue closure. What can organisers responsibly say before checking the facts?','A ticket holder argues that withholding the news is misleading. Acknowledge the concern while distinguishing uncertainty from confirmed information.','The organiser receives one new piece of evidence: the venue will close for inspections, but another venue is available. How should the message change?','Draft a thirty-second spoken update that explains what is known, what is being verified, and when people can expect an answer.','A reporter asks whether organisers guarantee the event will go ahead. Respond precisely, avoiding both overconfidence and unnecessary alarm.'],
+  phrases:['At this stage, we can confirm…','The available evidence does not establish…','We are working on the assumption that…','That does not necessarily mean…','We will clarify the position once…'],
+  coachingFocus:'Practise epistemic modality, hedging, concession, distinction between evidence and inference, and switching to a concise public statement. All people, reports and venues are fictional.'},
+ {level:'C2+',title:'A museum label under review',
+  turns:['A museum has discovered that an object displayed for decades may have been attributed to the wrong workshop. How should it explain the revision without pretending that the evidence is conclusive?','A curator suggests removing the old label entirely. A historian argues that the earlier attribution is part of the object’s history. Reconcile their strongest arguments.','A donor objects that the new wording undermines the reputation of the collection. Distinguish legitimate reputational concerns from pressure to distort the evidence.','Offer two versions of a revised explanation: one for a specialist catalogue and one for a visitor who has never heard of the dispute.','A new photograph appears to support the original attribution but its provenance is uncertain. Explain what would change your recommendation and what would remain the same.'],
+  phrases:['It would be premature to conclude that…','The distinction turns on whether…','The earlier attribution is itself evidence of…','Without independent corroboration…','My recommendation is contingent on…'],
+  coachingFocus:'Practise precise qualification, steelmanning opposing interpretations, register shifts, and revising reasoning in response to evidence. Discuss a fictional object and museum, not real institutional allegations.'}
 ];
 
 export function speakingCoachPacket(scenario,notes='',mode='dialogue',minutes=10){
