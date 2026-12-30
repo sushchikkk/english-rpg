@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.62 — Conditional writing
+
+- A new original B1–B2 connected writing mission contrasts realistic future plans with imagined alternatives at a fictional collectors’ market. A 150–200-word model and meaning-based notes appear only during revision. The teacher packet requests feedback on genuine errors, not an automatic grade or XP. Existing quests and drafts are unchanged.
+
 ## Release 15.5.61 — Reading navigator
 
 - Reading Room displays local saved, checked, draft and new counts for the selected level, with navigation to another unstarted passage at that level or an unfinished checked/draft passage. Selection preserves answer order, retell and source visibility; unavailable statuses are excluded from suggestions, and saving locks navigation. No XP changes.

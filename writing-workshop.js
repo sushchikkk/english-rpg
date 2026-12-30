@@ -199,6 +199,34 @@ export const writingQuests=[
     "Regret pulling refers to a previous decision. Regret to inform is a formal way of introducing bad news, not an ordinary account of a past mistake.",
     "Suggested replacing takes an -ing form; before trying uses -ing because before introduces the action here."
   ]
+},
+{
+  "id": "model-collectors-market-conditions",
+  "level": "B1–B2",
+  "title": "Writing Lab · The Collectors’ Market",
+  "min": 150,
+  "max": 200,
+  "prompt": "Imagine you and a friend want to visit a collectors’ market this Saturday. You have €30 for the trip and do not own a car. The organisers have not confirmed whether the outdoor stalls will open if it rains. Write a connected email comparing your real plan with an imagined situation in which you had a larger budget or a car. Explain what you will do if the weather changes, what you would do with different resources, and why your actual plan is more suitable now. Finish with one question. Do not invent a confirmed weather forecast or opening decision.",
+  "plan": [
+    "Introduce the realistic plan and its constraints.",
+    "Compare an actual future possibility with an imagined present situation.",
+    "Choose a practical fallback and ask your friend for their opinion."
+  ],
+  "checks": [
+    "Я различил реальное возможное условие в будущем и воображаемую ситуацию сейчас.",
+    "Я проверил формы глаголов в условии и результате; прошедшая форма не обязательно означает прошлое.",
+    "Я не добавил would в обычную часть условия только потому, что ситуация воображаемая.",
+    "Я сохранил бюджет, отсутствие машины и неопределённость решения организаторов.",
+    "Письмо связное, аргументированное и заканчивается вопросом."
+  ],
+  "coachingFocus": "Prioritise the meaning distinction between a realistic open future condition (first conditional) and an imagined present or future alternative (second conditional). Check if + present with suitable result, and if + past with would/could/might, where the intended meaning warrants it. Accept natural alternatives, including imperatives, modal results, and if I was in informal contexts; do not treat all uses of would in if-clauses as inherently wrong. Explain only the two most important genuine errors, and preserve the uncertainty of the scenario.",
+  "model": "Hi Alex,\n\nI have been thinking about our trip to the collectors’ market on Saturday. We only have thirty euros for the trip, so I think we should travel by bus and decide how much we can spend before we leave. The organisers have not confirmed what will happen to the outdoor stalls if it rains.\n\nIf the weather changes, I will check their announcement before we set off. If the outdoor stalls do not open, we can visit the indoor shops instead. We should keep some money for the journey home.\n\nIf I had a car, we could visit another market afterwards without worrying about the bus timetable. If we had a bigger budget, I would also look for a rare figure rather than just browse. However, we do not have those options at the moment, and spending more would make the day less relaxing.\n\nI would rather choose a plan that we can actually afford. We can always go to a bigger event another time. What would you do if the organisers cancelled the outdoor market?\n\nSee you soon!",
+  "modelNotes": [
+    "If the weather changes, I will check: an open future possibility, not a prediction that rain is certain. The present form follows if even though the situation is future.",
+    "If I had a car, we could visit: had describes an imagined present situation. It does not mean the speaker owned a car in the past.",
+    "If we had a bigger budget, I would look: would expresses the result in that imagined situation. Could and might can also express ability or possibility in suitable contexts.",
+    "The email keeps the original facts and uncertainty. The model is a possible response, not the only valid way to fulfill the task."
+  ]
 }
 ];
 export function countWritingWords(value){return (String(value).match(/[\p{L}\p{N}]+(?:['’\-][\p{L}\p{N}]+)*/gu)||[]).length;}

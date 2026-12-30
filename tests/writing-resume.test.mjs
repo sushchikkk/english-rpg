@@ -302,3 +302,18 @@ test('revision comparison is descriptive, updates live, and never leaks across a
   uid='comparison-owner';c.setAccount(uid);assert.equal($('writingDraft').value,original);assert.equal($('writingRevision').value,'<img src=x> revised.');
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('collectors market writing mission contrasts a realistic future condition with imagined resources',()=>{
+ const quest=writingQuests.find(q=>q.id==='model-collectors-market-conditions');
+ assert.equal(quest.level,'B1–B2');
+ assert.equal(quest.plan.length,3);assert.equal(quest.checks.length,5);
+ assert.ok(countWritingWords(quest.model)>=quest.min&&countWritingWords(quest.model)<=quest.max);
+ assert.match(quest.model,/If the weather changes, I will check/);
+ assert.match(quest.model,/If I had a car, we could visit/);
+ assert.match(quest.model,/If we had a bigger budget, I would/);
+ assert.match(quest.model,/not confirmed/);
+ const packet=writingPacket(quest,{draft:'Synthetic reply.',stage:'draft'});
+ assert.match(packet,/realistic open future condition/);
+ assert.match(packet,/Do not assign XP/);
+ assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
+});
