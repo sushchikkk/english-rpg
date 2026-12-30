@@ -77,7 +77,7 @@ test('mixed grammar bank is balanced, unique, and gives ten questions without re
 });
 
 test('reading expansion has 39 distinct original passages and 156 valid questions',()=>{
- assert.equal(additionalReading.length,39);assert.equal(new Set(additionalReading.map(r=>r.id)).size,39);assert.equal(new Set(additionalReading.map(r=>r.level)).size,8);
+ assert.equal(additionalReading.length,41);assert.equal(new Set(additionalReading.map(r=>r.id)).size,41);assert.equal(new Set(additionalReading.map(r=>r.level)).size,8);
  for(const r of additionalReading){assert.ok(r.text.length>150);assert.equal(r.questions.length,4);for(const q of r.questions){assert.equal(q[1].length,3);assert.equal(new Set(q[1]).size,3);assert.ok(q[1][q[2]]);assert.ok(q[3].length>5);}assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);assert.equal(scoreReading(r.questions,[null,0,0,0]),null);assert.equal(scoreReading(r.questions,[0,0,0,0]),r.questions.filter(q=>q[2]===0).length);}
 });
 
@@ -815,7 +815,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(delayedSpeakingRecords.length,1);assert.equal(delayedSpeakingRecords[0].row.user_id,state.user.id);assert.equal(delayedSpeakingRecords[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   $('speakingChoice').value=speakIndex;$('speakingChoice').dispatchEvent(new window.Event('change'));
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
-  app.selectWorkspace('reading');const book=additionalReading[0];let readChoice=$('readChoice');assert.equal(readChoice.options.length,46);assert.ok(readChoice.querySelectorAll('optgroup').length>5);
+  app.selectWorkspace('reading');const book=additionalReading[0];let readChoice=$('readChoice');assert.equal(readChoice.options.length,48);assert.ok(readChoice.querySelectorAll('optgroup').length>5);
+  const busReader=[...readChoice.options].find(o=>o.textContent.includes('Which bus goes to town?'));assert.ok(busReader);readChoice.value=busReader.value;readChoice.dispatchEvent(new window.Event('change'));assert.match($('readSource').textContent,/Bus 8 goes to the town centre/);assert.match($('readRetellLength').textContent,/15–30/);
+  const c2Reader=[...readChoice.options].find(o=>o.textContent.includes('The silence in the catalogue'));assert.ok(c2Reader);readChoice.value=c2Reader.value;readChoice.dispatchEvent(new window.Event('change'));assert.match($('readSource').textContent,/acquisition policies/);assert.equal($('readCheck').querySelectorAll('input[type=radio]').length,12);
   const advancedReader=[...readChoice.options].find(o=>o.textContent.includes('What the exchange ledger cannot tell us'));assert.ok(advancedReader);readChoice.value=advancedReader.value;readChoice.dispatchEvent(new window.Event('change'));assert.match($('readSource').textContent,/not necessarily representative/);assert.equal($('readCheck').querySelectorAll('input[type=radio]').length,12);
   const newReader=[...readChoice.options].find(o=>o.textContent.includes('The clockmaker’s apprentice'));assert.ok(newReader);readChoice.value=newReader.value;readChoice.dispatchEvent(new window.Event('change'));
   assert.match($('readSource').textContent,/at exactly midnight/);assert.match($('readingExercise').textContent,/apprentice/);assert.equal($('readCheck').querySelectorAll('input[type=radio]').length,12);

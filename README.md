@@ -2,6 +2,10 @@
 
 A static English-learning RPG with Supabase cloud progress. The production site is [English RPG](https://sushchikkk.github.io/english-rpg/).
 
+## Release 15.5.65 — Reading range
+
+- Two original passages at A0–A1 and C2 add eight comprehension questions (41 additional passages). Beginners practise reading simple transit information; advanced readers distinguish archive selection bias from historical evidence and unsupported conclusions. The beginner retelling guide now treats A0–A1 as a beginner level, not B1. Existing IDs and progress remain unchanged.
+
 ## Release 15.5.64 — Speaking range
 
 - Three original interactive speaking situations extend the A0–A1, C1 and C2+ levels: second-hand bookshop, uncertain event announcement and a museum label revision. Beginner practice accepts short answers; advanced dialogue develops evidence-based qualification and register shifts. The existing 10/15-minute conversation packets, notes and progress remain unchanged; no automatic grading or XP.

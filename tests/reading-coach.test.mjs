@@ -92,3 +92,15 @@ test('advanced reading texts preserve IDs and distinguish evidence from conclusi
  const answers=exchange.questions.map(q=>q[2]);answers[1]=(answers[1]+1)%3;
  assert.ok(readingCoachPacket(exchange,'Synthetic retelling.',answers).includes(exchange.questions[1][3]));
 });
+
+test('new beginner and C2 passages append stable IDs and retain grounded comprehension',()=>{
+ const [bus,archive]=additionalReading.slice(39,41);
+ assert.deepEqual([bus.id,archive.id],['reader-40','reader-41']);
+ assert.deepEqual([bus.level,archive.level],['A0–A1','C2']);
+ for(const r of [bus,archive]){assert.equal(r.questions.length,4);assert.ok(r.words.length>=6);assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);}
+ const correct=q=>q[1][q[2]];
+ assert.equal(correct(bus.questions[1]),'Bus 8.');
+ assert.match(correct(archive.questions[1]),/Scarcity within a selected collection/);
+ assert.match(correct(archive.questions[2]),/may not be recoverable/);
+ assert.match(correct(archive.questions[3]),/without claiming to reconstruct/);
+});
