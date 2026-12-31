@@ -977,5 +977,30 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(mock.textContent,/0 из 5/);
   mock.querySelector('[data-mock-step="speaking"]').click();
   assert.equal(assessmentField('choice').value,'speaking-repair-policy');
+  // The full journal remains browsable beyond the old 40/20-row caps.
+  const historyWrites=state.writes.length,recordRows=state.tables.rpg_learning_records,sessionRows=state.tables.rpg_study_sessions;
+  const stamp='2026-12-01T10:00:00Z';
+  for(let i=0;i<65;i++)recordRows.push({id:99000+i,user_id:state.user.id,record_type:i===64?'mistake':'grammar',title:'Archived lesson '+i,content:i===64?'Unusual <archive> phrase':'Synthetic lesson',correction:i===64?'Specific correction':'',created_at:stamp});
+  for(let i=0;i<45;i++)sessionRows.push({id:99000+i,user_id:state.user.id,skill:'grammar',activity:'Archived session '+i,minutes:0,created_at:stamp});
+  recordRows.push({id:99990,user_id:'journal-other',record_type:'mistake',title:'Other private archive',content:'Unusual <archive> phrase',created_at:stamp});
+  await app.loadLearningHub();app.selectWorkspace('journal');
+  const recordsTotal=recordRows.filter(r=>r.user_id===state.user.id).length,sessionsTotal=sessionRows.filter(r=>r.user_id===state.user.id).length;
+  assert.equal($('allRecords').querySelectorAll('article').length,40);assert.equal($('sessionRecords').querySelectorAll('article').length,20);
+  assert.match($('journalHistoryCount').textContent,new RegExp('40 из '+recordsTotal));
+  while(!$('journalHistoryMore').hidden)$('journalHistoryMore').click();
+  assert.equal($('allRecords').querySelectorAll('article').length,recordsTotal);
+  assert.match($('allRecords').textContent,/Archived lesson 64/);assert.doesNotMatch($('allRecords').textContent,/Other private archive/);
+  while(!$('sessionHistoryMore').hidden)$('sessionHistoryMore').click();
+  assert.equal($('sessionRecords').querySelectorAll('article').length,sessionsTotal);assert.match($('sessionRecords').textContent,/Archived session 44/);
+  const search=$('journalHistorySearch'),filter=$('journalHistoryFilter');search.value='UNUSUAL correction';search.dispatchEvent(new window.Event('input'));
+  assert.equal($('allRecords').querySelectorAll('article').length,1);assert.match($('allRecords').textContent,/Unusual <archive> phrase/);assert.equal($('allRecords').querySelector('archive'),null);
+  filter.value='grammar';filter.dispatchEvent(new window.Event('change'));assert.match($('allRecords').textContent,/ничего не найдено/);
+  filter.value='mistake';filter.dispatchEvent(new window.Event('change'));assert.equal($('allRecords').querySelectorAll('article').length,1);
+  await app.loadLearningHub();assert.equal(search.value,'UNUSUAL correction');assert.equal(filter.value,'mistake');assert.equal($('allRecords').querySelectorAll('article').length,1);
+  await app.handleSession({user:{id:'journal-other',email:'other@example.invalid'}});assert.equal(search.value,'');assert.equal(filter.value,'');assert.doesNotMatch($('allRecords').textContent,/Archived lesson/);assert.match($('allRecords').textContent,/Other private archive/);
+  await app.handleSession({user:state.user});assert.equal(search.value,'');assert.equal(filter.value,'');assert.equal($('allRecords').querySelectorAll('article').length,40);assert.equal($('sessionRecords').querySelectorAll('article').length,20);
+  search.value='archived lesson';search.dispatchEvent(new window.Event('input'));assert.equal($('journalHistoryReset').disabled,false);$('journalHistoryReset').click();assert.equal(search.value,'');assert.equal(document.activeElement,search);
+  assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
+
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
