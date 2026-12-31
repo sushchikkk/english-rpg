@@ -1,4 +1,4 @@
-import {grammarArticles} from './grammar-articles.js?v=14.8.0';
+import {grammarArticles} from './grammar-articles.js?v=15.5.84';
 
 const fields=[
  ['rule','Когда употреблять'],['formula','Формула'],['example','Пример'],['negative','Отрицание'],
@@ -13,7 +13,7 @@ export function searchGrammarArticles(query,level='',favorites=null){
   terms.every(term=>normalize([article.title,...fields.map(([key])=>article[key])].join(' ')).includes(term)));
 }
 
-export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMastery}){
+export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMastery,goWritingQuest}){
  const byId=new Map(grammarArticles.map(article=>[article.id,article]));
  const volatile=new Map();
  let account=null,selected=grammarArticles[0].id;
@@ -47,7 +47,7 @@ export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMaster
  }
  function refreshMastery(){
   const badge=find('mastery');
-  if(badge)badge.textContent='Связанный модуль: '+getMastery(byId.get(selected).lessonId);
+  if(badge){const article=byId.get(selected);badge.textContent=article.lessonId?'Связанный модуль: '+getMastery(article.lessonId):'Самостоятельная тема · без экзамена и XP';}
  }
  function render(){
   const wanted=favorites.checked?new Set(grammarArticles.filter(article=>state(article.id).favorite).map(article=>article.id)):null;
@@ -67,7 +67,7 @@ export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMaster
    +'<button type="button" data-ge-star aria-pressed="'+current.favorite+'"'+(account?'':' disabled')+'>В избранном</button>'
    +'<dl class="grammar-article-fields">'+fields.map(([key,label])=>'<dt>'+label+'</dt><dd>'+escape(article[key])+'</dd>').join('')+'</dl>'
    +'<h4>Связанные темы</h4><div class="row">'+article.related.map(id=>'<button type="button" data-ge-related="'+id+'">'+escape(byId.get(id).title)+'</button>').join('')+'</div>'
-   +'<h4>Практика</h4><button type="button" data-ge-practice>Открыть связанный урок</button>'
+   +'<h4>Практика</h4>'+(article.lessonId?'<button type="button" data-ge-practice>Открыть связанный урок</button>':'<p class="muted">Теория и самостоятельное письмо, без отдельной серверной проверки.</p>')+(article.writingQuest&&goWritingQuest?'<button type="button" data-ge-writing>Открыть письменный квест →</button>':'')
    +'<label class="studio-label">Моя заметка<textarea data-ge-note class="academy-note" maxlength="2000" rows="3"'+(account?'':' disabled')+'></textarea></label>'
    +'<p class="muted" data-ge-storage role="status"></p></article>';
   const note=find('note'),status=find('storage'),star=find('star');
@@ -82,7 +82,8 @@ export function mountGrammarEncyclopedia(host,{escape,storage,goLesson,getMaster
    else{star.setAttribute('aria-pressed',String(next.favorite));notice();}
   };
   detail.querySelectorAll('[data-ge-related]').forEach(button=>button.onclick=()=>openArticle(button.dataset.geRelated));
-  find('practice').onclick=()=>goLesson(article.lessonId);
+  if(find('practice'))find('practice').onclick=()=>goLesson(article.lessonId);
+  if(find('writing'))find('writing').onclick=()=>goWritingQuest(article.writingQuest);
   refreshMastery();
  }
  function openArticle(id){

@@ -6,15 +6,16 @@ import {grammarSkills,grammarSkillArticles} from '../grammar-skill-tree.js';
 import {mountGrammarEncyclopedia,searchGrammarArticles} from '../grammar-encyclopedia.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
+import {writingQuests,countWritingWords} from '../writing-workshop.js';
 
 test('reference articles cover six levels and point to real lessons and related articles',()=>{
  const ids=new Set(grammarArticles.map(article=>article.id));
  const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
- assert.equal(grammarArticles.length,19);
+ assert.equal(grammarArticles.length,20);
  assert.equal(ids.size,grammarArticles.length);
  assert.deepEqual([...new Set(grammarArticles.map(article=>article.level))],['A1','A2','B1','B2','C1','C2']);
  for(const article of grammarArticles){
-  assert.ok(lessons.has(article.lessonId),article.id);
+  if(article.lessonId)assert.ok(lessons.has(article.lessonId),article.id);else assert.ok(writingQuests.some(q=>q.id===article.writingQuest),article.id);
   assert.ok(article.related.every(id=>id!==article.id&&ids.has(id)),article.id);
   for(const key of ['rule','formula','example','negative','question','exception','mistake','comparison','dialect'])assert.ok(article[key]?.length>8);
  }
@@ -47,5 +48,18 @@ test('reference favorites and notes are account scoped and retain unsaved local 
   guide.setAccount('two');input('search','yesterday ключ');assert.equal(find('note').value,'');assert.equal(find('star').getAttribute('aria-pressed'),'false');
   guide.setAccount('one');input('search','yesterday ключ');assert.equal(find('note').value,'Сохранённая заметка');assert.equal(find('star').getAttribute('aria-pressed'),'true');
   guide.setAccount(null);assert.equal(find('note'),null);
+ }finally{dom.window.close();}
+});
+
+test('comparison reference has a meaningful writing exercise without inventing a campaign exam',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'});const host=dom.window.document.querySelector('div'),opened=[];
+ const guide=mountGrammarEncyclopedia(host,{escape:x=>String(x),storage:dom.window.localStorage,goLesson:id=>{throw Error('Standalone reference must not link to exam '+id);},getMastery:id=>{assert.ok(id);return 'Discovered';},goWritingQuest:id=>opened.push(id)});
+ try{
+  guide.setAccount('learner');assert.deepEqual(searchGrammarArticles('most cheapest','A2').map(x=>x.id),['comparison']);
+  assert.ok(guide.openArticle('comparison'));assert.match(host.textContent,/Самостоятельная тема · без экзамена и XP/);
+  assert.match(host.textContent,/as wide as/);assert.equal(host.querySelector('[data-ge-practice]'),null);
+  host.querySelector('[data-ge-writing]').click();assert.deepEqual(opened,['model-three-jackets']);
+  const q=writingQuests.find(q=>q.id===opened[0]);assert.equal(q.source.length,3);assert.equal(q.checks.length,5);assert.match(q.model,/both cost sixty euros/);assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+  host.querySelector('[data-ge-related="quantifiers"]').click();assert.ok(host.querySelector('[data-ge-practice]'));
  }finally{dom.window.close();}
 });

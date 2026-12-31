@@ -50,3 +50,14 @@ for(const [type,bank,review] of [['correct',errorBank,errorReviewLessons],['orde
   }finally{dom.window.close();}
  });
 }
+
+test('Comparison mistakes open the reference, not an unrelated lesson',()=>{
+ const dom=new JSDOM('<div id="view-training"><div id="owGames"></div></div>',{url:'https://example.test'});const $=id=>dom.window.document.getElementById(id);
+ const q=errorBank.find(q=>q.topic==='Comparison');const opened=[];
+ const ow=createOpenWorld({$,e:String,getUser:()=>({id:'student'}),getLessons:()=>campaignLessons,getRecords:()=>[{metadata:{kind:'world_game',question_ids:errorBank.filter(x=>x!==q).map(x=>x.id)}}],goReference:id=>opened.push(id),goLesson:()=>{throw Error('Wrong lesson');}});
+ try{
+  ow.openPage('training');$('owGames').querySelector('[data-start-game=correct]').click();assert.equal($('owGames').querySelector('.ow-card h2').textContent,q.prompt);assert.equal($('owGames').querySelector('[data-review-reference]'),null);
+  $('owGameInput').value=q.prompt;$('owGameInput').dispatchEvent(new dom.window.Event('input'));$('owGameCheck').click();$('owGameQuit').click();
+  assert.equal($('owGames').querySelector('[data-mixed-review]'),null);$('owGames').querySelector('[data-review-reference=comparison]').click();assert.deepEqual(opened,['comparison']);
+ }finally{dom.window.close();}
+});

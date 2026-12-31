@@ -227,5 +227,18 @@ export const grammarArticles=[
   mistake:'Walking home, the rain started → While I was walking home, it started to rain. Дождь не мог идти домой.',
   comparison:'Having checked the address короче After Maya had checked the address, но полное придаточное яснее при разных исполнителях.',
   dialect:'Правила связи оборота с подлежащим одинаковы в британском и американском английском.'
+ },
+ {
+  id:'comparison',title:'Comparatives and superlatives · степени сравнения',level:'A2',lessonId:null,writingQuest:'model-three-jackets',related:['quantifiers','articles','be'],
+  rule:'Сначала реши, что нужно сказать. 1) Два предмета различаются: comparative (cheaper than). 2) Они равны по признаку: as … as. 3) Один выделяется среди всех в группе: superlative (the cheapest of the three). Сравнивай одинаковые показатели: цену с ценой, длину с длиной.',
+  formula:'Короткие прилагательные: small → smaller → the smallest; big → bigger → the biggest. Окончание -y после согласной: easy → easier → the easiest. Обычно длинные: comfortable → more comfortable → the most comfortable. Меньшая степень: less expensive than. Равенство: as wide as.',
+  example:'The black jacket is cheaper than the blue one. Both jackets are as wide as each other. The grey one is the shortest of the three. This shop has fewer sizes but much better prices.',
+  negative:'This jacket is not as long as that one. The second offer is not necessarily better just because its base price is lower.',
+  question:'Which jacket is wider? Which is the cheapest of the three? Is the shorter jacket as warm as the longer one?',
+  exception:'Good/well → better → best; bad/badly → worse → worst; far → farther/further → farthest/furthest. У некоторых двухсложных прилагательных допустимы две формы: simpler / more simple. Не складывай -er и more, -est и most. Перед сравнительной степенью употребляй much, far, a little, slightly, а не very.',
+  mistake:'Most cheapest → the cheapest; more better → better; as wider as → as wide as; more cheap then → cheaper than. Проверь, к чему относится сравнение: The price of A is lower than the price of B, а не lower than B.',
+  comparison:'Fewer items — меньше отдельных предметов; less money — меньше денег. The more you compare, the easier it is to decide: две связанные степени. One of the cheapest jackets + существительное во множественном числе. Better than выражает превосходство; as good as — равенство.',
+  dialect:'Farther и further оба встречаются при сравнении расстояния; further также означает «дальнейший». Основные степени сравнения одинаковы в британском и американском английском.'
  }
+
 ];
