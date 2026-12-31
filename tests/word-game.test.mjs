@@ -25,3 +25,19 @@ test('UI accepts a dictionary alternative and saves actual answered IDs includin
   assert.deepEqual(writes[1].row.metadata.question_ids,['word-match-'+words.find(w=>w.word===word).id]);assert.equal(writes[1].row.metadata.total,1);assert.equal(writes[1].row.metadata.score,1);assert.equal(writes[1].row.metadata.verified,false);
  }finally{dom.window.close();}
 });
+
+test('Word Connections records unfinished wrong attempts and retries the actual missed IDs, not their positions',async()=>{
+ const dom=new JSDOM('<div id="view-training"><div id="owGames"></div></div>',{url:'https://example.test'});const $=id=>dom.window.document.getElementById(id);const writes=[];
+ const ow=createOpenWorld({$,e:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'),getUser:()=>({id:'student'}),getLessons:()=>[],getRecords:()=>[],getWords:()=>words,getVocabProgress:()=>new Map(),db:{from:table=>({insert:async row=>{writes.push({table,row});return {error:null};}})},loadHub:async()=>{}});
+ try{
+  ow.openPage('training');const h=$('owGames');h.querySelector('[data-start-game=match]').click();
+  const left=i=>h.querySelector('[data-match-left="'+i+'"]'),right=i=>h.querySelector('[data-match-right="'+i+'"]');
+  const id=i=>'word-match-'+words.find(w=>w.word===left(i).textContent&&w.translation===right(i).textContent).id;
+  const good=id(4),bad=id(2),unfinished=id(5);
+  left(4).click();right(4).click();left(2).click();right(0).click();right(2).click();left(5).click();right(0).click();
+  $('owGameQuit').click();assert.match(h.textContent,/3 из 6 ответов/);assert.match(h.textContent,/1 \/ 3/);assert.match($('owRetryMixed').textContent,/· 2/);
+  $('owGameSave').click();await new Promise(r=>setTimeout(r,0));assert.deepEqual(writes[0].row.metadata.question_ids,[good,bad,unfinished]);assert.equal(writes[0].row.metadata.score,1);assert.equal(writes[0].row.metadata.partial,true);
+  $('owRetryMixed').click();assert.match(h.textContent,/Повтор ошибок/);assert.match(h.textContent,/0 \/ 2 пар/);assert.deepEqual(new Set([id(0),id(1)]),new Set([bad,unfinished]));assert.ok([...h.querySelectorAll('[data-match-left],[data-match-right]')].every(b=>!b.disabled));left(1).click();right(1).click();left(0).click();right(0).click();
+  assert.match(h.textContent,/2 \/ 2/);assert.equal($('owRetryMixed'),null);$('owGameSave').click();await new Promise(r=>setTimeout(r,0));assert.equal(writes[1].row.metadata.round_mode,'retry');assert.equal(writes[1].row.metadata.score,2);assert.equal(writes[1].row.metadata.verified,false);assert.deepEqual(new Set(writes[1].row.metadata.question_ids),new Set([bad,unfinished]));assert.ok(writes.every(w=>w.table==='rpg_learning_records'));
+ }finally{dom.window.close();}
+});
