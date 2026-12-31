@@ -67,7 +67,16 @@ export function checkSmallWordContext(context,values){
 }
 export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,label='Контекстная практика',instructions='Выбери один связный текст. Впиши пропущенные маленькие слова без вариантов ответа. Если слово не нужно, напиши «-». Проверка сверяет конкретные пропуски с моделями, не оценивает уровень и не начисляет XP.',missingHint='Заполни все пропуски; если слово не нужно, напиши «-».',storagePrefix='english-rpg:small-word-drafts:v1:',maxLength=20,showCues=false}={}){
  const doc=host.ownerDocument, panel=doc.createElement('details');panel.className='record';panel.innerHTML='<summary>'+label+' · '+contexts.length+' историй</summary><p class="muted">'+instructions+'</p><label>История <select data-swc-choice></select></label><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><button type="button" data-swc-next>Следующая новая этого уровня</button><button type="button" data-swc-resume>Продолжить черновик</button></div><p class="muted" data-swc-nav role="status"></p><p class="muted" data-swc-status role="status"></p><div data-swc-text style="line-height:2.6;margin:1em 0;overflow-wrap:anywhere"></div><button type="button" data-swc-check>Проверить текст</button> <button type="button" data-swc-retry disabled>Повторить ошибки</button> <button type="button" data-swc-reset>Очистить ответы</button><div data-swc-feedback aria-live="polite"></div>';host.append(panel);
- const q=s=>panel.querySelector(s),choice=q('[data-swc-choice]'),passage=q('[data-swc-text]'),feedback=q('[data-swc-feedback]'),retry=q('[data-swc-retry]'),status=q('[data-swc-status]'),nav=q('[data-swc-nav]'),next=q('[data-swc-next]'),resume=q('[data-swc-resume]');let fields=[],owner=null,generation=0,drafts=new Map(),storageOK=true,last=null;
+ const q=s=>panel.querySelector(s),choice=q('[data-swc-choice]'),passage=q('[data-swc-text]'),feedback=q('[data-swc-feedback]'),retry=q('[data-swc-retry]'),status=q('[data-swc-status]'),nav=q('[data-swc-nav]'),next=q('[data-swc-next]'),resume=q('[data-swc-resume]');let fields=[],cues=[],owner=null,generation=0,drafts=new Map(),storageOK=true,last=null,cuesVisible=showCues;
+ const cueButton=showCues?doc.createElement('button'):null;
+ if(cueButton){cueButton.type='button';cueButton.setAttribute('data-swc-cue-toggle','');nav.before(cueButton);cueButton.onclick=()=>{cuesVisible=!cuesVisible;updateCues();};}
+ function updateCues(){
+  if(!cueButton)return;
+  cueButton.textContent=cuesVisible?'Скрыть подсказки':'Показать подсказки';
+  cueButton.setAttribute('aria-pressed',String(cuesVisible));
+  const c=current();fields.forEach((input,i)=>{input.setAttribute('aria-label','Пропуск '+(i+1)+(cuesVisible&&c.gaps[i].cue?' · '+c.gaps[i].cue:''));});
+  cues.forEach(clue=>{clue.hidden=!cuesVisible;});
+ }
  const signature=c=>JSON.stringify([c.parts,c.gaps.map(g=>[g.answer,g.alternatives])]);
  const key=c=>storagePrefix+encodeURIComponent(owner)+':'+c.id;
  const selectionKey=()=>storagePrefix+encodeURIComponent(owner)+':@selected';
@@ -132,12 +141,12 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
  }
  function openContext(id){choice.value=id;if(!current())return;render();rememberSelection();}
  function render(){
-  const c=current(),token=++generation,draft=load(c);fields=[];passage.replaceChildren();invalidate();
+  const c=current(),token=++generation,draft=load(c);fields=[];cues=[];passage.replaceChildren();invalidate();
   c.parts.forEach((part,i)=>{
    passage.append(doc.createTextNode(part));if(i===c.gaps.length)return;
-   const input=doc.createElement('input');input.type='text';input.maxLength=maxLength;input.setAttribute('aria-label','Пропуск '+(i+1)+(showCues&&c.gaps[i].cue?' · '+c.gaps[i].cue:''));input.autocomplete='off';input.spellcheck=false;input.setAttribute('enterkeyhint',i===c.gaps.length-1?'done':'next');input.style.cssText='display:inline-block;width:'+(showCues?'12em':'5.2em')+';max-width:100%;margin:0 2px;padding:4px;box-sizing:border-box';input.placeholder=String(i+1);input.value=draft.values[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();save(c);});input.addEventListener('keydown',event=>{if(token!==generation||event.key!=='Enter'||event.isComposing)return;event.preventDefault();const target=fields.slice(i+1).find(f=>!f.value.trim())||fields.find(f=>!f.value.trim());if(target){target.focus();return;}if(i<fields.length-1){fields[i+1].focus();return;}check();});fields.push(input);passage.append(input);if(showCues&&c.gaps[i].cue){const clue=doc.createElement('small');clue.className='muted';clue.textContent=' ('+c.gaps[i].cue+')';passage.append(clue);}
+   const input=doc.createElement('input');input.type='text';input.maxLength=maxLength;input.setAttribute('aria-label','Пропуск '+(i+1)+(showCues&&c.gaps[i].cue?' · '+c.gaps[i].cue:''));input.autocomplete='off';input.spellcheck=false;input.setAttribute('enterkeyhint',i===c.gaps.length-1?'done':'next');input.style.cssText='display:inline-block;width:'+(showCues?'12em':'5.2em')+';max-width:100%;margin:0 2px;padding:4px;box-sizing:border-box';input.placeholder=String(i+1);input.value=draft.values[i]||'';input.addEventListener('input',()=>{if(token!==generation)return;invalidate();save(c);});input.addEventListener('keydown',event=>{if(token!==generation||event.key!=='Enter'||event.isComposing)return;event.preventDefault();const target=fields.slice(i+1).find(f=>!f.value.trim())||fields.find(f=>!f.value.trim());if(target){target.focus();return;}if(i<fields.length-1){fields[i+1].focus();return;}check();});fields.push(input);passage.append(input);if(showCues&&c.gaps[i].cue){const clue=doc.createElement('small');clue.className='muted';clue.textContent=' ('+c.gaps[i].cue+')';cues.push(clue);passage.append(clue);}
   });
-  refreshNavigation();showStatus();if(draft.checked&&fields.every(f=>f.value.trim()))check(false);
+  updateCues();refreshNavigation();showStatus();if(draft.checked&&fields.every(f=>f.value.trim()))check(false);
  }
  function check(persist=true){
   const c=current(),result=checkSmallWordContext(c,fields.map(input=>input.value));invalidate();
@@ -152,6 +161,6 @@ export function mountSmallWordContexts(host,{storage,contexts=smallWordContexts,
  choice.onchange=()=>{if(current())openContext(choice.value);};q('[data-swc-check]').onclick=()=>check();
  retry.onclick=()=>{if(!last)return;const first=last.findIndex(r=>!r.match);last.forEach((r,i)=>{if(!r.match)fields[i].value='';});invalidate();save(current());fields[first]?.focus();};
  q('[data-swc-reset]').onclick=()=>{fields.forEach(f=>f.value='');invalidate();save(current());fields[0]?.focus();};render();
- function setAccount(next){next=next?String(next):null;if(next===owner)return;owner=next;drafts=new Map();storageOK=true;choice.value=restoreSelection();render();panel.open=false;}
- return {setAccount,reset(){owner=null;drafts=new Map();storageOK=true;choice.value=contexts[0].id;render();panel.open=false;}};
+ function setAccount(next){next=next?String(next):null;if(next===owner)return;owner=next;cuesVisible=showCues;drafts=new Map();storageOK=true;choice.value=restoreSelection();render();panel.open=false;}
+ return {setAccount,reset(){owner=null;cuesVisible=showCues;drafts=new Map();storageOK=true;choice.value=contexts[0].id;render();panel.open=false;}};
 }

@@ -4,7 +4,7 @@ import {JSDOM} from 'jsdom';
 import {phraseContexts,mountPhraseContexts} from '../phrase-context.js';
 import {checkSmallWordContext} from '../small-words-context.js';
 test('connected phrase tasks have eight targeted answers and cues each',()=>{
- assert.equal(phraseContexts.length,10);
+ assert.equal(phraseContexts.length,12);
  for(const c of phraseContexts){assert.equal(c.parts.length,9);assert.equal(c.gaps.length,8);assert.ok(c.gaps.every(g=>g.cue&&g.why));assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));}
 });
 test('vocabulary context practice saves per account, retries misses and reveals models only after complete answer',()=>{
@@ -65,4 +65,28 @@ test('shift and evidence stories practise contextual form and meaning without ch
  const [shift,claim]=phraseContexts.slice(8);assert.equal(shift.id,'unexpected-shift-swap');assert.equal(claim.id,'reading-a-strong-claim');
  const a=shift.gaps.map(g=>g.answer);a[1]='check';a[3]='step in';a[7]='identifying';assert.ok(checkSmallWordContext(shift,a).every(r=>r.match));a[6]='hand over';assert.equal(checkSmallWordContext(shift,a)[6].match,false);a[7]='spot';assert.equal(checkSmallWordContext(shift,a)[7].match,false);
  const b=claim.gaps.map(g=>g.answer);b[1]='take into account';b[4]='substantiate';b[6]='keep in mind';assert.ok(checkSmallWordContext(claim,b).every(r=>r.match));b[2]='point out';assert.equal(checkSmallWordContext(claim,b)[2].match,false);
+});
+
+test('recall mode hides cues including accessible labels, keeps answers, feedback and local account isolation',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=key=>host.querySelector('[data-swc-'+key+']'),fields=()=>[...q('text').querySelectorAll('input')];
+ const ctrl=mountPhraseContexts(host,{storage});ctrl.setAccount('one');
+ const initial=fields()[0];initial.value='looking forward to';initial.dispatchEvent(new dom.window.Event('input'));
+ q('cue-toggle').click();assert.equal(q('cue-toggle').getAttribute('aria-pressed'),'false');
+ assert.equal(initial,fields()[0]);assert.equal(initial.value,'looking forward to');assert.equal(initial.getAttribute('aria-label'),'Пропуск 1');
+ assert.ok([...q('text').querySelectorAll('small')].every(el=>el.hidden));
+ const c=phraseContexts[0];c.gaps.forEach((g,i)=>{fields()[i].value=g.answer;fields()[i].dispatchEvent(new dom.window.Event('input'));});
+ q('check').click();assert.match(q('feedback').textContent,/8 \/ 8/);
+ q('cue-toggle').click();assert.equal(q('cue-toggle').getAttribute('aria-pressed'),'true');
+ assert.ok([...q('text').querySelectorAll('small')].every(el=>!el.hidden));
+ assert.match(fields()[0].getAttribute('aria-label'),/с нетерпением/);assert.match(q('feedback').textContent,/8 \/ 8/);
+ q('cue-toggle').click();q('choice').value='repairing-headphones';q('choice').dispatchEvent(new dom.window.Event('change'));assert.ok([...q('text').querySelectorAll('small')].every(el=>el.hidden));assert.equal(q('feedback').textContent,'');
+ ctrl.setAccount('two');assert.equal(q('cue-toggle').getAttribute('aria-pressed'),'true');assert.ok(fields().every(f=>!f.value));
+ ctrl.setAccount('one');assert.equal(q('choice').value,'repairing-headphones');assert.ok([...q('text').querySelectorAll('small')].every(el=>!el.hidden));dom.window.close();
+});
+test('new repair and museum contexts practise phrasal verbs, collocation and passive forms',()=>{
+ const [repair,museum]=phraseContexts.slice(-2);assert.equal(repair.id,'repairing-headphones');assert.equal(museum.id,'museum-volunteer-debate');
+ let a=repair.gaps.map(g=>g.answer);a[1]='caused by';a[5]='tested';a[6]='fix';assert.ok(checkSmallWordContext(repair,a).every(r=>r.match));
+ a[3]='fall';assert.equal(checkSmallWordContext(repair,a)[3].match,false);
+ const b=museum.gaps.map(g=>g.answer);b[1]='voiced';b[4]='make';b[5]='conducted';b[6]='learn';assert.ok(checkSmallWordContext(museum,b).every(r=>r.match));b[5]='carry out';assert.equal(checkSmallWordContext(museum,b)[5].match,false);
 });
