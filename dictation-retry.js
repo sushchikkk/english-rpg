@@ -1,11 +1,14 @@
-import {alignWords,wordsOf} from './dictation-review.js?v=1';
+import {alignWords,wordsOf} from './dictation-review.js?v=15.5.97';
 
 // Independent single-sentence retry: no saved attempt, XP, or change to the original score.
-export function mountDictationRetry(host,{isCurrent=()=>true,play=()=>{},onActive=()=>{}}={}){
+export function mountDictationRetry(host,{isCurrent=()=>true,play=()=>{},onActive=()=>{},externalSource=false}={}){
  const doc=host.ownerDocument;
  host.hidden=true;
  host.innerHTML='<section class="record"><h3 data-dr-title>Повторить сложную фразу</h3><p class="muted">Прослушай только выбранное предложение. Исходная проверка скрыта, пока ты пишешь повторную попытку. Результат исходного диктанта не изменится.</p><div class="academy-toolbar"><button type="button" data-dr-play>▶ Прослушать предложение</button><button type="button" data-dr-close>← Вернуться к диктанту</button></div><label class="studio-label">Запиши услышанное<textarea data-dr-answer class="academy-note" rows="3" maxlength="800" placeholder="Type the sentence…"></textarea></label><div class="academy-toolbar"><button type="button" data-dr-check>Сравнить фразу</button><button type="button" data-dr-reset>Попробовать ещё раз</button></div><div data-dr-feedback aria-live="polite"></div></section>';
  const q=key=>host.querySelector('[data-dr-'+key+']'),answer=q('answer'),feedback=q('feedback');let current=null;
+ const maxChars=externalSource?6000:800,maxWords=externalSource?300:120;answer.maxLength=maxChars;
+ if(externalSource){q('play').hidden=true;q('play').disabled=true;host.querySelector('p').textContent='Вернись к нужному фрагменту в своём плеере и прослушай его снова. Исходная проверка и эталон скрыты до возврата. Результат исходного диктанта не изменится.';}
+
  const valid=()=>!!current&&isCurrent()&&host.isConnected;
  function invalidate(){feedback.replaceChildren();}
  function close(returnFocus=false){
@@ -18,7 +21,7 @@ export function mountDictationRetry(host,{isCurrent=()=>true,play=()=>{},onActiv
   q('title').textContent='Повторить предложение №'+(item.index+1);
   onActive(true,false,current.index);answer.focus();return true;
  }
- q('play').onclick=()=>{if(valid())play(current.index);};
+ q('play').onclick=()=>{if(valid()&&!externalSource)play(current.index);};
  q('close').onclick=()=>close(true);
  q('reset').onclick=()=>{if(!valid())return;answer.value='';invalidate();answer.focus();};
  answer.oninput=()=>{if(valid())invalidate();};
@@ -26,7 +29,7 @@ export function mountDictationRetry(host,{isCurrent=()=>true,play=()=>{},onActiv
   if(!valid())return;invalidate();
   const attempt=answer.value.trim();
   if(!attempt){feedback.textContent='Сначала запиши услышанное.';answer.focus();return;}
-  if(attempt.length>800||wordsOf(attempt).length>120){feedback.textContent='Сократи попытку до 800 символов и 120 слов.';answer.focus();return;}
+  if(attempt.length>maxChars||wordsOf(attempt).length>maxWords){feedback.textContent='Сократи попытку до '+maxChars+' символов и '+maxWords+' слов.';answer.focus();return;}
   const result=alignWords(current.text,attempt);
   const title=doc.createElement('h4');title.textContent='Повтор: '+result.score+'% совпадения слов';
   const original=doc.createElement('p');original.textContent='Оригинал: '+current.text;

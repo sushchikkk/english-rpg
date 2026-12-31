@@ -1,6 +1,6 @@
 // Local approximate word alignment. No language certification, network or XP.
 export function wordsOf(s){return String(s).toLowerCase().replace(/[’‘]/g,"'").match(/[a-z0-9]+(?:'[a-z]+)?/g)||[];}
-export function splitDictation(reference){return String(reference).trim().split(/(?<=[.!?])\s+/).filter(Boolean);}
+export function splitDictation(reference){return String(reference).trim().split(/(?<=[.!?])\s+|\r?\n+/).map(s=>s.trim()).filter(Boolean);}
 export function alignWords(reference,attempt){
  const sentences=splitDictation(reference),groups=sentences.map((text,index)=>({index,text,missing:0,replaced:0,extra:0}));
  const a=[],owners=[];

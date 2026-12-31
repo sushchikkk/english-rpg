@@ -21,3 +21,13 @@ test('disconnected or switched account cannot score or play a stale retry',()=>{
  ctrl.open({index:0,text:'Private text.'});current=false;q('answer').value='Private text.';q('check').click();q('play').click();assert.equal(plays,0);assert.equal(q('feedback').textContent,'');
  ctrl.close();assert.equal(q('answer').value,'');assert.equal(ctrl.open({index:0,text:'New'}),false);dom.window.close();
 });
+
+test('external-source retry never calls synthesized playback, even by a synthetic click',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');let plays=0;
+ const ctrl=mountDictationRetry(host,{externalSource:true,play:()=>plays++}),q=k=>host.querySelector('[data-dr-'+k+']');
+ ctrl.open({index:1,text:'The door was open.'});assert.equal(q('play').hidden,true);assert.equal(q('play').disabled,true);
+ q('play').dispatchEvent(new dom.window.MouseEvent('click'));assert.equal(plays,0);
+ assert.match(host.textContent,/своём плеере/);assert.ok(!host.textContent.includes('The door was open.'));
+ q('answer').value='The door was open.';q('check').click();assert.match(q('feedback').textContent,/100%/);
+ ctrl.close();assert.equal(q('answer').value,'');dom.window.close();
+});

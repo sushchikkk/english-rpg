@@ -28,3 +28,14 @@ test('empty answer focuses every omitted sentence and error total matches edit d
  assert.equal(result.score,0);assert.equal(result.counts.missing,4);
  assert.deepEqual(result.focus.map(g=>[g.index,g.total]),[[0,2],[1,2]]);
 });
+
+test('multiline references preserve replay segments without changing overall token scoring',()=>{
+ const source='The train was late\nWe waited outside\nThen we found a taxi.';
+ assert.deepEqual(splitDictation(source),['The train was late','We waited outside','Then we found a taxi.']);
+ const result=alignWords(source,'The train was late We outside Then we found bus.');
+ assert.equal(result.focus.length,2);
+ assert.equal(result.focus[0].index,2);
+ assert.equal(result.focus[1].index,1);
+ assert.equal(result.score,75);
+ assert.deepEqual(alignWords(source,source).focus,[]);
+});

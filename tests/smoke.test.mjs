@@ -609,6 +609,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,true);
   // Dictation: text and checked feedback are local per account and exercise; stale results cannot save.
   app.selectWorkspace('listening');
+  const mediaWrites=state.writes.length;
+  for(const [id,value] of [['mediaTitle','Original practice recording'],['mediaAttempt','We arrived late She tea'],['mediaReference','We arrived late.\nShe drank tea.']]){$(id).value=value;$(id).dispatchEvent(new window.Event('input'));}
+  $('mediaCompare').click();const mediaOverview=$('mediaResult').querySelector('[data-media-overview]');assert.match(mediaOverview.textContent,/Пропущено: 1/);
+  mediaOverview.querySelector('[data-media-focus="0"]').click();assert.equal(mediaOverview.hidden,true);assert.equal($('mediaReference').closest('details').hidden,true);assert.equal($('mediaSave').disabled,true);
+  const mediaRetry=$('mediaResult').querySelector('[data-media-retry]');assert.equal(mediaRetry.querySelector('[data-dr-play]').hidden,true);mediaRetry.querySelector('[data-dr-answer]').value='She drank tea.';mediaRetry.querySelector('[data-dr-check]').click();assert.match(mediaRetry.textContent,/100%/);
+  mediaRetry.querySelector('[data-dr-close]').click();assert.equal(mediaOverview.hidden,false);assert.equal($('mediaSave').disabled,false);$('mediaClear').click();assert.equal($('mediaResult').textContent,'');assert.equal(state.writes.length,mediaWrites);assert.equal($('statXp').textContent,'430');
   assert.equal($('listenChoice').options.length,35);assert.ok($('listenChoice').querySelectorAll('optgroup').length>5);
   const initialListen=$('listenChoice').value;let listened;
   $('playDictation').click();assert.match($('listenAudioStatus').textContent,/Не удалось/);
