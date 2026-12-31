@@ -11,7 +11,7 @@ import {writingQuests,countWritingWords} from '../writing-workshop.js';
 test('reference articles cover six levels and point to real lessons and related articles',()=>{
  const ids=new Set(grammarArticles.map(article=>article.id));
  const lessons=new Set([...campaignLessons,...foundationLessons].map(lesson=>lesson.id));
- assert.equal(grammarArticles.length,20);
+ assert.equal(grammarArticles.length,21);
  assert.equal(ids.size,grammarArticles.length);
  assert.deepEqual([...new Set(grammarArticles.map(article=>article.level))],['A1','A2','B1','B2','C1','C2']);
  for(const article of grammarArticles){
@@ -62,4 +62,24 @@ test('comparison reference has a meaningful writing exercise without inventing a
   const q=writingQuests.find(q=>q.id===opened[0]);assert.equal(q.source.length,3);assert.equal(q.checks.length,5);assert.match(q.model,/both cost sixty euros/);assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
   host.querySelector('[data-ge-related="quantifiers"]').click();assert.ok(host.querySelector('[data-ge-practice]'));
  }finally{dom.window.close();}
+});
+
+
+test('time relations reference distinguishes deadlines, duration and starting points and opens the real writing quest',()=>{
+ const doc=new JSDOM('<div></div>',{url:'https://example.test'}),host=doc.window.document.querySelector('div'),opened=[];
+ const guide=mountGrammarEncyclopedia(host,{escape:String,storage:doc.window.localStorage,goLesson:()=>assert.fail('standalone reference must not invent a lesson'),getMastery:()=> 'Discovered',goWritingQuest:id=>opened.push(id)});
+ try{
+  guide.setAccount('one');assert.ok(searchGrammarArticles('крайний срок until','A2').some(x=>x.id==='time-relations'));
+  assert.ok(guide.openArticle('time-relations'));
+  assert.match(host.textContent,/By 12:00 — не позднее полудня/);
+  assert.match(host.textContent,/Until 12:00 — действие продолжается/);
+  assert.match(host.textContent,/during \+ существительное/);
+  assert.match(host.textContent,/since \+ начальная точка/);
+  assert.equal(host.querySelector('[data-ge-practice]'),null);
+  host.querySelector('[data-ge-writing]').click();assert.deepEqual(opened,['model-time-window']);
+  const q=writingQuests.find(x=>x.id===opened[0]);assert.equal(q.source.length,2);assert.equal(q.checks.length,5);
+  assert.match(q.model,/by eleven/);assert.match(q.model,/until 12:30/);assert.match(q.model,/at about 10:15/);
+  assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+  host.querySelector('[data-ge-related="prepositions"]').click();assert.ok(host.querySelector('[data-ge-related="time-relations"]'));
+ }finally{doc.window.close();}
 });

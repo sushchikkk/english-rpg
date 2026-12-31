@@ -44,8 +44,8 @@ test('new writing quests supply individual prompts and honest coaching instructi
 
 test('source-based missions span six levels and include source context in the coaching packet',()=>{
  const missions=writingQuests.filter(q=>q.source?.length);
- assert.equal(missions.length,7);
- assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1']);
+ assert.equal(missions.length,8);
+ assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1']);
  for(const q of missions){
   assert.ok(q.source.every(x=>x.title&&x.text.length>100));
   const packet=writingPacket(q,{draft:'My response',stage:'draft'});

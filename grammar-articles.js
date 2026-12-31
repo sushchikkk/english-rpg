@@ -49,7 +49,7 @@ export const grammarArticles=[
   dialect:'Основное различие между much и many действует в обоих вариантах английского.'
  },
  {
-  id:'perfect',title:'Present Perfect and Past Simple',level:'B1',lessonId:'campaign-1-3',related:['questions','reported'],
+  id:'perfect',title:'Present Perfect and Past Simple',level:'B1',lessonId:'campaign-1-3',related:['questions','reported','time-relations'],
   rule:'Present Perfect связывает прошлое с настоящим: ключ потерян и его сейчас нет. Past Simple помещает событие в законченную прошлую ситуацию.',
   formula:'Present Perfect: have/has + V3. Past Simple: V2 или -ed.',
   example:'I have lost my key. I left it at the café yesterday.',
@@ -169,7 +169,7 @@ export const grammarArticles=[
   dialect:'Don’t, doesn’t и isn’t обычны в британской и американской речи.'
  },
  {
-  id:'prepositions',title:'Prepositions of place and movement',level:'A2',lessonId:'campaign-7-8',related:['word-order','articles'],
+  id:'prepositions',title:'Prepositions of place and movement',level:'A2',lessonId:'campaign-7-8',related:['word-order','articles','time-relations'],
   rule:'Используй at для точки, on для поверхности и in для пространства. Для движения выбирай предлог по направлению.',
   formula:'at + точка; on + поверхность; in + пространство; to/from + конечная/начальная точка.',
   example:'Meet me at the station. The keys are on the table. We walked through the tunnel.',
@@ -239,6 +239,18 @@ export const grammarArticles=[
   mistake:'Most cheapest → the cheapest; more better → better; as wider as → as wide as; more cheap then → cheaper than. Проверь, к чему относится сравнение: The price of A is lower than the price of B, а не lower than B.',
   comparison:'Fewer items — меньше отдельных предметов; less money — меньше денег. The more you compare, the easier it is to decide: две связанные степени. One of the cheapest jackets + существительное во множественном числе. Better than выражает превосходство; as good as — равенство.',
   dialect:'Farther и further оба встречаются при сравнении расстояния; further также означает «дальнейший». Основные степени сравнения одинаковы в британском и американском английском.'
+ },
+ {
+  id:'time-relations',title:'Time relations · at, on, in, by, until, for, since, during, while',level:'A2',lessonId:null,writingQuest:'model-time-window',related:['prepositions','perfect','comparison'],
+  rule:'Сначала определи смысл: точное время, дата/день, большой период, крайний срок, продолжение до момента, длительность, начальная точка или два одновременных события. Вопрос «когда?» сам по себе не определяет предлог.',
+  formula:'at + точное время (at 9); on + день/дата (on Friday, on 12 May); in + месяц/год/сезон (in May), часть дня (in the morning); by + крайний срок; until + момент окончания состояния/действия; for + длительность; since + начальная точка; during + существительное (during the meeting); while + придаточное (while we waited).',
+  example:'We arrived at nine on Tuesday. The desk was open until noon. I had to hand in the form by eleven. I have been waiting for twenty minutes. I have been here since ten. During the wait, I read a notice. While I was reading it, the clerk called my name.',
+  negative:'The desk is not open until noon может означать «откроется только в полдень»; контекст важен. I haven’t seen him since Tuesday. You don’t have to stay until closing time.',
+  question:'What time does it start? How long have you been waiting? When do you have to send the form by? Does the shop stay open until five?',
+  exception:'Без предлога перед last/next/this/every: next Monday, last night. At night обычно о ночном времени вообще; in the night — в течение конкретной ночи. On Monday morning — конкретное утро. In twenty minutes — через двадцать минут; for twenty minutes — в течение двадцати минут. Since может вводить придаточное: since I moved here.',
+  mistake:'I have waited since two hours → I have been waiting for two hours. I arrived in Monday → I arrived on Monday. I will submit it until Friday → I will submit it by Friday, если пятница — крайний срок. During I waited → While I waited (или during the wait).',
+  comparison:'By 12:00 — не позднее полудня, можно раньше. Until 12:00 — действие продолжается до полудня. Within two days — в пределах двух суток от оговорённого момента; in two days — через два дня. After/before + существительное или придаточное: after lunch / after we ate. On time — по расписанию; in time — успеть до того, как стало слишком поздно.',
+  dialect:'At the weekend обычно британское, on the weekend — американское. Правила by/until и for/since одинаковы. Для сроков с датой, часовым поясом или временем работы всегда уточняй, что именно является конечным моментом.'
  }
 
 ];

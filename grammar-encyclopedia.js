@@ -1,4 +1,4 @@
-import {grammarArticles} from './grammar-articles.js?v=15.5.84';
+import {grammarArticles} from './grammar-articles.js?v=15.5.90';
 
 const fields=[
  ['rule','Когда употреблять'],['formula','Формула'],['example','Пример'],['negative','Отрицание'],
