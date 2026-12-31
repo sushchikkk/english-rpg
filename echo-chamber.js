@@ -49,3 +49,15 @@ export function makeEchoRound(history=[],rng=Math.random){
  const old=echoBank.filter(q=>recency.has(q.id)).sort((a,b)=>recency.get(b.id)-recency.get(a.id));
  return [...fresh,...old].slice(0,8);
 }
+
+// Word alignment for feedback, not scoring. Same normalization as dictation.
+// Cap very large pasted answers so feedback cannot create an unbounded matrix.
+export function compareEchoWords(expected, actual){
+ const words=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?;:,]/g,'').trim().split(/\s+/).filter(Boolean);
+ const a=words(expected),raw=words(actual),b=raw.slice(0,Math.max(128,a.length*3));
+ const rows=Array.from({length:a.length+1},()=>new Uint16Array(b.length+1));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)rows[i][j]=a[i]===b[j]?1+rows[i+1][j+1]:Math.max(rows[i+1][j],rows[i][j+1]);
+ let i=0,j=0;const missing=[],extra=[];
+ while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else if(rows[i+1][j]>=rows[i][j+1])missing.push(a[i++]);else extra.push(b[j++]);}
+ return {missing:[...missing,...a.slice(i)],extra:[...extra,...b.slice(j),...(raw.length>b.length?['…']:[])]};
+}
