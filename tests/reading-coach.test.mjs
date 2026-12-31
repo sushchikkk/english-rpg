@@ -104,3 +104,18 @@ test('new beginner and C2 passages append stable IDs and retain grounded compreh
  assert.match(correct(archive.questions[2]),/may not be recoverable/);
  assert.match(correct(archive.questions[3]),/without claiming to reconstruct/);
 });
+
+test('learner-selected vocabulary supports a words-only handoff without a fabricated retelling',()=>{
+ const book=additionalReading[0],notes='umbrella\nI left it behind';
+ const packet=readingCoachPacket(book,'',null,notes);
+ assert.ok(packet.includes(book.text));assert.ok(packet.includes(notes));
+ assert.match(packet,/I have not written a retelling yet/);
+ assert.match(packet,/Prioritise these expressions/);
+ assert.match(packet,/misspelled or absent/);
+ assert.doesNotMatch(packet,/My retelling:\n/);
+ assert.equal(readingCoachPacket(book,'',null,'   '),'');
+ const withRetell=readingCoachPacket(book,'Synthetic summary.',book.questions.map(q=>q[2]),notes);
+ assert.match(withRetell,/My retelling:\nSynthetic summary/);
+ assert.match(withRetell,/Completed local comprehension check: 4\/4/);
+ assert.ok(withRetell.includes(notes));
+});

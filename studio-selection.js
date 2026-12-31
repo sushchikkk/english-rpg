@@ -5,6 +5,13 @@ export function studioPracticeKey(kind,uid,item){
  return 'rpg-'+(kind==='listening'?'dictation':kind)+'-v1:'+uid+':'+id;
 }
 const trimmed=value=>typeof value==='string'?value.trim():'';
+// An empty notes field retains the old saved-mark format for existing drafts.
+export function readingPracticeMark(retell,answers,vocabularyNotes=''){
+ const notes=trimmed(vocabularyNotes).slice(0,2000).trim();
+ const mark=[trimmed(retell),answers];
+ if(notes)mark.push(notes);
+ return JSON.stringify(mark);
+}
 export function studioPracticeStatus(kind,item,raw){
  const x=raw&&typeof raw==='object'?raw:{};let mark=null,hasDraft=false,checked=false;
  if(kind==='listening'){
@@ -14,8 +21,9 @@ export function studioPracticeStatus(kind,item,raw){
   const retell=trimmed(x.retell),signature=JSON.stringify(item.questions.map(q=>[q[0],q[1]]));
   const answers=x.signature===signature&&Array.isArray(x.answers)?item.questions.map((q,i)=>Number.isInteger(x.answers[i])&&x.answers[i]>=0&&x.answers[i]<q[1].length?x.answers[i]:null):item.questions.map(()=>null);
   checked=x.checked===true&&answers.every(v=>v!==null);
-  hasDraft=!!retell||answers.some(v=>v!==null);
-  if(hasDraft)mark=JSON.stringify([retell,checked?answers:null]);
+  const notes=trimmed(x.vocabularyNotes);
+  hasDraft=!!retell||!!notes||answers.some(v=>v!==null);
+  if(hasDraft)mark=readingPracticeMark(retell,checked?answers:null,notes);
   // Never identify a saved version if the question set has changed.
   if(x.signature!==signature)mark=null;
  }else if(kind==='speaking'){

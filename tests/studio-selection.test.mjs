@@ -48,3 +48,15 @@ test('reading can resume a checked local exercise that is not yet logged',()=>{
  assert.equal(nav.checkedCount,1);assert.equal(nav.nextDraft,1);assert.equal(nav.nextNew,null);
  assert.equal(studioNavigation(items,0,status).nextDraft,2);
 });
+
+test('reading vocabulary notes have account-scoped draft status and preserve old saved marks',()=>{
+ const signature=JSON.stringify(read.questions.map(q=>[q[0],q[1]]));
+ const base={signature,retell:'A summary',answers:[0,1],checked:true,lastSaved:JSON.stringify(['A summary',[0,1]])};
+ assert.equal(studioPracticeStatus('reading',read,{...base,vocabularyNotes:''}),'В журнале');
+ assert.equal(studioPracticeStatus('reading',read,{...base,vocabularyNotes:'new phrase'}),'Проверено локально');
+ assert.equal(studioPracticeStatus('reading',read,{signature,vocabularyNotes:'new phrase'}),'Черновик');
+ const marked={...base,vocabularyNotes:'new phrase',lastSaved:JSON.stringify(['A summary',[0,1],'new phrase'])};
+ assert.equal(studioPracticeStatus('reading',read,marked),'В журнале');
+ assert.equal(studioPracticeStatus('reading',read,{...marked,vocabularyNotes:'another phrase'}),'Проверено локально');
+ assert.equal(studioPracticeStatus('reading',read,{...marked,signature:'old'}),'Черновик');
+});
