@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {additionalReading,readingCoachPacket,scoreReading,validReadingChoiceOrder,makeReadingChoiceOrder} from '../reading-expansion.js';
+import {additionalReading,readingCoachPacket,readingAnswerEvidence,scoreReading,validReadingChoiceOrder,makeReadingChoiceOrder} from '../reading-expansion.js';
 
 test('reading coaching packet includes source and retelling without inventing a grade',()=>{
  const book=additionalReading[0],retell='Lea finds her umbrella at the café.';
@@ -118,4 +118,28 @@ test('learner-selected vocabulary supports a words-only handoff without a fabric
  assert.match(withRetell,/My retelling:\nSynthetic summary/);
  assert.match(withRetell,/Completed local comprehension check: 4\/4/);
  assert.ok(withRetell.includes(notes));
+});
+
+
+test('reading evidence identifies original supporting paragraphs for every question, including synthesis',()=>{
+ let count=0;
+ for(const item of additionalReading){
+  const paragraphs=item.text.split('\n\n');
+  item.questions.forEach((q,i)=>{
+   const refs=readingAnswerEvidence(item,i);
+   assert.ok(refs.length>0,item.id+' question '+(i+1));
+   assert.deepEqual(refs.map(r=>r.number),[...new Set(refs.map(r=>r.number))].sort((a,b)=>a-b));
+   refs.forEach(ref=>assert.equal(ref.text,paragraphs[ref.number-1]));count++;
+  });
+ }
+ assert.equal(count,164);
+ assert.match(readingAnswerEvidence(additionalReading[0],0)[0].text,/because it is raining/);
+ assert.match(readingAnswerEvidence(additionalReading[0],2)[0].text,/In the afternoon, it rains again/);
+ assert.deepEqual(readingAnswerEvidence(additionalReading[9],3).map(r=>r.number),[1,3]);
+ assert.deepEqual(readingAnswerEvidence(additionalReading[16],3).map(r=>r.number),[3,4]);
+ assert.equal(readingAnswerEvidence(additionalReading[27],3)[0].number,6);
+ assert.match(readingAnswerEvidence(additionalReading[40],1)[0].text,/not a random sample/);
+ assert.deepEqual(readingAnswerEvidence(additionalReading[0],9),[]);
+ assert.deepEqual(readingAnswerEvidence({name:'unknown',text:'unknown'},0),[]);
+ assert.deepEqual(readingAnswerEvidence({id:'reader-1',text:'only one'},2),[]);
 });

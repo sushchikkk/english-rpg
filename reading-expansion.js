@@ -334,6 +334,36 @@ const entries=[
 // Rotate the correct answer position without exposing it in the UI.
 export const additionalReading=entries.map(([level,name,text,questions,words],i)=>({id:'reader-'+(i+1),level,name,text,
  questions:questions.map(([prompt,answer,b,c,explanation],j)=>{const shift=(i+j)%3,choices=[answer,b,c];return [prompt,[...choices.slice(3-shift),...choices.slice(0,3-shift)],shift,explanation];}),words}));
+// One-based paragraph references, curated against the original question order.
+const readingEvidenceRows=[
+ [1,1,2,2],[1,1,2,2],[1,1,2,2],[1,1,2,2],
+ [1,2,2,3],[1,1,2,3],[1,1,2,3],[1,2,2,[2,3]],
+ [1,2,2,3],[1,2,3,[1,3]],[1,2,3,[1,3]],[1,1,2,3],
+ [1,1,1,1],[1,1,2,2],[1,1,2,3],[1,2,3,3],
+ [1,2,[2,3],[3,4]],[1,2,3,4],[1,1,2,2],[1,2,2,2],
+ [1,1,2,3],[1,1,2,3],[1,2,3,3],[1,2,3,4],
+ [1,1,1,1],[2,2,1,3],[1,2,3,3],[2,2,4,6],[1,2,3,2],[1,2,3,3],
+ [1,2,2,2],[1,1,2,3],[1,2,2,3],[1,1,2,3],
+ [1,1,2,3],[1,2,2,3],[1,2,2,3],[1,2,3,4],[1,2,3,4],
+ [1,1,2,2],[1,2,3,4]
+];
+const legacyReadingEvidence=Object.freeze({
+ 'The blue bag':[1,1],'The message at midnight':[1,2,[1,2]],
+ 'The forgotten station':[1,2,2],'The convenience trap':[[1,2],2,2],
+ 'The confidence of a forecast':[1,2,2],'The portrait':[1,2,2],
+ 'The shifting archive':[1,1,2]
+});
+export function readingAnswerEvidence(item,index){
+ const match=/^reader-(\d+)$/.exec(item?.id||'');
+ const row=match?readingEvidenceRows[Number(match[1])-1]:Object.hasOwn(legacyReadingEvidence,item?.name)?legacyReadingEvidence[item.name]:null;
+ const refs=row?.[index];
+ if(refs===undefined)return [];
+ const paragraphs=String(item?.text||'').split('\n\n');
+ const numbers=Array.isArray(refs)?refs:[refs];
+ if(!numbers.every(n=>Number.isInteger(n)&&n>0&&paragraphs[n-1]?.trim()))return [];
+ return numbers.map(number=>({number,text:paragraphs[number-1]}));
+}
+
 // Display order is independent of the canonical answer indexes used by scoring and the journal.
 export function validReadingChoiceOrder(questions,order){
  return Array.isArray(order)&&order.length===questions.length&&questions.every((q,i)=>{
