@@ -42,3 +42,42 @@ test('Grammar Forge and Duel share recent choices, reveal context after answer a
   $('owGameQuit').click();assert.ok($('owGames').querySelector('[data-start-game=cloze]'));
  }finally{dom.window.close();}
 });
+
+test('Duel error review only includes answered mistakes, saves topics and retries without time pressure',async()=>{
+ const dom=new JSDOM('<div id="view-training"><div id="owGames"></div></div>',{url:'https://example.test'});
+ const $=id=>dom.window.document.getElementById(id);
+ const writes=[],opened=[],lessons=[['campaign-1-0','Present'],['campaign-2-0','Past'],['campaign-1-3','Perfect'],['campaign-1-4','Articles'],['campaign-1-5','Modals'],['campaign-1-8','Verb patterns'],['campaign-2-2','Passive'],['campaign-2-4','Relative clauses'],['campaign-2-1','Conditionals'],['campaign-1-7','Connectors']].map(([id,title])=>({id,title}));
+ const e=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
+ const ow=createOpenWorld({$,e,getUser:()=>({id:'student'}),getLessons:()=>lessons,getRecords:()=>[],getWords:()=>[],goLesson:id=>opened.push(id),db:{from:table=>({insert:async row=>{writes.push({table,row});return {error:null};}})},loadHub:async()=>{}});
+ const question=()=>clozeBank.find(q=>q.prompt===$('owGames').querySelector('.ow-card h2').textContent);
+ const answer=(q,isCorrect)=>{const choice=[...$('owGames').querySelectorAll('input[name=gameChoice]')].find(x=>(x.value===q.answer)===isCorrect);choice.click();$('owGameCheck').click();};
+ const originalNow=Date.now;
+ try{
+  ow.openPage('training');$('owGames').querySelector('[data-start-game=duel]').click();
+  assert.ok($('owDuelTimer'));
+  const missed=question();answer(missed,false);$('owGameCheck').click();
+  const correct=question();answer(correct,true);$('owGameQuit').click();
+  assert.match($('owGames').textContent,/2 из 10 ответов/);
+  assert.match($('owGames').textContent,/Разбор по темам/);
+  assert.match($('owRetryMixed').textContent,/без таймера.*1/);
+  assert.match($('owNewMixed').textContent,/10 вопросов/);
+  assert.ok($('owGames').textContent.includes(missed.topic));
+  const review=$('owGames').querySelector('[data-mixed-review]');assert.ok(review);review.click();assert.equal(opened[0],review.dataset.mixedReview);
+  $('owGameSave').click();await new Promise(r=>setTimeout(r,0));
+  assert.equal(writes.length,1);assert.equal(writes[0].row.metadata.score,1);assert.equal(writes[0].row.metadata.answered,2);
+  assert.equal(writes[0].row.metadata.partial,true);assert.equal(writes[0].row.metadata.verified,false);
+  assert.deepEqual(writes[0].row.metadata.question_ids,[missed.id,correct.id]);
+  assert.equal(Object.values(writes[0].row.metadata.topics).reduce((n,t)=>n+t.total,0),2);
+  assert.equal(Object.values(writes[0].row.metadata.topics).reduce((n,t)=>n+t.correct,0),1);
+  $('owRetryMixed').click();assert.equal(question().id,missed.id);assert.equal($('owDuelTimer'),null);
+  assert.match($('owGames').textContent,/Повтор ошибок без таймера/);
+  Date.now=()=>originalNow()+180000;
+  answer(missed,true);$('owGameCheck').click();assert.match($('owGames').textContent,/1 из 1 ответов/);
+  $('owGameSave').click();await new Promise(r=>setTimeout(r,0));
+  assert.equal(writes.length,2);assert.equal(writes[1].row.metadata.round_mode,'retry');assert.deepEqual(writes[1].row.metadata.question_ids,[missed.id]);
+  assert.equal(writes[1].row.metadata.verified,false);assert.equal(writes[1].row.metadata.score,1);
+  Date.now=originalNow;
+  $('owNewMixed').click();assert.ok($('owDuelTimer'));assert.match($('owGames').textContent,/1\/10/);
+  $('owGameQuit').click();
+ }finally{Date.now=originalNow;dom.window.close();}
+});

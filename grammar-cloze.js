@@ -52,6 +52,17 @@ const rows=[
 // Correct answer is the only acceptable option in each given context.
 export const clozeBank=rows.map(([topic,prompt,answer,b,c,explanation],i)=>({id:'grammar-cloze-'+(i+1),topic,prompt,answer,choices:[answer,b,c],explanation}));
 function shuffle(values,rng){const list=[...values];for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;}
+// Match each topic to existing campaign material; combined topics have two review routes.
+export const clozeReviewLessons={
+ 'A2 · Present forms':['campaign-1-0'],
+ 'A2–B1 · Past forms':['campaign-2-0'],
+ 'B1 · Perfect forms':['campaign-1-3'],
+ 'A2–B1 · Articles & determiners':['campaign-1-4'],
+ 'B1 · Modals & obligation':['campaign-1-5'],
+ 'B1 · Gerund & infinitive':['campaign-1-8'],
+ 'B1–B2 · Passive & relative':['campaign-2-2','campaign-2-4'],
+ 'B1–B2 · Conditionals & connectors':['campaign-2-1','campaign-1-7']
+};
 export function makeClozeRound(history=[],size=8,rng=Math.random){
  const recent=new Map();for(const id of history)if(!recent.has(id))recent.set(id,recent.size);
  const fresh=shuffle(clozeBank.filter(q=>!recent.has(q.id)),rng);
