@@ -527,6 +527,22 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match($('flashStudio').textContent,/достигать/);assert.doesNotMatch($('flashStudio').textContent,/achieve/i);assert.equal($('flashGuess').value,'');assert.equal($('flashAudio'),null);
   $('endFlash').click();assert.equal(localStorage.getItem(flashKey),null);assert.equal($('statXp').textContent,'430');
 
+  // The active deck also rejects a stale rating after a cloud refresh or a manual dictionary review.
+  $('startFlash').click();$('flashReveal').click();
+  const staleRate=$('flashStudio').querySelector('[data-flash-rate="good"]');
+  const remote={user_id:state.user.id,word_id:3344,status:'review',due_at:new Date(Date.now()+86400000).toISOString(),last_reviewed_at:new Date().toISOString(),repetitions:2};
+  state.tables.rpg_vocabulary_progress.push(remote);
+  const staleWrites=state.writes.length;
+  await app.syncAccount();assert.match($('flashStudio').textContent,/Сессия завершена/);assert.match($('flashStudio').textContent,/Пропущено карточек с изменённым расписанием: 1/);
+  staleRate.click();assert.equal(state.writes.length,staleWrites);assert.equal(localStorage.getItem(flashKey),null);
+  state.tables.rpg_vocabulary_progress.splice(state.tables.rpg_vocabulary_progress.indexOf(remote),1);
+  await app.syncAccount();$('startFlash').click();$('flashReveal').click();
+  const staleManual=$('flashStudio').querySelector('[data-flash-rate="good"]');
+  $('vocabCards').querySelector('[data-word-card="3344"] [data-rating="easy"]').click();
+  await waitFor(()=>$('flashStudio').textContent.includes('Сессия завершена'));
+  assert.match($('flashStudio').textContent,/Пропущено карточек с изменённым расписанием: 1/);
+  staleManual.click();assert.equal(state.writes.length,staleWrites+1);assert.equal(localStorage.getItem(flashKey),null);assert.equal($('statXp').textContent,'430');
+
   // Campaign practice retains the latest draft through a concurrent save and a cloud refresh.
   app.selectWorkspace('academy');const lessonPractice=$('lessonDraft');
   lessonPractice.value='A fictional campaign practice with enough detail.';lessonPractice.dispatchEvent(new window.Event('input'));
