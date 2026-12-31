@@ -3,7 +3,7 @@ import {worldAdventures,worldAreas} from './world-adventures.js';
 import {worldSkillNodes} from './world-skills-games.js';
 import {worldMicrodrills} from './world-microdrills.js';
 import {mixedGrammarBank,makeMixedRound,shuffled,mixedReviewLessons} from './mixed-grammar.js?v=15.5.72';
-import {makeTransformRound,matchesTransform,transformReviewLessons,transformBank} from './sentence-transform.js?v=15.5.92';
+import {makeTransformRound,matchesTransform,transformReviewLessons,transformBank} from './sentence-transform.js?v=15.5.93';
 import {echoBank,makeEchoRound,compareEchoWords} from './echo-chamber.js?v=15.5.85';
 import {errorBank,makeErrorRound,errorReviewLessons} from './error-hunter.js?v=15.5.81';
 import {synonymBank,makeSynonymRound} from './synonym-quest.js?v=15.5.76';
