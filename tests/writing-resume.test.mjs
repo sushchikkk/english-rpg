@@ -359,3 +359,17 @@ test('writing feedback notes preserve two manual corrections per quest and accou
   assert.doesNotMatch(records[1][2],/PRIVATE NOTE|Second private note|x{100}/);assert.equal(records[1][3].verified,false);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('radio briefing writing mission teaches accurate reported speech without forcing mechanical backshift',()=>{
+ const q=writingQuests.find(x=>x.id==='model-community-radio-briefing');
+ assert.equal(q.level,'B1–B2');assert.equal(q.plan.length,3);assert.equal(q.checks.length,5);
+ assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+ assert.match(q.model,/said that they had already booked/);
+ assert.match(q.model,/told us that the second microphone was still being repaired/);
+ assert.match(q.model,/asked whether she could bring/);
+ assert.match(q.model,/told everyone not to publish/);
+ assert.match(q.model,/booking is still valid/);
+ assert.match(q.model,/nobody has given her an answer yet/);
+ const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/sensible backshift or retention/);
+ assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));assert.match(packet,/Do not assign XP/);
+});
