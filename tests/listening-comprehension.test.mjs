@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions,comprehensionSentences} from '../listening-comprehension.js';
+import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions,comprehensionSentences,comprehensionEvidence} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
  assert.equal(listeningComprehension.length,27);
  assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,27);
@@ -290,5 +290,46 @@ test('unsupported fragment audio and focused retry preserve the normal comprehen
  [...q('questions').querySelectorAll('select')].forEach((f,i)=>f.value=String(i===0?0:s.questions[i].correct));
  q('check').click();q('sentence-play').click();assert.match(q('review-status').textContent,/Не удалось/);assert.match(q('count').textContent,/: 0\./);
  q('retry').click();assert.equal(q('sentence-play'),null);assert.equal(q('feedback').textContent,'');
+ dom.window.close();
+});
+
+test('all 108 listening questions point to exact, ordered source sentences, including inference and numerical context',()=>{
+ let count=0;
+ for(const scenario of listeningComprehension){
+  const sentences=comprehensionSentences(scenario.script);
+  scenario.questions.forEach((_,i)=>{
+   const evidence=comprehensionEvidence(scenario,i);
+   assert.ok(evidence.length,scenario.id+':'+i);
+   assert.deepEqual(evidence.map(e=>e.number),[...new Set(evidence.map(e=>e.number))].sort((a,b)=>a-b));
+   for(const e of evidence)assert.equal(e.text,sentences[e.number-1]);
+   count++;
+  });
+ }
+ assert.equal(count,108);
+ const train=listeningComprehension.find(s=>s.id==='late-train');
+ const time=comprehensionEvidence(train,2).map(e=>e.text).join(' ');
+ assert.match(time,/six fifteen/);assert.match(time,/ten minutes late/);
+ const ticket=listeningComprehension.find(s=>s.id==='ticket-choice-voice');
+ assert.match(comprehensionEvidence(ticket,3).map(e=>e.text).join(' '),/provided that.*haven't checked/);
+ assert.deepEqual(comprehensionEvidence(train,9),[]);
+ assert.deepEqual(comprehensionEvidence({id:'missing',script:'Hi.'},0),[]);
+});
+
+test('answer evidence is available after checking only, with exact multi-sentence audio, no fabricated playback credit, and stale controls invalidated',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ let events=[],cancels=0;
+ const ctl=mountListeningComprehension(host,{storage,accountId:'alice',speak:(script,rate,lang,finish)=>{events.push({script,rate,lang,finish});return true;},cancel:()=>cancels++});
+ const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const story=listeningComprehension.find(s=>s.id==='late-train');ctl.open(story.id);
+ assert.equal(q('evidence'),null);q('check').click();assert.equal(q('evidence'),null);
+ fields().forEach((el,i)=>el.value=String(i===2?0:story.questions[i].correct));q('check').click();assert.match(q('feedback').textContent,/3 \/ 4/);
+ const evidence=host.querySelector('[data-lc-evidence="2"]'),button=evidence.querySelector('button');assert.equal(evidence.open,false);assert.equal(host.querySelectorAll('[data-lc-evidence]').length,4);
+ evidence.open=true;assert.match(evidence.textContent,/six fifteen.*ten minutes late/);
+ q('speed').value='.85';q('accent').value='en-US';button.click();
+ assert.equal(events[0].script,comprehensionEvidence(story,2).map(e=>e.text).join(' '));assert.equal(events[0].rate,.85);assert.equal(events[0].lang,'en-US');
+ events[0].finish(true);assert.match(evidence.querySelector('[role=status]').textContent,/не засчитано/);assert.match(q('count').textContent,/: 0\./);
+ button.click();q('sentence-play').click();assert.equal(cancels,1);const status=q('review-status');events[1].finish(true);assert.match(status.textContent,/Воспроизведение/);
+ events[2].finish(true);assert.match(q('count').textContent,/: 0\./);
+ button.click();q('retry').click();assert.equal(cancels,2);events[3].finish(true);button.click();assert.equal(events.length,4);assert.equal(q('evidence'),null);assert.equal(q('feedback').textContent,'');assert.equal(fields()[2].value,'');
  dom.window.close();
 });

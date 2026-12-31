@@ -244,6 +244,43 @@ export function shuffleComprehensionOptions(count,previous=[],random=Math.random
 }
 // Split only these original scripts into complete, reusable review excerpts.
 export function comprehensionSentences(script){return String(script??"").trim().split(/(?<=[.!?])\s+/).filter(Boolean);}
+// Editorial links from each existing question to the original supporting sentences.
+// Keep separate from the question signature so existing saved attempts remain valid.
+const evidenceIndices={
+ 'borrowed-bike':[[1],[2],[3],[4]],
+ 'market-order':[[0],[1],[2],[3]],
+ 'record-collection':[[0,1],[2],[3,4],[0,1,2,3]],
+ 'repair-shift':[[0],[1],[2],[3]],
+ 'delivery-window':[[0],[1],[2,3],[3,4]],
+ 'gallery-report':[[0],[2],[2,3],[3,4]],
+ 'front-desk':[[2],[2,3],[4],[6]],
+ 'late-train':[[0,1],[1],[1,2],[4]],
+ 'shift-swap':[[1],[2],[3,4,5],[1,2,6]],
+ 'repair-estimate':[[0],[1],[2],[4]],
+ 'community-podcast':[[0,1,2,3,4,5],[3],[4,5],[6]],
+ 'museum-panel':[[4,5,6],[1],[3],[6]],
+ 'appointment-change':[[1],[2],[3],[5]],
+ 'ticket-choice-voice':[[1],[2],[4],[4,5]],
+ 'quiet-recommendation':[[1],[2],[4],[3,4,5]],
+ 'exchange-jacket':[[0],[0],[1],[3]],
+ 'viewing-voice-message':[[2],[3,4],[5],[6]],
+ 'repair-cafe-evidence':[[0],[1,2],[4],[5,6]],
+ 'bus-diversion':[[1,2],[3],[4],[5]],
+ 'secondhand-collection':[[0],[1,2],[2],[3]],
+ 'film-screening':[[1],[2],[3],[5]],
+ 'parcel-counter':[[0,1],[2],[4],[5]],
+ 'headphone-return':[[0],[2],[3],[4]],
+ 'market-footfall':[[0,2],[3],[5],[4,5,6]],
+ 'cafe-order-basics':[[2],[3],[4],[5]],
+ 'shop-hours-basics':[[1],[1,2],[3],[4]],
+ 'archive-interview-inference':[[1],[2],[3,4],[5]]
+};
+// Return actual source sentences, never generated paraphrases or answer-option text.
+export function comprehensionEvidence(scenario,index){
+ const excerpts=comprehensionSentences(scenario?.script),indices=evidenceIndices[scenario?.id]?.[index];
+ if(!Array.isArray(indices)||!indices.length||indices.some(i=>!Number.isInteger(i)||i<0||i>=excerpts.length))return [];
+ return indices.map(i=>({number:i+1,text:excerpts[i]}));
+}
 export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},isCurrent=()=>true,beforePlay=()=>{},random=Math.random,storage=null,accountId=null}={}){
  const doc=host.ownerDocument,panel=doc.createElement('div');panel.className='rpg-studio';panel.innerHTML='<div class="eyebrow">LISTENING · COMPREHENSION</div><h2>Понять на слух</h2><p class="rpg-note">Прослушай целиком без текста, пойми основную мысль и детали, затем ответь на четыре вопроса. Озвучка синтезируется браузером. Результат — проверка понимания конкретного текста, не CEFR и не XP.</p><div class="rpg-controls"><label>Сценарий <select data-lc-choice></select></label><label>Скорость <select data-lc-speed><option value=".85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option></select></label><label>Акцент <select data-lc-accent><option>en-GB</option><option>en-US</option></select></label></div><div class="academy-toolbar"><button type="button" data-lc-play>▶ Прослушать</button><button type="button" data-lc-stop>■ Стоп</button><button type="button" data-lc-reset>Начать заново</button></div><p data-lc-audio role="status" class="muted">Готов к прослушиванию.</p><p data-lc-count class="muted"></p><div class="academy-toolbar"><p data-lc-catalog-status class="muted" role="status"></p><button type="button" data-lc-next-level>Новый на этом уровне</button><button type="button" data-lc-next>Следующий новый сценарий</button><button type="button" data-lc-resume>Продолжить другой черновик</button><p class="muted" data-lc-level-status role="status"></p></div><div data-lc-questions></div><button type="button" data-lc-check>Проверить понимание</button> <button type="button" data-lc-retry disabled>Повторить ошибки</button><p class="muted" data-lc-progress aria-live="polite"></p><div data-lc-feedback class="studio-result" aria-live="polite"></div><p data-lc-draft class="muted" role="status"></p>';
  panel.id='listeningComprehension';host.append(panel);
@@ -371,7 +408,20 @@ export function mountListeningComprehension(host,{speak=()=>false,cancel=()=>{},
   last=result;retry.disabled=result.every(r=>r.match);
   stop('Проверка завершена. Можно прослушать снова.');
   const heading=doc.createElement('h3');heading.textContent=result.filter(r=>r.match).length+' / '+result.length+' верных ответов';feedback.append(heading);
-  const list=doc.createElement('ol');for(const r of result){const li=doc.createElement('li');li.textContent=(r.match?'✓ '+r.answer:'✗ Твой ответ: '+r.selected+'; правильный: '+r.answer)+' — '+r.why;list.append(li);}feedback.append(list);
+  const list=doc.createElement('ol');result.forEach((r,i)=>{
+   const li=doc.createElement('li');li.textContent=(r.match?'✓ '+r.answer:'✗ Твой ответ: '+r.selected+'; правильный: '+r.answer)+' — '+r.why;
+   const evidence=comprehensionEvidence(current(),i);
+   if(evidence.length){
+    const details=doc.createElement('details');details.setAttribute('data-lc-evidence',String(i));
+    const summary=doc.createElement('summary');summary.textContent='Где это прозвучало? · '+evidence.map(e=>e.number).join(', ');details.append(summary);
+    for(const entry of evidence){const line=doc.createElement('p');line.textContent=entry.number+'. '+entry.text;details.append(line);}
+    const button=doc.createElement('button');button.type='button';button.textContent='▶ Прослушать доказательство';button.setAttribute('data-lc-evidence-play',String(i));
+    const status=doc.createElement('p');status.className='muted';status.setAttribute('role','status');status.textContent='Только выбранные предложения из оригинала, не полное прослушивание.';
+    button.onclick=()=>{if(valid()&&last===result&&details.isConnected)playText(evidence.map(e=>e.text).join(' '),status);};
+    details.append(button,status);li.append(details);
+   }
+   list.append(li);
+  });feedback.append(list);
   const transcript=doc.createElement('details');transcript.open=true;const tag=doc.createElement('summary');tag.textContent='Оригинал · свернуть / раскрыть';const original=doc.createElement('p');original.textContent=current().script;transcript.append(tag,original,sentenceReview(current()));feedback.append(transcript);
   const next=doc.createElement('p');next.className='rpg-note';next.textContent='Прослушай ещё раз, закрыв оригинал, и перескажи главную мысль своими словами. Это самостоятельная практика.';feedback.append(next);persist();
  }
