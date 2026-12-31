@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions,comprehensionSentences,comprehensionEvidence} from '../listening-comprehension.js';
+import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions,comprehensionSentences,comprehensionEvidence,listeningNotesPacket} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
  assert.equal(listeningComprehension.length,27);
  assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,27);
@@ -331,5 +331,39 @@ test('answer evidence is available after checking only, with exact multi-sentenc
  button.click();q('sentence-play').click();assert.equal(cancels,1);const status=q('review-status');events[1].finish(true);assert.match(status.textContent,/Воспроизведение/);
  events[2].finish(true);assert.match(q('count').textContent,/: 0\./);
  button.click();q('retry').click();assert.equal(cancels,2);events[3].finish(true);button.click();assert.equal(events.length,4);assert.equal(q('evidence'),null);assert.equal(q('feedback').textContent,'');assert.equal(fields()[2].value,'');
+ dom.window.close();
+});
+
+test('learner notes persist by account and scenario; teacher packet is gated until all answers checked',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=key=>host.querySelector('[data-lc-'+key+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const mount=accountId=>{host.replaceChildren();return mountListeningComprehension(host,{storage,accountId});};
+ const setNotes=text=>{q('notes').value=text;q('notes').dispatchEvent(new dom.window.Event('input'));};
+ const market=listeningComprehension.find(s=>s.id==='market-order');
+ let c=mount('one');setNotes('unfamiliar phrase, maybe pears');assert.equal(q('notes-build').disabled,true);assert.equal(q('notes-packet').value,'');
+ q('notes-build').click();assert.ok(q('notes-preview').hidden);assert.ok(!host.textContent.includes(market.script));
+ c.open('gallery-report');assert.equal(q('notes').value,'');setNotes('gallery term');c.open(market.id);assert.equal(q('notes').value,'unfamiliar phrase, maybe pears');
+ fields().forEach((el,i)=>{el.value=String(market.questions[i].correct);el.dispatchEvent(new dom.window.Event('change'));});q('check').click();
+ assert.equal(q('notes-build').disabled,false);q('notes-build').click();assert.equal(q('notes-preview').hidden,false);assert.match(q('notes-packet').value,/unfamiliar phrase, maybe pears/);assert.ok(q('notes-packet').value.includes(market.script));
+ assert.match(q('notes-packet').value,/Не выставляй уровень/);assert.equal(q('notes-packet').readOnly,true);
+ setNotes('updated phrase');assert.ok(q('notes-preview').hidden);assert.equal(q('notes-packet').value,'');q('notes-build').click();assert.match(q('notes-packet').value,/updated phrase/);
+ fields()[0].value='0';fields()[0].dispatchEvent(new dom.window.Event('change'));assert.ok(q('notes-preview').hidden);assert.equal(q('notes-packet').value,'');assert.equal(q('notes-build').disabled,true);
+ q('reset').click();assert.equal(q('notes').value,'updated phrase');assert.equal(q('notes-build').disabled,true);
+ c=mount('two');assert.equal(q('notes').value,'');assert.ok(q('notes-preview').hidden);c=mount('one');assert.equal(q('notes').value,'updated phrase');c.open('gallery-report');assert.equal(q('notes').value,'gallery term');
+ dom.window.close();
+});
+test('notes packet accepts only learner-authored nonblank notes and exact source',()=>{
+ const item=listeningComprehension[1];
+ assert.equal(listeningNotesPacket(item,'   '),'');assert.equal(listeningNotesPacket(null,'word'),'');
+ const packet=listeningNotesPacket(item,'my words');
+ assert.ok(packet.includes(item.script));assert.ok(packet.includes('my words'));assert.ok(!packet.includes(item.questions[0].why));
+});
+test('notes on unavailable storage remain editable and warn on returning to the scenario',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),storage={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};
+ const q=key=>host.querySelector('[data-lc-'+key+']');
+ const c=mountListeningComprehension(host,{accountId:'one',storage});
+ assert.match(q('notes-status').textContent,/недоступно/);
+ q('notes').value='word I heard';q('notes').dispatchEvent(new dom.window.Event('input'));assert.match(q('notes-status').textContent,/Не удалось/);
+ c.open('gallery-report');c.open('market-order');assert.equal(q('notes').value,'word I heard');assert.match(q('notes-status').textContent,/недоступно/);
  dom.window.close();
 });
