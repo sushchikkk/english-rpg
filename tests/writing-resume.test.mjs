@@ -331,3 +331,31 @@ test('arcade story models meaningful participle clauses without dangling subject
  assert.match(packet,/dangling modifier/);assert.match(packet,/Do not assign XP/);
  assert.ok(!packet.includes(quest.model));assert.ok(!packet.includes(quest.modelNotes[0]));
 });
+
+test('writing feedback notes preserve two manual corrections per quest and account without exporting or awarding credit',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'});
+ const oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='one',records=[];const host=document.getElementById('workshop'),$=id=>document.getElementById(id);
+ const create=()=>createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async(...args)=>{records.push(args);return true;},goJournal:()=>{}});
+ const input=(id,value)=>{$(id).value=value;$(id).dispatchEvent(new dom.window.Event('input'));};
+ try{
+  let panel=create();panel.setAccount(uid);assert.equal($('writingFeedbackNotes'),null);
+  input('writingDraft','Synthetic text for my first draft.');$('writingReview').click();
+  await $('writingSave').onclick();assert.equal(records.length,1);assert.equal($('writingSave').disabled,true);
+  input('writingFeedback1','PRIVATE NOTE: did went → did go');
+  input('writingFeedback2','Second private note');
+  assert.equal($('writingSave').disabled,true);assert.equal(records.length,1);
+  $('writingCopy').click();assert.doesNotMatch($('writingPacket').value,/PRIVATE NOTE|Second private note/);
+  panel.openQuest('midnight-exhibition');input('writingDraft','Another imaginary text.');$('writingReview').click();assert.equal($('writingFeedback1').value,'');
+  panel.openQuest('platform-three');assert.equal($('writingFeedback1').value,'PRIVATE NOTE: did went → did go');
+  assert.equal($('writingFeedbackNotes').open,true);assert.equal($('writingFeedback2').value,'Second private note');
+  panel=create();panel.setAccount(uid);assert.equal($('writingFeedback2').value,'Second private note');
+  uid='two';panel.setAccount(uid);input('writingDraft','Different account.');$('writingReview').click();assert.equal($('writingFeedback1').value,'');
+  uid='one';panel.setAccount(uid);assert.equal($('writingFeedback1').value,'PRIVATE NOTE: did went → did go');
+  input('writingFeedback1','');input('writingFeedback2','x'.repeat(2500));assert.equal($('writingFeedback2').value.length,2000);
+  panel=create();panel.setAccount(uid);assert.equal($('writingFeedback1').value,'');assert.equal($('writingFeedback2').value.length,2000);
+  input('writingRevision','My corrected synthetic text.');await $('writingSave').onclick();assert.equal(records.length,2);
+  assert.doesNotMatch(records[1][2],/PRIVATE NOTE|Second private note|x{100}/);assert.equal(records[1][3].verified,false);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
