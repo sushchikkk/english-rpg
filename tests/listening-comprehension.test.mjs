@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions} from '../listening-comprehension.js';
+import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions,comprehensionSentences} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
  assert.equal(listeningComprehension.length,27);
  assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,27);
@@ -244,5 +244,51 @@ test('new listening scenarios broaden beginner and advanced practice without rev
   host.querySelector('[data-lc-check]').click();assert.match(host.querySelector('[data-lc-feedback]').textContent,/4 \/ 4/);
   assert.ok(host.querySelector('[data-lc-feedback]').textContent.includes(scenario.script));
  }
+ dom.window.close();
+});
+
+
+test('every synthetic comprehension script can be reviewed as complete sentences without losing any words',()=>{
+ for(const item of listeningComprehension){
+  const segments=comprehensionSentences(item.script);
+  assert.ok(segments.length>=3,item.id);
+  assert.equal(segments.join(' '),item.script,item.id);
+ }
+ assert.deepEqual(comprehensionSentences(''),[]);
+});
+
+test('sentence review is gated by a completed check; replay uses selected voice without crediting a full listen',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const events=[];let cancels=0,starts=0;
+ const mount=()=>{host.replaceChildren();return mountListeningComprehension(host,{storage,accountId:'alice',speak:(script,rate,lang,finish)=>{events.push({script,rate,lang,finish});return true;},cancel:()=>cancels++,beforePlay:()=>starts++});};
+ const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')],change=(k,v)=>{q(k).value=v;q(k).dispatchEvent(new dom.window.Event('change'));};
+ let ctl=mount();const story=listeningComprehension.find(s=>s.id==='market-order'),segments=comprehensionSentences(story.script);
+ assert.equal(q('sentence-play'),null);
+ q('check').click();assert.equal(q('sentence-play'),null);
+ change('speed','.85');change('accent','en-US');q('play').click();events[0].finish(true);
+ assert.match(q('count').textContent,/: 1\./);
+ fields().forEach((el,i)=>el.value=String(story.questions[i].correct));q('check').click();
+ assert.equal(q('sentence-prev').disabled,true);assert.equal(q('excerpt').textContent,segments[0]);
+ q('sentence-next').click();assert.equal(q('excerpt').textContent,segments[1]);
+ q('sentence-play').click();assert.equal(events[1].script,segments[1]);assert.equal(events[1].rate,.85);assert.equal(events[1].lang,'en-US');
+ events[1].finish(true);assert.match(q('review-status').textContent,/не засчитано/);assert.match(q('count').textContent,/: 1\./);
+ q('sentence-play').click();q('sentence-next').click();assert.equal(cancels,1);events[2].finish(true);assert.match(q('review-status').textContent,/Готов к разбору предложения 3/);
+ change('sentence',String(segments.length-1));assert.equal(q('sentence-next').disabled,true);q('sentence-play').click();q('sentence-stop').click();assert.equal(cancels,2);events[3].finish(true);assert.equal(q('review-status').textContent,'Остановлено.');
+ // Revisiting a checked attempt restores its own review but not a phantom playback.
+ ctl=mount();assert.equal(q('choice').value,story.id);assert.equal(q('excerpt').textContent,segments[0]);assert.match(q('count').textContent,/: 1\./);
+ q('sentence-play').click();const stale=q('sentence-play');fields()[0].value='0';fields()[0].dispatchEvent(new dom.window.Event('change'));
+ assert.equal(q('sentence-play'),null);assert.equal(cancels,3);events[4].finish(true);stale.click();assert.equal(events.length,5);
+ assert.match(q('count').textContent,/: 1\./);q('check').click();assert.match(q('feedback').textContent,/3 \/ 4/);
+ q('sentence-play').click();ctl.open('gallery-report');events[5].finish(true);assert.equal(cancels,4);assert.equal(q('sentence-play'),null);assert.match(q('count').textContent,/: 0\./);
+ assert.equal(starts,6);dom.window.close();
+});
+
+test('unsupported fragment audio and focused retry preserve the normal comprehension workflow',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ mountListeningComprehension(host,{speak:()=>false});
+ const q=k=>host.querySelector('[data-lc-'+k+']'),s=listeningComprehension[1];
+ [...q('questions').querySelectorAll('select')].forEach((f,i)=>f.value=String(i===0?0:s.questions[i].correct));
+ q('check').click();q('sentence-play').click();assert.match(q('review-status').textContent,/Не удалось/);assert.match(q('count').textContent,/: 0\./);
+ q('retry').click();assert.equal(q('sentence-play'),null);assert.equal(q('feedback').textContent,'');
  dom.window.close();
 });
