@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {smallWordContexts,checkSmallWordContext,mountSmallWordContexts} from '../small-words-context.js';
 test('each original contextual story has eight answerable gaps and a complete model',()=>{
- assert.equal(smallWordContexts.length,11);
- assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,88);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,11);
+ assert.equal(smallWordContexts.length,14);
+ assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,112);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,14);
  for(const c of smallWordContexts){assert.equal(c.parts.length,c.gaps.length+1);assert.equal(c.gaps.length,8);assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));assert.equal(checkSmallWordContext(c,c.gaps.map(()=>'')),null);}
  assert.ok(checkSmallWordContext(smallWordContexts[0],[' ON ','to','an','the','at','for','-','to']).every(r=>r.match));
  assert.ok(!checkSmallWordContext(smallWordContexts[0],['at','to','an','the','at','for','-','to'])[0].match);
@@ -80,7 +80,7 @@ test('new connected texts test articles, time and dependent prepositions with va
 });
 
 test('tailor and book contexts teach dependent prepositions and distinguish deadlines',()=>{
- const [tailor,book]=smallWordContexts.slice(-2);assert.equal(tailor.id,'tailor-measurements');assert.equal(book.id,'book-review-response');
+ const [tailor,book]=smallWordContexts.slice(9,11);assert.equal(tailor.id,'tailor-measurements');assert.equal(book.id,'book-review-response');
  assert.deepEqual(tailor.gaps.map(g=>g.answer),['to','on','a','in','from','by','in','for']);
  assert.deepEqual(book.gaps.map(g=>g.answer),['of','by','with','to','with','of','to','in']);
  const answers=book.gaps.map(g=>g.answer);answers[1]='with';assert.ok(checkSmallWordContext(book,answers).every(r=>r.match));answers[7]='to';assert.equal(checkSmallWordContext(book,answers)[7].match,false);
@@ -126,5 +126,26 @@ test('context review identifies wrong fields and supports keyboard and feedback 
  fields()[0].value=c.gaps[0].answer;fields()[0].dispatchEvent(new dom.window.Event('input'));
  assert.equal(fields()[0].hasAttribute('aria-invalid'),false);assert.equal(q('feedback').textContent,'');
  fields()[0].value='in';q('check').click();const stale=q('jump');ctrl.setAccount('two');fields()[2].focus();stale.click();assert.equal(dom.window.document.activeElement,fields()[2]);assert.ok(fields().every(f=>!f.hasAttribute('aria-invalid')));
+ dom.window.close();
+});
+
+test('advanced connected practice covers precise formal constructions without awarding XP',()=>{
+ const [museum,archive,funding]=smallWordContexts.slice(11);
+ assert.deepEqual([museum.level,archive.level,funding.level],['B2–C1','C1–C2','C1–C2']);
+ assert.deepEqual(museum.gaps.map(g=>g.answer),['with','of','to','in','to','to','from','of']);
+ assert.deepEqual(archive.gaps.map(g=>g.answer),['of','Ø','from','that','the','no','in','of']);
+ assert.deepEqual(funding.gaps.map(g=>g.answer),['of','as','to','with','of','of','to','of']);
+ const answers=archive.gaps.map(g=>g.answer);answers[1]='-';assert.ok(checkSmallWordContext(archive,answers).every(r=>r.match));answers[1]='an';assert.equal(checkSmallWordContext(archive,answers)[1].match,false);
+ const dom=new JSDOM('<div></div>',{url:'https://example.test/'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const controller=mountSmallWordContexts(host,{storage});controller.setAccount('learner');
+ const q=k=>host.querySelector('[data-swc-'+k+']'),fields=()=>[...q('text').querySelectorAll('input')];
+ q('choice').value=archive.id;q('choice').dispatchEvent(new dom.window.Event('change'));
+ assert.equal(q('feedback').textContent,'');assert.equal(fields().length,8);assert.ok(fields().every(f=>!f.value));
+ archive.gaps.forEach((g,i)=>{fields()[i].value=g.answer;fields()[i].dispatchEvent(new dom.window.Event('input'));});
+ q('check').click();assert.match(q('feedback').textContent,/8 \/ 8/);
+ assert.match(q('feedback').querySelector('details').textContent,/admitted as evidence/);
+ assert.match(q('feedback').querySelector('details').textContent,/Under no circumstances should/);
+ q('next').click();assert.equal(q('choice').value,funding.id);assert.ok(fields().every(f=>!f.value));
+ controller.setAccount('another');q('choice').value=archive.id;q('choice').dispatchEvent(new dom.window.Event('change'));assert.ok(fields().every(f=>!f.value));
  dom.window.close();
 });

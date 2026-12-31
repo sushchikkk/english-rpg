@@ -55,10 +55,43 @@ export const smallWordContexts=[
   'I had never heard ',' the author before joining the book club. I was impressed ',' the way she described the characters, although I struggled ',' some of the vocabulary. One reviewer objected ',' the ending because it left several questions unanswered. I disagreed ',' that interpretation and suggested a different explanation. The discussion made me aware ',' several details I had missed. I was grateful ',' the other readers for their comments, and I finally succeeded ',' finishing the book without relying on a translation.'
  ],[
   ['of','Hear of somebody — знать о существовании человека.',['about']],['by','Be impressed by — быть впечатлённым.',['with','at']],['with','Struggle with — испытывать трудности с чем-либо.'],['to','Object to + существительное или V-ing — возражать против.'],['with','Disagree with an interpretation — не соглашаться с трактовкой.'],['of','Be aware of — осознавать, знать о.'],['to','Grateful to somebody for something — благодарен кому-то за что-то.'],['in','Succeed in + V-ing — успешно справиться с действием.']
+ ]),
+ practice('museum-access','B2–C1','A museum revises its access policy',[
+  'The museum will extend its opening hours in accordance ',' the terms of a new funding agreement. The director spoke on behalf ',' the staff at a public meeting. Although admission will remain free, access to the conservation room will be subject ',' prior approval. Visitors will need to book their places ',' advance. The museum has also reviewed the rules with a view ',' making them clearer. It will introduce a trial period in response ',' concerns raised by visitors. Schools are exempt ',' the usual booking charge. At the discretion ',' the duty manager, a guide may also arrange a short additional visit.'
+ ],[
+  ['with','In accordance with — в соответствии с условиями или правилами.'],
+  ['of','On behalf of — от имени кого-либо.'],
+  ['to','Subject to approval — зависит от одобрения / требует одобрения.'],
+  ['in','In advance — заранее.'],
+  ['to','With a view to + V-ing — с целью сделать что-либо; to здесь предлог.'],
+  ['to','In response to — в ответ на.'],
+  ['from','Exempt from — освобождённый от правила, обязательства или сбора.'],
+  ['of','At the discretion of — по усмотрению кого-либо.']
+ ]),
+ practice('archive-evidence','C1–C2','An archive under review',[
+  'An archive has received a document whose authenticity is disputed. The research panel is considering it alongside other records. In light ',' recent discoveries, the chair has postponed publication. The document may be admitted as ',' evidence if its origin can be established. For now, the researchers have refrained ',' drawing firm conclusions. One expert objected on the grounds ',' the handwritten note was added decades later. The conservation team has pointed out that it possesses ',' only surviving original of the note. Under ',' circumstances should that original be removed from its protective case. The team is currently engaged ',' verifying the paper and ink. The report will be corrected in due course, irrespective ',' whether the initial interpretation proves accurate.'
+ ],[
+  ['of','In light of — с учётом новой информации.'],
+  ['Ø','Evidence в данном смысле — неисчисляемое: as evidence, не as an evidence.'],
+  ['from','Refrain from + V-ing — воздерживаться от действия.'],
+  ['that','On the grounds that + полное предложение — на том основании, что…'],
+  ['the','Единственный оригинал: the only surviving original.'],
+  ['no','Under no circumstances + инверсия — ни при каких обстоятельствах.'],
+  ['in','Engaged in + V-ing — занят выполнением действия.'],
+  ['of','Irrespective of whether — независимо от того, подтвердится ли…']
+ ]),
+ practice('funding-review','C1–C2','A review of a community arts fund',[
+  'The committee commissioned a review in anticipation ',' next year’s funding decisions. The remit extended beyond individual projects to the overall fairness of the application process. Insofar ',' small organisations were concerned, the main obstacle was the complexity of the forms. The report attributed the low completion rate ',' the amount of information requested. It cautioned against dispensing ',' all checks, since some were essential for accountability. The panel rejected savings achieved at the expense ',' transparency or safety. For the sake ',' consistency, it recommended using the same assessment criteria for every applicant. The final document drew particular attention ',' cases in which an applicant had not received feedback. It concluded that improvements were long overdue, regardless ',' the size of the fund.'
+ ],[
+  ['of','In anticipation of — в ожидании будущего события.'],
+  ['as','Insofar as … are concerned — в той мере, в какой речь идёт о…'],
+  ['to','Attribute X to Y — объяснять X причиной Y.'],
+  ['with','Dispense with — отказаться от необходимости чего-либо.'],
+  ['of','At the expense of — за счёт, в ущерб чему-либо; экономия не должна вредить прозрачности или безопасности.'],
+  ['of','For the sake of — ради чего-либо.'],
+  ['to','Draw attention to — обратить внимание на.'],
+  ['of','Regardless of — независимо от.']
  ])
-
-
-
 ];
 const norm=v=>{const t=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');return ['-','–','—','ø','0'].includes(t)?'ø':t;};
 export function checkSmallWordContext(context,values){
