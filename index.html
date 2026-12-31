@@ -187,7 +187,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>История занятий</h2><p id="sessionHistoryCount" class="muted" role="status" tabindex="-1"></p><div id="sessionRecords" class="record-list"></div><button id="sessionHistoryMore" type="button" hidden>Ещё 20 занятий</button></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div class="rpg-controls"><input id="journalHistorySearch" type="search" aria-label="Поиск по учебному журналу" placeholder="Тема, слово, ошибка…" autocomplete="off" disabled><select id="journalHistoryFilter" aria-label="Тип учебной записи" disabled><option value="">Все записи</option></select><button id="journalHistoryReset" type="button" disabled>Сбросить</button></div><p id="journalHistoryCount" class="muted" role="status" tabindex="-1"></p><div id="allRecords" class="record-list"></div><button id="journalHistoryMore" type="button" hidden>Ещё 20 записей</button></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.99 · Journal · Full History</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.100 · Journal · Local Drafts</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -1667,31 +1667,68 @@ async function loadLearningHub(){
 }
 // Keep the form and account captured before the first await. Disable duplicate submissions.
 const journalForms=['grammarForm','listeningForm','speakingForm','readingForm','sessionForm','weeklyForm'];
-const journalWrites=new Map();
+const journalWrites=new Map(),journalDrafts=new Map(),journalUncertain=new Set();
 const journalKey=(uid,form)=>JSON.stringify([uid,form.id]);
+const journalDraftKey=(uid,form)=>'rpg-journal-draft-v1:'+encodeURIComponent(uid)+':'+form.id;
 const journalFields=form=>[...new FormData(form)];
+const journalDefaults=new Map(journalForms.map(id=>[id,JSON.stringify(journalFields($(id)))]));
 function restoreJournalFields(form,fields){form.reset();for(const [name,value] of fields){const field=form.elements.namedItem(name);if(field)field.value=value;}}
 function journalStatus(form){let status=form.querySelector('.journal-write-status');if(!status){status=document.createElement('p');status.className='journal-write-status muted';status.setAttribute('role','status');status.setAttribute('aria-live','polite');form.appendChild(status);}return status;}
 function journalValue(fd,key){return String(fd.get(key)||'').trim();}
 function journalBusy(form,busy){form.querySelector('button[type="submit"]').disabled=busy;if(busy)form.setAttribute('aria-busy','true');else form.removeAttribute('aria-busy');}
+function journalDraftHasText(form,fields){return fields.length>0&&JSON.stringify(fields)!==journalDefaults.get(form.id);}
+function persistJournalDraft(uid,form,fields,uncertain=false){
+ const key=journalKey(uid,form),record={fields,uncertain};
+ const keep=uncertain||journalDraftHasText(form,fields);
+ if(keep)journalDrafts.set(key,record);else journalDrafts.delete(key);
+ try{if(keep)localStorage.setItem(journalDraftKey(uid,form),JSON.stringify(record));else localStorage.removeItem(journalDraftKey(uid,form));return true;}catch{return false;}
+}
+function readJournalDraft(uid,form){
+ const key=journalKey(uid,form);if(journalDrafts.has(key))return journalDrafts.get(key);
+ try{
+  const raw=JSON.parse(localStorage.getItem(journalDraftKey(uid,form))||'null');
+  if(!raw||!Array.isArray(raw.fields)||!raw.fields.every(pair=>Array.isArray(pair)&&pair.length===2&&typeof pair[0]==='string'&&typeof pair[1]==='string'&&form.elements.namedItem(pair[0])))return null;
+  return {fields:raw.fields,uncertain:raw.uncertain===true};
+ }catch{return null;}
+}
+function journalReviewButton(form){
+ let button=form.querySelector('[data-journal-review]');if(!button){button=document.createElement('button');button.type='button';button.dataset.journalReview='';button.textContent='Проверил журнал — продолжить';button.hidden=true;form.appendChild(button);
+  button.onclick=()=>{const uid=user?.id;if(!uid||!journalUncertain.has(journalKey(uid,form)))return;journalUncertain.delete(journalKey(uid,form));button.hidden=true;journalBusy(form,false);persistJournalDraft(uid,form,journalFields(form));journalStatus(form).textContent='Если запись уже есть в журнале, не отправляй тот же текст повторно. Можно продолжить редактирование.';};
+ }return button;
+}
+function showJournalUncertain(form){
+ form.querySelector('button[type="submit"]').disabled=true;
+ journalReviewButton(form).hidden=false;journalStatus(form).textContent='Неизвестно, завершилась ли предыдущая отправка. Проверь облачный журнал перед повторной отправкой; черновик сохранён на устройстве.';
+}
 function switchJournalAccount(previous,next){
  for(const id of journalForms){
   const form=$(id),old=previous?journalWrites.get(journalKey(previous,form)):null;
-  if(old?.pending)old.fields=journalFields(form);
-  form.reset();journalBusy(form,false);journalStatus(form).textContent='';
+  if(previous){const fields=journalFields(form);if(old?.pending)old.fields=fields;persistJournalDraft(previous,form,fields,!!old?.pending||journalUncertain.has(journalKey(previous,form)));}
+  form.reset();journalBusy(form,false);journalReviewButton(form).hidden=true;journalStatus(form).textContent='';
   const key=next?journalKey(next,form):null,op=key?journalWrites.get(key):null;
-  if(!op)continue;
-  restoreJournalFields(form,op.fields);journalBusy(form,op.pending);journalStatus(form).textContent=op.message;
-  if(!op.pending)journalWrites.delete(key);
+  if(!key)continue;
+  if(op){restoreJournalFields(form,op.fields);journalBusy(form,op.pending);journalStatus(form).textContent=op.message;if(!op.pending)journalWrites.delete(key);continue;}
+  const draft=readJournalDraft(next,form);if(!draft)continue;
+  restoreJournalFields(form,draft.fields);
+  if(draft.uncertain){journalUncertain.add(key);showJournalUncertain(form);}
+  else journalStatus(form).textContent='Черновик восстановлен на этом устройстве. В облако он ещё не отправлен.';
  }
+}
+for(const id of journalForms){
+ const form=$(id),saveDraft=()=>{const uid=user?.id;if(!uid)return;const key=journalKey(uid,form),op=journalWrites.get(key),fields=journalFields(form),uncertain=journalUncertain.has(key);
+  if(op?.pending)op.fields=fields;
+  const stored=persistJournalDraft(uid,form,fields,!!op?.pending||uncertain);
+  if(!op?.pending&&!uncertain)journalStatus(form).textContent=journalDraftHasText(form,fields)?(stored?'Черновик на этом устройстве · не в облаке':'Черновик только в этой вкладке · сохранение на устройстве недоступно'):'';
+ };
+ form.addEventListener('input',saveDraft);form.addEventListener('change',saveDraft);
 }
 async function submitJournalForm(event,table,build){
  event.preventDefault();const form=event.currentTarget,uid=user?.id;if(!uid)return;
- const key=journalKey(uid,form);if(journalWrites.get(key)?.pending)return;
+ const key=journalKey(uid,form);if(journalWrites.get(key)?.pending||journalUncertain.has(key))return;
  const status=journalStatus(form);let row;
  try{row=build(new FormData(form),uid);}catch(err){status.textContent=err.message;return;}
  const submitted=journalFields(form),op={pending:true,fields:submitted,message:'Сохраняю…'};
- journalWrites.set(key,op);journalBusy(form,true);status.textContent=op.message;
+ journalWrites.set(key,op);persistJournalDraft(uid,form,submitted,true);journalBusy(form,true);status.textContent=op.message;
  const current=()=>user?.id===uid;
  let saved=false;
  try{const {error}=await db.from(table).insert(row);if(error)throw error;saved=true;
@@ -1704,7 +1741,7 @@ async function submitJournalForm(event,table,build){
    if(!changed)op.fields=[];
    if(op.message==='Сохраняю…')op.message=changed?'✓ Предыдущая запись сохранена. Новые правки остались в форме.':'✓ Сохранено в облаке';
   }
-  op.pending=false;
+  op.pending=false;persistJournalDraft(uid,form,op.fields);
   if(current()){restoreJournalFields(form,op.fields);journalBusy(form,false);status.textContent=op.message;journalWrites.delete(key);}
  }
 }

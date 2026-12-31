@@ -418,6 +418,30 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(form.elements.reflection.value,'A newer edit after submitting.');assert.match(form.textContent,/Новые правки/);
   const delayedSessions=state.writes.filter(w=>w.table==='rpg_study_sessions'&&w.row.activity==='Delayed original session');assert.equal(delayedSessions.length,1);assert.equal(delayedSessions[0].row.user_id,state.user.id);assert.equal(delayedSessions[0].row.reflection,'');
   assert.equal(state.writes.filter(w=>w.table==='rpg_study_sessions'&&w.row.activity==='Independent account session')[0].row.user_id,'journal-other');assert.equal($('statXp').textContent,'430');form.reset();
+  // Unsubmitted manual journal drafts stay on this device and belong only to their account.
+  const draftKey=(uid,id)=>'rpg-journal-draft-v1:'+encodeURIComponent(uid)+':'+id;
+  const setJournalDraft=(f,name,value)=>{f.elements.namedItem(name).value=value;f.elements.namedItem(name).dispatchEvent(new window.Event('input',{bubbles:true}));};
+  const grammar=$('grammarForm'),manualWrites=()=>state.writes.filter(w=>['rpg_learning_records','rpg_study_sessions'].includes(w.table)).length,beforeDraftWrites=manualWrites();
+  setJournalDraft(form,'activity','Unsaved local session');setJournalDraft(form,'minutes','12');
+  setJournalDraft(grammar,'title','Unsaved grammar note');setJournalDraft(grammar,'content','A local grammar reflection.');
+  assert.match(form.textContent,/Черновик на этом устройстве/);
+  assert.equal(JSON.parse(localStorage.getItem(draftKey(state.user.id,'sessionForm'))).uncertain,false);
+  await app.syncAccount();assert.equal(form.elements.activity.value,'Unsaved local session');
+  await app.handleSession({user:{id:'journal-draft-other',email:'draft@example.invalid'}});
+  assert.equal(form.elements.activity.value,'');assert.equal(grammar.elements.title.value,'');
+  setJournalDraft(form,'activity','Private second account draft');
+  await app.handleSession({user:state.user});assert.equal(form.elements.activity.value,'Unsaved local session');assert.equal(grammar.elements.content.value,'A local grammar reflection.');
+  assert.match(form.textContent,/Черновик восстановлен/);assert.equal(manualWrites(),beforeDraftWrites);
+  // A local pending marker from a prior page lifecycle cannot submit again by accident.
+  const unknownUid='journal-uncertain';localStorage.setItem(draftKey(unknownUid,'sessionForm'),JSON.stringify({fields:[['skill','grammar'],['activity','Possibly saved earlier'],['minutes','12'],['reflection','New draft']],uncertain:true}));
+  await app.handleSession({user:{id:unknownUid,email:'uncertain@example.invalid'}});
+  assert.equal(form.elements.activity.value,'Possibly saved earlier');assert.equal(form.querySelector('button[type=submit]').disabled,true);assert.match(form.textContent,/Неизвестно, завершилась ли/);
+  submit(form);assert.equal(state.writes.filter(w=>w.row.activity==='Possibly saved earlier').length,0);
+  setJournalDraft(form,'reflection','Updated without submitting');assert.equal(JSON.parse(localStorage.getItem(draftKey(unknownUid,'sessionForm'))).uncertain,true);
+  form.querySelector('[data-journal-review]').click();assert.equal(form.querySelector('button[type=submit]').disabled,false);assert.equal(JSON.parse(localStorage.getItem(draftKey(unknownUid,'sessionForm'))).uncertain,false);
+  submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(form.elements.activity.value,'');assert.equal(localStorage.getItem(draftKey(unknownUid,'sessionForm')),null);
+  await app.handleSession({user:state.user});assert.equal(form.elements.activity.value,'Unsaved local session');assert.equal(grammar.elements.content.value,'A local grammar reflection.');
+  form.reset();grammar.reset();form.dispatchEvent(new window.Event('change'));grammar.dispatchEvent(new window.Event('change'));assert.equal(localStorage.getItem(draftKey(state.user.id,'sessionForm')),null);assert.equal(localStorage.getItem(draftKey(state.user.id,'grammarForm')),null);assert.equal($('statXp').textContent,'430');
   // Adventure drafts and journal writes are stable through navigation, refresh and account changes.
   app.selectWorkspace('openworld');const raid=worldAdventures.find(q=>q.boss&&q.oral?.length);document.querySelector('[data-quest="'+raid.id+'"]').click();
   const writeText='A synthetic written adventure response for testing.',oralText='A synthetic spoken adventure note with a concrete answer.';
