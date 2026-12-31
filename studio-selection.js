@@ -12,6 +12,21 @@ export function readingPracticeMark(retell,answers,vocabularyNotes=''){
  if(notes)mark.push(notes);
  return JSON.stringify(mark);
 }
+// Store written answers against the exact question, never against a mutable index.
+export function speakingTurnNotes(item,raw){
+ const source=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+ return Object.fromEntries((item.turns||[]).filter(q=>typeof q==='string').map(q=>[q,typeof source[q]==='string'?source[q].slice(0,1000):'']).filter(([,v])=>v.trim()));
+}
+export function speakingPracticeMark(item,notes,elapsed,raw){
+ const answers=Object.entries(speakingTurnNotes(item,raw)).map(([q,v])=>[q,v.trim()]);
+ const mark=[item.title,trimmed(notes),elapsed];if(answers.length)mark.push(answers);
+ return JSON.stringify(mark);
+}
+export function speakingWrittenEvidence(item,notes,raw){
+ const answers=Object.entries(speakingTurnNotes(item,raw));
+ if(!answers.length)return trimmed(notes);
+ return [trimmed(notes),...answers.map(([q,v])=>'Question (scenario prompt): '+q+'\nMy remembered answer: '+v.trim())].filter(Boolean).join('\n\n');
+}
 export function studioPracticeStatus(kind,item,raw){
  const x=raw&&typeof raw==='object'?raw:{};let mark=null,hasDraft=false,checked=false;
  if(kind==='listening'){
@@ -28,8 +43,9 @@ export function studioPracticeStatus(kind,item,raw){
   if(x.signature!==signature)mark=null;
  }else if(kind==='speaking'){
   const notes=trimmed(x.notes),{elapsed}=restoreSpeakingTimer(x);
-  hasDraft=!!notes||elapsed>0||(Number.isInteger(x.idx)&&x.idx>0);
-  if(notes)mark=JSON.stringify([item.title,notes,elapsed]);
+  const answers=speakingTurnNotes(item,x.turnNotes);
+  hasDraft=!!notes||Object.keys(answers).length>0||elapsed>0||(Number.isInteger(x.idx)&&x.idx>0);
+  if(notes||Object.keys(answers).length)mark=speakingPracticeMark(item,notes,elapsed,answers);
  }
  if(mark!==null&&x.lastSaved===mark)return 'В журнале';
  if(checked)return 'Проверено локально';

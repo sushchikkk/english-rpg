@@ -751,13 +751,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('speakingCoach').click();assert.match($('speakingPacket').value,/spoiler-free retelling/);assert.match($('speakingPacket').value,/one question at a time/);
   assert.equal(state.writes.length,beforeFantasy);speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));
   assert.equal($('speakingDuration').value,'600');$('speakingDuration').value='900';$('speakingDuration').dispatchEvent(new window.Event('change'));assert.match($('speakingClock').textContent,/15:00/);
+  const turnAnswer=$('speakingTurnAnswer'),firstTurn='I would like to rent a small flat.';
+  turnAnswer.value=firstTurn;turnAnswer.dispatchEvent(new window.Event('input'));assert.match($('speakingTurnCount').textContent,/1\//);assert.equal($('speakingReview').disabled,false);
+  $('speakingReview').click();assert.match($('speakingPacket').value,/My remembered answer: I would like to rent a small flat/);
+  assert.match($('speakingPacket').value,/Question \(scenario prompt\)/);assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
   notes.value='A synthetic speaking practice note.';notes.dispatchEvent(new window.Event('input'));assert.match(speakingChoice.selectedOptions[0].textContent,/Черновик/);$('speakNext').click();
+  assert.equal(turnAnswer.value,'');$('speakPrev').click();assert.equal(turnAnswer.value,firstTurn);$('speakNext').click();assert.equal(turnAnswer.value,'');
   assert.match($('speakingLevelStatus').textContent,/A2–B1.*черновики 1/);
   const originalLevel=speakingChoice.selectedOptions[0].parentElement.label;
   assert.equal($('speakingNextNew').disabled,false);$('speakingNextNew').click();
   assert.notEqual(speakingChoice.value,speakIndex);assert.equal(speakingChoice.selectedOptions[0].parentElement.label,originalLevel);assert.equal(notes.value,'');
   assert.equal($('speakingResumeDraft').disabled,false);$('speakingResumeDraft').click();
-  assert.equal(speakingChoice.value,speakIndex);assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingDuration').value,'900');
+  assert.equal(speakingChoice.value,speakIndex);assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('speakingDuration').value,'900');$('speakPrev').click();assert.equal(turnAnswer.value,firstTurn);$('speakNext').click();
   $('speakingCoach').click();assert.equal($('speakingExport').hidden,false);assert.match($('speakingPacket').value,/one question at a time/);assert.match($('speakingPacket').value,/about 15 minutes/);assert.match($('speakingPacket').value,/5–10 useful English expressions/);assert.match($('speakingPacket').value,/Как звучит естественно/);assert.ok(!$('speakingPacket').value.includes(notes.value));
   $('speakingReview').click();assert.match($('speakingPacket').value,/at most two/);assert.ok($('speakingPacket').value.includes(notes.value));assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='roleplay').length,0);
   // Explicit clipboard export: editable redaction is separate from the journal notes.
@@ -782,7 +787,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextWrite=true;$('saveSpeakingStudio').click();assert.equal(notes.readOnly,true);await waitFor(()=>$('speakSaved').textContent.includes('Ошибка сохранения'));assert.equal(notes.value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,false);
   $('saveSpeakingStudio').click();$('saveSpeakingStudio').click();await waitFor(()=>$('saveSpeakingStudio').textContent.includes('Эта версия в журнале'));
   const speakRows=state.writes.filter(w=>w.row.metadata?.kind==='roleplay');assert.equal(speakRows.length,1);assert.equal(speakRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
-  assert.equal(speakRows[0].row.metadata.scenario_title,'Finding a place to live');
+  assert.equal(speakRows[0].row.metadata.scenario_title,'Finding a place to live');assert.equal(speakRows[0].row.metadata.turn_notes_count,1);assert.match(speakRows[0].row.content,/My remembered answer: I would like to rent a small flat/);
   assert.match($('speakingHistory').textContent,/Заметки к ролевому диалогу/);
   assert.ok(!$('writingHistory').textContent.includes(notes.value));
   app.selectWorkspace('skilltree');
@@ -805,7 +810,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   app.selectWorkspace('dashboard');assert.equal(recorders[0].state,'inactive');assert.ok(stops>=2);
   app.selectWorkspace('speaking');$('recordVoice').click();resolvePermission(fakeStream());await waitFor(()=>recorders.length===2);recorders[0].onstop();assert.equal($('recordVoice').disabled,true);assert.equal(recorders[1].state,'recording');
   await app.handleSession(null);assert.equal(recorders[1].state,'inactive');assert.equal($('speakingNotes'),null);recorders[1].onstop();
-  await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('speakingNotes').value,'');
+  await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});assert.equal($('speakingNotes').value,'');assert.equal($('speakingTurnAnswer').value,'');
   await app.handleSession({user:state.user});assert.equal($('speakingNotes').value,'A synthetic speaking practice note.');assert.equal($('saveSpeakingStudio').disabled,true);assert.equal($('speakingPrompt').textContent,savedPrompt);
   // A roleplay journal response can arrive after switching accounts and returning.
   const pendingNotes='A separate synthetic speaking submission.';

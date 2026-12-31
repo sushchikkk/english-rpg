@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {studioPracticeKey,studioPracticeStatus,localStudioStatus,studioOptions,refreshStudioOption,studioNavigation} from '../studio-selection.js';
+import {studioPracticeKey,studioPracticeStatus,localStudioStatus,studioOptions,refreshStudioOption,studioNavigation,speakingPracticeMark,speakingWrittenEvidence,speakingTurnNotes} from '../studio-selection.js';
 const listen={name:'Message',level:'A1',text:'Good morning.'},speak={title:'Conversation',level:'B1'},read={id:'passage',name:'Passage',level:'C1',questions:[['Q',['A','B'],0],['Q2',['C','D'],1]]};
 test('local practice markers never assert mastery and detect edits after save',()=>{
  const checked={attempt:'Good morning.',reference:listen.text,checked:true};
@@ -59,4 +59,18 @@ test('reading vocabulary notes have account-scoped draft status and preserve old
  assert.equal(studioPracticeStatus('reading',read,marked),'В журнале');
  assert.equal(studioPracticeStatus('reading',read,{...marked,vocabularyNotes:'another phrase'}),'Проверено локально');
  assert.equal(studioPracticeStatus('reading',read,{...marked,signature:'old'}),'Черновик');
+});
+
+test('speaking notes are tied to the exact prompt, not the turn index, and preserve legacy saved marks',()=>{
+ const role={title:'Conversation',turns:['First?','Second?']},raw={'Second?':'  A remembered answer.  ','old prompt':'Old','First?':'   '};
+ const normalized=speakingTurnNotes(role,raw);
+ assert.deepEqual(normalized,{'Second?':'  A remembered answer.  '});
+ assert.equal(speakingWrittenEvidence(role,'',raw),'Question (scenario prompt): Second?\nMy remembered answer: A remembered answer.');
+ assert.equal(speakingPracticeMark(role,'Old notes',10,{}),JSON.stringify(['Conversation','Old notes',10]));
+ const savedMark=speakingPracticeMark(role,'',0,raw);
+ assert.equal(studioPracticeStatus('speaking',role,{turnNotes:raw}),'Черновик');
+ assert.equal(studioPracticeStatus('speaking',role,{turnNotes:raw,lastSaved:savedMark}),'В журнале');
+ assert.equal(studioPracticeStatus('speaking',role,{turnNotes:{'Second?':'Changed'},lastSaved:savedMark}),'Черновик');
+ assert.equal(speakingWrittenEvidence({...role,turns:['Second?','First?']},'',raw),speakingWrittenEvidence(role,'',raw));
+ assert.equal(speakingTurnNotes(role,{'First?':'x'.repeat(1500)})['First?'].length,1000);
 });
