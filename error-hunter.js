@@ -38,9 +38,13 @@ const extra=[
  ["The manager recommended that she is trained first.","The manager recommended that she be trained first.","Формальное требование: recommend that + be + V3.",["The manager recommended that she should be trained first."]],
  ["The number of orders have increased.","The number of orders has increased.","Ядро подлежащего the number — единственное число."]
 ];
+const topics=["Present tense", "Past tense", "Perfect vs past", "Countability", "Verb patterns", "Conditionals", "Participle clauses", "Indirect questions", "Passive voice", "Connectors", "Present tense", "Direct questions", "Present perfect", "Present tense", "Present tense", "Present perfect", "Past tense", "Past tense", "Passive voice", "Passive voice", "Indirect questions", "Indirect questions", "Verb patterns", "Verb patterns", "Verb patterns", "Verb patterns", "Countability", "Countability", "Prepositions", "Prepositions", "Prepositions", "Comparison", "Agreement", "Conditionals", "Conditionals", "Participle clauses", "Past tense", "Inversion", "Subjunctive", "Agreement"];
+export const errorReviewLessons={
+ "Present tense":"campaign-1-0","Past tense":"campaign-1-1","Perfect vs past":"campaign-1-3","Countability":"campaign-1-4","Verb patterns":"campaign-1-8","Conditionals":"campaign-2-1","Participle clauses":"campaign-2-4","Indirect questions":"campaign-2-3","Passive voice":"campaign-2-2","Connectors":"campaign-1-7","Direct questions":"campaign-0-4","Present perfect":"campaign-1-3","Prepositions":"campaign-3-2","Agreement":"campaign-0-3","Inversion":"campaign-3-0","Subjunctive":"campaign-3-1"
+};
 export const errorBank=[
  ...worldGameData.correct.map(([prompt,answer,explanation],i)=>[prompt,answer,explanation,originalAlternatives[i+1]||[]]),...extra
-].map(([prompt,answer,explanation,alternatives=[]],i)=>({id:'error-hunter-'+(i+1),prompt,answer,explanation,alternatives}));
+].map(([prompt,answer,explanation,alternatives=[]],i)=>({id:'error-hunter-'+(i+1),prompt,answer,explanation,alternatives,topic:topics[i]}));
 export function makeErrorRound(history=[],rng=Math.random){
  const recency=new Map();
  for(const id of history)if(!recency.has(id))recency.set(id,recency.size);

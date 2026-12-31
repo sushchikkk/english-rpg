@@ -50,6 +50,11 @@ const rows=[
  ['B2 · Participle clauses','Не зная маршрута, я спросил водителя.','Not knowing the route, I asked the driver.','Not knowing объясняет причину действия I asked.','I asked the driver not knowing the route.']
 ];
 const normalize=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?;:,]/g,'').trim().replace(/\s+/g,' ');
+export const orderReviewLessons={
+ 'A2 · Adverbs of frequency':'campaign-1-0','A2 · Direct questions':'campaign-0-4','A2 · Negatives':'campaign-1-0',
+ 'B1 · Indirect questions':'campaign-2-3','B1 · Passive voice':'campaign-2-2','B1 · Relative clauses':'campaign-2-4',
+ 'B1–B2 · Conditionals':'campaign-2-1','B2 · Participle clauses':'campaign-2-4'
+};
 export const orderBank=rows.map(([topic,prompt,answer,explanation,...alternatives],i)=>({id:'order-builder-'+(i+1),topic,prompt,answer,explanation,alternatives}));
 function shuffle(values,rng){const list=[...values];for(let i=list.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[list[i],list[j]]=[list[j],list[i]];}return list;}
 export function makeOrderRound(history=[],rng=Math.random){
