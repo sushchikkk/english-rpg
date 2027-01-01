@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {listeningComprehension,checkComprehension,mountListeningComprehension,shuffleComprehensionOptions,comprehensionSentences,comprehensionEvidence,listeningNotesPacket} from '../listening-comprehension.js';
 test('listening bank has original scenarios, specific answers, and feedback',()=>{
- assert.equal(listeningComprehension.length,27);
- assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,27);
- assert.equal(listeningComprehension.flatMap(s=>s.questions).length,108);
+ assert.equal(listeningComprehension.length,30);
+ assert.equal(new Set(listeningComprehension.map(s=>s.id)).size,30);
+ assert.equal(listeningComprehension.flatMap(s=>s.questions).length,120);
  assert.ok(listeningComprehension.some(s=>s.level==='A0–A1'));assert.ok(listeningComprehension.some(s=>s.level==='C2+'));
  for(const s of listeningComprehension){
   assert.ok(s.script.length>100);assert.equal(s.questions.length,4);
@@ -153,13 +153,13 @@ test('listening navigator labels valid local attempts, preserves distinct drafts
  const market=listeningComprehension[1],record=listeningComprehension[2];
  let c=mount('alice');
  assert.match(op(market.id),/^Новый/);
- assert.match(q('catalog-status').textContent,/проверено 0\/27.*новые 27/);
+ assert.match(q('catalog-status').textContent,/проверено 0\/30.*новые 30/);
  set(0,market.questions[0].correct);assert.match(op(market.id),/^Черновик 1\/4/);
  c.open(record.id);set(0,record.questions[0].correct);c.open(market.id);
  assert.equal(fields()[0].value,String(market.questions[0].correct));
  market.questions.forEach((question,i)=>set(i,i===0?(question.correct+1)%3:question.correct));
  q('check').click();assert.match(op(market.id),/^Проверено 3\/4/);
- assert.match(q('catalog-status').textContent,/проверено 1\/27.*черновики 1.*новые 25/);
+ assert.match(q('catalog-status').textContent,/проверено 1\/30.*черновики 1.*новые 28/);
  q('next').click();assert.equal(q('choice').value,listeningComprehension[3].id);
  assert.equal(dom.window.document.activeElement,q('choice'));
  c=mount('alice');assert.match(op(market.id),/^Проверено 3\/4/);assert.match(op(record.id),/^Черновик 1\/4/);
@@ -169,7 +169,7 @@ test('listening navigator labels valid local attempts, preserves distinct drafts
  // Incorrect or stale saved drafts are never counted.
  const key='rpg-listening-comprehension-v1:alice:'+record.id;
  const damaged=JSON.parse(storage.getItem(key));damaged.signature='old';storage.setItem(key,JSON.stringify(damaged));
- c=mount('alice');assert.match(op(record.id),/^Новый/);assert.match(q('catalog-status').textContent,/проверено 0\/27.*новые 27/);
+ c=mount('alice');assert.match(op(record.id),/^Новый/);assert.match(q('catalog-status').textContent,/проверено 0\/30.*новые 30/);
  c=mount('bob');assert.match(op(market.id),/^Новый/);
  dom.window.close();
 });
@@ -180,10 +180,10 @@ test('navigator does not invent saved progress if storage is blocked and only su
  const c=mountListeningComprehension(host,{storage,accountId:'alice'});
  const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')];
  const s=listeningComprehension[1];fields().forEach((el,i)=>el.value=String(s.questions[i].correct));q('check').click();
- assert.match(q('catalog-status').textContent,/проверено 1\/27/);
+ assert.match(q('catalog-status').textContent,/проверено 1\/30/);
  assert.match(q('draft').textContent,/недоступно/);
  q('next').click();assert.equal(q('choice').value,listeningComprehension[2].id);
- assert.match(q('catalog-status').textContent,/проверено 0\/27/);
+ assert.match(q('catalog-status').textContent,/проверено 0\/30/);
  dom.window.close();
 });
 
@@ -293,7 +293,7 @@ test('unsupported fragment audio and focused retry preserve the normal comprehen
  dom.window.close();
 });
 
-test('all 108 listening questions point to exact, ordered source sentences, including inference and numerical context',()=>{
+test('all 120 listening questions point to exact, ordered source sentences, including inference and numerical context',()=>{
  let count=0;
  for(const scenario of listeningComprehension){
   const sentences=comprehensionSentences(scenario.script);
@@ -305,7 +305,7 @@ test('all 108 listening questions point to exact, ordered source sentences, incl
    count++;
   });
  }
- assert.equal(count,108);
+ assert.equal(count,120);
  const train=listeningComprehension.find(s=>s.id==='late-train');
  const time=comprehensionEvidence(train,2).map(e=>e.text).join(' ');
  assert.match(time,/six fifteen/);assert.match(time,/ten minutes late/);
@@ -365,5 +365,22 @@ test('notes on unavailable storage remain editable and warn on returning to the 
  assert.match(q('notes-status').textContent,/недоступно/);
  q('notes').value='word I heard';q('notes').dispatchEvent(new dom.window.Event('input'));assert.match(q('notes-status').textContent,/Не удалось/);
  c.open('gallery-report');c.open('market-order');assert.equal(q('notes').value,'word I heard');assert.match(q('notes-status').textContent,/недоступно/);
+ dom.window.close();
+});
+
+test('new practical messages distinguish actual times, conditional offers, and evidence without early answer disclosure',()=>{
+ const ids=['locker-key-message','trial-shift-details','night-bus-pilot'];
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');let spoken;
+ const ctl=mountListeningComprehension(host,{speak:(script,rate,lang,finish)=>{spoken=script;finish(true);return true;}});
+ const q=k=>host.querySelector('[data-lc-'+k+']');
+ for(const id of ids){
+  const scenario=listeningComprehension.find(s=>s.id===id);assert.ok(ctl.open(id));assert.ok(!host.textContent.includes(scenario.script));
+  q('play').click();assert.equal(spoken,scenario.script);
+  [...q('questions').querySelectorAll('select')].forEach((el,i)=>el.value=String(scenario.questions[i].correct));
+  q('check').click();assert.match(q('feedback').textContent,/4 \/ 4/);assert.ok(q('feedback').textContent.includes(scenario.script));
+ }
+ const trial=listeningComprehension.find(s=>s.id===ids[1]),pilot=listeningComprehension.find(s=>s.id===ids[2]);
+ assert.match(comprehensionEvidence(trial,2).map(e=>e.text).join(' '),/not a guarantee.*cannot confirm the weekly hours/);
+ assert.match(comprehensionEvidence(pilot,3).map(e=>e.text).join(' '),/support that extension.*provided.*weighed against the cost/);
  dom.window.close();
 });

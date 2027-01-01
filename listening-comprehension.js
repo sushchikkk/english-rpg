@@ -218,6 +218,30 @@ export const listeningComprehension=[
    ["Why might removing the original labels be consequential?", ["They identify overlooked community contributions", "They are the only surviving physical artefacts", "They give precise dates for every object"], 0, "The labels recorded community names; removal risks losing recognition, not merely difficult vocabulary."],
    ["What does the speaker suggest as a possible alternative?", ["Remove both labels and explanations", "Treat the old wording as unquestionable", "Display the original alongside a modern explanation"], 2, "Displaying both versions might invite readers to examine the differences."],
    ["What is the central objection?", ["All editing should be prohibited", "Simplification is wrongly treated as non-interpretive", "Visitors cannot understand historical language"], 1, "The final sentence rejects the assumption that simpler wording is inherently neutral."]
+  ]),
+ scenario('locker-key-message','A1–A2','The spare locker key',
+  "Hi, this is Ben from the sports centre. Your locker key is at the reception desk. The desk closes at half past six, but the centre is open until eight. If you arrive later than half past six, ask the person at the side entrance for the spare key. Please return the key before you leave.",
+  [
+   ['Where is the locker key now?',['At the side entrance','At the reception desk','Inside the locker'],1,'The key is at reception; the side entrance is the later alternative.'],
+   ['When does the reception desk close?',['At eight','At six','At half past six'],2,'Half past six — 6:30, not the closing time of the centre.'],
+   ['Where should you go if you arrive at seven?',['To the side entrance','To the reception desk','To the main sports hall'],0,'Later than half past six: ask at the side entrance for the spare key.'],
+   ['What should you do before leaving?',['Book another locker','Return the key','Pay for the spare key'],1,'Before you leave — до ухода необходимо вернуть ключ.']
+  ]),
+ scenario('trial-shift-details','B1–B2','Clarifying a trial shift',
+  "Thanks for getting in touch about the position in our kitchen. The trial shift is on Tuesday, from ten in the morning until two in the afternoon, and it will be paid. You do not need to bring your own uniform, although we do ask you to wear closed shoes. I should point out that the trial is not a guarantee of a job. If it goes well, we can discuss a regular schedule, but I cannot confirm the weekly hours until the manager returns on Wednesday. Please reply by Monday evening so we know whether to expect you.",
+  [
+   ['How long is the trial shift?',['Two hours','Four hours','Six hours'],1,'From ten until two: four hours.'],
+   ['What should the applicant wear?',['A uniform from home','A new apron','Closed shoes'],2,'Uniform is not needed, although closed shoes are requested.'],
+   ['What is still uncertain even if the trial goes well?',['Whether the trial is paid','How many regular weekly hours will be offered','Which day the trial takes place'],1,'A regular schedule can be discussed, but weekly hours are not confirmed until the manager returns.'],
+   ['What is the applicant asked to do now?',['Reply by Monday evening','Wait until Wednesday without replying','Accept a permanent contract'],0,'Reply by Monday evening — the immediate request is confirmation, not a job commitment.']
+  ]),
+ scenario('night-bus-pilot','B2–C1','What makes a pilot worth keeping?',
+  "The council has been trialling a late-night bus on Fridays. Some residents argue that it should be withdrawn because only a handful of passengers have used it so far. The operators, however, say that the first timetable was published after the trial had already started, which may partly account for the low uptake. They propose advertising the service properly for another month before evaluating it. I would support that extension, provided the council also records how many passengers would otherwise have taken a taxi or stayed at home. A service can be lightly used yet still make a meaningful difference to people who have few alternatives. That said, its wider benefits need to be weighed against the cost of running it.",
+  [
+   ['Why do some residents want the bus withdrawn?',['Very few passengers have used it','The route is longer than advertised','The buses are full of tourists'],0,'Only a handful means very few, so low ridership motivates their argument.'],
+   ['What might partly explain the low uptake?',['Taxi fares fell during the trial','The original timetable appeared late','The bus ran every night'],1,'The timetable was published after the trial began; the speaker presents this as a possible contributing factor, not proof.'],
+   ['What would the speaker require if the trial were extended?',['A promise to keep the service forever','A record of only the busiest journeys','Information about what passengers would otherwise have done'],2,'Provided introduces a condition: record whether passengers would have used a taxi or stayed home.'],
+   ['What is the speaker’s overall position?',['Extend the trial with better evidence and compare benefits with costs','Cancel the service regardless of who uses it','Keep the bus permanently regardless of costs'],0,'The speaker supports a conditional extension and explicitly says that benefits must be weighed against costs.']
   ])
 ];
 export function checkComprehension(scenario,answers){
@@ -273,7 +297,10 @@ const evidenceIndices={
  'market-footfall':[[0,2],[3],[5],[4,5,6]],
  'cafe-order-basics':[[2],[3],[4],[5]],
  'shop-hours-basics':[[1],[1,2],[3],[4]],
- 'archive-interview-inference':[[1],[2],[3,4],[5]]
+ 'archive-interview-inference':[[1],[2],[3,4],[5]],
+ 'locker-key-message':[[1],[2],[2,3],[4]],
+ 'trial-shift-details':[[1],[2],[3,4],[5]],
+ 'night-bus-pilot':[[1],[2],[3,4],[3,4,5,6]]
 };
 // Return actual source sentences, never generated paraphrases or answer-option text.
 export function comprehensionEvidence(scenario,index){
