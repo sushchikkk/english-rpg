@@ -321,11 +321,16 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
  const volatileNotice='Хранилище браузера недоступно. Черновик сохранён только до выхода из аккаунта или перезагрузки. Скопируй текст перед уходом.';
  const find=id=>host.querySelector('#'+id),key=(uid,q)=>'rpg-writing-v1:'+uid+':'+q.id,selectionKey=uid=>'rpg-writing-selection-v1:'+uid;
  const isBusy=()=>Boolean(owner&&pending.has(key(owner,quest)));
- const optionLabel=(q,s)=>q.level+' · '+q.title+' · '+(owner&&pending.has(key(owner,q))?'Сохраняется…':writingStateLabel(s));
+ // A separate durable marker survives reloads without overwriting newer draft edits.
+ const attemptKey=(uid,q)=>key(uid,q)+':submission';
+ function readAttempt(uid,q){try{const raw=localStorage.getItem(attemptKey(uid,q));const a=JSON.parse(raw||'null');return a&&typeof a.id==='string'&&typeof a.mark==='string'&&a.mark.length<=85000?a:null;}catch{return null;}}
+ function clearAttempt(uid,q,id){try{if(readAttempt(uid,q)?.id===id)localStorage.removeItem(attemptKey(uid,q));return !readAttempt(uid,q);}catch{return false;}}
+ const uncertain=()=>owner&&!isBusy()?readAttempt(owner,quest):null;
+ const optionLabel=(q,s)=>q.level+' · '+q.title+' · '+(owner&&pending.has(key(owner,q))?'Сохраняется…':owner&&readAttempt(owner,q)?'Проверь журнал':writingStateLabel(s));
  function updateNavigator(){
   const controls=find('writingNavigator');if(!controls)return;
   const options=[...find('writingQuest').options],status=o=>o.textContent.split(' · ').at(-1);
-  const recent=options.filter(o=>['Черновик','Редактура','Есть исправленная версия'].includes(status(o)));
+  const recent=options.filter(o=>['Черновик','Редактура','Есть исправленная версия','Проверь журнал'].includes(status(o)));
   const fresh=options.filter(o=>status(o)==='Не начато');
   const logged=options.filter(o=>status(o)==='В журнале');
   const preferred=rows=>rows.find(o=>o.value!==quest.id&&writingQuests.find(q=>q.id===o.value)?.level===quest.level)??rows.find(o=>o.value!==quest.id);
@@ -354,8 +359,9 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   for(const [el,id] of [[d,'writingCount'],[rev,'writingRevisionCount']])if(el&&find(id)){
    const n=countWritingWords(el.value);find(id).textContent=n+' слов · цель '+q.min+'–'+q.max+(n>=q.min&&n<=q.max?' · по объёму подходит':'');
   }
-  find('writingReview').disabled=busy||!state.draft.trim();find('writingSave').disabled=busy||!valid()||state.lastSaved===snapshot();
-  find('writingSave').textContent=busy?'Сохраняю…':state.lastSaved===snapshot()?'✓ Эта версия в журнале':'Сохранить версию в журнал';
+  find('writingReview').disabled=busy||!state.draft.trim();find('writingSave').disabled=busy||!!uncertain()||!valid()||state.lastSaved===snapshot();
+  find('writingRecovery').hidden=!uncertain();
+  find('writingSave').textContent=busy?'Сохраняю…':uncertain()?'Сначала проверь журнал':state.lastSaved===snapshot()?'✓ Эта версия в журнале':'Сохранить версию в журнал';
   find('writingCopy').disabled=!valid();
   if(find('writingModelToggle'))find('writingModelToggle').disabled=busy||countWritingWords(state.draft)<q.min||!state.revision.trim();
   if(find('writingChecklistCount'))find('writingChecklistCount').textContent=state.checks.length+'/'+q.checks.length+' отмечено тобой (не оценка)';
@@ -380,7 +386,7 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
    (inReview?'<div class="writing-review"><h3>02 · Самопроверка</h3><p class="rpg-note">Проверяй текст по одному пункту за раз. Галочка — твоя отметка, а не подтверждение правильности. При изменении текста отметки сбрасываются: проверь новую версию заново.</p><div id="writingChecks"></div><p class="muted" id="writingChecklistCount"></p><button type="button" id="writingResetChecks">Сбросить отметки (текст останется)</button><label for="writingRevision">03 · Исправленная версия</label><textarea id="writingRevision" class="academy-note" rows="8" maxlength="20000" placeholder="Revise your draft…"></textarea><p class="muted" id="writingRevisionCount"></p><p class="muted" id="writingComparisonStatus" role="status"></p><details id="writingComparison"><summary>Сравнить обе версии текста</summary><div class="writing-compare-grid"><section><h4>Первый черновик</h4><div id="writingCompareOriginal" class="writing-compare-text"></div></section><section><h4>Исправленная версия</h4><div id="writingCompareRevision" class="writing-compare-text"></div></section></div></details></div>':'')+
    (inReview&&q.model?'<div class="writing-review"><h3>04 · Сравни с примером</h3><p class="muted">После собственного черновика нужного объёма и самопроверки открой один возможный вариант. Это не эталонная оценка и не обязательные фразы.</p><button type="button" id="writingModelToggle" aria-controls="writingModel" aria-expanded="false">Показать пример и разбор</button><div id="writingModel" hidden></div></div>':'')+
    (inReview?'<details id="writingFeedbackNotes" class="writing-review"><summary>Мои две главные ошибки / улучшения после разбора</summary><p class="muted">Запиши только то, что действительно заметил ты или преподаватель: исходную фразу, исправление, правило и свой новый пример. Не нужно придумывать вторую ошибку. Эти личные заметки хранятся в этом браузере, не проверяются автоматически и не отправляются в журнал или пакет для преподавателя.</p><label for="writingFeedback1">01 · Первая ошибка или улучшение</label><textarea id="writingFeedback1" rows="4" maxlength="2000" placeholder="Моя фраза → исправление → правило → новый пример"></textarea><label for="writingFeedback2">02 · Вторая ошибка или улучшение (необязательно)</label><textarea id="writingFeedback2" rows="4" maxlength="2000" placeholder="Моя фраза → исправление → правило → новый пример"></textarea></details>':'')+
-   '<p id="writingStorage" class="muted" role="status"></p><div class="academy-toolbar"><button type="button" id="writingCopy">Пакет для преподавателя</button><button type="button" id="writingSave">Сохранить версию в журнал</button><button type="button" id="writingJournal">Открыть журнал →</button></div><div id="writingExport" hidden><label for="writingPacket">Проверь пакет и убери личные сведения перед копированием. Правки здесь не меняют твою работу в журнале.</label><textarea id="writingPacket" class="academy-note" rows="7"></textarea><div class="academy-toolbar"><button type="button" id="writingSendCopy">Скопировать пакет</button><button type="button" id="writingCloseExport">Закрыть</button></div></div><p id="writingStatus" class="muted" role="status"></p><p class="rpg-note">Текст и отметки — практика. Без автоматической оценки, XP и изменения CEFR.</p>';
+   '<p id="writingStorage" class="muted" role="status"></p><div id="writingRecovery" class="writing-review" hidden><p>Прошлая отправка могла завершиться после закрытия страницы. Дождись её завершения и проверь запись в журнале. Не отправляй тот же текст повторно.</p><div class="academy-toolbar"><button type="button" id="writingAlreadySaved">Запись есть в журнале</button><button type="button" id="writingRetryChecked">Проверил: записи нет</button></div></div><div class="academy-toolbar"><button type="button" id="writingCopy">Пакет для преподавателя</button><button type="button" id="writingSave">Сохранить версию в журнал</button><button type="button" id="writingJournal">Открыть журнал →</button></div><div id="writingExport" hidden><label for="writingPacket">Проверь пакет и убери личные сведения перед копированием. Правки здесь не меняют твою работу в журнале.</label><textarea id="writingPacket" class="academy-note" rows="7"></textarea><div class="academy-toolbar"><button type="button" id="writingSendCopy">Скопировать пакет</button><button type="button" id="writingCloseExport">Закрыть</button></div></div><p id="writingStatus" class="muted" role="status"></p><p class="rpg-note">Текст и отметки — практика. Без автоматической оценки, XP и изменения CEFR.</p>';
   const select=find('writingQuest');for(const level of [...new Set(writingQuests.map(x=>x.level))].sort((a,b)=>a.localeCompare(b))){const group=document.createElement('optgroup');group.label=level;for(const x of writingQuests.filter(item=>item.level===level)){const option=document.createElement('option');option.value=x.id;option.textContent=optionLabel(x,x.id===q.id?state:readForLabel(owner,x));group.append(option);}select.append(group);}select.value=q.id;select.disabled=busy;
   find('writingTitle').textContent=q.title;
   if(q.source?.length){
@@ -436,10 +442,24 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   packet.oninput=()=>{copyGeneration++;copyStatus.textContent='';copyButton.disabled=!packet.value.trim();};
   find('writingCloseExport').onclick=()=>{invalidateExport();find('writingCopy').focus();};
   copyButton.onclick=async()=>{if(!currentExport()||!packet.value.trim())return;const stamp=epoch,copyStamp=++copyGeneration,value=packet.value;try{await host.ownerDocument.defaultView.navigator.clipboard.writeText(value);if(epoch===stamp&&copyStamp===copyGeneration&&currentExport())copyStatus.textContent='✓ Пакет скопирован. Вставь его в чат преподавателя.';}catch{if(epoch===stamp&&copyStamp===copyGeneration&&currentExport()){packet.focus();packet.select();copyStatus.textContent='Пакет готов. Скопируй выделенный текст вручную.';}}};
+  const recover=(exists,button)=>{
+   if(!button.isConnected||owner!==getUser()?.id||isBusy())return;
+   const attempt=uncertain();if(!attempt)return;
+   if(exists){state.lastSaved=attempt.mark;persist();if(!storageOK){find('writingStatus').textContent='Не удалось сохранить подтверждение в браузере. Черновик остался.';return;}}
+   if(!clearAttempt(owner,quest,attempt.id)){find('writingStatus').textContent='Не удалось снять отметку отправки. Попробуй позже.';return;}
+   render();find('writingStatus').textContent=exists?'Отметка обновлена по твоей проверке журнала.':'Теперь можно отправить текст, если записи действительно нет.';
+  };
+  const yes=find('writingAlreadySaved'),no=find('writingRetryChecked');
+  yes.onclick=()=>recover(true,yes);no.onclick=()=>recover(false,no);
   const saveButton=find('writingSave');
   saveButton.onclick=async()=>{
    if(!saveButton.isConnected||isBusy()||!valid()||state.lastSaved===snapshot()||owner!==getUser()?.id)return;
+   if(uncertain()){update();return;}
    const uid=owner,savedQuest=quest,savedState=normalizeWritingState(state,quest),mark=writingSnapshot(savedState),operationKey=key(uid,savedQuest);
+   const attempt={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),mark};
+   // Write the marker before starting the request. If storage is unavailable, the
+   // existing in-tab single-flight guard still applies but cannot survive reload.
+   try{localStorage.setItem(attemptKey(uid,savedQuest),JSON.stringify(attempt));}catch{}
    let baseRaw=null,baseRead=false;try{baseRaw=localStorage.getItem(operationKey);baseRead=true;}catch{}
    const feedback={textContent:''},isCurrent=()=>owner===uid&&getUser()?.id===uid&&quest.id===savedQuest.id;
    pending.set(operationKey,{state:savedState});render();find('writingStatus').textContent='Сохраняю…';
@@ -461,10 +481,11 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
      state=latest;
      // If storage is unavailable, the submitted text is the only special account-scoped fallback.
      settled.set(operationKey,normalizeWritingState(latest,savedQuest));persist();
+     if(!ok||storageOK)clearAttempt(uid,savedQuest,attempt.id);
      render();find('writingStatus').textContent=ok?(feedback.textContent||'✓ Сохранено в учебном журнале. XP не начислены.'):(feedback.textContent||'Не удалось сохранить. Черновик остался.');
     }else{
-     try{localStorage.setItem(operationKey,JSON.stringify(latest));settled.delete(operationKey);}
-     catch{settled.set(operationKey,normalizeWritingState(latest,savedQuest));}
+     try{localStorage.setItem(operationKey,JSON.stringify(latest));settled.delete(operationKey);clearAttempt(uid,savedQuest,attempt.id);}
+     catch{settled.set(operationKey,normalizeWritingState(latest,savedQuest));if(!ok)clearAttempt(uid,savedQuest,attempt.id);}
      if(owner===uid&&getUser()?.id===uid){const option=[...find('writingQuest').options].find(o=>o.value===savedQuest.id);if(option)option.textContent=optionLabel(savedQuest,latest);updateNavigator();}
     }
    }

@@ -1,5 +1,5 @@
 import {productionEvidence} from './production-evidence.js';
-import {writingQuests} from './writing-workshop.js?v=15.5.95';
+import {writingQuests} from './writing-workshop.js?v=15.5.102';
 
 export const writingSkills=[
  ['sentences','Sentence Accuracy','Проверить глагол, согласование и порядок слов в каждом предложении.',[],['first-day-market','platform-three']],

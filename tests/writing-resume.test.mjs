@@ -373,3 +373,44 @@ test('radio briefing writing mission teaches accurate reported speech without fo
  const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/sensible backshift or retention/);
  assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));assert.match(packet,/Do not assign XP/);
 });
+
+test('writing submission marker blocks a reload retry until the learner checks the journal',async()=>{
+ const dom=new JSDOM('<div id="first"></div><div id="reload"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ let uid='one',finish,writes=0;
+ const firstHost=document.getElementById('first'),host=document.getElementById('reload'),$=id=>host.querySelector('#'+id);
+ const first=createWritingWorkshop({host:firstHost,getUser:()=>({id:uid}),saveRecord:()=>new Promise(resolve=>{writes++;finish=resolve;}),goJournal:()=>{}});
+ const reload=()=>createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>{writes++;return true;},goJournal:()=>{}});
+ try{
+  first.setAccount(uid);const draft=firstHost.querySelector('#writingDraft');draft.value='A version submitted before reload.';draft.dispatchEvent(new dom.window.Event('input'));
+  const sending=firstHost.querySelector('#writingSave').onclick();
+  const marker='rpg-writing-v1:one:platform-three:submission';
+  assert.ok(JSON.parse(localStorage.getItem(marker)).mark);
+  first.setAccount(null);const panel=reload();panel.setAccount(uid);
+  assert.equal($('writingDraft').value,draft.value);assert.equal($('writingSave').disabled,true);assert.equal($('writingRecovery').hidden,false);
+  await $('writingSave').onclick();assert.equal(writes,1);
+  uid='two';panel.setAccount(uid);assert.equal($('writingRecovery').hidden,true);assert.equal($('writingDraft').value,'');
+  uid='one';panel.setAccount(uid);assert.equal($('writingRecovery').hidden,false);
+  // A verified absent record permits a new explicit send but does not send automatically.
+  finish(false);await sending;assert.equal(writes,1);
+  // Simulate the marker surviving a lost acknowledgement instead of the known failure.
+  localStorage.setItem(marker,JSON.stringify({id:'interrupted',mark:writingSnapshot({draft:draft.value,stage:'draft'})}));
+  const again=reload();again.setAccount(uid);assert.equal($('writingSave').disabled,true);
+  $('writingRetryChecked').click();assert.equal(writes,1);assert.equal($('writingSave').disabled,false);
+  await $('writingSave').onclick();assert.equal(writes,2);assert.equal(localStorage.getItem(marker),null);assert.equal($('writingSave').disabled,true);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('confirmed prior writing submission preserves a newer draft without a second insert',()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ const host=document.getElementById('workshop'),$=id=>document.getElementById(id);let writes=0;
+ try{
+  const key='rpg-writing-v1:one:platform-three',before={draft:'Original submitted text.',stage:'draft'},after={draft:'Newer unsent text.',stage:'draft'};
+  localStorage.setItem(key,JSON.stringify(after));localStorage.setItem(key+':submission',JSON.stringify({id:'old',mark:writingSnapshot(before)}));
+  const panel=createWritingWorkshop({host,getUser:()=>({id:'one'}),saveRecord:async()=>{writes++;return true;},goJournal:()=>{}});
+  panel.setAccount('one');assert.equal($('writingSave').disabled,true);$('writingAlreadySaved').click();
+  assert.equal(writes,0);assert.equal($('writingDraft').value,after.draft);assert.equal($('writingSave').disabled,false);
+  assert.equal(JSON.parse(localStorage.getItem(key)).lastSaved,writingSnapshot(before));assert.equal(localStorage.getItem(key+':submission'),null);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
