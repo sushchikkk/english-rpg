@@ -105,3 +105,42 @@ test('blocked draft storage is clearly disclosed without preventing practice',()
   assert.equal(host.querySelector('[data-rt-next]').disabled,false);
  }finally{dom.window.close();}
 });
+
+test('failed result storage keeps the completed draft, restores it after reload, and can retry without duplicates',()=>{
+ const stored=new Map(),historyKey='english-rpg:receptive:v1:one',draftKey=historyKey+':draft';
+ let failing=true,completions=0;
+ const mount=()=>{
+  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+  const controller=mountReceptiveTest(host,{
+   escape:x=>x,storage:{getItem:k=>stored.get(k),setItem:(k,v)=>{if(k===historyKey&&failing)throw Error('history unavailable');stored.set(k,v);}},
+   speak:()=>false,cancel:()=>{},goPractice:()=>{},onComplete:()=>completions++,now:()=>1700000000000
+  });
+  return {dom,host,controller,find:k=>host.querySelector('[data-rt-'+k+']'),fill:()=>host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click())};
+ };
+ let a=mount();
+ try{
+  a.controller.setAccount('one');a.host.querySelector('[data-rt-start="reading"]').click();
+  a.fill();a.find('next').click();a.fill();a.find('next').click();
+  assert.match(a.find('result').textContent,/8\/8/);
+  assert.match(a.find('save-warning').textContent,/Ответы сохранены в черновике/);
+  const completed=JSON.parse(stored.get(draftKey));
+  assert.ok(validateReceptiveDraft(completed));assert.equal(completed.phase,1);
+  assert.ok(completed.answers.flat().every(x=>x===0));assert.equal(stored.has(historyKey),false);
+  a.find('retry-save').click();assert.equal(a.find('history').querySelectorAll('li').length,1);assert.equal(completions,1);
+  a.dom.window.close();a=null;
+  const b=mount();
+  try{
+   b.controller.setAccount('two');assert.ok(b.host.querySelector('[data-rt-start="reading"]'));
+   b.controller.setAccount('one');assert.match(b.find('title').textContent,/2\/2/);
+   assert.ok([...b.host.querySelectorAll('fieldset')].every(x=>x.querySelector('input[value="0"]').checked));
+   b.find('next').click();assert.ok(b.find('retry-save'));
+   failing=false;const retry=b.find('retry-save');retry.click();
+   assert.equal(b.find('retry-save'),null);
+   assert.equal(JSON.parse(stored.get(draftKey)),null);
+   assert.equal(JSON.parse(stored.get(historyKey)).length,1);
+   assert.equal(JSON.parse(stored.get(historyKey))[0].attemptId,completed.attemptId);
+   retry.click();assert.equal(JSON.parse(stored.get(historyKey)).length,1);
+   assert.equal(completions,2);
+  }finally{b.dom.window.close();}
+ }finally{a?.dom.window.close();}
+});

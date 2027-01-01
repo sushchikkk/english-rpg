@@ -1094,6 +1094,20 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession({user:state.user});assert.equal(search.value,'');assert.equal(filter.value,'');assert.equal($('allRecords').querySelectorAll('article').length,40);assert.equal($('sessionRecords').querySelectorAll('article').length,20);
   search.value='archived lesson';search.dispatchEvent(new window.Event('input'));assert.equal($('journalHistoryReset').disabled,false);$('journalHistoryReset').click();assert.equal(search.value,'');assert.equal(document.activeElement,search);
   assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
+  // The actual Exams entry point preserves a completed draft when the history write fails.
+  app.selectWorkspace('exams');const rFind=k=>receptive.querySelector('[data-rt-'+k+']');
+  const rHistoryKey=receptiveDraftKey.slice(0,-6),rSetItem=window.Storage.prototype.setItem;
+  try{
+   receptive.querySelector('[data-rt-start="reading"]').click();
+   const fill=()=>receptive.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+   fill();rFind('next').click();fill();
+   window.Storage.prototype.setItem=function(key,value){if(key===rHistoryKey)throw Error('test history failure');return rSetItem.call(this,key,value);};
+   rFind('next').click();assert.match(rFind('result').textContent,/8\/8/);
+   assert.ok(rFind('retry-save'));assert.ok(JSON.parse(localStorage.getItem(receptiveDraftKey)).answers.flat().every(x=>x===0));
+  }finally{window.Storage.prototype.setItem=rSetItem;}
+  rFind('retry-save').click();assert.equal(rFind('retry-save'),null);
+  assert.equal(JSON.parse(localStorage.getItem(receptiveDraftKey)),null);assert.equal(JSON.parse(localStorage.getItem(rHistoryKey)).length,1);
+  assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });

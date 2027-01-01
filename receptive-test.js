@@ -91,10 +91,10 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
    const latest=readHistory(),known=new Set(latest.map(row=>JSON.stringify(row)));
    history=[entry,...latest.filter(row=>row.attemptId!==attemptId),...history.filter(row=>row.attemptId!==attemptId&&!known.has(JSON.stringify(row)))].slice(0,8);
    storage.setItem(key(),JSON.stringify(history));
-   storageOK=true;
+   storageOK=true;return true;
   }catch{
-   if(history[0]!==entry)history=[entry,...history].slice(0,8);
-   storageOK=false;
+   history=[entry,...history.filter(row=>row.attemptId!==attemptId)].slice(0,8);
+   storageOK=false;return false;
   }
  }
  function renderHistory(){
@@ -102,7 +102,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   if(!owner)return;
   const notice=doc.createElement('p');
   notice.className='muted';
-  notice.textContent=storageOK?'До восьми завершённых попыток хранятся в этом браузере для этого аккаунта.':'Хранилище недоступно. Новые результаты видны до выхода из аккаунта или перезагрузки.';
+  notice.textContent=storageOK?'До восьми завершённых попыток хранятся в этом браузере для этого аккаунта.':'История недоступна или пока не сохранена. Несохранённые результаты не считаются надёжной записью.';
   historyHost.append(notice);
   if(!history.length)return;
   const details=doc.createElement('details'),summary=doc.createElement('summary'),list=doc.createElement('ul');
@@ -195,7 +195,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
    leave();
    if(phase<passages.length-1){phase++;persistDraft();render(true);return;}
    result=scoreReceptive(kind,answers);
-   if(result){save();persistDraft(true);renderHistory();render();onComplete();}
+   if(result){if(save())persistDraft(true);renderHistory();render();onComplete();}
   };
   find('exit').onclick=()=>{leave();persistDraft(true);kind=null;render(true);};
   update();
@@ -207,7 +207,15 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
     +'<p class="studio-text">'+escape(passage.text)+'</p><ol>'+responses.map(({question,choice,correct:match})=>'<li><b>'+escape(question.prompt)+'</b><p>'
      +(match?'✓ ':'Твой ответ: '+escape(choice===-1?'Не знаю':question.options[choice])+' · Верно: ')
      +escape(question.options[0])+'</p><p>'+escape(question.why)+'</p></li>').join('')+'</ol></details>').join('')
+   +(!storageOK?'<p class="muted" data-rt-save-warning role="status">'+(draftOK?'Результат не записан в историю. Ответы сохранены в черновике: повтори сохранение сейчас или после перезагрузки.':'Результат не записан в историю; ответы могут пропасть при перезагрузке. Повтори сохранение сейчас.')+'</p><button type="button" data-rt-retry-save>Повторить сохранение</button>':'')
    +'<div class="row"><button type="button" data-rt-practice>Открыть практику</button><button type="button" data-rt-menu>К выбору теста</button></div>';
+  const retry=find('retry-save');
+  if(retry)retry.onclick=()=>{
+   if(!retry.isConnected||!owner||!result)return;
+   if(save())persistDraft(true);
+   renderHistory();renderResult();
+   find('retry-save')?.focus();
+  };
   find('practice').onclick=()=>goPractice(kind);
   find('menu').onclick=()=>{kind=null;result=null;render(true);};
   find('result').focus();
