@@ -81,20 +81,35 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   }catch{draftOK=false;}
  }
  const formatDate=value=>new Date(value).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'});
+ // Keep eight attempts per test mode: B1 practice must not evict mixed-band
+ // evidence. Stable sorting preserves the most recent insertion on equal dates.
+ function retainHistory(rows){
+  const counts=new Map(),seen=new Set();
+  return rows.filter(row=>Number.isFinite(row?.at)&&row.at>=0&&row.at<=now()&&scoreReceptive(row.kind,row.answers))
+   .sort((a,b)=>b.at-a.at).filter(row=>{
+    if(row.attemptId&&seen.has(row.attemptId))return false;
+    const count=counts.get(row.kind)||0;
+    if(count>=8)return false;
+    counts.set(row.kind,count+1);
+    if(row.attemptId)seen.add(row.attemptId);
+    return true;
+   });
+ }
  function readHistory(){
   const saved=JSON.parse(storage.getItem(key())||'[]');
   if(!Array.isArray(saved))return [];
-  return saved.slice(0,8).filter(row=>Number.isFinite(row?.at)&&row.at>=0&&row.at<=now()&&scoreReceptive(row.kind,row.answers));
+  return retainHistory(saved);
  }
  function save(){
   const entry={kind,answers,at:now(),attemptId};
   try{
    const latest=readHistory(),known=new Set(latest.map(row=>JSON.stringify(row)));
-   history=[entry,...latest.filter(row=>row.attemptId!==attemptId),...history.filter(row=>row.attemptId!==attemptId&&!known.has(JSON.stringify(row)))].slice(0,8);
-   storage.setItem(key(),JSON.stringify(history));
+   const next=retainHistory([entry,...latest.filter(row=>row.attemptId!==attemptId),...history.filter(row=>row.attemptId!==attemptId&&!known.has(JSON.stringify(row)))]);
+   storage.setItem(key(),JSON.stringify(next));
+   history=next;
    storageOK=true;return true;
   }catch{
-   history=[entry,...history.filter(row=>row.attemptId!==attemptId)].slice(0,8);
+   // Keep only previously confirmed history when a write fails.
    storageOK=false;return false;
   }
  }
@@ -103,7 +118,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   if(!owner)return;
   const notice=doc.createElement('p');
   notice.className='muted';
-  notice.textContent=storageOK?'До восьми завершённых попыток хранятся в этом браузере для этого аккаунта.':'История недоступна или пока не сохранена. Несохранённые результаты не считаются надёжной записью.';
+  notice.textContent=storageOK?'До восьми завершённых попыток каждого из четырёх тестов хранятся в этом браузере для этого аккаунта.':'История недоступна или пока не сохранена. Несохранённые результаты не считаются надёжной записью.';
   historyHost.append(notice);
   if(!history.length)return;
   const details=doc.createElement('details'),summary=doc.createElement('summary'),list=doc.createElement('ul');
@@ -196,7 +211,7 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
    leave();
    if(phase<passages.length-1){phase++;persistDraft();render(true);return;}
    result=scoreReceptive(kind,answers);
-   if(result){if(save())persistDraft(true);renderHistory();render();onComplete();}
+   if(result){const saved=save();if(saved)persistDraft(true);renderHistory();render();if(saved)onComplete();}
   };
   find('exit').onclick=()=>{leave();persistDraft(true);kind=null;render(true);};
   update();
@@ -208,17 +223,24 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
     +'<p class="studio-text">'+escape(passage.text)+'</p><ol>'+responses.map(({question,choice,correct:match})=>'<li><b>'+escape(question.prompt)+'</b><p>'
      +(match?'✓ ':'Твой ответ: '+escape(choice===-1?'Не знаю':question.options[choice])+' · Верно: ')
      +escape(question.options[0])+'</p><p>'+escape(question.why)+'</p></li>').join('')+'</ol></details>').join('')
-   +(!storageOK?'<p class="muted" data-rt-save-warning role="status">'+(draftOK?'Результат не записан в историю. Ответы сохранены в черновике: повтори сохранение сейчас или после перезагрузки.':'Результат не записан в историю; ответы могут пропасть при перезагрузке. Повтори сохранение сейчас.')+'</p><button type="button" data-rt-retry-save>Повторить сохранение</button>':'')
-   +'<div class="row"><button type="button" data-rt-practice>Открыть практику</button><button type="button" data-rt-menu>К выбору теста</button></div>';
+   +(!storageOK?'<p class="muted" data-rt-save-warning role="status">'+(draftOK?'Результат не записан в историю. Ответы сохранены в черновике: повтори сохранение сейчас или после перезагрузки.':'Результат не записан в историю; ответы могут пропасть при перезагрузке. Повтори сохранение сейчас.')+'</p><div class="row"><button type="button" data-rt-retry-save>Повторить сохранение</button><button type="button" data-rt-discard>К выбору без сохранения результата</button></div>':'<div class="row"><button type="button" data-rt-practice>Открыть практику</button><button type="button" data-rt-menu>К выбору теста</button></div>');
   const retry=find('retry-save');
   if(retry)retry.onclick=()=>{
    if(!retry.isConnected||!owner||!result)return;
-   if(save())persistDraft(true);
-   renderHistory();renderResult();
+   const saved=save();if(saved)persistDraft(true);
+   renderHistory();renderResult();if(saved)onComplete();
    find('retry-save')?.focus();
   };
-  find('practice').onclick=()=>goPractice(baseSkill(kind));
-  find('menu').onclick=()=>{kind=null;result=null;render(true);};
+  const discard=find('discard'),practice=find('practice'),menu=find('menu');
+  if(discard)discard.onclick=()=>{
+   if(!discard.isConnected||storageOK)return;
+   persistDraft(true);
+   if(!draftOK){find('save-warning').textContent='Не удалось удалить черновик. Повтори сохранение или попробуй удалить черновик ещё раз.';return;}
+   try{history=readHistory();storageOK=true;}catch{storageOK=false;}
+   kind=null;result=null;renderHistory();render(true);onComplete();
+  };
+  if(practice)practice.onclick=()=>{if(practice.isConnected)goPractice(baseSkill(kind));};
+  if(menu)menu.onclick=()=>{if(menu.isConnected){kind=null;result=null;render(true);}};
   find('result').focus();
  }
  return {

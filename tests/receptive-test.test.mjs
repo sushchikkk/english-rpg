@@ -126,7 +126,8 @@ test('failed result storage keeps the completed draft, restores it after reload,
   const completed=JSON.parse(stored.get(draftKey));
   assert.ok(validateReceptiveDraft(completed));assert.equal(completed.phase,1);
   assert.ok(completed.answers.flat().every(x=>x===0));assert.equal(stored.has(historyKey),false);
-  a.find('retry-save').click();assert.equal(a.find('history').querySelectorAll('li').length,1);assert.equal(completions,1);
+  assert.equal(a.find('menu'),null);assert.ok(a.find('discard'));assert.equal(a.controller.latest('reading'),null);
+  a.find('retry-save').click();assert.equal(a.find('history').querySelectorAll('li').length,0);assert.equal(completions,0);
   a.dom.window.close();a=null;
   const b=mount();
   try{
@@ -140,7 +141,7 @@ test('failed result storage keeps the completed draft, restores it after reload,
    assert.equal(JSON.parse(stored.get(historyKey)).length,1);
    assert.equal(JSON.parse(stored.get(historyKey))[0].attemptId,completed.attemptId);
    retry.click();assert.equal(JSON.parse(stored.get(historyKey)).length,1);
-   assert.equal(completions,2);
+   assert.equal(completions,1);
   }finally{b.dom.window.close();}
  }finally{a?.dom.window.close();}
 });
@@ -159,5 +160,40 @@ test('B1 listening uses audio gating, reports eight B1 questions, and preserves 
   for(let i=0;i<2;i++){find('play').click();finishes.at(-1)(true);fill();find('next').click();}
   assert.deepEqual(c.latest('listening','B1').bands,[{band:'B1',total:8,correct:8}]);assert.equal(c.latest('listening','B2'),null);
   find('practice').click();assert.deepEqual(opened,['reading','listening']);
+ }finally{dom.window.close();}
+});
+
+test('eight attempts per mode preserve older mixed-band evidence across repeated B1 attempts and reload',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),key='english-rpg:receptive:v1:one';
+ let time=1700000000000;
+ const c=mountReceptiveTest(host,{escape:x=>x,storage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)},speak:()=>false,cancel:()=>{},goPractice:()=>{},now:()=>time});
+ const find=k=>host.querySelector('[data-rt-'+k+']'),fill=()=>host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+ function finish(kind){
+  time++;
+  host.querySelector('[data-rt-start="'+kind+'"]').click();fill();find('next').click();fill();find('next').click();find('menu').click();
+ }
+ try{
+  c.setAccount('one');finish('reading');const original=c.latest('reading','A2');
+  for(let i=0;i<10;i++)finish('reading-b1');
+  const persisted=JSON.parse(stored.get(key));
+  assert.equal(persisted.length,9);assert.equal(persisted.filter(row=>row.kind==='reading-b1').length,8);
+  assert.deepEqual(c.latest('reading','A2'),original);
+  c.setAccount('one');assert.deepEqual(c.latest('reading','B2'),original);
+  assert.equal(c.latest('reading','B1').at,time);
+  assert.equal(find('history').querySelectorAll('li').length,9);
+ }finally{dom.window.close();}
+});
+
+test('discard is explicit after a failed save and cannot silently overwrite a retained draft',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),key='english-rpg:receptive:v1:one';
+ let blockClear=true;
+ const c=mountReceptiveTest(host,{escape:x=>x,storage:{getItem:k=>stored.get(k),setItem:(k,v)=>{if(k===key||(blockClear&&v==='null'))throw Error('blocked');stored.set(k,v);}},speak:()=>false,cancel:()=>{},goPractice:()=>{},now:()=>1700000000000});
+ const find=k=>host.querySelector('[data-rt-'+k+']'),fill=()=>host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+ try{
+  c.setAccount('one');host.querySelector('[data-rt-start="reading"]').click();fill();find('next').click();fill();find('next').click();
+  assert.equal(find('menu'),null);assert.equal(c.latest('reading'),null);assert.ok(JSON.parse(stored.get(key+':draft')));
+  find('discard').click();assert.ok(find('result'));assert.match(find('save-warning').textContent,/Не удалось удалить/);
+  blockClear=false;find('discard').click();assert.equal(JSON.parse(stored.get(key+':draft')),null);
+  assert.ok(host.querySelector('[data-rt-start="reading"]'));assert.equal(c.latest('reading'),null);
  }finally{dom.window.close();}
 });
