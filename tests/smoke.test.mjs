@@ -393,10 +393,15 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const submitExamForm=()=>$('academyExam').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
   const fillExam=()=>[...$('academyExam').querySelectorAll('fieldset')].forEach(field=>field.querySelector('input').click());
   fillExam();state.failExam=true;state.delay=25;submitExamForm();submitExamForm();assert.equal($('submitExam').disabled,true);assert.ok([...$('academyExam').querySelectorAll('input')].every(x=>x.disabled));
-  await waitFor(()=>$('examFeedback').textContent.includes('Не удалось завершить'));assert.equal(state.examSubmissions.length,1);assert.equal($('submitExam').disabled,false);assert.ok($('academyExam').querySelector('input:checked'));
+  await waitFor(()=>$('examFeedback').textContent.includes('Не удалось завершить'));assert.equal(state.examSubmissions.length,1);assert.equal($('submitExam').disabled,true);assert.ok($('academyExam').querySelector('input:checked'));
+  const examPendingKey='rpg-exam-pending-v1:'+state.user.id+':'+lessonId;
+  assert.ok(JSON.parse(localStorage.getItem(examPendingKey)));submitExamForm();assert.equal(state.examSubmissions.length,1);
+  await app.syncAccount();assert.equal($('submitExam').disabled,true);assert.equal($('examRecoveryResolve'),null);
+  $('examRecoveryRefresh').click();await waitFor(()=>$('examRecoveryResolve'));assert.match($('examFeedback').textContent,/нет новой попытки/);
+  $('examRecoveryResolve').click();assert.equal(localStorage.getItem(examPendingKey),null);assert.equal($('submitExam').disabled,false);
   state.failNextRead='rpg_exam_attempts';submitExamForm();assert.equal($('submitExam').disabled,true);
   await waitFor(()=>$('examFeedback').textContent.includes('Попытка записана сервером'));
-  assert.equal(state.examSubmissions.length,2);assert.equal($('newExamAttempt').disabled,true);assert.equal($('retrySync').hidden,false);
+  assert.equal(state.examSubmissions.length,2);assert.equal(localStorage.getItem(examPendingKey),null);assert.equal($('newExamAttempt').disabled,true);assert.equal($('retrySync').hidden,false);
   await app.syncAccount();assert.match($('examFeedback').textContent,/Пока недостаточно/);
   assert.equal($('submitExam').disabled,true);assert.equal($('newExamAttempt').disabled,false);
   submitExamForm();assert.equal(state.examSubmissions.length,2);
@@ -1121,6 +1126,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   placementField('retry-save').click();assert.equal(placementField('retry-save'),null);
   assert.equal(JSON.parse(localStorage.getItem(pDraft)),null);assert.equal(JSON.parse(localStorage.getItem(pKey)).length,1);
   assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
+  // Simulate a reload after an exam RPC committed but its acknowledgement was lost.
+  const sourceRows=state.tables.rpg_exam_attempts.filter(row=>row.exam_id===lessonId);
+  const marker={lessonId,at:Date.now(),answers:state.examSubmissions[2].answers,baseline:sourceRows.map(row=>String(row.id))};
+  localStorage.setItem(examPendingKey,JSON.stringify(marker));localStorage.setItem('rpg-last-lesson:'+state.user.id,lessonId);
+  state.tables.rpg_exam_attempts.push({id:900001,user_id:state.user.id,exam_id:lessonId,created_at:new Date().toISOString(),score:0,total:marker.answers.length,passed:false,reward:0});
+  await app.handleSession(null);await app.handleSession({user:state.user});
+  app.selectWorkspace('academy');assert.equal($('academyExam').dataset.lesson,lessonId);assert.equal($('submitExam').disabled,true);
+  $('examRecoveryRefresh').click();await waitFor(()=>$('examRecoveryResolve'));
+  assert.match($('examRecoveryResolve').textContent,/Принять результат/);assert.match($('examFeedback').textContent,/новые попытки: 1/);
+  $('examRecoveryResolve').click();assert.equal(localStorage.getItem(examPendingKey),null);assert.equal($('submitExam').disabled,true);
+  assert.equal(state.examSubmissions.length,3);assert.equal($('statXp').textContent,'430');
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });

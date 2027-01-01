@@ -187,7 +187,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>История занятий</h2><p id="sessionHistoryCount" class="muted" role="status" tabindex="-1"></p><div id="sessionRecords" class="record-list"></div><button id="sessionHistoryMore" type="button" hidden>Ещё 20 занятий</button></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div class="rpg-controls"><input id="journalHistorySearch" type="search" aria-label="Поиск по учебному журналу" placeholder="Тема, слово, ошибка…" autocomplete="off" disabled><select id="journalHistoryFilter" aria-label="Тип учебной записи" disabled><option value="">Все записи</option></select><button id="journalHistoryReset" type="button" disabled>Сбросить</button></div><p id="journalHistoryCount" class="muted" role="status" tabindex="-1"></p><div id="allRecords" class="record-list"></div><button id="journalHistoryMore" type="button" hidden>Ещё 20 записей</button></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.114 · Recoverable Placement Tests</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.115 · Exam Submission Recovery</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -616,11 +616,68 @@ chapterGuides.push(foundationGuide);
 let examAttempts=[],examLoaded=false,examError='',selectedLesson='campaign-1-0';
 const pendingExams=new Map(),examNeedsSync=new Set(),examOutcomes=new Map();
 const examOutcomeKey=(uid,lesson)=>uid+':'+lesson.id;
+const examRecoveryKey=(uid,lesson)=>'rpg-exam-pending-v1:'+examOutcomeKey(uid,lesson);
+const examRecoveryChecks=new Map();let examHistoryRevision=0;
+function readExamRecovery(uid,lesson){
+ if(!uid)return null;
+ try{const marker=JSON.parse(localStorage.getItem(examRecoveryKey(uid,lesson))||'null');
+  return marker&&marker.lessonId===lesson.id&&Array.isArray(marker.baseline)&&Array.isArray(marker.answers)&&Number.isFinite(marker.at)?marker:null;
+ }catch{return null;}
+}
+function reserveExamRecovery(uid,lesson,answers){
+ try{
+  if(readExamRecovery(uid,lesson))return false;
+  const marker={lessonId:lesson.id,signature:examDraftSignature(lesson),at:Date.now(),answers:[...answers],baseline:examAttempts.filter(a=>a.exam_id===lesson.id).map(a=>String(a.id))};
+  localStorage.setItem(examRecoveryKey(uid,lesson),JSON.stringify(marker));
+  if(readExamRecovery(uid,lesson)?.at!==marker.at)return false;
+  examRecoveryChecks.delete(examOutcomeKey(uid,lesson));return true;
+ }catch{return false;}
+}
+function clearExamRecovery(uid,lesson){
+ try{localStorage.removeItem(examRecoveryKey(uid,lesson));examRecoveryChecks.delete(examOutcomeKey(uid,lesson));return true;}catch{return false;}
+}
+function examRecoveryRows(lesson,marker){
+ const baseline=new Set(marker.baseline.map(String));
+ return examAttempts.filter(row=>row.exam_id===lesson.id&&!baseline.has(String(row.id))).sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+}
+function renderExamRecovery(lesson,uid,fb,marker){
+ const key=examOutcomeKey(uid,lesson),checked=examRecoveryChecks.get(key)===marker.at&&examLoaded;
+ const rows=checked?examRecoveryRows(lesson,marker):[];
+ fb.className='rpg-result';fb.replaceChildren();
+ const message=document.createElement('p');message.textContent='Не удалось завершить подтверждение отправки. Проверка могла быть записана сервером; сначала обнови историю, чтобы не создавать дубликат.';
+ fb.append(message);
+ const button=(label,id,action)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=action;fb.append(b);return b;};
+ const refresh=button('Обновить историю проверок','examRecoveryRefresh',async()=>{
+  if(!refresh.isConnected||user?.id!==uid||examBlocked(uid))return;
+  refresh.disabled=true;examRecoveryChecks.delete(key);const epoch=sessionEpoch,revision=examHistoryRevision;await syncAccount();
+  if(user?.id!==uid||sessionEpoch!==epoch)return;
+  if(examLoaded&&examHistoryRevision!==revision)examRecoveryChecks.set(key,marker.at);
+  const selected=lessonById(selectedLesson);if(selected)displayExamOutcome(selected);
+ });
+ if(!checked)return;
+ const note=document.createElement('p');note.textContent=rows.length?'После отправки появились новые попытки: '+rows.length+'. Последняя: '+rows[0].score+'/'+rows[0].total+'. Проверь историю перед подтверждением.':'В обновлённой истории нет новой попытки этого урока.';
+ fb.append(note);
+ button('Открыть историю','examRecoveryHistory',goExamHistory);
+ const resolve=button(rows.length?'Принять результат из истории':'Проверил: новой записи нет — разрешить повтор','examRecoveryResolve',()=>{
+  if(!resolve.isConnected||user?.id!==uid||examBlocked(uid)||!examLoaded)return;
+  const current=readExamRecovery(uid,lesson);if(!current||current.at!==marker.at)return;
+  const live=examRecoveryRows(lesson,current);
+  if(live.length!==rows.length||(live.length&&String(live[0].id)!==String(rows[0].id))){displayExamOutcome(lesson);return;}
+  if(!clearExamRecovery(uid,lesson)){note.textContent='Не удалось убрать локальную отметку. Повтор пока заблокирован.';return;}
+  if(live.length){
+   const row=live[0],exact=Array.isArray(row.selected_answers)&&JSON.stringify(row.selected_answers)===JSON.stringify(marker.answers);
+   examOutcomes.set(key,{kind:'confirmed',result:{score:row.score,total:row.total,passed:row.passed,reward:row.reward,correct:exact?row.correct_flags:null},answers:marker.answers});
+   clearExamDraft(uid,lesson);
+  }else examOutcomes.delete(key);
+  displayExamOutcome(lesson);if(!live.length){fb.textContent='История проверена. Можно отправить ответы заново.';$('submitExam').focus();}
+ });
+}
+
 function examBlocked(uid=user?.id){return !uid||pendingExams.has(uid)||examNeedsSync.has(uid)||sessionLoading===sessionEpoch;}
 function updateExamControls(){
  const form=$('academyExam'),lesson=lessonById(selectedLesson),uid=user?.id;if(!form||!lesson||!uid)return;
  if(form.dataset.lesson!==lesson.id||form.dataset.owner!==uid)return;
- const outcome=examOutcomes.get(examOutcomeKey(uid,lesson)),confirmed=outcome?.kind==='confirmed',blocked=!lessonOpen(lesson)||examBlocked(uid);
+ const outcome=examOutcomes.get(examOutcomeKey(uid,lesson)),confirmed=outcome?.kind==='confirmed',blocked=!lessonOpen(lesson)||examBlocked(uid)||!!readExamRecovery(uid,lesson);
  form.querySelectorAll('input[type="radio"]').forEach(r=>r.disabled=blocked||confirmed);
  $('submitExam').disabled=blocked||confirmed;
  $('newExamAttempt').hidden=!confirmed;$('newExamAttempt').disabled=blocked;
@@ -628,8 +685,9 @@ function updateExamControls(){
 }
 function displayExamOutcome(lesson){
  const uid=user?.id,form=$('academyExam'),fb=$('examFeedback');if(!uid||!form||form.dataset.lesson!==lesson.id||form.dataset.owner!==uid)return;
- const outcome=examOutcomes.get(examOutcomeKey(uid,lesson));
- if(outcome?.kind==='confirmed'){
+ const outcome=examOutcomes.get(examOutcomeKey(uid,lesson)),marker=readExamRecovery(uid,lesson);
+ if(marker&&!pendingExams.has(uid)){renderExamRecovery(lesson,uid,fb,marker);}
+ else if(outcome?.kind==='confirmed'){
   const d=outcome.result;
   if(Array.isArray(d?.correct)&&d.correct.length===lesson.questions.length){
    lesson.questions.forEach((_,i)=>{const q=$('examQuestion'+i);q?.classList.add(d.correct[i]?'correct':'incorrect');const radio=q?.querySelector('input[value="'+outcome.answers[i]+'"]');if(radio)radio.checked=true;});
@@ -765,16 +823,17 @@ function renderAcademy(){
 
  $('academyExam').onsubmit=async ev=>{
   ev.preventDefault();const form=ev.currentTarget,uid=user?.id,epoch=sessionEpoch;
-  if(!uid||!form.isConnected||form.dataset.owner!==uid||form.dataset.lesson!==l.id||!lessonOpen(l)||examBlocked(uid)||examOutcomes.get(examOutcomeKey(uid,l))?.kind==='confirmed')return;
+  if(!uid||!form.isConnected||form.dataset.owner!==uid||form.dataset.lesson!==l.id||!lessonOpen(l)||examBlocked(uid)||readExamRecovery(uid,l)||examOutcomes.get(examOutcomeKey(uid,l))?.kind==='confirmed')return;
   const fd=new FormData(form);if(l.questions.some((_,i)=>!fd.has('q'+i)))return;
   const answers=l.questions.map((_,i)=>Number(fd.get('q'+i)));
   if(answers.some((v,i)=>!Number.isInteger(v)||v<0||v>=l.questions[i].choices.length))return;
   const k=examOutcomeKey(uid,l),currentAccount=()=>user?.id===uid&&sessionEpoch===epoch;
+  if(!reserveExamRecovery(uid,l,answers)){examOutcomes.set(k,{kind:'error',message:'Не удалось сохранить отметку отправки в браузере. Ответы не отправлены; освободи место или разреши локальное хранилище.'});displayExamOutcome(l);return;}
   let release,committed=false;const done=new Promise(resolve=>{release=resolve;});const token={done,lessonId:l.id};
   pendingExams.set(uid,token);examOutcomes.delete(k);displayExamOutcome(l);
   try{
    const {data,error}=await db.rpc('submit_campaign_exam',{p_exam_id:l.id,p_answers:answers});if(error)throw error;
-   committed=true;clearExamDraft(uid,l);examOutcomes.set(k,{kind:'confirmed',result:data,answers});examNeedsSync.add(uid);
+   committed=true;clearExamRecovery(uid,l);clearExamDraft(uid,l);examOutcomes.set(k,{kind:'confirmed',result:data,answers});examNeedsSync.add(uid);
    if(!currentAccount())return;
    await refreshExamAttempts();if(!currentAccount())return;
    const {data:p,error:pe}=await db.from('rpg_profiles').select('*').eq('user_id',uid).single();if(pe)throw pe;if(!currentAccount())return;
@@ -788,14 +847,14 @@ function renderAcademy(){
   }
  };
  $('newExamAttempt').onclick=()=>{
-  const uid=user?.id,form=$('academyExam');if(!uid||form.dataset.owner!==uid||form.dataset.lesson!==l.id||examBlocked(uid)||!lessonOpen(l))return;
+  const uid=user?.id,form=$('academyExam');if(!uid||form.dataset.owner!==uid||form.dataset.lesson!==l.id||examBlocked(uid)||readExamRecovery(uid,l)||!lessonOpen(l))return;
   examOutcomes.delete(examOutcomeKey(uid,l));clearExamDraft(uid,l);form.reset();form.querySelectorAll('fieldset').forEach(q=>q.classList.remove('correct','incorrect'));$('examFeedback').textContent='';updateExamIndicator(form,l);updateExamControls();
  };
  displayExamOutcome(l);
  const idx=campaignLessons.indexOf(l);$('prevLesson').disabled=idx===0;$('nextLesson').disabled=idx===campaignLessons.length-1;$('prevLesson').onclick=()=>goLesson(campaignLessons[idx-1].id);$('nextLesson').onclick=()=>goLesson(campaignLessons[idx+1].id);
 }
 async function refreshExamAttempts(){
- const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&sessionEpoch===epoch;try{const rows=await allRows('rpg_exam_attempts',q=>q.eq('user_id',uid).order('created_at',{ascending:false}).order('id',{ascending:false}));if(!current())return;examAttempts=rows;examLoaded=true;examError='';}catch(err){if(current()){examLoaded=false;examError='Не удалось загрузить историю экзаменов: '+err.message;}throw err;}
+ const uid=user.id,epoch=sessionEpoch,current=()=>user?.id===uid&&sessionEpoch===epoch;try{const rows=await allRows('rpg_exam_attempts',q=>q.eq('user_id',uid).order('created_at',{ascending:false}).order('id',{ascending:false}));if(!current())return;examAttempts=rows;examLoaded=true;examError='';examHistoryRevision++;}catch(err){if(current()){examLoaded=false;examError='Не удалось загрузить историю экзаменов: '+err.message;}throw err;}
 }
 function speakText(text,rate=.85,lang='en-GB',onComplete){
  const finish=typeof onComplete==='function'?onComplete:null;
@@ -1442,7 +1501,7 @@ function setupLessonOverview(l){
  const content=$('academyContent'),titles=[...content.querySelectorAll('.rpg-section-label')],links=titles.filter(h=>/^(01|03|04|05)/.test(h.textContent));
  if(links.length){const nav=document.createElement('div');nav.className='lesson-jump';links.forEach(h=>{const b=document.createElement('button');b.type='button';b.textContent=h.textContent;b.onclick=()=>h.scrollIntoView({block:'start',behavior:'smooth'});nav.appendChild(b);});const first=links[0];first.parentNode.insertBefore(nav,first);}
  const form=$('academyExam');if(!form)return;const box=document.createElement('div');box.className='lesson-check-progress';box.innerHTML='<small id="answeredCount">0 / '+l.questions.length+' ответов</small><div class="bar"><i id="answeredBar" style="width:0%"></i></div>';form.prepend(box);
- const uid=user?.id,sig=examDraftSignature(l);form.dataset.lesson=l.id;form.dataset.owner=uid||'';if(uid&&lessonOpen(l)){try{const d=JSON.parse(localStorage.getItem(examDraftKey(uid,l))||'null');if(d?.signature===sig&&Array.isArray(d.answers)&&d.answers.length===l.questions.length){d.answers.forEach((v,i)=>{if(Number.isInteger(v)&&v>=0&&v<l.questions[i].choices.length){const radio=form.querySelector('input[name="q'+i+'"][value="'+v+'"]');if(radio)radio.checked=true;}});}}catch{}}
+ const uid=user?.id,sig=examDraftSignature(l);form.dataset.lesson=l.id;form.dataset.owner=uid||'';if(uid&&lessonOpen(l)){try{const marker=readExamRecovery(uid,l),d=marker?.signature===sig?marker:JSON.parse(localStorage.getItem(examDraftKey(uid,l))||'null');if(d?.signature===sig&&Array.isArray(d.answers)&&d.answers.length===l.questions.length){d.answers.forEach((v,i)=>{if(Number.isInteger(v)&&v>=0&&v<l.questions[i].choices.length){const radio=form.querySelector('input[name="q'+i+'"][value="'+v+'"]');if(radio)radio.checked=true;}});}}catch{}}
  const update=()=>{if(uid!==user?.id||!uid||!form.isConnected||!lessonOpen(l)||examBlocked(uid))return;updateExamIndicator(form,l);if(examOutcomes.get(examOutcomeKey(uid,l))?.kind==='error')examOutcomes.delete(examOutcomeKey(uid,l));const answers=l.questions.map((_,i)=>{const picked=form.querySelector('input[name="q'+i+'"]:checked');return picked?Number(picked.value):null;});try{localStorage.setItem(examDraftKey(uid,l),JSON.stringify({signature:sig,answers}));}catch{}const feedback=$('examFeedback');if(feedback?.textContent&&feedback.classList.contains('rpg-result')&&!examBlocked(uid)){feedback.textContent='Ответы изменены. Это новая попытка.';form.querySelectorAll('fieldset').forEach(q=>q.classList.remove('correct','incorrect'));}};
  form.addEventListener('change',update);updateExamIndicator(form,l);
 }
@@ -1831,7 +1890,7 @@ async function syncAccount(){
 $('retrySync').addEventListener('click',syncAccount);
 async function handleSession(session){
  const next=session?.user||null;if(next&&next.id===user?.id&&(sessionLoading===sessionEpoch||profile?.user_id===next.id))return;
- if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashDirection='en-ru';flashGuess='';flashEnded=false;flashBaseline=new Map();flashSkipped=0;flashRestored=false;flashStorageOK=true;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
+ if(next?.id!==user?.id){sessionEpoch++;hubEpoch++;examRecoveryChecks.clear();examAttempts=[];examLoaded=false;examError='';vocabProgress=new Map();vocabBusy=null;vocabPage=1;learningRecords=[];studySessions=[];profile=null;ultimate.reset();expansion.reset();openWorld.reset();pronunciation.reset();selectedLesson='campaign-1-0';flashQueue=[];flashIndex=0;flashShown=false;flashBusy=null;flashRun++;flashRatings=[];flashScope='all';flashMode='mixed';flashLimit=10;flashDirection='en-ru';flashGuess='';flashEnded=false;flashBaseline=new Map();flashSkipped=0;flashRestored=false;flashStorageOK=true;clearTimeout(vocabSearchTimer);vocabReady=false;resetSpeakingMedia();
  for(const id of ['grammarRecords','listeningRecords','speakingRecords','readingRecords','mistakeRecords','allRecords','sessionRecords','vocabCards','journalExternalStudy'])$(id).textContent='Загружаю данные аккаунта…';
  resetVocabFilters();$('vocabFormSuggestions').replaceChildren();$('vocabFormSuggestions').hidden=true;$('vocabDeck').disabled=true;for(const id of ['vocabNew','vocabDue','vocabMastered','activeCount'])$(id).textContent='—';$('vocabResults').textContent='Загружаю данные…';$('vocabWriteStatus').textContent='';
  resetJournalHistory();switchJournalAccount(user?.id,next?.id);
