@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {additionalSpeaking,speakingCoachPacket} from '../speaking-expansion.js';
-test('twenty-two original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
- assert.equal(additionalSpeaking.length,22);
- assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,22);
+test('twenty-four original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
+ assert.equal(additionalSpeaking.length,24);
+ assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,24);
  assert.ok(new Set(additionalSpeaking.map(s=>s.level)).size>=7);
  for(const s of additionalSpeaking){
   assert.ok(s.turns.length>=5);
@@ -62,11 +62,27 @@ test('range expansion supports short beginner answers and evidence-sensitive adv
 });
 
 test('counter service, shift clarification and fair tournament decisions train distinct practical speaking skills',()=>{
- const topics=additionalSpeaking.slice(19);
+ const topics=additionalSpeaking.slice(19,22);
  assert.deepEqual(topics.map(s=>s.title),['Serving a customer at a counter','Clarifying a shift before agreeing','A game tournament with a disputed rule']);
  assert.deepEqual(topics.map(s=>s.level),['A2','B1','B2']);
  for(const s of topics){assert.equal(s.turns.length,5);assert.equal(s.phrases.length,5);assert.match(s.coachingFocus,/fictional/i);const live=speakingCoachPacket(s,'Synthetic private note','dialogue'),review=speakingCoachPacket(s,'Synthetic answer','review');assert.ok(live.includes(s.coachingFocus));assert.ok(review.includes(s.coachingFocus));assert.ok(!live.includes('Synthetic private note'));assert.match(live,/one question at a time/);assert.match(live,/Do not assign XP/);}
  assert.match(topics[0].coachingFocus,/Never guess about allergens/);
  assert.match(topics[1].phrases[0],/what time the shift ends/);
  assert.match(topics[2].coachingFocus,/evidence versus interpretation/);
+});
+
+
+test('beginner workplace scenarios practice clear questions and honest understanding, without assessing employment',()=>{
+ const topics=additionalSpeaking.slice(22);
+ assert.deepEqual(topics.map(s=>s.title),['A first conversation with a recruiter','Learning a new task on the first day']);
+ for(const scenario of topics){
+  assert.equal(scenario.level,'A2');
+  assert.equal(scenario.turns.length,5);assert.equal(scenario.phrases.length,5);
+  assert.match(scenario.coachingFocus,/fictional/i);
+  const live=speakingCoachPacket(scenario,'Synthetic private note','dialogue'),review=speakingCoachPacket(scenario,'Synthetic answer','review');
+  assert.ok(live.includes(scenario.coachingFocus));assert.ok(review.includes(scenario.coachingFocus));assert.ok(!live.includes('Synthetic private note'));
+  assert.match(live,/one question at a time/);assert.match(live,/Do not assign XP/);
+ }
+ assert.match(topics[0].coachingFocus,/do not make up credentials/);
+ assert.match(topics[1].coachingFocus,/Never encourage guessing/);
 });
