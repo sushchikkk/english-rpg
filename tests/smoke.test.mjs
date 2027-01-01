@@ -63,7 +63,7 @@ function mockedDatabase(){
  if(state.failExam){state.failExam=false;return {data:null,error:{message:'test offline'}};}
  const total=args.p_answers.length,row={id:1000+state.examSubmissions.length,user_id:user.id,exam_id:args.p_exam_id,created_at:new Date().toISOString(),score:0,total,passed:false,reward:0};
  (tables.rpg_exam_attempts??=[]).push(row);return {data:{score:0,total,passed:false,reward:0,correct:args.p_answers.map(()=>false)},error:null};
- }if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signInWithOtp:async(args)=>{state.linkCalls=(state.linkCalls||[]);state.linkCalls.push(args);if(state.linkGate)await state.linkGate;if(state.linkReject)throw Error('test network');return {error:state.linkError||null};},signOut:async()=>{state.logoutCalls=(state.logoutCalls||0)+1;if(state.logoutGate)await state.logoutGate;if(state.logoutReject)throw Error('test network');return {error:state.logoutError||null};}}};
+ }if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>{state.sessionCalls=(state.sessionCalls||0)+1;if(state.sessionGate)await state.sessionGate;if(state.sessionReject)throw Error("test network");return state.sessionResult??{data:{session:{user}},error:null};},onAuthStateChange(callback){state.authCallback=callback;},signInWithOtp:async(args)=>{state.linkCalls=(state.linkCalls||[]);state.linkCalls.push(args);if(state.linkGate)await state.linkGate;if(state.linkReject)throw Error('test network');return {error:state.linkError||null};},signOut:async()=>{state.logoutCalls=(state.logoutCalls||0)+1;if(state.logoutGate)await state.logoutGate;if(state.logoutReject)throw Error('test network');return {error:state.logoutError||null};}}};
  return {state,client};
 }
 async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
@@ -126,7 +126,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
  try{
   const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/from ["']\.\/([^"']+)["']/g,(_,p)=>`from ${JSON.stringify(pathToFileURL(join(root,p.split('?')[0])).href+(p.includes('?')?'?'+p.split('?')[1]:''))}`).replace(/import \{ createClient \} from '[^']+';/,'const createClient=()=>globalThis.__rpgTestClient;');
   const code=script+'\nexport {handleSession, syncAccount, selectWorkspace, loadLearningHub};';await writeFile(join(tmp,'app.mjs'),code);
+  state.sessionReject=true;
   const app=await import(pathToFileURL(join(tmp,'app.mjs')).href);const $=id=>document.getElementById(id);
+  await waitFor(()=>$('retryAuth').hidden===false);
+  assert.match($('authMsg').textContent,/Проверка сессии прервалась/);assert.equal($('app').hidden,true);
+  state.sessionReject=false;state.sessionResult={data:null,error:{message:'test offline'}};$('retryAuth').click();
+  await waitFor(()=>$('retryAuth').hidden===false);assert.match($('authMsg').textContent,/Не удалось проверить/);
+  state.sessionResult=null;let finishInitial;state.sessionGate=new Promise(resolve=>{finishInitial=resolve;});
+  $('retryAuth').click();const authSubmit=$('loginForm').querySelector('[type="submit"]');assert.equal(authSubmit.disabled,true);
+  $('retryAuth').dispatchEvent(new window.Event('click'));assert.equal(state.sessionCalls,3);
+  $('email').value='mock@example.invalid';$('loginForm').dispatchEvent(new window.Event('submit',{cancelable:true}));assert.equal(state.linkCalls,undefined);
+  finishInitial();await waitFor(()=>authSubmit.disabled===false);state.sessionGate=null;
   await waitFor(()=>$('sync').textContent.includes('синхронизировано'));assert.equal($('app').hidden,false);assert.equal($('statXp').textContent,'430');
   // Every section is reachable and renders using a synthetic account, never the real database.
   for(const tab of document.querySelectorAll('[data-tab]')){tab.click();assert.equal($('view-'+tab.dataset.tab).hidden,false,tab.dataset.tab);}
@@ -1207,6 +1217,16 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   sendLink();assert.equal(state.linkCalls.length,3);assert.equal(state.linkCalls.at(-1).email,'mock@example.invalid');
   finishLink();await waitFor(()=>$('authMsg').textContent.includes('Ссылка отправлена'));
   assert.equal(submit.disabled,false);assert.equal($('email').readOnly,false);assert.equal(state.writes.length,historyWrites);
+  // A new sign-in event wins over a stale in-flight session lookup.
+  state.sessionReject=true;state.linkGate=null;
+  await app.handleSession(null);
+  // Retry is normally shown only after a failed lookup; exercise the actual button again.
+  $('retryAuth').click();await waitFor(()=>$('retryAuth').hidden===false);
+  state.sessionReject=false;state.sessionResult={data:{session:null},error:null};let finishCheck;
+  state.sessionGate=new Promise(resolve=>{finishCheck=resolve;});$('retryAuth').click();
+  state.authCallback('SIGNED_IN',{user:state.user});await waitFor(()=>$('app').hidden===false);
+  finishCheck();await waitFor(()=>submit.disabled===false);assert.equal($('auth').hidden,true);assert.equal($('app').hidden,false);
+  assert.equal(state.writes.length,historyWrites);
   }
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
