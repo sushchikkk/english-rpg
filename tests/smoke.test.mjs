@@ -595,6 +595,18 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession(null);assert.doesNotMatch(campaignHistory.textContent,/fictional campaign practice/);
   await app.handleSession({user:state.user});
   assert.match(campaignHistory.textContent,/A newer fictional campaign practice/);
+  // A durable marker from a prior interrupted controller prevents another journal insert.
+  app.selectWorkspace('academy');
+  const practiceKey='english-rpg-draft:'+state.user.id+':'+campaignPracticeRows[1].row.metadata.lesson_id;
+  localStorage.setItem(practiceKey+':pending',JSON.stringify({value:campaignPracticeRows[1].row.content}));
+  $('lessonDraft').value='A third fictional version that has not been submitted.';$('lessonDraft').dispatchEvent(new window.Event('input'));
+  $('saveLessonDraft').click();assert.equal($('saveLessonDraft').disabled,true);
+  assert.equal($('academyContent').querySelector('[data-practice-recovery=true]').closest('.writing-review').hidden,false);
+  $('academyContent').querySelector('[data-practice-recovery=true]').click();
+  assert.equal($('saveLessonDraft').disabled,false);
+  assert.equal($('lessonDraft').value,'A third fictional version that has not been submitted.');
+  assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='campaign_practice').length,2);
+  assert.equal($('statXp').textContent,'430');
 
   // Writing follows draft → independent review → revised version; resetting marks never deletes either text.
   app.selectWorkspace('dashboard');$('focusWriting').click();assert.equal($('view-writing').hidden,false);

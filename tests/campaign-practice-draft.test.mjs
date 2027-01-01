@@ -40,3 +40,35 @@ test('failed save can be retried, and a late success does not update a second ac
   assert.equal(f.requests[1].args[3].kind,'campaign_practice');assert.equal(f.requests[1].args[3].verified,false);
  }finally{f.dom.window.close();}
 });
+test('reload blocks a duplicate until the previous journal version is explicitly confirmed',async()=>{
+ const f=fixture();try{
+  let view=f.mount();f.type(view,'Submitted story before interruption.');const pending=view.button.onclick();
+  f.type(view,'A newer story after the submission.');
+  const marker=JSON.parse(f.storage.getItem('english-rpg-draft:one:lesson1:pending'));
+  assert.equal(marker.value,'Submitted story before interruption.');
+  f.reload();view=f.mount();assert.equal(view.text.value,'A newer story after the submission.');assert.equal(view.button.disabled,true);
+  const recovery=f.dom.window.document.querySelector('.writing-review');assert.equal(recovery.hidden,false);
+  assert.match(recovery.textContent,/Submitted story before interruption/);
+  await view.button.onclick();assert.equal(f.requests.length,1);
+  // A second account cannot see the previous submission.
+  f.account('two');const other=f.mount();assert.equal(other.text.value,'');assert.equal(f.dom.window.document.querySelector('.writing-review').hidden,true);
+  f.account('one');view=f.mount();f.dom.window.document.querySelector('[data-practice-recovery=true]').click();
+  assert.equal(view.button.disabled,false);assert.equal(view.text.value,'A newer story after the submission.');
+  assert.equal(f.storage.getItem('english-rpg-draft:one:lesson1:last-saved'),marker.value);
+  assert.equal(f.storage.getItem('english-rpg-draft:one:lesson1:pending'),'null');
+  // Simulate the abandoned request: no need to await a network response after a reload.
+  void pending;
+ }finally{f.dom.window.close();}
+});
+test('recovered absent record requires manual retry and retains a deliberately emptied draft',async()=>{
+ const f=fixture();try{
+  let view=f.mount();f.type(view,'A submitted but unacknowledged draft.');void view.button.onclick();
+  f.type(view,'');f.reload();view=f.mount();
+  assert.equal(view.text.value,'');assert.equal(view.button.disabled,true);
+  f.dom.window.document.querySelector('[data-practice-recovery=false]').click();assert.equal(view.button.disabled,true);
+  f.type(view,'My revised story after checking the journal.');assert.equal(view.button.disabled,false);
+  const saving=view.button.onclick();assert.equal(f.requests.length,2);
+  f.requests[1].resolve(true);await saving;assert.equal(view.button.disabled,true);
+  assert.equal(f.storage.getItem('english-rpg-draft:one:lesson1:pending'),'null');
+ }finally{f.dom.window.close();}
+});
