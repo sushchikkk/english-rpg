@@ -535,7 +535,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const workForm=[...$('vocabFormSuggestions').querySelectorAll('button')].find(b=>b.textContent==='work');assert.ok(workForm);workForm.click();
   assert.equal($('vocabEngineSearch').value,'work');assert.equal($('vocabFormSuggestions').hidden,true);assert.ok($('vocabCards').querySelector('[data-word-card="1"]'));assert.equal(state.writes.length,writesBeforeForms);assert.equal($('statXp').textContent,'430');
   $('vocabEngineSearch').value='work';$('vocabEngineSearch').dispatchEvent(new window.Event('input'));await waitFor(()=>$('vocabResults').textContent.includes('из 1'));
-  $('vocabDeck').click();assert.equal($('flashScope').value,'filtered');$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('flashLimit').value='5';$('flashLimit').dispatchEvent(new window.Event('change'));$('startFlash').click();assert.match($('flashStudio').textContent,/work/);$('flashReveal').click();const easy=$('flashStudio').querySelector('[data-flash-rate="easy"]');assert.match(easy.textContent,/4 дн/);easy.click();await app.syncAccount();await waitFor(()=>$('flashStudio').textContent.includes('Сессия завершена'));assert.match($('flashStudio').textContent,/1Повторено/);const review=state.writes.find(x=>x.table==='rpg_vocabulary_progress');assert.equal(review.row.interval_days,4);assert.equal($('statXp').textContent,'430');
+  $('vocabDeck').click();assert.equal($('flashScope').value,'filtered');$('flashMode').value='new';$('flashMode').dispatchEvent(new window.Event('change'));$('flashLimit').value='5';$('flashLimit').dispatchEvent(new window.Event('change'));$('startFlash').focus();$('startFlash').click();assert.match($('flashStudio').textContent,/work/);assert.equal(document.activeElement,$('flashStudio').querySelector('.flash-front h2'));$('flashReveal').focus();$('flashReveal').click();assert.equal(document.activeElement,$('flashStudio').querySelector('.flash-back h3'));const easy=$('flashStudio').querySelector('[data-flash-rate="easy"]');assert.match(easy.textContent,/4 дн/);easy.focus();easy.click();await app.syncAccount();await waitFor(()=>$('flashStudio').textContent.includes('Сессия завершена'));assert.equal(document.activeElement,$('flashStudio').querySelector('[data-flash-heading]'));assert.match($('flashStudio').textContent,/1Повторено/);const review=state.writes.find(x=>x.table==='rpg_vocabulary_progress');assert.equal(review.row.interval_days,4);assert.equal($('statXp').textContent,'430');
   const card=$('vocabCards').querySelector('[data-word-card="1"]');card.querySelector('[data-reveal]').click();card.querySelector('.vocab-detail').open=true;
   const knowledge=card.querySelector('[data-knowledge="active"]');knowledge.focus();knowledge.click();
   assert.ok([...card.querySelectorAll('[data-rating],[data-knowledge]')].every(b=>b.disabled));
@@ -560,16 +560,19 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // Reverse recall must not expose the English answer or audio before reveal.
   $('flashDirection').value='ru-en';$('flashDirection').dispatchEvent(new window.Event('change'));$('startFlash').click();
   assert.match($('flashStudio').textContent,/достигать/);assert.doesNotMatch($('flashStudio').textContent,/achieve/i);assert.equal($('flashAudio'),null);
-  const guess=$('flashGuess');guess.value='achive';guess.dispatchEvent(new window.Event('input'));guess.focus();
-  await app.syncAccount();assert.equal($('flashGuess').value,'achive');assert.equal(document.activeElement,$('flashGuess'));
+  const guess=$('flashGuess');guess.value='achive';guess.dispatchEvent(new window.Event('input'));guess.focus();guess.setSelectionRange(1,4);
+  await app.syncAccount();assert.equal($('flashGuess').value,'achive');assert.equal(document.activeElement,$('flashGuess'));assert.deepEqual([$('flashGuess').selectionStart,$('flashGuess').selectionEnd],[1,4]);
   assert.equal(JSON.parse(localStorage.getItem(flashKey)).direction,'ru-en');assert.doesNotMatch(localStorage.getItem(flashKey),/achive/);
-  $('flashReveal').click();assert.match($('flashStudio').textContent,/Твой ответ: achive/);assert.match($('flashStudio').textContent,/achieve/);assert.ok($('flashAudio'));
+  $('flashGuess').dispatchEvent(new window.KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));assert.equal(document.activeElement,$('flashStudio').querySelector('.flash-back h3'));assert.match($('flashStudio').textContent,/Твой ответ: achive/);assert.match($('flashStudio').textContent,/achieve/);assert.ok($('flashAudio'));
   await app.handleSession(null);await app.handleSession({user:state.user});app.selectWorkspace('vocabulary');
   assert.match($('flashStudio').textContent,/достигать/);assert.doesNotMatch($('flashStudio').textContent,/achieve/i);assert.equal($('flashGuess').value,'');assert.equal($('flashAudio'),null);
   $('endFlash').click();assert.equal(localStorage.getItem(flashKey),null);assert.equal($('statXp').textContent,'430');
 
   // The active deck also rejects a stale rating after a cloud refresh or a manual dictionary review.
   $('startFlash').click();$('flashReveal').click();
+  const firstRate=$('flashStudio').querySelector('[data-flash-rate="good"]');firstRate.focus();state.failNextWrite=true;firstRate.click();
+  await waitFor(()=>$('flashStatus').textContent.includes('Не удалось сохранить повторение'));assert.equal(document.activeElement,firstRate);assert.equal(firstRate.disabled,false);
+  $('vocabEngineSearch').focus();await app.syncAccount();assert.equal(document.activeElement,$('vocabEngineSearch'));
   const staleRate=$('flashStudio').querySelector('[data-flash-rate="good"]');
   const remote={user_id:state.user.id,word_id:3344,status:'review',due_at:new Date(Date.now()+86400000).toISOString(),last_reviewed_at:new Date().toISOString(),repetitions:2};
   state.tables.rpg_vocabulary_progress.push(remote);
