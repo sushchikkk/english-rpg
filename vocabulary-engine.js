@@ -32,6 +32,45 @@ export function createVocabularySearch(words){
   });return out.map(r=>r.w);
  };
 }
+// Dictionary navigation aid, not a lemmatiser or a grammar assessment. Candidate
+// spellings are shown only when the exact headword exists in the loaded dictionary.
+const irregularForms=Object.freeze({
+ am:['be'],is:['be'],are:['be'],was:['be'],were:['be'],been:['be'],being:['be'],
+ has:['have'],had:['have'],does:['do'],did:['do'],done:['do'],went:['go'],gone:['go'],
+ came:['come'],became:['become'],saw:['see'],seen:['see'],took:['take'],taken:['take'],
+ gave:['give'],given:['give'],got:['get'],gotten:['get'],made:['make'],said:['say'],
+ told:['tell'],thought:['think'],bought:['buy'],brought:['bring'],caught:['catch'],
+ taught:['teach'],felt:['feel'],found:['find'],left:['leave'],lost:['lose'],
+ kept:['keep'],slept:['sleep'],met:['meet'],sent:['send'],spent:['spend'],stood:['stand'],
+ understood:['understand'],knew:['know'],known:['know'],wrote:['write'],written:['write'],
+ spoke:['speak'],spoken:['speak'],drank:['drink'],drunk:['drink'],ate:['eat'],eaten:['eat'],
+ ran:['run'],swam:['swim'],swum:['swim'],drove:['drive'],driven:['drive'],rode:['ride'],
+ ridden:['ride'],broke:['break'],broken:['break'],chose:['choose'],chosen:['choose'],
+ wore:['wear'],worn:['wear'],grew:['grow'],grown:['grow'],fell:['fall'],fallen:['fall'],
+ flew:['fly'],flown:['fly'],drew:['draw'],drawn:['draw'],sang:['sing'],sung:['sing'],
+ began:['begin'],begun:['begin'],forgot:['forget'],forgotten:['forget'],held:['hold'],
+ heard:['hear'],led:['lead'],paid:['pay'],sold:['sell'],sat:['sit'],won:['win'],
+ lay:['lie'],lain:['lie'],lying:['lie'],dying:['die'],tying:['tie'],
+ children:['child'],men:['man'],women:['woman'],people:['person'],teeth:['tooth'],
+ feet:['foot'],mice:['mouse'],geese:['goose'],better:['good','well'],best:['good','well'],
+ worse:['bad','badly'],worst:['bad','badly']
+});
+export function createVocabularyFormLookup(words){
+ const heads=new Map();
+ for(const w of words){const k=normalizeWord(w.word);if(/^[a-z]{2,}$/.test(k)&&!heads.has(k))heads.set(k,String(w.word));}
+ return function possibleForms(query){
+  const q=normalizeWord(query);if(!/^[a-z]{2,35}$/.test(q))return [];
+  const candidates=[...(Object.hasOwn(irregularForms,q)?irregularForms[q]:[])],add=(...xs)=>candidates.push(...xs);
+  const undouble=stem=>/(?:bb|dd|ff|gg|mm|nn|pp|rr|tt|zz)$/.test(stem)?stem.slice(0,-1):'';
+  if(q.endsWith('ing')&&q.length>4){const stem=q.slice(0,-3);add(stem,stem+'e',undouble(stem));}
+  if(q.endsWith('ed')&&q.length>3){const stem=q.slice(0,-2);add(stem,stem+'e',undouble(stem));if(stem.endsWith('i'))add(stem.slice(0,-1)+'y');}
+  if(q.endsWith('ies')&&q.length>4)add(q.slice(0,-3)+'y');
+  if(q.endsWith('ves')&&q.length>4)add(q.slice(0,-3)+'f',q.slice(0,-3)+'fe');
+  if(q.endsWith('es')&&q.length>3)add(q.slice(0,-2));
+  if(q.endsWith('s')&&q.length>3&&!q.endsWith('ss'))add(q.slice(0,-1));
+  return [...new Set(candidates)].filter(x=>x!==q&&heads.has(x)).slice(0,5).map(x=>heads.get(x));
+ };
+}
 // Counts describe the complete pool, not just the first 5/10/20 cards.
 export function reviewDeckStats(words,progress,{mode='mixed',limit=10,now=Date.now()}={}){
  const size=[5,10,20].includes(Number(limit))?Number(limit):10;

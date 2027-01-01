@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createVocabularySearch,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from '../vocabulary-engine.js';
+import {createVocabularySearch,createVocabularyFormLookup,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from '../vocabulary-engine.js';
 const now=Date.parse('2026-12-24T12:00:00Z');
 const words=[{id:1,word:'homework',translation:'домашнее задание',example:'Do your work.',frequency_rank:1},{id:2,word:'work',translation:'работать',frequency_rank:99},{id:3,word:'workplace',translation:'рабочее место',frequency_rank:4},{id:4,word:'rain',definition_en:'water from clouds',frequency_rank:3},{id:5,word:'look forward to',translation:'ждать с нетерпением',category:'Phrasal verbs',cefr:'B1',frequency_rank:5}];
 const date=delta=>new Date(now+delta).toISOString();
@@ -60,4 +60,17 @@ test('vocabulary search recognises Russian е/ё and hyphen variants while prefe
  assert.deepEqual(search({q:'second hand'}).slice(0,2).map(w=>w.id),[13,12]);assert.deepEqual(search({q:'second‑hand'}).slice(0,2).map(w=>w.id),[12,13]);
  assert.deepEqual(search({q:'second hand',level:'B1'}).map(w=>w.id),[12]);assert.equal(pool[1].translation,'всё');assert.equal(pool[2].word,'second-hand');
  assert.deepEqual(search({q:'—'}).map(w=>w.id),[]);
+});
+
+test('possible dictionary forms preserve literal search and show only existing candidate headwords',()=>{
+ const pool=['go','see','saw','run','study','work','make','wolf','wife','child','good','well','be','lie','lay','person','buy','book','bus'].map((word,i)=>({id:i+1,word,translation:'x'}));
+ const lookup=createVocabularyFormLookup(pool),search=createVocabularySearch(pool);
+ assert.deepEqual(lookup('WENT'),['go']);
+ assert.deepEqual(lookup('saw'),['see']);assert.equal(search({q:'saw'})[0].word,'saw');
+ assert.deepEqual(lookup('running'),['run']);assert.deepEqual(lookup('studied'),['study']);assert.deepEqual(lookup('worked'),['work']);
+ assert.deepEqual(lookup('making'),['make']);assert.deepEqual(lookup('wolves'),['wolf']);assert.deepEqual(lookup('wives'),['wife']);
+ assert.deepEqual(lookup('children'),['child']);assert.deepEqual(lookup('better'),['good','well']);assert.deepEqual(lookup('lying'),['lie']);
+ assert.deepEqual(lookup('bought'),['buy']);assert.deepEqual(lookup('books'),['book']);assert.deepEqual(lookup('buses'),['bus']);
+ assert.deepEqual(lookup('running quickly'),[]);assert.deepEqual(lookup('работал'),[]);assert.deepEqual(lookup('unknown'),[]);assert.deepEqual(lookup('constructor'),[]);
+ assert.deepEqual(createVocabularyFormLookup([])('went'),[]);assert.equal(pool.length,19);
 });
