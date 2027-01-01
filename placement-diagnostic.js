@@ -50,7 +50,7 @@ export function validatePlacementDraft(draft){
 }
 
 export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplete=()=>{},random=Math.random,now=Date.now}){
- let owner=null,history={},round=null,index=0,result=null,answers=new Map(),storageOK=true,mode='placement',draftOK=true,attemptId=null;
+ let owner=null,history={},round=null,index=0,result=null,answers=new Map(),storageOK=true,mode='placement',draftOK=true,attemptId=null,saveFailed=false;
  const doc=host.ownerDocument;
  host.innerHTML='<div class="card"><h2>Диагностика грамматики и лексики</h2><p class="muted">Пройди общую диагностику из 24 заданий или выбери один навык. Для оценки уровня также нужны задания на понимание, письмо и речь.</p>'
   +'<div data-placement-round></div><div data-placement-history></div></div>';
@@ -93,7 +93,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
    storage.setItem(key(mode),JSON.stringify(history[mode]));
    storageOK=true;return true;
   }catch{
-   if(history[mode]?.[0]!==entry)history[mode]=[entry,...(history[mode]??[])].slice(0,8);
+   history[mode]=[entry,...(history[mode]??[]).filter(row=>row.attemptId!==attemptId)].slice(0,8);
    storageOK=false;return false;
   }
  }
@@ -102,7 +102,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   if(!owner)return;
   const message=doc.createElement('p');
   message.className='muted';
-  message.textContent=storageOK?'До восьми результатов каждого теста сохраняются в этом браузере для этого аккаунта.':'Хранилище недоступно. Новые результаты видны до выхода из аккаунта или перезагрузки.';
+  message.textContent=storageOK?'До восьми результатов каждого теста сохраняются в этом браузере для этого аккаунта.':'История недоступна или пока не сохранена. Несохранённые результаты не считаются надёжной записью.';
   historyHost.append(message);
   const attempts=Object.entries(history).flatMap(([kind,entries])=>entries.map(entry=>({kind,...entry}))).sort((a,b)=>b.at-a.at);
   if(!attempts.length)return;
@@ -120,7 +120,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   mode=kind;
   round=bands.flatMap(band=>shuffled(banks[mode].filter(item=>item.band===band),random))
    .map(item=>({item,order:shuffled(item.options.map((_,i)=>i),random)}));
-  answers=new Map();index=0;result=null;attemptId=globalThis.crypto.randomUUID();persistDraft();render(true);
+  answers=new Map();index=0;result=null;saveFailed=false;attemptId=globalThis.crypto.randomUUID();persistDraft();render(true);
  }
  function render(focus=false){
   const q=key=>output.querySelector('[data-placement-'+key+']');
@@ -156,7 +156,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
    if(index<round.length-1){index++;persistDraft();render(true);return;}
    const choices=banks[mode].map(item=>answers.get(item.id));
    result=scorePlacement(choices,mode);
-   if(result){if(save(choices))persistDraft(true);renderHistory();render();onComplete();}
+   if(result){saveFailed=!save(choices);if(!saveFailed)persistDraft(true);renderHistory();render();onComplete();}
   };
   exit.onclick=()=>{if(!exit.isConnected)return;persistDraft(true);round=null;answers.clear();render(true);};
   if(focus)q('prompt').focus();
@@ -173,10 +173,24 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
    +(result.results.some(row=>!row.correct)?result.results.filter(row=>!row.correct).map(({item,choice})=>
     '<li><b>'+escape(item.prompt)+'</b><p>Твой ответ: '+escape(choice===-1?'Не знаю':item.options[choice])
     +' · Образец: '+escape(item.options[0])+'</p><p>'+escape(item.why)+'</p></li>').join(''):'<li>Ошибок нет.</li>')
-   +'</ol></details><button type="button" data-placement-start>Повторить тест</button>'
-   +'<button type="button" data-placement-menu>К выбору теста</button>';
-  output.querySelector('[data-placement-start]').onclick=()=>start(mode);
-  output.querySelector('[data-placement-menu]').onclick=()=>{round=null;result=null;render(true);};
+   +'</ol></details>'
+   +(saveFailed?'<p class="muted" role="status" data-placement-save-warning>'+ (draftOK?'История не сохранена. Ответы остались в черновике, и их можно восстановить после перезагрузки.':'История не сохранена. Ответы могут пропасть, если закрыть страницу.')+'</p><button type="button" data-placement-retry-save>Повторить сохранение</button><button type="button" data-placement-discard>К выбору без сохранения результата</button>'
+    :'<button type="button" data-placement-start>Повторить тест</button><button type="button" data-placement-menu>К выбору теста</button>');
+  const retry=output.querySelector('[data-placement-retry-save]'),discard=output.querySelector('[data-placement-discard]');
+  if(retry)retry.onclick=()=>{
+   if(!retry.isConnected||!owner||!result||!saveFailed)return;
+   saveFailed=!save(banks[mode].map(item=>answers.get(item.id)));
+   if(!saveFailed)persistDraft(true);
+   renderHistory();renderResult();output.querySelector('[data-placement-retry-save]')?.focus();
+  };
+  if(discard)discard.onclick=()=>{
+   if(!discard.isConnected||!saveFailed)return;
+   try{history[mode]=readHistory(mode);}catch{history[mode]=(history[mode]??[]).filter(row=>row.attemptId!==attemptId);}
+   persistDraft(true);round=null;result=null;saveFailed=false;answers.clear();renderHistory();render(true);onComplete();
+  };
+  const again=output.querySelector('[data-placement-start]'),menu=output.querySelector('[data-placement-menu]');
+  if(again)again.onclick=()=>{if(again.isConnected)start(mode);};
+  if(menu)menu.onclick=()=>{if(!menu.isConnected)return;round=null;result=null;render(true);};
   output.querySelectorAll('[data-placement-lesson]').forEach(button=>button.onclick=()=>goLesson(banks[mode].find(item=>item.id===button.dataset.placementLesson).lesson));
   output.querySelector('[data-placement-result]').focus();
  }
@@ -194,7 +208,7 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   },
   setAccount(id){
    if(owner===id)return;
-   owner=id;history={};round=null;answers.clear();result=null;storageOK=true;mode='placement';draftOK=true;attemptId=null;
+   owner=id;history={};round=null;answers.clear();result=null;storageOK=true;mode='placement';draftOK=true;attemptId=null;saveFailed=false;
    if(owner)for(const kind of Object.keys(banks)){try{history[kind]=readHistory(kind);}catch{storageOK=false;}}
    if(owner)restoreDraft();
    render();renderHistory();

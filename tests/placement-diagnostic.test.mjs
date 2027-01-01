@@ -125,3 +125,31 @@ test('reject corrupt draft and accurately report inaccessible storage',()=>{
   host.querySelector('input[value="0"]').click();assert.equal(host.querySelector('[data-placement-next]').disabled,false);
  }finally{dom.window.close();}
 });
+
+test('a failed completed diagnostic offers an idempotent retry, not a new test that overwrites its draft',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),historyKey='english-rpg:diagnostic:grammar:v1:one',draftKey='english-rpg:placement:draft:v1:one';
+ let failing=true,completions=0;
+ const mount=()=>mountPlacementDiagnostic(host,{escape:x=>x,storage:{
+  getItem:key=>stored.get(key),setItem:(key,value)=>{if(key===historyKey&&failing)throw Error('quota');stored.set(key,value);}
+ },goLesson:()=>{},onComplete:()=>completions++,random:()=>0.5,now:()=>1700000000000});
+ const find=key=>host.querySelector('[data-placement-'+key+']');
+ try{
+  let panel=mount();panel.setAccount('one');host.querySelector('[data-placement-start="grammar"]').click();
+  for(let i=0;i<12;i++){host.querySelector('input[value="0"]').click();find('next').click();}
+  assert.match(find('save-warning').textContent,/остались в черновике/);assert.equal(find('start'),null);assert.equal(find('menu'),null);
+  const completed=JSON.parse(stored.get(draftKey));assert.ok(validatePlacementDraft(completed));assert.equal(completed.index,11);assert.ok(completed.answers.every(x=>x===0));
+  find('retry-save').click();assert.equal(find('history').querySelectorAll('li').length,1);assert.equal(completions,1);
+  panel=mount();panel.setAccount('two');assert.ok(find('start'));panel.setAccount('one');assert.match(host.textContent,/Задание 12\/12/);assert.equal(host.querySelector('input:checked').value,'0');
+  find('next').click();assert.ok(find('retry-save'));
+  failing=false;const retry=find('retry-save');retry.click();assert.equal(find('retry-save'),null);
+  assert.equal(JSON.parse(stored.get(draftKey)),null);assert.equal(JSON.parse(stored.get(historyKey)).length,1);
+  assert.equal(JSON.parse(stored.get(historyKey))[0].attemptId,completed.attemptId);
+  retry.click();assert.equal(JSON.parse(stored.get(historyKey)).length,1);assert.equal(completions,2);
+  assert.ok(find('start'));assert.ok(find('menu'));
+  const original=stored.get(historyKey);failing=true;find('start').click();
+  for(let i=0;i<12;i++){host.querySelector('input[value="1"]').click();find('next').click();}
+  assert.equal(find('history').querySelectorAll('li').length,2);
+  find('discard').click();assert.ok(find('start'));assert.equal(find('history').querySelectorAll('li').length,1);
+  assert.equal(stored.get(historyKey),original);assert.equal(JSON.parse(stored.get(draftKey)),null);
+ }finally{dom.window.close();}
+});

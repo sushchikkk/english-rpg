@@ -1108,6 +1108,19 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   rFind('retry-save').click();assert.equal(rFind('retry-save'),null);
   assert.equal(JSON.parse(localStorage.getItem(receptiveDraftKey)),null);assert.equal(JSON.parse(localStorage.getItem(rHistoryKey)).length,1);
   assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
+  // Diagnostics also expose a recoverable failed result through the real Exams page.
+  const pKey='english-rpg:diagnostic:grammar:v1:'+state.user.id,pDraft='english-rpg:placement:draft:v1:'+state.user.id;
+  try{
+   placement.querySelector('[data-placement-start="grammar"]').click();
+   for(let i=0;i<11;i++){placement.querySelector('input[value="0"]').click();placementField('next').click();}
+   placement.querySelector('input[value="0"]').click();
+   window.Storage.prototype.setItem=function(key,value){if(key===pKey)throw Error('test placement failure');return rSetItem.call(this,key,value);};
+   placementField('next').click();assert.ok(placementField('retry-save'));assert.equal(placementField('start'),null);
+   assert.ok(JSON.parse(localStorage.getItem(pDraft)).answers.every(x=>x===0));
+  }finally{window.Storage.prototype.setItem=rSetItem;}
+  placementField('retry-save').click();assert.equal(placementField('retry-save'),null);
+  assert.equal(JSON.parse(localStorage.getItem(pDraft)),null);assert.equal(JSON.parse(localStorage.getItem(pKey)).length,1);
+  assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
