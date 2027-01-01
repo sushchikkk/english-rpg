@@ -95,3 +95,47 @@ test('pending submitted text can only be restored for the original account when 
   panel.setAccount('two');assert.equal(find('text').value,'');
  }finally{dom.window.close();}
 });
+
+test('older assessment drafts remain readable and durable recovery prevents automatic or accidental resubmission',async()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),writes=[];
+ const storage={getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,v)};
+ const firstTask=productionAssessmentTasks[0],key='english-rpg:assessment:v1:one:'+firstTask.id,marker='rpg-studio-pending-v1:'+key;
+ const old={text:'Previously saved legacy draft',saved:'Previously saved legacy draft'};
+ stored.set(key,JSON.stringify(old));
+ let panel=mountProductionAssessment(host,{escape:x=>x,storage,saveRecord:async(...args)=>{writes.push(args);return true;},goHistory:()=>{}});
+ const find=key=>host.querySelector('[data-pa-'+key+']');
+ const input=value=>{find('text').value=value;find('text').dispatchEvent(new dom.window.Event('input'));};
+ try{
+  panel.setAccount('one');assert.equal(find('text').value,old.text);assert.equal(find('save').disabled,true);
+  input('Submitted newer assessment text.');
+  const submitted=JSON.parse(stored.get(key));
+  // Browser was interrupted after persisting the marker, before the server acknowledgement.
+  stored.set(marker,JSON.stringify({key,state:submitted,mark:submitted.text,baseRead:true,baseRaw:stored.get(key)}));
+  panel=mountProductionAssessment(host,{escape:x=>x,storage,saveRecord:async(...args)=>{writes.push(args);return true;},goHistory:()=>{}});
+  panel.setAccount('two');assert.equal(find('recovery').hidden,true);assert.equal(find('text').value,'');
+  panel.setAccount('one');assert.equal(find('recovery').hidden,false);assert.equal(find('save').disabled,true);await find('save').onclick();
+  input('A third, unsent revision.');assert.equal(find('save').disabled,true);
+  find('present').click();assert.equal(find('recovery').hidden,true);assert.equal(find('text').value,'A third, unsent revision.');assert.equal(find('save').disabled,false);
+  assert.equal(JSON.parse(stored.get(key)).lastSaved,submitted.text);assert.equal(writes.length,0);
+  // A later uncertain attempt can be released only after an explicit absence check.
+  const newer=JSON.parse(stored.get(key));
+  stored.set(marker,JSON.stringify({key,state:newer,mark:newer.text,baseRead:true,baseRaw:stored.get(key)}));
+  panel.setAccount(null);panel.setAccount('one');assert.equal(find('save').disabled,true);
+  find('absent').click();assert.equal(find('recovery').hidden,true);assert.equal(find('save').disabled,false);
+  assert.equal(writes.length,0);await find('save').onclick();assert.equal(writes.length,1);assert.equal(writes[0][2],newer.text);assert.equal(find('save').disabled,true);
+ }finally{dom.window.close();}
+});
+
+test('assessment acknowledgement keeps a newer local draft instead of overwriting it',async()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),key='english-rpg:assessment:v1:one:'+productionAssessmentTasks[0].id;
+ let finish;const storage={getItem:k=>stored.get(k)??null,setItem:(k,v)=>stored.set(k,v)};
+ const panel=mountProductionAssessment(host,{escape:x=>x,storage,saveRecord:()=>new Promise(resolve=>{finish=resolve;}),goHistory:()=>{}});
+ const find=key=>host.querySelector('[data-pa-'+key+']');
+ try{
+  panel.setAccount('one');find('text').value='Initial written assessment.';find('text').dispatchEvent(new dom.window.Event('input'));
+  const saving=find('save').onclick(),prior=JSON.parse(stored.get(key));
+  stored.set(key,JSON.stringify({...prior,text:'Newer unsent draft in another browser tab.'}));finish(true);await saving;
+  assert.equal(find('text').value,'Newer unsent draft in another browser tab.');
+  assert.equal(find('save').disabled,false);assert.equal(JSON.parse(stored.get(key)).lastSaved,prior.text);
+ }finally{dom.window.close();}
+});
