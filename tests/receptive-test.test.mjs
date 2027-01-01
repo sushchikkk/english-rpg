@@ -6,7 +6,7 @@ import {mountReceptiveTest,scoreReceptive,validateReceptiveDraft} from '../recep
 
 test('reading and listening score their own complete sets of eight answers',()=>{
  for(const [kind,passages] of Object.entries(receptivePassages)){
-  assert.deepEqual(passages.map(passage=>passage.band),['A2','B2']);
+  assert.deepEqual(passages.map(passage=>passage.band),kind.endsWith('-b1')?['B1','B1']:['A2','B2']);
   const answers=passages.map(passage=>passage.questions.map((_,i)=>i===0?-1:0));
   assert.equal(scoreReceptive(kind,answers).total,8);
   assert.equal(scoreReceptive(kind,answers).correct,6);
@@ -143,4 +143,21 @@ test('failed result storage keeps the completed draft, restores it after reload,
    assert.equal(completions,2);
   }finally{b.dom.window.close();}
  }finally{a?.dom.window.close();}
+});
+
+test('B1 listening uses audio gating, reports eight B1 questions, and preserves mixed-band history',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),finishes=[],opened=[];
+ const c=mountReceptiveTest(host,{escape:x=>x,storage:{getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)},speak:(_t,_r,_l,cb)=>{finishes.push(cb);return true;},cancel:()=>{},goPractice:k=>opened.push(k),now:()=>1700000000000});
+ const find=k=>host.querySelector('[data-rt-'+k+']'),fill=()=>host.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());
+ try{
+  c.setAccount('one');host.querySelector('[data-rt-start="reading"]').click();fill();find('next').click();fill();find('next').click();find('menu').click();
+  host.querySelector('[data-rt-start="reading-b1"]').click();fill();find('next').click();fill();find('next').click();
+  assert.deepEqual(c.latest('reading','B1').bands,[{band:'B1',total:8,correct:8}]);
+  assert.deepEqual(c.latest('reading','A2').bands,[{band:'A2',total:4,correct:4},{band:'B2',total:4,correct:4}]);
+  find('practice').click();assert.deepEqual(opened,['reading']);find('menu').click();
+  host.querySelector('[data-rt-start="listening-b1"]').click();assert.ok([...host.querySelectorAll('fieldset')].every(x=>x.disabled));
+  for(let i=0;i<2;i++){find('play').click();finishes.at(-1)(true);fill();find('next').click();}
+  assert.deepEqual(c.latest('listening','B1').bands,[{band:'B1',total:8,correct:8}]);assert.equal(c.latest('listening','B2'),null);
+  find('practice').click();assert.deepEqual(opened,['reading','listening']);
+ }finally{dom.window.close();}
 });

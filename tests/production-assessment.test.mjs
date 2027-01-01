@@ -7,14 +7,14 @@ import {filterProductionEvidence,productionEvidence} from '../production-evidenc
 import {formatPracticeReview} from '../practice-review-export.js';
 
 test('assessment notes and writing enter separate journal views and export only the selected evidence',()=>{
- assert.equal(productionAssessmentTasks.length,4);
+ assert.equal(productionAssessmentTasks.length,6);
  const makeRow=task=>({title:task.title,user_id:'private-id',content:'Synthetic assessment work.',correction:'Private previous comment',
   created_at:'2026-03-02T11:00:00Z',metadata:{kind:task.skill+'_assessment',task_id:task.id}});
  const rows=productionAssessmentTasks.map(makeRow);
  const now=Date.parse('2026-03-05T13:00:00Z');
  for(const skill of ['speaking','writing']){
   const summary=productionEvidence(rows,skill,'all',now);
-  assert.equal(filterProductionEvidence(summary,{kind:skill+'_assessment'}).entries.length,2);
+  assert.equal(filterProductionEvidence(summary,{kind:skill+'_assessment'}).entries.length,3);
   const row=summary.entries[0].row;
   const packet=formatPracticeReview(row,skill);
   assert.match(packet,/Критерии для обсуждения/);

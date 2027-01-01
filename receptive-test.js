@@ -1,7 +1,8 @@
-import {receptivePassages} from './receptive-test-content.js';
+import {receptivePassages} from './receptive-test-content.js?v=15.5.117';
 import {shuffled} from './mixed-grammar.js';
 
-const labels={reading:'Чтение',listening:'Аудирование'};
+const labels={reading:'Чтение',listening:'Аудирование','reading-b1':'Чтение · B1','listening-b1':'Аудирование · B1'};
+const baseSkill=kind=>kind==='reading-b1'?'reading':kind==='listening-b1'?'listening':kind;
 export function scoreReceptive(kind,answers){
  const passages=Object.hasOwn(receptivePassages,kind)?receptivePassages[kind]:null;
  if(!passages||!Array.isArray(answers)||answers.length!==passages.length)return null;
@@ -38,7 +39,7 @@ export function validateReceptiveDraft(draft){
   if(draft.ids[i]!==p.id||!Array.isArray(draft.answers[i])||draft.answers[i].length!==p.questions.length||
      !Array.isArray(draft.order[i])||draft.order[i].length!==p.questions.length||
      !Number.isInteger(draft.plays[i])||draft.plays[i]<0||draft.plays[i]>2)return null;
-  if(draft.kind==='reading'&&draft.plays[i]!==0)return null;
+  if(baseSkill(draft.kind)==='reading'&&draft.plays[i]!==0)return null;
   for(const [j,q] of p.questions.entries()){
    const answer=draft.answers[i][j],permutation=draft.order[i][j];
    if(answer!==null&&(!Number.isInteger(answer)||answer< -1||answer>=q.options.length))return null;
@@ -46,7 +47,7 @@ export function validateReceptiveDraft(draft){
       new Set(permutation).size!==q.options.length||
       !permutation.every(x=>Number.isInteger(x)&&x>=0&&x<q.options.length))return null;
    if(i<draft.phase&&answer===null)return null;
-   if(draft.kind==='listening'&&answer!==null&&draft.plays[i]===0)return null;
+   if(baseSkill(draft.kind)==='listening'&&answer!==null&&draft.plays[i]===0)return null;
   }
  }
  return draft;
@@ -54,7 +55,7 @@ export function validateReceptiveDraft(draft){
 
 export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,onComplete=()=>{},random=Math.random,now=Date.now}){
  const doc=host.ownerDocument;
- host.innerHTML='<div class="card"><h2>Проверка чтения и аудирования</h2><p class="muted">В каждом тесте два текста и восемь вопросов. Разбор открывается после сдачи. Для аудирования используется голос браузера.</p><div data-rt-test></div><div data-rt-history></div></div>';
+ host.innerHTML='<div class="card"><h2>Проверка чтения и аудирования</h2><p class="muted">Выбери смешанный тест A2/B2 или отдельный B1. В каждом тесте два текста и восемь вопросов. Разбор открывается после сдачи. Для аудирования используется голос браузера.</p><div data-rt-test></div><div data-rt-history></div></div>';
  const test=host.querySelector('[data-rt-test]'),historyHost=host.querySelector('[data-rt-history]');
  const find=key=>test.querySelector('[data-rt-'+key+']');
  let owner=null,kind=null,phase=0,answers=[],order=[],plays=[],result=null,playing=false,epoch=0,history=[],storageOK=true,draftOK=true,attemptId=null;
@@ -139,12 +140,12 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
   if(!owner){test.replaceChildren();return;}
   if(result){renderResult();return;}
   if(!kind){
-   test.innerHTML='<div class="row"><button type="button" data-rt-start="reading">Начать тест чтения</button><button type="button" data-rt-start="listening">Начать тест аудирования</button></div>';
+   test.innerHTML='<div class="row"><button type="button" data-rt-start="reading">Чтение · A2/B2</button><button type="button" data-rt-start="listening">Аудирование · A2/B2</button><button type="button" data-rt-start="reading-b1">Чтение · B1</button><button type="button" data-rt-start="listening-b1">Аудирование · B1</button></div>';
    test.querySelectorAll('[data-rt-start]').forEach(button=>button.onclick=()=>start(button.dataset.rtStart));
    if(focus)test.querySelector('button').focus();
    return;
   }
-  const passages=receptivePassages[kind],passage=passages[phase],listening=kind==='listening';
+  const passages=receptivePassages[kind],passage=passages[phase],listening=baseSkill(kind)==='listening';
   test.innerHTML='<h3 data-rt-title tabindex="-1">'+labels[kind]+' · Текст '+(phase+1)+'/'+passages.length+' · '+passage.band+'</h3>'
    +(listening?'<div class="row"><button type="button" data-rt-play>Прослушать</button><button type="button" data-rt-stop>Остановить</button></div>'
     +'<p class="muted" data-rt-audio-status role="status"></p>':'<p class="studio-text">'+escape(passage.text)+'</p>')
@@ -216,16 +217,20 @@ export function mountReceptiveTest(host,{escape,storage,speak,cancel,goPractice,
    renderHistory();renderResult();
    find('retry-save')?.focus();
   };
-  find('practice').onclick=()=>goPractice(kind);
+  find('practice').onclick=()=>goPractice(baseSkill(kind));
   find('menu').onclick=()=>{kind=null;result=null;render(true);};
   find('result').focus();
  }
  return {
-  latest(kind){
-   const entry=history.find(row=>row.kind===kind);
+  latest(kind,band){
+   const entry=history.find(row=>band?baseSkill(row.kind)===kind&&receptivePassages[row.kind].some(p=>p.band===band):row.kind===kind);
    if(!entry)return null;
-   const {results}=scoreReceptive(kind,entry.answers);
-   return {at:entry.at,bands:results.map(({passage,responses,correct})=>({band:passage.band,total:responses.length,correct}))};
+   const {results}=scoreReceptive(entry.kind,entry.answers),bands=new Map();
+   for(const {passage,responses,correct} of results){
+    const value=bands.get(passage.band)||{band:passage.band,total:0,correct:0};
+    value.total+=responses.length;value.correct+=correct;bands.set(passage.band,value);
+   }
+   return {at:entry.at,bands:[...bands.values()]};
   },
   leave,
   setAccount(id){

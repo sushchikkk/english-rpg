@@ -40,4 +40,41 @@ export const receptivePassages={
     ['Why follow up a week later?','To check completion and confidence about future repairs.',['To collect payment for the materials.','To find out which volunteers arrived first.'],'Вопросы касаются результата ремонта и готовности попробовать ещё раз.']
    ])
  ]
+ ,
+ 'reading-b1':[
+  passage('b1-reading-tool-library','B1','A useful loan',
+   'Marta wanted to put up some shelves, but she did not want to buy a drill for a single afternoon. A friend told her about the neighbourhood tool library. She registered online and reserved a drill for Friday. When she arrived, she learned that a short safety demonstration was required before her first loan. The next demonstration was on Saturday morning, so the volunteer offered to keep her reservation until then. Marta changed her plans and painted the shelves on Friday instead. The drill was ready when she returned the following day. She paid a small membership fee, but there was no extra charge for borrowing the drill. She decided to return it early because another member had booked it for Monday.',
+   [
+    ['Why did Marta reserve the drill?','She needed it for a short job.',['Her friend wanted to borrow it.','She wanted to sell her old drill.'],'Она не хотела покупать инструмент ради одной небольшой работы.'],
+    ['Why could she not take the drill on Friday?','She had not attended the safety demonstration.',['Her membership had expired.','The drill was broken.'],'Перед первым займом нужно было пройти инструктаж.'],
+    ['How did Marta use Friday?','She painted the shelves.',['She attended the demonstration.','She returned the drill.'],'Она изменила порядок работы и покрасила полки.'],
+    ['Why did she return it early?','Someone else had reserved it.',['There was an extra fee for Monday.','She decided to buy a new one.'],'Другой участник забронировал инструмент на понедельник.']
+   ]),
+  passage('b1-reading-market-plan','B1','The market on Sunday',
+   'The town market committee planned to hold a small outdoor food market on Sunday. In previous years, the event had been free for visitors, but the organisers were considering a small entrance fee to pay for extra rubbish bins and cleaning. They asked stallholders what they thought. Some worried that fewer customers would come, especially families with children. Others said that a cleaner market would make people more likely to stay. In the end, the committee decided to keep entry free and ask stallholders to pay five more euros for their space. It was not a permanent decision. The organisers would compare the visitor numbers and cleaning costs with last year’s figures before making a decision about the following event.',
+   [
+    ['Why was an entrance fee considered?','To cover the cost of cleaning and bins.',['To pay customers for coming.','To buy food for the stallholders.'],'Идея сбора возникла из-за дополнительных затрат на чистоту.'],
+    ['What did some stallholders worry about?','The fee might discourage visitors.',['The market would start too early.','They would need to sell more kinds of food.'],'Некоторые опасались, что из-за платы придёт меньше людей.'],
+    ['What did the committee actually decide?','Stallholders would pay a little more, and visitors would enter free.',['Every visitor would pay five euros.','The market would be cancelled.'],'Вход оставили бесплатным, а плату за место увеличили на пять евро.'],
+    ['What will happen before the next decision?','The committee will compare costs and visitor numbers.',['The committee will end the market permanently.','The stallholders will choose all the new prices.'],'Решение временное; сначала сравнят посещаемость и расходы.']
+   ])
+ ],
+ 'listening-b1':[
+  passage('b1-listening-bicycle-service','B1','The bicycle repair message',
+   'Hello, this is a message from the repair shop about your bicycle. We have checked the brakes, and the back one needs a new part. We expected the part this afternoon, but the delivery has been delayed until tomorrow morning. That means your bicycle will not be ready before lunchtime tomorrow. If you need transport in the morning, we can lend you a spare bicycle at no extra cost. Please let us know by five today if you want to use it. The original price we agreed includes the new part, so there is no change to the bill. We will call again as soon as the repair is finished.',
+   [
+    ['What caused the delay?','A necessary part has not arrived.',['The shop cannot find the bicycle.','The customer did not pay.'],'Задерживается доставка детали для заднего тормоза.'],
+    ['When is the repair expected to be ready at the earliest?','Around lunchtime tomorrow.',['This afternoon.','Before the shop opens tomorrow.'],'Раньше завтрашнего обеда ремонт готов не будет.'],
+    ['What is the customer offered?','A spare bicycle free of extra charge.',['A discount on a new bicycle.','A taxi to the repair shop.'],'Мастерская предлагает временный велосипед без дополнительной платы.'],
+    ['What has happened to the agreed price?','It has stayed the same.',['It has increased.','It has not yet been calculated.'],'Новая деталь уже включена в согласованную стоимость.']
+   ]),
+  passage('b1-listening-volunteer-day','B1','Preparing for a volunteer day',
+   'Thanks for joining us for the river clean-up this weekend. We originally planned to meet at the north bridge, but the path there is closed, so please meet outside the sports centre at nine. We will work in small groups until about twelve, with a short break in the middle. Gloves and bags are provided. You should bring drinking water and shoes that are suitable for muddy paths. If the weather becomes too bad, we will move the activity indoors and sort donated equipment instead. Please check the group message on Saturday morning before you leave, because we will make the final decision at eight.',
+   [
+    ['Where should volunteers meet?','Outside the sports centre.',['At the north bridge.','At the indoor equipment store.'],'Место встречи изменилось из-за закрытой дорожки.'],
+    ['What should volunteers bring themselves?','Water and suitable shoes.',['Gloves and bags.','Cleaning equipment and boxes.'],'Перчатки и мешки выдадут, но воду и обувь нужно взять.'],
+    ['What is the plan if the weather is very bad?','Sort donated equipment indoors.',['Continue by the river all day.','Meet at the bridge instead.'],'Запасной вариант — работать в помещении с пожертвованным оборудованием.'],
+    ['Why should volunteers check the message before leaving?','The final plan will be decided that morning.',['They need to pay a membership fee.','They will receive instructions to cancel their registration.'],'Организаторы примут окончательное решение в восемь утра.']
+   ])
+ ]
 };

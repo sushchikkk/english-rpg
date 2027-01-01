@@ -1,4 +1,4 @@
-import {productionAssessmentTasks} from './production-assessment-tasks.js';
+import {productionAssessmentTasks} from './production-assessment-tasks.js?v=15.5.117';
 
 const feedbackExample=JSON.stringify({
  format:'english-rpg-feedback-v1',

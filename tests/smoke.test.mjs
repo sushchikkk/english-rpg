@@ -1061,7 +1061,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   form.elements.activity.value='Private draft';cedFields()[0].value='A private proofreading draft';cedFields()[0].dispatchEvent(new window.Event('input'));await app.handleSession(null);window.Storage.prototype.setItem=realSetItem;assert.ok(cedFields().every(field=>!field.value));assert.equal(cedq('choice').value,'station-message');assert.equal(cedq('feedback').textContent,'');assert.equal(form.elements.activity.value,'');assert.equal($('app').hidden,true);assert.equal($('readingRetell'),null);assert.equal($('readPacket'),null);assert.ok(!$('sessionRecords').textContent.includes('Test grammar'));assert.ok(!$('allRecords').textContent.includes('Test weekly review'));assert.doesNotMatch($('journalExternalStudy').textContent,/Imported mock practice/);assert.equal($('vocabEngineSearch').value,'');assert.equal($('vocabDeck').disabled,true);await app.handleSession({user:state.user});assert.equal(cedFields()[0].value,'A private proofreading draft');assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');assert.equal($('readingResult').textContent,'');assert.equal($('dictationText').value,attempt);assert.equal($('speakingNotes').value,'A synthetic speaking practice note.');
   app.selectWorkspace('exams');
   const assessment=$('productionAssessment'),assessmentField=key=>assessment.querySelector('[data-pa-'+key+']');
-  assert.equal(assessmentField('choice').options.length,4);
+  assert.equal(assessmentField('choice').options.length,6);
   assessmentField('text').value='Synthetic writing assessment response.';
   assessmentField('text').dispatchEvent(new window.Event('input'));
   assessmentField('save').click();
@@ -1158,6 +1158,17 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('examRecoveryRefresh').click();await waitFor(()=>$('examRecoveryResolve'));
   $('examRecoveryResolve').click();assert.equal(localStorage.getItem(examPendingKey),null);
   assert.equal(state.examSubmissions.length,4);assert.equal($('statXp').textContent,'430');
+  // The actual Exam Center exposes the B1 route without reusing A2 or B2 evidence.
+  app.selectWorkspace('exams');mockBand.value='B1';mockBand.dispatchEvent(new window.Event('change'));
+  assert.match(mock.textContent,/0 из 5/);
+  if(rFind('menu'))rFind('menu').click();
+  mock.querySelector('[data-mock-step="reading"]').click();const b1Start=receptive.querySelector('[data-rt-start="reading-b1"]');assert.equal(document.activeElement,b1Start);
+  b1Start.click();assert.match(rFind('title').textContent,/B1/);
+  for(let phase=0;phase<2;phase++){receptive.querySelectorAll('fieldset').forEach(field=>field.querySelector('input[value="0"]').click());rFind('next').click();}
+  assert.match(rFind('result').textContent,/8\/8/);assert.match(mock.textContent,/1 из 5/);
+  mock.querySelector('[data-mock-step="writing"]').click();assert.equal(assessmentField('choice').value,'writing-shift-confirmation');
+  mock.querySelector('[data-mock-step="speaking"]').click();assert.equal(assessmentField('choice').value,'speaking-weekend-route');
+  assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });

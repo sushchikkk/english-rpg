@@ -1,4 +1,4 @@
-import {productionAssessmentTasks} from './production-assessment-tasks.js';
+import {productionAssessmentTasks} from './production-assessment-tasks.js?v=15.5.117';
 import {createStudioDraftStore,createStudioSubmissionTracker} from './studio-draft-store.js?v=15.5.106';
 import {countWritingWords} from './writing-workshop.js?v=15.5.39';
 

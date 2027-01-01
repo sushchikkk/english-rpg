@@ -24,4 +24,17 @@ export const productionAssessmentTasks=[
   conditions:'2 минуты на подготовку · 2–3 минуты устного ответа',
   criteria:['Аргумент: понятная позиция, пример и ответ на возражение.','Связность: вывод следует из сказанного, условие пересмотра конкретно.','Ясность: темп и ударение помогают следить за мыслью.','Язык: модальные и условные конструкции передают степень уверенности.']
  }
+ ,
+ {
+  id:'writing-shift-confirmation',skill:'writing',band:'B1',title:'Clarifying a schedule change',
+  prompt:'You work part-time at a fictional community centre. Your schedule says Tuesday from 9 to 5, but a colleague has told you the centre may close early for maintenance. Write an email to your supervisor. Explain what you know and what you have heard, ask two specific questions, say why you need the answers, and offer a practical solution if the schedule changes. Do not treat the rumour as confirmed.',
+  conditions:'120–160 слов · около 25 минут',
+  criteria:['Задача: различить известное и неподтверждённое, задать два конкретных вопроса.','Связность: причина, вопросы, предложение и завершение в логичном порядке.','Язык: понятные времена, вежливые вопросы и условие; ошибки не мешают смыслу.','Тон: нейтральное и вежливое письмо руководителю.']
+ },
+ {
+  id:'speaking-weekend-route',skill:'speaking',band:'B1',title:'Two ways to get to the exhibition',
+  prompt:'You and a friend want to visit an exhibition. A bus costs 8 euros but takes 90 minutes; a train costs 18 euros but takes 40 minutes. You have 45 euros together for travel and food. Explain the two options, recommend one, and explain how you would handle a possible delay. Ask your friend one question before agreeing on the final plan.',
+  conditions:'1–2 минуты на подготовку · 2 минуты устного ответа',
+  criteria:['Задача: сравнить стоимость и время для двух человек, сделать обоснованный выбор.','Связность: перейти от вариантов к решению и запасному плану.','Взаимодействие: спросить мнение собеседника и предложить согласовать решение.','Язык: простые сравнительные и условные конструкции; понятное произношение.']
+ }
 ];

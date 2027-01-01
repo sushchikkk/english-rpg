@@ -43,3 +43,15 @@ test('mock route opens the chosen band and resets displayed journal data across 
   assert.doesNotMatch(host.textContent,/Заметки сохранены/);
  }finally{dom.window.close();}
 });
+
+test('B1 route requests B1 evidence and opens B1 independent production prompts',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),opened=[],requested=[];
+ const b1={at,bands:[{band:'B1',correct:7,total:8}]};
+ const panel=mountMockAssessment(host,{getDiagnostics:band=>{requested.push(band);return band==='B1'?{reading:b1,listening:b1}:{};},openStep:(...args)=>opened.push(args)});
+ try{
+  panel.setAccount('one');const select=host.querySelector('[data-mock-band]');select.value='B1';select.dispatchEvent(new dom.window.Event('change'));
+  assert.equal(requested.at(-1),'B1');assert.match(host.textContent,/2 из 5/);
+  host.querySelector('[data-mock-step="writing"]').click();host.querySelector('[data-mock-step="speaking"]').click();
+  assert.deepEqual(opened,[['writing','B1'],['speaking','B1']]);
+ }finally{dom.window.close();}
+});
