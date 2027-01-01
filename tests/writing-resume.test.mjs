@@ -44,8 +44,8 @@ test('new writing quests supply individual prompts and honest coaching instructi
 
 test('source-based missions span six levels and include source context in the coaching packet',()=>{
  const missions=writingQuests.filter(q=>q.source?.length);
- assert.equal(missions.length,10);
- assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1','A2–B1']);
+ assert.equal(missions.length,11);
+ assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1','A2–B1','B2–C1']);
  for(const q of missions){
   assert.ok(q.source.every(x=>x.title&&x.text.length>100));
   const packet=writingPacket(q,{draft:'My response',stage:'draft'});
@@ -440,5 +440,18 @@ test('collectors fair stock quest teaches quantities and clear referents without
  assert.match(q.model,/Nothing has been bought yet/);
  const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});
  assert.match(packet,/countable versus uncountable nouns/);assert.match(packet,/Do not assign XP/);
+ assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));
+});
+
+test('advanced syntax correction preserves source facts and models meaningful emphasis',()=>{
+ const q=writingQuests.find(x=>x.id==='model-exhibition-evidence');
+ assert.equal(q.level,'B2–C1');assert.equal(q.source.length,2);assert.equal(q.checks.length,5);
+ assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+ assert.match(q.model,/Not until noon did an electrician confirm/);
+ assert.match(q.model,/It was the missing film licence.*that had caused/);
+ assert.match(q.model,/What remains uncertain is when the film will actually be shown/);
+ assert.match(q.model,/no replacement time has been announced/);
+ const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});
+ assert.match(packet,/subject–auxiliary inversion/);assert.match(packet,/Do not assign XP/);
  assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));
 });

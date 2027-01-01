@@ -99,7 +99,7 @@ test('Sentence Forge: balanced new rounds and controlled answer variants',()=>{
 });
 
 test('writing quest content and draft normalization',()=>{
- assert.equal(writingQuests.length,41);assert.equal(new Set(writingQuests.map(q=>q.id)).size,41);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,41);
+ assert.equal(writingQuests.length,42);assert.equal(new Set(writingQuests.map(q=>q.id)).size,42);assert.equal(new Set(writingQuests.map(q=>q.prompt)).size,42);
  for(const level of ['A0–A1','A2','B1','B2','C1','C1–C2','C2+'])assert.ok(writingQuests.some(q=>q.level===level));
  for(const q of writingQuests){assert.ok(q.min<q.max);assert.ok(q.prompt.length>100);assert.equal(q.checks.length,5);}
  assert.equal(countWritingWords("I didn't find my second-hand bag."),6);
@@ -210,6 +210,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   tree.querySelector('[data-grammar-writing="model-collectors-fair-stock"]').click();
   assert.equal($('view-writing').hidden,false);assert.equal($('writingQuest').value,'model-collectors-fair-stock');
   assert.match($('writingSource').textContent,/24 figures/);assert.equal($('writingModelToggle'),null);assert.equal(state.writes.length,writesBeforeTree);
+  app.selectWorkspace('skilltree');treeNode('syntax').click();
+  tree.querySelector('[data-grammar-writing="model-exhibition-evidence"]').click();
+  assert.equal($('view-writing').hidden,false);assert.equal($('writingQuest').value,'model-exhibition-evidence');
+  assert.match($('writingSource').textContent,/missing film licence/);assert.equal($('writingModelToggle'),null);assert.equal(state.writes.length,writesBeforeTree);
   $('writingQuest').value='platform-three';$('writingQuest').dispatchEvent(new window.Event('change'));
   app.selectWorkspace('skilltree');
   const vocabularyTree=$('vocabularySkillTree');

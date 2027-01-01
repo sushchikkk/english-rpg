@@ -1,5 +1,5 @@
 import {productionEvidence} from './production-evidence.js';
-import {writingQuests} from './writing-workshop.js?v=15.5.110';
+import {writingQuests} from './writing-workshop.js?v=15.5.111';
 
 export const writingSkills=[
  ['sentences','Sentence Accuracy','Проверить глагол, согласование и порядок слов в каждом предложении.',[],['first-day-market','platform-three','model-volunteer-shift-questions']],
@@ -7,9 +7,9 @@ export const writingSkills=[
  ['coherence','Coherence','Связать события и идеи так, чтобы читатель мог проследить ход мысли.',['paragraphs'],['timeline-lost-library-pass','timeline-studio-documentary']],
  ['cohesion','Cohesion','Сделать ссылки, переходы и местоимения однозначными.',['paragraphs','coherence'],['midnight-exhibition','archive-of-tomorrow','focus-cohesion-mystery','model-arcade-restoration-clauses','model-collectors-fair-stock']],
  ['vocabulary','Vocabulary Range','Подбирать точные существительные, глаголы и устойчивые сочетания.',['sentences'],['missing-sketchbook','museum-labels','focus-small-words-city']],
- ['grammar','Grammar Range','Выбирать времена, модальность и придаточные по смыслу.',['sentences'],['timeline-market-opening','public-space-at-night','focus-small-words-city','focus-verb-patterns-habit','model-borrowed-camera','model-community-exhibit','model-record-shop-message','model-vintage-repair','model-collectors-market-conditions','model-arcade-restoration-clauses','model-time-window','model-community-radio-briefing','model-volunteer-shift-questions','model-collectors-fair-stock']],
+ ['grammar','Grammar Range','Выбирать времена, модальность и придаточные по смыслу.',['sentences'],['timeline-market-opening','public-space-at-night','focus-small-words-city','focus-verb-patterns-habit','model-borrowed-camera','model-community-exhibit','model-record-shop-message','model-vintage-repair','model-collectors-market-conditions','model-arcade-restoration-clauses','model-time-window','model-community-radio-briefing','model-volunteer-shift-questions','model-collectors-fair-stock','model-exhibition-evidence']],
  ['register','Register','Менять тон текста в зависимости от адресата и цели.',['sentences','paragraphs'],['rental-repair-dialogue','museum-labels','model-cinema-evening','model-community-radio-briefing']],
- ['style','Style','Писать ясно и управлять деталями, длиной фраз и акцентами.',['register','vocabulary'],['festival-aftercare','city-memory']],
+ ['style','Style','Писать ясно и управлять деталями, длиной фраз и акцентами.',['register','vocabulary'],['festival-aftercare','city-memory','model-exhibition-evidence']],
  ['argument','Argumentation','Дать тезис, обосновать его и ответить на реальное возражение.',['coherence','cohesion'],['market-proposal','repair-or-replace']],
  ['editing','Editing','Сравнить две версии и объяснить содержательные и языковые правки.',['sentences','cohesion'],['source-library-evidence','source-mural-debate']]
 ].map(([id,title,description,requires,quests])=>({id,title,description,requires,quests}));

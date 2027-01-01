@@ -1,5 +1,5 @@
 import {examReview, questionHistory} from './grammar-review.js';
-import {writingQuests} from './writing-workshop.js?v=15.5.110';
+import {writingQuests} from './writing-workshop.js?v=15.5.111';
 import {masteryStages} from './mastery-evidence.js?v=15.5.57';
 
 export const grammarSkillArticles={
@@ -21,7 +21,7 @@ export const grammarWritingQuests={
  modality:['model-cinema-evening','model-collectors-market-conditions'],conditionals:['model-collectors-market-conditions'],
  passive:['model-arcade-restoration-clauses','model-volunteer-shift-questions'],relatives:['focus-cohesion-mystery'],
  reported:['model-community-radio-briefing','model-record-shop-message'],patterns:['focus-verb-patterns-habit','model-community-exhibit'],
- participles:['model-arcade-restoration-clauses','focus-cohesion-mystery']
+ participles:['model-arcade-restoration-clauses','focus-cohesion-mystery'],syntax:['model-exhibition-evidence']
 };
 // Each prerequisite is a study recommendation. Campaign access still uses its own rules.
 export const grammarSkills = [
