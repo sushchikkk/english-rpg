@@ -1,4 +1,5 @@
 import {examReview, questionHistory} from './grammar-review.js';
+import {writingQuests} from './writing-workshop.js?v=15.5.108';
 import {masteryStages} from './mastery-evidence.js?v=15.5.57';
 
 export const grammarSkillArticles={
@@ -9,6 +10,18 @@ export const grammarSkillArticles={
  patterns:'verb-patterns',participles:'participles',syntax:'inversion'
 };
 
+// Transfer a grammar topic into a complete, original piece of writing. Only list
+// quests whose actual rubric covers the topic; no extra XP or prerequisite gate.
+export const grammarWritingQuests={
+ sentence:['first-day-market','model-volunteer-shift-questions'],order:['model-volunteer-shift-questions','model-record-shop-message'],
+ auxiliaries:['model-volunteer-shift-questions'],forms:['first-day-market','model-borrowed-camera'],
+ tenses:['model-borrowed-camera','timeline-market-opening'],questions:['model-volunteer-shift-questions','model-record-shop-message'],
+ negatives:['model-volunteer-shift-questions'],articles:['focus-small-words-city'],prepositions:['focus-small-words-city','model-time-window'],
+ modality:['model-cinema-evening','model-collectors-market-conditions'],conditionals:['model-collectors-market-conditions'],
+ passive:['model-arcade-restoration-clauses','model-volunteer-shift-questions'],relatives:['focus-cohesion-mystery'],
+ reported:['model-community-radio-briefing','model-record-shop-message'],patterns:['focus-verb-patterns-habit','model-community-exhibit'],
+ participles:['model-arcade-restoration-clauses','focus-cohesion-mystery']
+};
 // Each prerequisite is a study recommendation. Campaign access still uses its own rules.
 export const grammarSkills = [
  ['sentence','Sentence Structure','Собрать фразу из подлежащего, сказуемого и дополнения.','0-3',[]],
@@ -43,8 +56,9 @@ export function grammarSkillDetail(lesson, attempts, now) {
  return {review,history,mistakes:questionHistory(lesson,relevant,now)};
 }
 
-export function createGrammarSkillTree(host, {escape, getState, getEvidence, goLesson, goReference, goHistory}) {
+export function createGrammarSkillTree(host, {escape, getState, getEvidence, goLesson, goReference, goHistory, goWritingQuest}) {
  const byId = new Map(grammarSkills.map(skill=>[skill.id,skill]));
+ const writingById=new Map(writingQuests.map(q=>[q.id,q]));
  let selected = 'sentence';
  const date = value=>value ? new Date(value).toLocaleDateString('ru-RU') : '—';
  function render(focus) {
@@ -56,6 +70,8 @@ export function createGrammarSkillTree(host, {escape, getState, getEvidence, goL
   const stage = ready ? masteryStages[getEvidence(lesson,history).level] : 'История проверок недоступна';
   const nodeButton = (id, label)=>'<button type="button" data-grammar-node="'+id+'">'+escape(label)+'</button>';
   const requirements = skill.requires.length ? skill.requires.map(id=>nodeButton(id,byId.get(id).title)).join('') : '<span>Начальная тема</span>';
+  const writingOptions=(grammarWritingQuests[skill.id]??[]).map(id=>writingById.get(id)).filter(Boolean);
+  const writing=goWritingQuest&&writingOptions.length?'<h4>Применить тему в своём тексте</h4><p class="muted">Один связный текст, затем самостоятельная редактура и разбор ошибок. Не отдельная проверка на XP.</p><ul class="skill-tree-activities">'+writingOptions.map(q=>'<li><button type="button" data-grammar-writing="'+q.id+'">'+escape(q.title)+'</button><small class="muted">'+escape(q.level)+' · '+q.min+'–'+q.max+' слов</small></li>').join('')+'</ul><p data-grammar-writing-status role="status"></p>':'';
   const historyList = history.slice(0,5).map(attempt=>'<li>'+date(attempt.created_at)+' · '+escape(String(attempt.score))+'/'+escape(String(attempt.total))+'</li>').join('');
   const errors = [...mistakes].sort((a,b)=>b.mistakes-a.mistakes).slice(0,3).map(item=>
    '<li>'+escape(item.question.prompt)+' · ошибок: '+item.mistakes+' · '+(item.unresolved?'разобрать':'есть верный повтор')+'</li>').join('');
@@ -67,7 +83,7 @@ export function createGrammarSkillTree(host, {escape, getState, getEvidence, goL
    +'<h4>Связанный урок и задания</h4><p>'+escape(lesson.title)+' · '+lesson.questions.length+' контрольных вопросов</p>'
    +'<div class="row"><button type="button" data-grammar-lesson>'+(isOpen(lesson)?'Открыть урок и задания':'Открыть теорию')+'</button>'
    +'<button type="button" data-grammar-reference>Статья в энциклопедии</button></div>'
-   +'<p>Последняя проверка: '+date(review.last?.created_at)+' · Следующее повторение проверки: '+date(review.dueAt)+'</p>'
+   +writing+'<p>Последняя проверка: '+date(review.last?.created_at)+' · Следующее повторение проверки: '+date(review.dueAt)+'</p>'
    +'<details><summary>История проверок ('+history.length+')</summary>'+(historyList?'<ul>'+historyList+'</ul><button type="button" data-grammar-history>Журнал экзаменов</button>':'<p class="muted">'+(ready?'Сохранённых попыток пока нет.':'Историю пока не удалось загрузить.')+'</p>')+'</details>'
    +'<details><summary>Частые ошибки модуля</summary>'+(errors?'<ul>'+errors+'</ul>':'<p class="muted">Нет доступных данных об ошибках в отдельных вопросах.</p>')+'</details>'
    +'<details><summary>Условия освоения</summary><p>Для начального подтверждения пройди серверную проверку. Для закрепления выполни отложенное упражнение, если оно доступно для этого модуля. Mastered требует максимального результата последней проверки, двух отложенных повторений по затронутым конструкциям и верных ответов по теме в полном смешанном раунде в другой день.</p></details></article></div>';
@@ -77,6 +93,9 @@ export function createGrammarSkillTree(host, {escape, getState, getEvidence, goL
   });
   host.querySelector('[data-grammar-lesson]').onclick=()=>goLesson(lesson.id);
   host.querySelector('[data-grammar-reference]').onclick=()=>goReference(grammarSkillArticles[skill.id]);
+  host.querySelectorAll('[data-grammar-writing]').forEach(button=>button.onclick=()=>{
+   if(!goWritingQuest(button.dataset.grammarWriting))host.querySelector('[data-grammar-writing-status]').textContent='Квест ещё сохраняется. Открой его после завершения сохранения.';
+  });
   host.querySelector('[data-grammar-history]')?.addEventListener('click',goHistory);
   if(focus==='detail') host.querySelector('#grammarTreeDetail').focus();
   if(focus==='node') host.querySelector('[aria-pressed="true"]').focus();

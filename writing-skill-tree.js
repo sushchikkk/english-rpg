@@ -1,13 +1,13 @@
 import {productionEvidence} from './production-evidence.js';
-import {writingQuests} from './writing-workshop.js?v=15.5.102';
+import {writingQuests} from './writing-workshop.js?v=15.5.108';
 
 export const writingSkills=[
- ['sentences','Sentence Accuracy','Проверить глагол, согласование и порядок слов в каждом предложении.',[],['first-day-market','platform-three']],
+ ['sentences','Sentence Accuracy','Проверить глагол, согласование и порядок слов в каждом предложении.',[],['first-day-market','platform-three','model-volunteer-shift-questions']],
  ['paragraphs','Paragraph Structure','Дать каждому абзацу одну функцию и расположить абзацы в читаемом порядке.',['sentences'],['missing-sketchbook','midnight-exhibition']],
  ['coherence','Coherence','Связать события и идеи так, чтобы читатель мог проследить ход мысли.',['paragraphs'],['timeline-lost-library-pass','timeline-studio-documentary']],
  ['cohesion','Cohesion','Сделать ссылки, переходы и местоимения однозначными.',['paragraphs','coherence'],['midnight-exhibition','archive-of-tomorrow','focus-cohesion-mystery','model-arcade-restoration-clauses']],
  ['vocabulary','Vocabulary Range','Подбирать точные существительные, глаголы и устойчивые сочетания.',['sentences'],['missing-sketchbook','museum-labels','focus-small-words-city']],
- ['grammar','Grammar Range','Выбирать времена, модальность и придаточные по смыслу.',['sentences'],['timeline-market-opening','public-space-at-night','focus-small-words-city','focus-verb-patterns-habit','model-borrowed-camera','model-community-exhibit','model-record-shop-message','model-vintage-repair','model-collectors-market-conditions','model-arcade-restoration-clauses','model-time-window','model-community-radio-briefing']],
+ ['grammar','Grammar Range','Выбирать времена, модальность и придаточные по смыслу.',['sentences'],['timeline-market-opening','public-space-at-night','focus-small-words-city','focus-verb-patterns-habit','model-borrowed-camera','model-community-exhibit','model-record-shop-message','model-vintage-repair','model-collectors-market-conditions','model-arcade-restoration-clauses','model-time-window','model-community-radio-briefing','model-volunteer-shift-questions']],
  ['register','Register','Менять тон текста в зависимости от адресата и цели.',['sentences','paragraphs'],['rental-repair-dialogue','museum-labels','model-cinema-evening','model-community-radio-briefing']],
  ['style','Style','Писать ясно и управлять деталями, длиной фраз и акцентами.',['register','vocabulary'],['festival-aftercare','city-memory']],
  ['argument','Argumentation','Дать тезис, обосновать его и ответить на реальное возражение.',['coherence','cohesion'],['market-proposal','repair-or-replace']],

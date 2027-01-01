@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {grammarSkills,grammarSkillDetail} from '../grammar-skill-tree.js';
+import {JSDOM} from 'jsdom';
+import {writingQuests} from '../writing-workshop.js';
+import {grammarSkills,grammarSkillDetail,grammarWritingQuests,createGrammarSkillTree} from '../grammar-skill-tree.js';
 import {campaignLessons} from '../campaign-content.js';
 import {foundationLessons} from '../foundation-expansion.js';
 
@@ -34,4 +36,22 @@ test('module history ignores unrelated and future attempts and reports only reco
  assert.equal(mistakes.length,1);
  assert.equal(mistakes[0].mistakes,1);
  assert.equal(mistakes[0].question,lesson.questions[0]);
+});
+
+test('grammar topics offer real linked complete writing quests, with no fabricated mastery or forced XP',()=>{
+ const lessons=[...campaignLessons,...foundationLessons],skills=new Set(grammarSkills.map(s=>s.id)),byQuest=new Map(writingQuests.map(q=>[q.id,q]));
+ for(const [skill,ids] of Object.entries(grammarWritingQuests)){
+  assert.ok(skills.has(skill));assert.equal(new Set(ids).size,ids.length);
+  for(const id of ids)assert.ok(byQuest.has(id),id);
+ }
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),opened=[];
+ let allowed=false;
+ const tree=createGrammarSkillTree(host,{escape:String,getState:()=>({lessons,attempts:[],ready:false,isOpen:()=>true}),getEvidence:()=>({level:0}),goLesson:()=>{},goReference:()=>{},goHistory:()=>{},goWritingQuest:id=>{opened.push(id);return allowed;}});
+ try{
+  tree.render();host.querySelector('[data-grammar-node="auxiliaries"]').click();
+  assert.match(host.textContent,/150–200 слов/);assert.match(host.textContent,/Один связный текст/);
+  const target=host.querySelector('[data-grammar-writing="model-volunteer-shift-questions"]');assert.ok(target);target.click();assert.match(host.querySelector('[data-grammar-writing-status]').textContent,/ещё сохраняется/);
+  allowed=true;target.click();assert.deepEqual(opened,['model-volunteer-shift-questions','model-volunteer-shift-questions']);
+  host.querySelector('[data-grammar-node="quantifiers"]').click();assert.equal(host.querySelectorAll('[data-grammar-writing]').length,0);
+ }finally{dom.window.close();}
 });

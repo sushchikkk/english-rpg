@@ -44,8 +44,8 @@ test('new writing quests supply individual prompts and honest coaching instructi
 
 test('source-based missions span six levels and include source context in the coaching packet',()=>{
  const missions=writingQuests.filter(q=>q.source?.length);
- assert.equal(missions.length,8);
- assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1']);
+ assert.equal(missions.length,9);
+ assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1']);
  for(const q of missions){
   assert.ok(q.source.every(x=>x.title&&x.text.length>100));
   const packet=writingPacket(q,{draft:'My response',stage:'draft'});
@@ -413,4 +413,16 @@ test('confirmed prior writing submission preserves a newer draft without a secon
   assert.equal(writes,0);assert.equal($('writingDraft').value,after.draft);assert.equal($('writingSave').disabled,false);
   assert.equal(JSON.parse(localStorage.getItem(key)).lastSaved,writingSnapshot(before));assert.equal(localStorage.getItem(key+':submission'),null);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('volunteer email practices auxiliaries and subject questions without inventing the shift details',()=>{
+ const q=writingQuests.find(x=>x.id==='model-volunteer-shift-questions');
+ assert.equal(q.source.length,2);assert.equal(q.level,'A2–B1');assert.equal(q.checks.length,5);
+ assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+ assert.match(q.model,/does not say when the volunteers should arrive/);
+ assert.match(q.model,/What time do you want the volunteers to arrive/);
+ assert.match(q.model,/Has any training been arranged/);
+ assert.match(q.model,/who will open the building/);
+ assert.match(q.model,/closing time has not changed/);
+ const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});assert.match(packet,/auxiliary selection/);assert.match(packet,/Do not assign XP/);assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));
 });
