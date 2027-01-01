@@ -785,6 +785,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('dictationText').value=delayedAttempt;$('dictationText').dispatchEvent(new window.Event('input'));$('checkDictation').click();
   let releaseDictation;state.dictationGate=new Promise(resolve=>releaseDictation=resolve);
   const oldDictationSave=$('saveDictation'),pendingDictation=oldDictationSave.onclick();
+  const markerFor=kind=>Object.keys(localStorage).find(k=>k.startsWith('rpg-studio-pending-v1:rpg-'+kind+'-v1:'+state.user.id+':')&&localStorage.getItem(k)!=='null');
+  const dictMarkerKey=markerFor('dictation'),dictMarker=localStorage.getItem(dictMarkerKey);assert.ok(dictMarkerKey&&dictMarker);
   assert.equal($('listenChoice').disabled,true);assert.equal($('dictationText').readOnly,true);
   await app.handleSession(null);
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});
@@ -796,6 +798,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('dictationText').readOnly,false);assert.equal($('saveDictation').disabled,true);assert.match($('saveDictation').textContent,/Эта версия в журнале/);
   const delayedDictationRecords=state.writes.filter(w=>w.row.metadata?.kind==='dictation'&&w.row.content===delayedAttempt);
   assert.equal(delayedDictationRecords.length,1);assert.equal(delayedDictationRecords[0].row.user_id,state.user.id);assert.equal(delayedDictationRecords[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  // Simulate reopening after the insert committed but before its acknowledgement was stored.
+  const beforeStudioRecovery=state.writes.length;
+  localStorage.setItem(dictMarkerKey,dictMarker);await app.handleSession(null);await app.handleSession({user:state.user});
+  const dictRecovery=$('listenStudio').querySelector('[data-studio-recovery="true"]');
+  assert.equal(dictRecovery.closest('.writing-review').hidden,false);assert.equal($('saveDictation').disabled,true);
+  dictRecovery.click();assert.equal(dictRecovery.closest('.writing-review').hidden,true);assert.equal($('saveDictation').disabled,true);assert.equal(state.writes.length,beforeStudioRecovery);
   $('listenChoice').value=originalChoice;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
   app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,36);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
@@ -883,6 +891,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('speakingNotes').value=pendingNotes;$('speakingNotes').dispatchEvent(new window.Event('input'));
   let releaseSpeaking;state.speakingGate=new Promise(resolve=>releaseSpeaking=resolve);
   const oldSpeakingSave=$('saveSpeakingStudio'),pendingSpeaking=oldSpeakingSave.onclick();
+  const speakMarkerKey=markerFor('speaking'),speakMarker=localStorage.getItem(speakMarkerKey);assert.ok(speakMarkerKey&&speakMarker);
   assert.equal($('speakingNotes').readOnly,true);
   await app.handleSession(null);
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});
@@ -893,6 +902,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('speakingNotes').readOnly,false);assert.equal($('saveSpeakingStudio').disabled,true);assert.match($('saveSpeakingStudio').textContent,/Эта версия в журнале/);
   const delayedSpeakingRecords=state.writes.filter(w=>w.row.metadata?.kind==='roleplay'&&w.row.content===pendingNotes);
   assert.equal(delayedSpeakingRecords.length,1);assert.equal(delayedSpeakingRecords[0].row.user_id,state.user.id);assert.equal(delayedSpeakingRecords[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  const beforeSpeakRecovery=state.writes.length;localStorage.setItem(speakMarkerKey,speakMarker);
+  await app.handleSession(null);await app.handleSession({user:state.user});
+  const speakRecovery=$('speakStudio').querySelector('[data-studio-recovery="true"]');
+  assert.equal(speakRecovery.closest('.writing-review').hidden,false);assert.equal($('saveSpeakingStudio').disabled,true);
+  speakRecovery.click();assert.equal(speakRecovery.closest('.writing-review').hidden,true);assert.equal($('saveSpeakingStudio').disabled,true);assert.equal(state.writes.length,beforeSpeakRecovery);
   $('speakingChoice').value=speakIndex;$('speakingChoice').dispatchEvent(new window.Event('change'));
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
   app.selectWorkspace('reading');const book=additionalReading[0];let readChoice=$('readChoice');assert.equal(readChoice.options.length,48);assert.ok(readChoice.querySelectorAll('optgroup').length>5);
@@ -959,6 +973,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('readingRetell').value=delayedReading;$('readingRetell').dispatchEvent(new window.Event('input'));
   let releaseReading;state.readingGate=new Promise(resolve=>releaseReading=resolve);
   const oldReadingSave=$('saveReadingStudio'),pendingReading=oldReadingSave.onclick();
+  const readMarkerKey=markerFor('reading'),readMarker=localStorage.getItem(readMarkerKey);assert.ok(readMarkerKey&&readMarker);
   assert.equal($('readingRetell').readOnly,true);assert.equal($('readHideSource').disabled,true);
   await app.handleSession(null);
   await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});
@@ -969,6 +984,15 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal($('saveReadingStudio').disabled,true);assert.match($('saveReadingStudio').textContent,/Эта версия в журнале/);assert.equal($('readingRetell').readOnly,false);
   const delayedRecords=state.writes.filter(w=>w.row.metadata?.kind==='reading_studio'&&w.row.content===delayedReading);
   assert.equal(delayedRecords.length,1);assert.equal(delayedRecords[0].row.user_id,state.user.id);assert.equal(delayedRecords[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
+  const beforeReadRecovery=state.writes.length;localStorage.setItem(readMarkerKey,readMarker);
+  await app.handleSession(null);await app.handleSession({user:state.user});
+  const readRecovery=$('readStudio').querySelector('[data-studio-recovery="false"]');
+  assert.equal(readRecovery.closest('.writing-review').hidden,false);
+  $('readingRetell').value='Newer reading draft for a later practice.';$('readingRetell').dispatchEvent(new window.Event('input'));
+  assert.equal($('saveReadingStudio').disabled,true);
+  readRecovery.click();assert.equal($('readStudio').querySelector('[data-studio-recovery="false"]').closest('.writing-review').hidden,true);
+  assert.equal($('readingRetell').value,'Newer reading draft for a later practice.');assert.equal($('saveReadingStudio').disabled,false);
+  assert.equal(state.writes.length,beforeReadRecovery);assert.equal($('statXp').textContent,'430');
   $('readChoice').value='0';$('readChoice').dispatchEvent(new window.Event('change'));
   // External XP is read-only journal evidence, scoped to the current account.
   const importBefore=state.writes.length;
