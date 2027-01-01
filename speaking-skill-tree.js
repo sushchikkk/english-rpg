@@ -5,11 +5,11 @@ export const speakingSkills=[
  ['accuracy','Accuracy','После ответа проверь времена и порядок слов. Затем ответь заново, сохранив смысл.',['interaction'],['Finding a place to live','Returning a difficult purchase','A misunderstanding at work']],
  ['pronunciation','Pronunciation','Выбери три слова из вопросов. Прослушай образец, произнеси их в своих фразах и сравни запись на слух.',[],['At a café','At the ticket window']],
  ['intonation','Intonation','Произнеси вопрос, уточнение и подтверждение. Прослушай запись и проверь ударение главного слова.',['pronunciation'],['Asking for directions','A parcel at the wrong address']],
- ['interaction','Interaction','Ответь на реплику, задай встречный вопрос и подтверди, что понял ответ.',[],['Meeting someone','Finding a place to live','At a municipal appointment']],
+ ['interaction','Interaction','Ответь на реплику, задай встречный вопрос и подтверди, что понял ответ.',[],['Meeting someone','Finding a place to live','At a municipal appointment','Serving a customer at a counter']],
  ['storytelling','Storytelling','Расскажи о событии: обстановка, поворот, результат. В конце добавь, что изменилось.',['accuracy','fluency'],['A new job','A second-hand discovery']],
- ['argumentation','Argumentation','Назови позицию, приведи пример и ответь на самое существенное возражение.',['accuracy','interaction'],['Films and technology','A proposal challenged']],
+ ['argumentation','Argumentation','Назови позицию, приведи пример и ответь на самое существенное возражение.',['accuracy','interaction'],['Films and technology','A proposal challenged','A game tournament with a disputed rule']],
  ['spontaneous','Spontaneous Speech','Начни отвечать сразу после вопроса. Если аргумент меняется, сформулируй новое решение вслух.',['fluency','interaction'],['An unexpected change of plans','A difficult editorial decision']],
- ['strategies','Conversational Strategies','Уточни неоднозначность, перефразируй сказанное и проверь, о чём удалось договориться.',['interaction','intonation'],['Returning a difficult purchase','The community repair workshop','Choosing a phone plan','At a municipal appointment']]
+ ['strategies','Conversational Strategies','Уточни неоднозначность, перефразируй сказанное и проверь, о чём удалось договориться.',['interaction','intonation'],['Returning a difficult purchase','The community repair workshop','Choosing a phone plan','At a municipal appointment','Clarifying a shift before agreeing']]
 ].map(([id,title,task,requires,scenarios])=>({id,title,task,requires,scenarios}));
 
 export function speakingSkillEvidence(records,owner,scenarioTitles,now=Date.now()){

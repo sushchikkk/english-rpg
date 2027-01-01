@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {additionalSpeaking,speakingCoachPacket} from '../speaking-expansion.js';
-test('nineteen original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
- assert.equal(additionalSpeaking.length,19);
- assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,19);
+test('twenty-two original speaking scenarios span beginner to advanced levels with natural follow-ups',()=>{
+ assert.equal(additionalSpeaking.length,22);
+ assert.equal(new Set(additionalSpeaking.map(s=>s.title)).size,22);
  assert.ok(new Set(additionalSpeaking.map(s=>s.level)).size>=7);
  for(const s of additionalSpeaking){
   assert.ok(s.turns.length>=5);
@@ -52,11 +52,21 @@ test('new everyday speaking situations supply five distinct prompts and vocabula
 
 
 test('range expansion supports short beginner answers and evidence-sensitive advanced dialogue without scores',()=>{
- const topics=additionalSpeaking.slice(16);
+ const topics=additionalSpeaking.slice(16,19);
  assert.deepEqual(topics.map(s=>s.level),['A0–A1','C1','C2+']);
  assert.deepEqual(topics.map(s=>s.title),['At a second-hand bookshop','A delayed announcement','A museum label under review']);
  for(const s of topics){assert.equal(s.turns.length,5);assert.equal(s.phrases.length,5);assert.match(s.coachingFocus,/fictional/i);const packet=speakingCoachPacket(s,'synthetic private answer','dialogue',15);assert.ok(packet.includes(s.coachingFocus));assert.match(packet,/15 minutes/);assert.match(packet,/Do not assign XP/);assert.ok(!packet.includes('synthetic private answer'));}
  assert.match(topics[0].coachingFocus,/short understandable answers/);
  assert.match(topics[1].coachingFocus,/evidence and inference/);
  assert.match(topics[2].coachingFocus,/register shifts/);
+});
+
+test('counter service, shift clarification and fair tournament decisions train distinct practical speaking skills',()=>{
+ const topics=additionalSpeaking.slice(19);
+ assert.deepEqual(topics.map(s=>s.title),['Serving a customer at a counter','Clarifying a shift before agreeing','A game tournament with a disputed rule']);
+ assert.deepEqual(topics.map(s=>s.level),['A2','B1','B2']);
+ for(const s of topics){assert.equal(s.turns.length,5);assert.equal(s.phrases.length,5);assert.match(s.coachingFocus,/fictional/i);const live=speakingCoachPacket(s,'Synthetic private note','dialogue'),review=speakingCoachPacket(s,'Synthetic answer','review');assert.ok(live.includes(s.coachingFocus));assert.ok(review.includes(s.coachingFocus));assert.ok(!live.includes('Synthetic private note'));assert.match(live,/one question at a time/);assert.match(live,/Do not assign XP/);}
+ assert.match(topics[0].coachingFocus,/Never guess about allergens/);
+ assert.match(topics[1].phrases[0],/what time the shift ends/);
+ assert.match(topics[2].coachingFocus,/evidence versus interpretation/);
 });

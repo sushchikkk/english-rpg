@@ -794,8 +794,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(delayedDictationRecords.length,1);assert.equal(delayedDictationRecords[0].row.user_id,state.user.id);assert.equal(delayedDictationRecords[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
   $('listenChoice').value=originalChoice;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
-  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,33);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
+  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,36);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
   const fantasyChoice=[...speakingChoice.options].find(o=>o.textContent.includes('A spoiler-free fantasy book recommendation'));assert.ok(fantasyChoice);
+  const freshRoleplay=[...speakingChoice.options].find(o=>o.textContent.includes('Clarifying a shift before agreeing'));assert.ok(freshRoleplay);
+  speakingChoice.value=freshRoleplay.value;speakingChoice.dispatchEvent(new window.Event('change'));assert.match($('speakingPrompt').textContent,/Friday morning/);
+  $('speakingCoach').click();assert.match($('speakingPacket').value,/indirect questions/);assert.match($('speakingPacket').value,/what has not/);assert.equal($('speakingTurnAnswer').value,'');
+  speakingChoice.value=speakIndex;speakingChoice.dispatchEvent(new window.Event('change'));
   const beforeFantasy=state.writes.length;
   speakingChoice.value=fantasyChoice.value;speakingChoice.dispatchEvent(new window.Event('change'));assert.match($('speakingPrompt').textContent,/fantasy novel/);
   $('speakingCoach').click();assert.match($('speakingPacket').value,/spoiler-free retelling/);assert.match($('speakingPacket').value,/one question at a time/);
