@@ -63,7 +63,7 @@ function mockedDatabase(){
  if(state.failExam){state.failExam=false;return {data:null,error:{message:'test offline'}};}
  const total=args.p_answers.length,row={id:1000+state.examSubmissions.length,user_id:user.id,exam_id:args.p_exam_id,created_at:new Date().toISOString(),score:0,total,passed:false,reward:0};
  (tables.rpg_exam_attempts??=[]).push(row);return {data:{score:0,total,passed:false,reward:0,correct:args.p_answers.map(()=>false)},error:null};
- }if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signOut:async()=>({error:null})}};
+ }if(name==='submit_world_quest'){state.worldSubmitted=[...args.p_answers];await pause(state.delay);return {data:{score:1,correct:[true,false,false],reward:0},error:null};}return {data:null,error:null}},auth:{getSession:async()=>({data:{session:{user}},error:null}),onAuthStateChange(){},signInWithOtp:async(args)=>{state.linkCalls=(state.linkCalls||[]);state.linkCalls.push(args);if(state.linkGate)await state.linkGate;if(state.linkReject)throw Error('test network');return {error:state.linkError||null};},signOut:async()=>{state.logoutCalls=(state.logoutCalls||0)+1;if(state.logoutGate)await state.logoutGate;if(state.logoutReject)throw Error('test network');return {error:state.logoutError||null};}}};
  return {state,client};
 }
 async function waitFor(fn){for(let i=0;i<200;i++){if(fn())return;await pause(10);}throw Error('Timed out waiting for '+fn.toString());}
@@ -1182,6 +1182,32 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   mock.querySelector('[data-mock-step="writing"]').click();assert.equal(assessmentField('choice').value,'writing-shift-confirmation');
   mock.querySelector('[data-mock-step="speaking"]').click();assert.equal(assessmentField('choice').value,'speaking-weekend-route');
   assert.equal(state.writes.length,historyWrites);assert.equal($('statXp').textContent,'430');
+  // Authentication controls guard double requests and retain a usable UI after network/provider failures.
+  {
+  state.logoutError={message:'mock failure'};$('logout').click();
+  await waitFor(()=>$('logoutMsg').textContent.includes('Не удалось подтвердить'));
+  assert.equal($('app').hidden,false);assert.equal($('logout').disabled,false);
+  state.logoutError=null;state.logoutReject=true;$('logout').click();
+  await waitFor(()=>$('logoutMsg').textContent.includes('Выход не подтверждён'));
+  assert.equal($('app').hidden,false);
+  state.logoutReject=false;let finishLogout;state.logoutGate=new Promise(resolve=>{finishLogout=resolve;});
+  $('logout').click();assert.equal($('logout').disabled,true);
+  $('logout').dispatchEvent(new window.Event('click'));assert.equal(state.logoutCalls,3);
+  finishLogout();await waitFor(()=>$('auth').hidden===false&&$('app').hidden===true);
+  assert.equal($('logoutMsg').hidden,true);assert.equal(state.writes.length,historyWrites);
+  const form=$('loginForm'),submit=form.querySelector('[type="submit"]'),sendLink=()=>form.dispatchEvent(new window.Event('submit',{cancelable:true}));
+  $('email').value='mock@example.invalid';state.linkReject=true;sendLink();
+  await waitFor(()=>$('authMsg').textContent.includes('Отправка не подтверждена'));
+  assert.equal(submit.disabled,false);assert.equal($('email').readOnly,false);
+  state.linkReject=false;state.linkError={message:'test offline'};sendLink();
+  await waitFor(()=>$('authMsg').textContent.includes('Не удалось отправить'));
+  assert.equal(submit.disabled,false);
+  state.linkError=null;let finishLink;state.linkGate=new Promise(resolve=>{finishLink=resolve;});
+  sendLink();assert.equal(submit.disabled,true);assert.equal($('email').readOnly,true);
+  sendLink();assert.equal(state.linkCalls.length,3);assert.equal(state.linkCalls.at(-1).email,'mock@example.invalid');
+  finishLink();await waitFor(()=>$('authMsg').textContent.includes('Ссылка отправлена'));
+  assert.equal(submit.disabled,false);assert.equal($('email').readOnly,false);assert.equal(state.writes.length,historyWrites);
+  }
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
