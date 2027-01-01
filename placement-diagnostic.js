@@ -83,17 +83,22 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
  function readHistory(kind){
   const raw=JSON.parse(storage.getItem(key(kind))||'[]');
   if(!Array.isArray(raw))return [];
-  return raw.slice(0,8).filter(entry=>Number.isFinite(entry?.at)&&entry.at>=0&&entry.at<=now()&&scorePlacement(entry.answers,kind));
+  return retainHistory(raw,kind);
+ }
+ function retainHistory(rows,kind){
+  const seen=new Set();
+  return rows.filter(entry=>Number.isFinite(entry?.at)&&entry.at>=0&&entry.at<=now()&&scorePlacement(entry.answers,kind)).sort((a,b)=>b.at-a.at).filter(row=>{if(!row.attemptId)return true;if(seen.has(row.attemptId))return false;seen.add(row.attemptId);return true;}).slice(0,8);
  }
  function save(choices){
   const entry={at:now(),answers:choices,attemptId};
   try{
    const latest=readHistory(mode);
-   history[mode]=[entry,...latest,...(history[mode]??[]).filter(row=>!latest.some(item=>item.at===row.at&&JSON.stringify(item.answers)===JSON.stringify(row.answers)))].filter((row,i,all)=>!row.attemptId||all.findIndex(item=>item.attemptId===row.attemptId)===i).slice(0,8);
-   storage.setItem(key(mode),JSON.stringify(history[mode]));
+   const known=new Set(latest.map(row=>JSON.stringify(row)));
+   const next=retainHistory([entry,...latest.filter(row=>row.attemptId!==attemptId),...(history[mode]??[]).filter(row=>row.attemptId!==attemptId&&!known.has(JSON.stringify(row)))],mode);
+   storage.setItem(key(mode),JSON.stringify(next));
+   history[mode]=next;
    storageOK=true;return true;
   }catch{
-   history[mode]=[entry,...(history[mode]??[]).filter(row=>row.attemptId!==attemptId)].slice(0,8);
    storageOK=false;return false;
   }
  }
@@ -156,9 +161,9 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
    if(index<round.length-1){index++;persistDraft();render(true);return;}
    const choices=banks[mode].map(item=>answers.get(item.id));
    result=scorePlacement(choices,mode);
-   if(result){saveFailed=!save(choices);if(!saveFailed)persistDraft(true);renderHistory();render();onComplete();}
+   if(result){saveFailed=!save(choices);if(!saveFailed)persistDraft(true);renderHistory();render();if(!saveFailed)onComplete();}
   };
-  exit.onclick=()=>{if(!exit.isConnected)return;persistDraft(true);round=null;answers.clear();render(true);};
+  exit.onclick=()=>{if(!exit.isConnected)return;persistDraft(true);if(!draftOK){q('draft-status').textContent='Не удалось удалить черновик. Попробуй выйти снова.';return;}round=null;answers.clear();render(true);};
   if(focus)q('prompt').focus();
  }
  function renderResult(){
@@ -180,13 +185,14 @@ export function mountPlacementDiagnostic(host,{escape,storage,goLesson,onComplet
   if(retry)retry.onclick=()=>{
    if(!retry.isConnected||!owner||!result||!saveFailed)return;
    saveFailed=!save(banks[mode].map(item=>answers.get(item.id)));
-   if(!saveFailed)persistDraft(true);
+   if(!saveFailed){persistDraft(true);onComplete();}
    renderHistory();renderResult();output.querySelector('[data-placement-retry-save]')?.focus();
   };
   if(discard)discard.onclick=()=>{
    if(!discard.isConnected||!saveFailed)return;
-   try{history[mode]=readHistory(mode);}catch{history[mode]=(history[mode]??[]).filter(row=>row.attemptId!==attemptId);}
-   persistDraft(true);round=null;result=null;saveFailed=false;answers.clear();renderHistory();render(true);onComplete();
+   persistDraft(true);
+   if(!draftOK){output.querySelector('[data-placement-save-warning]').textContent='Не удалось удалить черновик. Попробуй снова или сохрани результат.';return;}
+   round=null;result=null;saveFailed=false;answers.clear();renderHistory();render(true);
   };
   const again=output.querySelector('[data-placement-start]'),menu=output.querySelector('[data-placement-menu]');
   if(again)again.onclick=()=>{if(again.isConnected)start(mode);};

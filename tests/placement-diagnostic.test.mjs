@@ -128,9 +128,9 @@ test('reject corrupt draft and accurately report inaccessible storage',()=>{
 
 test('a failed completed diagnostic offers an idempotent retry, not a new test that overwrites its draft',()=>{
  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),historyKey='english-rpg:diagnostic:grammar:v1:one',draftKey='english-rpg:placement:draft:v1:one';
- let failing=true,completions=0;
+ let failing=true,clearFailing=false,completions=0;
  const mount=()=>mountPlacementDiagnostic(host,{escape:x=>x,storage:{
-  getItem:key=>stored.get(key),setItem:(key,value)=>{if(key===historyKey&&failing)throw Error('quota');stored.set(key,value);}
+  getItem:key=>stored.get(key),setItem:(key,value)=>{if((key===historyKey&&failing)||(key===draftKey&&value==='null'&&clearFailing))throw Error('quota');stored.set(key,value);}
  },goLesson:()=>{},onComplete:()=>completions++,random:()=>0.5,now:()=>1700000000000});
  const find=key=>host.querySelector('[data-placement-'+key+']');
  try{
@@ -138,18 +138,37 @@ test('a failed completed diagnostic offers an idempotent retry, not a new test t
   for(let i=0;i<12;i++){host.querySelector('input[value="0"]').click();find('next').click();}
   assert.match(find('save-warning').textContent,/остались в черновике/);assert.equal(find('start'),null);assert.equal(find('menu'),null);
   const completed=JSON.parse(stored.get(draftKey));assert.ok(validatePlacementDraft(completed));assert.equal(completed.index,11);assert.ok(completed.answers.every(x=>x===0));
-  find('retry-save').click();assert.equal(find('history').querySelectorAll('li').length,1);assert.equal(completions,1);
+  find('retry-save').click();assert.equal(find('history').querySelectorAll('li').length,0);assert.equal(completions,0);
   panel=mount();panel.setAccount('two');assert.ok(find('start'));panel.setAccount('one');assert.match(host.textContent,/Задание 12\/12/);assert.equal(host.querySelector('input:checked').value,'0');
   find('next').click();assert.ok(find('retry-save'));
   failing=false;const retry=find('retry-save');retry.click();assert.equal(find('retry-save'),null);
   assert.equal(JSON.parse(stored.get(draftKey)),null);assert.equal(JSON.parse(stored.get(historyKey)).length,1);
   assert.equal(JSON.parse(stored.get(historyKey))[0].attemptId,completed.attemptId);
-  retry.click();assert.equal(JSON.parse(stored.get(historyKey)).length,1);assert.equal(completions,2);
+  retry.click();assert.equal(JSON.parse(stored.get(historyKey)).length,1);assert.equal(completions,1);
   assert.ok(find('start'));assert.ok(find('menu'));
   const original=stored.get(historyKey);failing=true;find('start').click();
   for(let i=0;i<12;i++){host.querySelector('input[value="1"]').click();find('next').click();}
-  assert.equal(find('history').querySelectorAll('li').length,2);
-  find('discard').click();assert.ok(find('start'));assert.equal(find('history').querySelectorAll('li').length,1);
+  assert.equal(find('history').querySelectorAll('li').length,1);
+  clearFailing=true;find('discard').click();assert.match(find('save-warning').textContent,/Не удалось удалить/);assert.ok(find('retry-save'));
+  assert.ok(JSON.parse(stored.get(draftKey)));clearFailing=false;find('discard').click();assert.ok(find('start'));assert.equal(find('history').querySelectorAll('li').length,1);
   assert.equal(stored.get(historyKey),original);assert.equal(JSON.parse(stored.get(draftKey)),null);
+ }finally{dom.window.close();}
+});
+
+test('only confirmed placement results contribute to mock evidence, including after retry',()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),historyKey='english-rpg:placement:v1:one';
+ const old={attemptId:'old',at:10,answers:placementQuestions.map(()=>1)},newer={attemptId:'newer',at:20,answers:placementQuestions.map(()=>-1)};
+ stored.set(historyKey,JSON.stringify([...Array(8).fill(null),old,newer]));
+ let failing=true,completions=0;
+ const mount=()=>mountPlacementDiagnostic(host,{escape:x=>x,storage:{getItem:key=>stored.get(key),setItem:(key,value)=>{if(key===historyKey&&failing)throw Error('quota');stored.set(key,value);}},goLesson:()=>{},onComplete:()=>completions++,random:()=>0.5,now:()=>30});
+ const find=key=>host.querySelector('[data-placement-'+key+']');
+ try{
+  let panel=mount();panel.setAccount('one');const before=panel.latest();assert.equal(before.at,20);
+  find('start').click();for(let i=0;i<24;i++){host.querySelector('input[value="0"]').click();find('next').click();}
+  assert.deepEqual(panel.latest(),before);assert.equal(completions,0);
+  panel=mount();panel.setAccount('one');find('next').click();assert.deepEqual(panel.latest(),before);
+  failing=false;find('retry-save').click();assert.equal(panel.latest().at,30);assert.equal(completions,1);
+  assert.equal(panel.latest().bands[0].grammar.correct,2);
+  assert.deepEqual(JSON.parse(stored.get(historyKey)).map(row=>row.at),[30,20,10]);
  }finally{dom.window.close();}
 });
