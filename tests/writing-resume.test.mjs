@@ -44,8 +44,8 @@ test('new writing quests supply individual prompts and honest coaching instructi
 
 test('source-based missions span six levels and include source context in the coaching packet',()=>{
  const missions=writingQuests.filter(q=>q.source?.length);
- assert.equal(missions.length,11);
- assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1','A2–B1','B2–C1']);
+ assert.equal(missions.length,13);
+ assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1','A2–B1','B2–C1','A2–B1','B1']);
  for(const q of missions){
   assert.ok(q.source.every(x=>x.title&&x.text.length>100));
   const packet=writingPacket(q,{draft:'My response',stage:'draft'});
@@ -454,4 +454,32 @@ test('advanced syntax correction preserves source facts and models meaningful em
  const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});
  assert.match(packet,/subject–auxiliary inversion/);assert.match(packet,/Do not assign XP/);
  assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));
+});
+
+test('career writing labs use original fictional sources, hide models and preserve a separate draft',()=>{
+ const first=writingQuests.find(q=>q.id==='model-trainee-information'),second=writingQuests.find(q=>q.id==='model-shipping-delay');
+ for(const q of [first,second]){
+  assert.equal(q.source.length,2);
+  assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+  const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});
+  assert.match(packet,/Do not assign XP/);
+  assert.ok(!packet.includes(q.model));assert.ok(!packet.includes(q.modelNotes[0]));
+ }
+ assert.match(first.model,/how many hours trainees usually work/);
+ assert.match(first.model,/no start date has been agreed yet/);
+ assert.match(second.model,/If we can arrange transport/);
+ assert.match(second.model,/cannot confirm a delivery time yet/);
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ const host=document.getElementById('workshop'),$=id=>document.getElementById(id);let writes=0;
+ try{
+  const panel=createWritingWorkshop({host,getUser:()=>({id:'synthetic'}),saveRecord:async()=>{writes++;return true},goJournal:()=>{}});
+  panel.setAccount('synthetic');assert.ok(panel.openQuest(first.id));
+  assert.equal($('writingModelToggle'),null);assert.ok(!host.textContent.includes(first.model));
+  $('writingDraft').value='A fictional draft.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  $('writingReview').click();assert.ok($('writingModelToggle').disabled);
+  assert.ok(panel.openQuest(second.id));assert.equal($('writingDraft').value,'');
+  assert.ok(panel.openQuest(first.id));assert.equal($('writingDraft').value,'A fictional draft.');
+  assert.equal(writes,0);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
