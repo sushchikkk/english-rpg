@@ -52,6 +52,7 @@ test('grammar topics offer real linked complete writing quests, with no fabricat
   assert.match(host.textContent,/150–200 слов/);assert.match(host.textContent,/Один связный текст/);
   const target=host.querySelector('[data-grammar-writing="model-volunteer-shift-questions"]');assert.ok(target);target.click();assert.match(host.querySelector('[data-grammar-writing-status]').textContent,/ещё сохраняется/);
   allowed=true;target.click();assert.deepEqual(opened,['model-volunteer-shift-questions','model-volunteer-shift-questions']);
-  host.querySelector('[data-grammar-node="quantifiers"]').click();assert.equal(host.querySelectorAll('[data-grammar-writing]').length,0);
+  for(const skill of ['quantifiers','pronouns']){host.querySelector('[data-grammar-node="'+skill+'"]').click();assert.ok(host.querySelector('[data-grammar-writing="model-collectors-fair-stock"]'));}
+  host.querySelector('[data-grammar-node="syntax"]').click();assert.equal(host.querySelectorAll('[data-grammar-writing]').length,0);
  }finally{dom.window.close();}
 });

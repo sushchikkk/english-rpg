@@ -1,5 +1,5 @@
 import {examReview, questionHistory} from './grammar-review.js';
-import {writingQuests} from './writing-workshop.js?v=15.5.108';
+import {writingQuests} from './writing-workshop.js?v=15.5.110';
 import {masteryStages} from './mastery-evidence.js?v=15.5.57';
 
 export const grammarSkillArticles={
@@ -17,6 +17,7 @@ export const grammarWritingQuests={
  auxiliaries:['model-volunteer-shift-questions'],forms:['first-day-market','model-borrowed-camera'],
  tenses:['model-borrowed-camera','timeline-market-opening'],questions:['model-volunteer-shift-questions','model-record-shop-message'],
  negatives:['model-volunteer-shift-questions'],articles:['focus-small-words-city'],prepositions:['focus-small-words-city','model-time-window'],
+ pronouns:['model-collectors-fair-stock'],quantifiers:['model-collectors-fair-stock'],
  modality:['model-cinema-evening','model-collectors-market-conditions'],conditionals:['model-collectors-market-conditions'],
  passive:['model-arcade-restoration-clauses','model-volunteer-shift-questions'],relatives:['focus-cohesion-mystery'],
  reported:['model-community-radio-briefing','model-record-shop-message'],patterns:['focus-verb-patterns-habit','model-community-exhibit'],
