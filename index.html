@@ -187,7 +187,7 @@ body{background:radial-gradient(ellipse at 70% 0%,#1d2b45 0,transparent 50%),#0b
 <section id="view-reading" hidden><div class="rpg-studio" id="readStudio"></div><div class="rpg-studio ultimate-panel" id="ultimateLibrary"></div><div class="card"><div class="eyebrow">From graded reader to original literature</div><h1>Reading Expedition</h1><p class="section-note">Цель — 3–5 страниц в день. Не переводить каждую строку: сначала понимать смысл на английском, затем пересказывать, отвечать на вопросы и забирать полезные выражения.</p><div class="grid"><article class="profile-stat"><h3>A2+/B1 · Build the habit</h3><p class="muted">Адаптированные рассказы, короткие детективы и приключения. Фокус: сюжет, основные события, контекстное значение слов.</p></article><article class="profile-stat"><h3>B1/B2 · Longer stories</h3><p class="muted">Graded readers, mystery, sci-fi, thriller. Пересказ абзацами, inference, character motivation и collocations.</p></article><article class="profile-stat"><h3>B2/C1 · Original books</h3><p class="muted">Переход к оригинальным романам. Анализ тона, подтекста, идиом, авторского стиля и сложных конструкций.</p></article><article class="profile-stat"><h3>C1/C2 · Literary range</h3><p class="muted">Литература разных эпох и жанров, критические тексты, эссе, культурные отсылки и стилистические оттенки.</p></article></div><h2 style="margin-top:22px">Reading log</h2><form id="readingForm" class="learning-form"><input name="title" placeholder="Книга / рассказ / глава" required><textarea name="content" placeholder="Краткий пересказ своими словами на английском или русском…" required></textarea><textarea name="correction" placeholder="Ответы на вопросы, сложные места и исправления"></textarea><textarea name="example" placeholder="5–7 полезных выражений из текста"></textarea><button type="submit">Сохранить reading log</button></form><div id="readingRecords" class="record-list"></div></div></section>
 <section id="view-journal" hidden><div class="rpg-studio" id="journalSummary"></div><section class="rpg-studio" id="journalExternalStudy" aria-label="Начисления за внешние занятия"></section><div class="rpg-studio ultimate-panel" id="ultimateTutor"></div><div class="rpg-studio"><h2>История контрольных проверок</h2><div id="examHistory" class="rpg-scroll"></div></div><section id="campaignWorkHistory" class="rpg-studio"></section><div class="card"><div class="eyebrow">Your learning history</div><h1>Study Journal & Weekly Review</h1><p class="section-note">Сохраняй занятия, ошибки и открытия. Еженедельная проверка охватывает все пять навыков и помогает менять нагрузку по результатам, а не ради галочки.</p><h2>Записать занятие</h2><form id="sessionForm" class="learning-form"><select name="skill" required><option value="grammar">Grammar</option><option value="vocabulary">Vocabulary</option><option value="speaking">Speaking</option><option value="listening">Listening</option><option value="reading">Reading</option></select><input name="activity" placeholder="Что делал?" required><input name="minutes" type="number" min="0" max="600" placeholder="Минуты"><textarea name="reflection" placeholder="Результат, трудности, что повторить"></textarea><button type="submit">Сохранить занятие</button></form><h2 style="margin-top:24px">Weekly review · 5 skills</h2><form id="weeklyForm" class="learning-form"><div class="review-grid"><label>Grammar<select name="grammar"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Vocabulary<select name="vocabulary"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Speaking<select name="speaking"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Listening<select name="listening"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label><label>Reading<select name="reading"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div><textarea name="content" placeholder="Что улучшилось? Что пока трудно? Какие ошибки повторяются? На чём сосредоточиться дальше?" required></textarea><button type="submit">Сохранить weekly review</button></form><div class="grid" style="margin-top:20px"><div><h2>История занятий</h2><p id="sessionHistoryCount" class="muted" role="status" tabindex="-1"></p><div id="sessionRecords" class="record-list"></div><button id="sessionHistoryMore" type="button" hidden>Ещё 20 занятий</button></div><div><h2>История ошибок и повторения</h2><div id="mistakeRecords" class="record-list"></div></div></div><h2 style="margin-top:22px">Все учебные записи</h2><div class="rpg-controls"><input id="journalHistorySearch" type="search" aria-label="Поиск по учебному журналу" placeholder="Тема, слово, ошибка…" autocomplete="off" disabled><select id="journalHistoryFilter" aria-label="Тип учебной записи" disabled><option value="">Все записи</option></select><button id="journalHistoryReset" type="button" disabled>Сбросить</button></div><p id="journalHistoryCount" class="muted" role="status" tabindex="-1"></p><div id="allRecords" class="record-list"></div><button id="journalHistoryMore" type="button" hidden>Ещё 20 записей</button></div></section>
 
-<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.115 · Exam Submission Recovery</span></div></div>
+<div class="footer"><span>ENGLISH RPG · WORLD CAMPAIGN</span><span>15.5.116 · Confirmed Exam Recovery</span></div></div>
 </main></div>
 <script type="module">
 import {campaignLessons as baseCampaignLessons} from "./campaign-content.js";
@@ -630,11 +630,17 @@ function reserveExamRecovery(uid,lesson,answers){
   const marker={lessonId:lesson.id,signature:examDraftSignature(lesson),at:Date.now(),answers:[...answers],baseline:examAttempts.filter(a=>a.exam_id===lesson.id).map(a=>String(a.id))};
   localStorage.setItem(examRecoveryKey(uid,lesson),JSON.stringify(marker));
   if(readExamRecovery(uid,lesson)?.at!==marker.at)return false;
-  examRecoveryChecks.delete(examOutcomeKey(uid,lesson));return true;
+  examRecoveryChecks.delete(examOutcomeKey(uid,lesson));return marker;
  }catch{return false;}
 }
+function markExamRecoveryConfirmed(uid,lesson,marker){
+ try{localStorage.setItem(examRecoveryKey(uid,lesson),JSON.stringify({...marker,confirmed:true}));}catch{}
+}
 function clearExamRecovery(uid,lesson){
- try{localStorage.removeItem(examRecoveryKey(uid,lesson));examRecoveryChecks.delete(examOutcomeKey(uid,lesson));return true;}catch{return false;}
+ const key=examRecoveryKey(uid,lesson);
+ try{localStorage.removeItem(key);if(localStorage.getItem(key)!==null)throw Error('not removed');}
+ catch{try{localStorage.setItem(key,'null');if(localStorage.getItem(key)!=='null')return false;}catch{return false;}}
+ examRecoveryChecks.delete(examOutcomeKey(uid,lesson));return true;
 }
 function examRecoveryRows(lesson,marker){
  const baseline=new Set(marker.baseline.map(String));
@@ -642,22 +648,24 @@ function examRecoveryRows(lesson,marker){
 }
 function renderExamRecovery(lesson,uid,fb,marker){
  const key=examOutcomeKey(uid,lesson),checked=examRecoveryChecks.get(key)===marker.at&&examLoaded;
- const rows=checked?examRecoveryRows(lesson,marker):[];
+ const rows=checked?examRecoveryRows(lesson,marker):[],known=examOutcomes.get(key);
+ const serverConfirmed=marker.confirmed===true||(known?.kind==='confirmed'&&known.recoveryAt===marker.at);
  fb.className='rpg-result';fb.replaceChildren();
- const message=document.createElement('p');message.textContent='Не удалось завершить подтверждение отправки. Проверка могла быть записана сервером; сначала обнови историю, чтобы не создавать дубликат.';
+ const message=document.createElement('p');message.textContent=serverConfirmed?'✓ Сервер подтвердил попытку, но локальная отметка ещё не очищена. Проверь историю; отправлять ответы повторно не нужно.':'Не удалось завершить подтверждение отправки. Проверка могла быть записана сервером; сначала обнови историю, чтобы не создавать дубликат.';
  fb.append(message);
  const button=(label,id,action)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=label;b.onclick=action;fb.append(b);return b;};
  const refresh=button('Обновить историю проверок','examRecoveryRefresh',async()=>{
-  if(!refresh.isConnected||user?.id!==uid||examBlocked(uid))return;
+  if(!refresh.isConnected||user?.id!==uid||pendingExams.has(uid)||sessionLoading===sessionEpoch)return;
   refresh.disabled=true;examRecoveryChecks.delete(key);const epoch=sessionEpoch,revision=examHistoryRevision;await syncAccount();
   if(user?.id!==uid||sessionEpoch!==epoch)return;
   if(examLoaded&&examHistoryRevision!==revision)examRecoveryChecks.set(key,marker.at);
   const selected=lessonById(selectedLesson);if(selected)displayExamOutcome(selected);
  });
  if(!checked)return;
- const note=document.createElement('p');note.textContent=rows.length?'После отправки появились новые попытки: '+rows.length+'. Последняя: '+rows[0].score+'/'+rows[0].total+'. Проверь историю перед подтверждением.':'В обновлённой истории нет новой попытки этого урока.';
+ const note=document.createElement('p');note.textContent=rows.length?'После отправки появились новые попытки: '+rows.length+'. Последняя: '+rows[0].score+'/'+rows[0].total+'. Проверь историю перед подтверждением.':serverConfirmed?'Подтверждённая попытка ещё не видна в истории. Повтори обновление, не отправляй ответы снова.':'В обновлённой истории нет новой попытки этого урока.';
  fb.append(note);
  button('Открыть историю','examRecoveryHistory',goExamHistory);
+ if(serverConfirmed&&!rows.length)return;
  const resolve=button(rows.length?'Принять результат из истории':'Проверил: новой записи нет — разрешить повтор','examRecoveryResolve',()=>{
   if(!resolve.isConnected||user?.id!==uid||examBlocked(uid)||!examLoaded)return;
   const current=readExamRecovery(uid,lesson);if(!current||current.at!==marker.at)return;
@@ -828,12 +836,13 @@ function renderAcademy(){
   const answers=l.questions.map((_,i)=>Number(fd.get('q'+i)));
   if(answers.some((v,i)=>!Number.isInteger(v)||v<0||v>=l.questions[i].choices.length))return;
   const k=examOutcomeKey(uid,l),currentAccount=()=>user?.id===uid&&sessionEpoch===epoch;
-  if(!reserveExamRecovery(uid,l,answers)){examOutcomes.set(k,{kind:'error',message:'Не удалось сохранить отметку отправки в браузере. Ответы не отправлены; освободи место или разреши локальное хранилище.'});displayExamOutcome(l);return;}
+  const reservation=reserveExamRecovery(uid,l,answers);
+  if(!reservation){examOutcomes.set(k,{kind:'error',message:'Не удалось сохранить отметку отправки в браузере. Ответы не отправлены; освободи место или разреши локальное хранилище.'});displayExamOutcome(l);return;}
   let release,committed=false;const done=new Promise(resolve=>{release=resolve;});const token={done,lessonId:l.id};
   pendingExams.set(uid,token);examOutcomes.delete(k);displayExamOutcome(l);
   try{
    const {data,error}=await db.rpc('submit_campaign_exam',{p_exam_id:l.id,p_answers:answers});if(error)throw error;
-   committed=true;clearExamRecovery(uid,l);clearExamDraft(uid,l);examOutcomes.set(k,{kind:'confirmed',result:data,answers});examNeedsSync.add(uid);
+   committed=true;markExamRecoveryConfirmed(uid,l,reservation);clearExamRecovery(uid,l);clearExamDraft(uid,l);examOutcomes.set(k,{kind:'confirmed',result:data,answers,recoveryAt:reservation.at});examNeedsSync.add(uid);
    if(!currentAccount())return;
    await refreshExamAttempts();if(!currentAccount())return;
    const {data:p,error:pe}=await db.from('rpg_profiles').select('*').eq('user_id',uid).single();if(pe)throw pe;if(!currentAccount())return;

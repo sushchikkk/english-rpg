@@ -392,7 +392,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // Exam submissions lock answers and remain single-flight through navigation/refresh.
   const submitExamForm=()=>$('academyExam').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));
   const fillExam=()=>[...$('academyExam').querySelectorAll('fieldset')].forEach(field=>field.querySelector('input').click());
-  fillExam();state.failExam=true;state.delay=25;submitExamForm();submitExamForm();assert.equal($('submitExam').disabled,true);assert.ok([...$('academyExam').querySelectorAll('input')].every(x=>x.disabled));
+  fillExam();const pendingKey='rpg-exam-pending-v1:'+state.user.id+':'+lessonId,originalSet=window.Storage.prototype.setItem;
+  try{window.Storage.prototype.setItem=function(key,value){if(key===pendingKey)throw Error('test blocked marker');return originalSet.call(this,key,value);};
+   submitExamForm();assert.match($('examFeedback').textContent,/Ответы не отправлены/);assert.equal(state.examSubmissions?.length??0,0);assert.equal($('submitExam').disabled,false);
+  }finally{window.Storage.prototype.setItem=originalSet;}
+  state.failExam=true;state.delay=25;submitExamForm();submitExamForm();assert.equal($('submitExam').disabled,true);assert.ok([...$('academyExam').querySelectorAll('input')].every(x=>x.disabled));
   await waitFor(()=>$('examFeedback').textContent.includes('Не удалось завершить'));assert.equal(state.examSubmissions.length,1);assert.equal($('submitExam').disabled,true);assert.ok($('academyExam').querySelector('input:checked'));
   const examPendingKey='rpg-exam-pending-v1:'+state.user.id+':'+lessonId;
   assert.ok(JSON.parse(localStorage.getItem(examPendingKey)));submitExamForm();assert.equal(state.examSubmissions.length,1);
@@ -1137,6 +1141,23 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match($('examRecoveryResolve').textContent,/Принять результат/);assert.match($('examFeedback').textContent,/новые попытки: 1/);
   $('examRecoveryResolve').click();assert.equal(localStorage.getItem(examPendingKey),null);assert.equal($('submitExam').disabled,true);
   assert.equal(state.examSubmissions.length,3);assert.equal($('statXp').textContent,'430');
+  // A known successful RPC cannot be retried if local marker cleanup and the history read fail.
+  $('newExamAttempt').click();fillExam();
+  const oldRemove=window.Storage.prototype.removeItem,oldSet=window.Storage.prototype.setItem;
+  try{
+   window.Storage.prototype.removeItem=function(key){if(key===examPendingKey)throw Error('test marker clear failed');return oldRemove.call(this,key);};
+   window.Storage.prototype.setItem=function(key,value){if(key===examPendingKey&&value==='null')throw Error('test fallback clear failed');return oldSet.call(this,key,value);};
+   state.failNextRead='rpg_exam_attempts';submitExamForm();
+   await waitFor(()=>$('examRecoveryRefresh')&&JSON.parse(localStorage.getItem(examPendingKey))?.confirmed===true);
+   assert.match($('examFeedback').textContent,/Сервер подтвердил попытку/);assert.equal($('submitExam').disabled,true);
+   const recorded=state.tables.rpg_exam_attempts.at(-1);state.tables.rpg_exam_attempts.pop();
+   $('examRecoveryRefresh').click();await waitFor(()=>$('examFeedback').textContent.includes('ещё не видна в истории'));
+   assert.equal($('examRecoveryResolve'),null);submitExamForm();assert.equal(state.examSubmissions.length,4);
+   state.tables.rpg_exam_attempts.push(recorded);
+  }finally{window.Storage.prototype.removeItem=oldRemove;window.Storage.prototype.setItem=oldSet;}
+  $('examRecoveryRefresh').click();await waitFor(()=>$('examRecoveryResolve'));
+  $('examRecoveryResolve').click();assert.equal(localStorage.getItem(examPendingKey),null);
+  assert.equal(state.examSubmissions.length,4);assert.equal($('statXp').textContent,'430');
 
  }finally{dom.window.close();delete globalThis.__rpgTestClient;await rm(tmp,{recursive:true,force:true});}
 });
