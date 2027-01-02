@@ -71,6 +71,39 @@ export function createVocabularyFormLookup(words){
   return [...new Set(candidates)].filter(x=>x!==q&&heads.has(x)).slice(0,5).map(x=>heads.get(x));
  };
 }
+// A search aid for misspellings, never an automatic correction or review result.
+// Compare only real single-word dictionary headwords, with a small edit budget.
+function spellingDistance(a,b){
+ let older=null,previous=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){
+  const row=[i];for(let j=1;j<=b.length;j++){
+   row[j]=Math.min(previous[j]+1,row[j-1]+1,previous[j-1]+(a[i-1]===b[j-1]?0:1));
+   if(older&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])row[j]=Math.min(row[j],older[j-2]+1);
+  }
+  older=previous;previous=row;
+ }
+ return previous[b.length];
+}
+export function createVocabularySpellingLookup(words){
+ const heads=new Map(),lengths=new Map(),cache=new Map();
+ for(const w of words){const k=head(w);if(!/^[a-z]{3,25}$/.test(k))continue;
+  const existing=heads.get(k);if(!existing||rank(w)<rank(existing))heads.set(k,w);
+ }
+ for(const [k,w] of heads){if(!lengths.has(k.length))lengths.set(k.length,[]);lengths.get(k.length).push({k,w});}
+ return function possibleSpellings(query){
+  const q=normalizeWord(query);if(!/^[a-z]{4,24}$/.test(q)||heads.has(q))return [];
+  if(cache.has(q))return [...cache.get(q)];
+  // Ordinary prefixes already have useful search results. Avoid noisy corrections while typing.
+  if([...heads.keys()].some(k=>k.startsWith(q)))return [];
+  const budget=q.length>=8?2:1,found=[];
+  for(let n=q.length-budget;n<=q.length+budget;n++)for(const {k,w} of lengths.get(n)||[]){
+   const distance=spellingDistance(q,k);if(distance<=budget)found.push({w,distance,k});
+  }
+  found.sort((a,b)=>a.distance-b.distance||rank(a.w)-rank(b.w)||Number(!hasTranslation(a.w))-Number(!hasTranslation(b.w))||a.k.localeCompare(b.k));
+  const result=found.slice(0,5).map(x=>String(x.w.word));
+  if(cache.size>=32)cache.delete(cache.keys().next().value);cache.set(q,result);return [...result];
+ };
+}
 // Counts describe the complete pool, not just the first 5/10/20 cards.
 export function reviewDeckStats(words,progress,{mode='mixed',limit=10,now=Date.now()}={}){
  const size=[5,10,20].includes(Number(limit))?Number(limit):10;

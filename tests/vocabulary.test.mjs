@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createVocabularySearch,createVocabularyFormLookup,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from '../vocabulary-engine.js';
+import {createVocabularySearch,createVocabularyFormLookup,createVocabularySpellingLookup,selectReviewDeck,scheduleReview,intervalLabel,fetchDictionaryPages,reviewDeckStats} from '../vocabulary-engine.js';
 const now=Date.parse('2026-12-24T12:00:00Z');
 const words=[{id:1,word:'homework',translation:'домашнее задание',example:'Do your work.',frequency_rank:1},{id:2,word:'work',translation:'работать',frequency_rank:99},{id:3,word:'workplace',translation:'рабочее место',frequency_rank:4},{id:4,word:'rain',definition_en:'water from clouds',frequency_rank:3},{id:5,word:'look forward to',translation:'ждать с нетерпением',category:'Phrasal verbs',cefr:'B1',frequency_rank:5}];
 const date=delta=>new Date(now+delta).toISOString();
@@ -73,4 +73,13 @@ test('possible dictionary forms preserve literal search and show only existing c
  assert.deepEqual(lookup('bought'),['buy']);assert.deepEqual(lookup('books'),['book']);assert.deepEqual(lookup('buses'),['bus']);
  assert.deepEqual(lookup('running quickly'),[]);assert.deepEqual(lookup('работал'),[]);assert.deepEqual(lookup('unknown'),[]);assert.deepEqual(lookup('constructor'),[]);
  assert.deepEqual(createVocabularyFormLookup([])('went'),[]);assert.equal(pool.length,19);
+});
+
+
+test('dictionary spelling suggestions are bounded, real headwords and never replace literal search',()=>{
+ const pool=['work','word','world','receive','achieve','understand','understanding','glistening','hilarious','harmless','workplace'].map((word,i)=>({id:i+1,word,translation:'x',frequency_rank:i+1}));
+ const lookup=createVocabularySpellingLookup(pool),search=createVocabularySearch(pool);
+ assert.equal(lookup('wrok')[0],'work');assert.ok(lookup('recieve').includes('receive'));assert.ok(lookup('glistenning').includes('glistening'));assert.ok(lookup('hillariious').includes('hilarious'));
+ assert.deepEqual(lookup('work'),[]);assert.deepEqual(lookup('under'),[]);assert.deepEqual(lookup('abc'),[]);assert.deepEqual(lookup('неверно'),[]);assert.deepEqual(lookup('work place'),[]);assert.deepEqual(lookup('zzzzzzzzzzzz'),[]);
+ assert.deepEqual(search({q:'wrok'}),[]);const copy=lookup('wrok');copy.push('invented');assert.ok(!lookup('wrok').includes('invented'));assert.ok(lookup('wrok').length<=5);assert.equal(pool.length,11);
 });
