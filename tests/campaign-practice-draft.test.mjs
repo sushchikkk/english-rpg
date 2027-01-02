@@ -5,8 +5,8 @@ import {createCampaignPracticeDrafts} from '../campaign-practice-draft.js';
 const lesson={id:'lesson1',skill:'Writing',title:'Story'};
 function fixture(){
  const dom=new JSDOM('<main></main>',{url:'https://example.test'}),doc=dom.window.document;
- const root=doc.querySelector('main'),storage=dom.window.localStorage;let uid='one',requests=[];
- const controller=()=>createCampaignPracticeDrafts({storage,getUser:()=>({id:uid}),saveRecord:(...args)=>new Promise(resolve=>requests.push({args,resolve}))});
+ const root=doc.querySelector('main'),storage=dom.window.localStorage;let uid='one',requests=[],readBlocked=false,writeBlocked=false,ready=true;
+ const controller=()=>createCampaignPracticeDrafts({storage:{getItem:key=>{if(readBlocked&&key.endsWith(':pending'))throw Error('blocked');return storage.getItem(key);},setItem:(key,val)=>{if(writeBlocked&&key.endsWith(':pending'))throw Error('quota');storage.setItem(key,val);}},canRecover:()=>ready,getUser:()=>({id:uid}),saveRecord:(...args)=>new Promise(resolve=>requests.push({args,resolve}))});
  let current=controller();
  function mount(l=lesson){
   root.innerHTML='<textarea></textarea><button></button><span class="count"></span><span class="status"></span><span class="storage"></span>';
@@ -14,7 +14,7 @@ function fixture(){
   current.mount(l,fields);return fields;
  }
  function type(fields,value){fields.text.value=value;fields.text.dispatchEvent(new dom.window.Event('input'));}
- return {dom,storage,requests,mount,type,account:id=>{uid=id;},reload:()=>{current=controller();}};
+ return {dom,storage,requests,mount,type,blockRead:value=>readBlocked=value,blockWrite:value=>writeBlocked=value,setReady:value=>ready=value,account:id=>{uid=id;},reload:()=>{current=controller();}};
 }
 test('in-flight practice save preserves edits, survives rerender and prevents resending acknowledged version',async()=>{
  const f=fixture();try{
@@ -79,5 +79,16 @@ test('an uncertain cloud response retains the campaign marker without allowing a
   f.requests[0].args[4].uncertain=true;f.requests[0].resolve(false);await sending;
   assert.equal(view.button.disabled,true);assert.equal(JSON.parse(f.storage.getItem('english-rpg-draft:one:lesson1:pending')).value,view.text.value);
   f.reload();view=f.mount();assert.equal(view.button.disabled,true);await view.button.onclick();assert.equal(f.requests.length,1);
+ }finally{f.dom.window.close();}
+});
+
+test('campaign refuses an unavailable durable marker and blocks recovery against stale history',async()=>{
+ const f=fixture();try{
+  const v=f.mount(),marker='english-rpg-draft:one:lesson1:pending';f.type(v,'A persistent fictional campaign draft.');
+  f.blockWrite(true);await v.button.onclick();assert.equal(f.requests.length,0);assert.match(v.status.textContent,/Текст не отправлен/);
+  f.blockWrite(false);f.blockRead(true);await v.button.onclick();assert.equal(f.requests.length,0);assert.match(v.status.textContent,/Текст не отправлен/);
+  f.blockRead(false);const write=v.button.onclick();assert.equal(f.requests.length,1);f.requests[0].args[4].uncertain=true;f.requests[0].resolve(false);await write;
+  f.setReady(false);f.dom.window.document.querySelector('[data-practice-recovery=false]').click();assert.equal(v.button.disabled,true);assert.match(v.status.textContent,/Повторить загрузку/);
+  assert.ok(JSON.parse(f.storage.getItem(marker)));f.setReady(true);f.dom.window.document.querySelector('[data-practice-recovery=false]').click();assert.equal(f.storage.getItem(marker),'null');assert.equal(v.button.disabled,false);
  }finally{f.dom.window.close();}
 });

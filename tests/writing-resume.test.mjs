@@ -158,7 +158,7 @@ test('writing save with blocked browser storage restores only its submitted vers
  const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
  globalThis.document=dom.window.document;
  const backing=dom.window.localStorage;let blocked=true;
- globalThis.localStorage={getItem:key=>backing.getItem(key),setItem:(key,value)=>{if(blocked)throw Error('QuotaExceeded');backing.setItem(key,value);}};
+ globalThis.localStorage={getItem:key=>backing.getItem(key),setItem:(key,value)=>{if(blocked&&!key.endsWith(':submission'))throw Error('QuotaExceeded');backing.setItem(key,value);},removeItem:key=>backing.removeItem(key)};
  const $=id=>document.getElementById(id),host=$('workshop'),requests=[];let uid='one';
  const panel=createWritingWorkshop({host,getUser:()=>uid?{id:uid}:null,saveRecord:(...args)=>new Promise(resolve=>requests.push({args,resolve})),goJournal:()=>{}});
  const switchTo=id=>{uid=id;panel.setAccount(id);};
@@ -167,8 +167,8 @@ test('writing save with blocked browser storage restores only its submitted vers
   const first=$('writingSave').onclick();switchTo('two');assert.equal($('writingDraft').value,'');requests[0].resolve(false);await first;assert.equal($('writingDraft').value,'');
   switchTo('one');assert.equal($('writingDraft').value,'Only submitted text belongs to user one.');assert.equal($('writingSave').disabled,false);
   const retry=$('writingSave').onclick();switchTo('two');requests[1].resolve(true);await retry;assert.equal($('writingDraft').value,'');
-  switchTo('one');assert.equal($('writingDraft').value,'Only submitted text belongs to user one.');assert.match($('writingSave').textContent,/Эта версия в журнале/);assert.match($('writingStorage').textContent,/Отправленная версия доступна/);
-  await $('writingSave').onclick();assert.equal(requests.length,2);blocked=false;
+  switchTo('one');assert.equal($('writingDraft').value,'Only submitted text belongs to user one.');assert.match($('writingSave').textContent,/Сначала проверь журнал/);assert.match($('writingStorage').textContent,/Отправленная версия доступна/);
+  await $('writingSave').onclick();assert.equal(requests.length,2);blocked=false;$('writingAlreadySaved').click();
   $('writingDraft').value='New editable version.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));assert.equal($('writingSave').disabled,false);
   const persisted=JSON.parse(backing.getItem('rpg-writing-v1:one:platform-three'));assert.equal(persisted.draft,'New editable version.');assert.notEqual(persisted.lastSaved,writingSnapshot(persisted));
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
@@ -494,5 +494,22 @@ test('an uncertain writing insert response keeps a recovery marker across reload
   await $('writingSave').onclick();assert.equal($('writingSave').disabled,true);assert.equal($('writingRecovery').hidden,false);
   assert.ok(localStorage.getItem('rpg-writing-v1:one:platform-three:submission'));
   const reload=mount();reload.setAccount('one');assert.equal($('writingSave').disabled,true);await $('writingSave').onclick();assert.equal(writes,1);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('writing refuses an unreadable or unwritable marker and requires a fresh journal for recovery',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;const backing=dom.window.localStorage;
+ let readBlocked=false,writeBlocked=true,ready=false,writes=0;
+ globalThis.localStorage={getItem:key=>{if(readBlocked&&key.endsWith(':submission'))throw Error('blocked');return backing.getItem(key);},setItem:(key,val)=>{if(writeBlocked&&key.endsWith(':submission'))throw Error('quota');backing.setItem(key,val);},removeItem:key=>backing.removeItem(key)};
+ const host=document.getElementById('workshop'),$=id=>host.querySelector('#'+id),marker='rpg-writing-v1:one:platform-three:submission';
+ try{
+  const panel=createWritingWorkshop({host,getUser:()=>({id:'one'}),saveRecord:async(...args)=>{writes++;args[4].uncertain=true;return false;},goJournal:()=>{},canRecover:()=>ready});
+  panel.setAccount('one');$('writingDraft').value='A fictional draft still in the editor.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  await $('writingSave').onclick();assert.equal(writes,0);assert.match($('writingStatus').textContent,/Текст не отправлен/);
+  writeBlocked=false;readBlocked=true;await $('writingSave').onclick();assert.equal(writes,0);
+  readBlocked=false;await $('writingSave').onclick();assert.equal(writes,1);assert.ok(backing.getItem(marker));
+  $('writingRetryChecked').click();assert.ok(backing.getItem(marker));assert.match($('writingStatus').textContent,/Повторить загрузку/);
+  ready=true;$('writingRetryChecked').click();assert.equal(backing.getItem(marker),null);assert.equal($('writingSave').disabled,false);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });

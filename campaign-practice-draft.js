@@ -1,15 +1,14 @@
 // Preserve the existing draft key, and remember the latest acknowledged journal version.
 // No XP or mastery change occurs here.
-export function createCampaignPracticeDrafts({storage,getUser,saveRecord}){
+export function createCampaignPracticeDrafts({storage,getUser,saveRecord,canRecover=()=>true}){
  const states=new Map();let binding=null;
  const key=(uid,lesson)=>'english-rpg-draft:'+uid+':'+lesson.id;
  const savedKey=id=>id+':last-saved';
  const pendingKey=id=>id+':pending';
- function readPending(id){
-  try{const value=JSON.parse(storage.getItem(pendingKey(id))||'null');return typeof value?.value==='string'&&value.value.length>=15?value.value:'';}catch{return '';}
- }
+ function strictPending(id){const raw=storage.getItem(pendingKey(id));if(raw===null||raw==='null')return '';const value=JSON.parse(raw);if(typeof value?.value!=='string'||value.value.length<15)throw Error('Invalid practice marker');return value.value;}
+ function readPending(id){try{return strictPending(id);}catch{return '';}}
  function storePending(id,state,value){
-  try{storage.setItem(pendingKey(id),value?JSON.stringify({value}):'null');state.pendingStorageOK=true;state.pending=value;return true;}
+  try{const previous=strictPending(id);if(value?!!previous:previous!==state.pending)throw Error('Conflicting practice marker');storage.setItem(pendingKey(id),value?JSON.stringify({value}):'null');if(strictPending(id)!==value)throw Error('Marker not persisted');state.pendingStorageOK=true;state.pending=value;return true;}
   catch{state.pendingStorageOK=false;return false;}
  }
  function read(id){
@@ -47,6 +46,8 @@ export function createCampaignPracticeDrafts({storage,getUser,saveRecord}){
    control.type='button';control.textContent=label;control.dataset.practiceRecovery=String(confirmed);controls.append(control);
    control.onclick=()=>{
     if(!current()||state.busy||!state.pending)return;
+    if(!canRecover()){state.message='Сначала обнови облачный журнал через «Повторить загрузку». Черновик остался.';refresh(state);return;}
+    try{if(strictPending(id)!==state.pending)throw Error('Changed marker');}catch{state.message='Не удалось подтвердить отметку отправки. Проверь хранилище и журнал.';refresh(state);return;}
     // Save the confirmed earlier version, never overwrite a later draft.
     if(confirmed)state.saved=state.pending;
     if(!persist(id,state,'draft')||(confirmed&&!persist(id,state,'saved'))||!storePending(id,state,'')){
@@ -63,13 +64,13 @@ export function createCampaignPracticeDrafts({storage,getUser,saveRecord}){
   button.onclick=async()=>{
    if(!current()||state.busy)return;
    // A previous controller or a different tab may have left an unresolved marker.
-   state.pending=state.pending||readPending(id);
+   try{state.pending=state.pending||strictPending(id);}catch{state.pendingStorageOK=false;state.message='Не удалось проверить отметку отправки. Текст не отправлен. Восстанови хранилище.';refresh(state);return;}
    if(state.pending){refresh(state);return;}
    const value=state.draft.trim();
    if(value.length<15||value===state.saved)return;
    state.busy=true;state.message='';
    // Write marker before the request. A closed/reloaded page cannot know whether the insert landed.
-   persist(id,state,'draft');state.pending=value;storePending(id,state,value);refresh(state);
+   persist(id,state,'draft');if(!storePending(id,state,value)){state.busy=false;state.message='Не удалось сохранить отметку отправки. Текст не отправлен. Скопируй черновик и восстанови хранилище.';refresh(state);return;}refresh(state);
    const skill=lesson.skill.includes('Listening')?'listening':lesson.skill.includes('Speaking')?'speaking':lesson.skill.includes('Reading')?'reading':'grammar';
    // An account or lesson change does not erase the submitted version or a newer draft.
    // The detached status is owned by this request, not the next editor.

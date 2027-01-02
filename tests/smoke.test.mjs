@@ -654,6 +654,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   // Campaign practice retains the latest draft through a concurrent save and a cloud refresh.
   app.selectWorkspace('academy');const lessonPractice=$('lessonDraft');
   lessonPractice.value='A fictional campaign practice with enough detail.';lessonPractice.dispatchEvent(new window.Event('input'));
+  const campaignSetItem=window.Storage.prototype.setItem,campaignWritesBefore=state.writes.length;
+  try{window.Storage.prototype.setItem=function(key,value){if(key.startsWith('english-rpg-draft:')&&key.endsWith(':pending'))throw Error('blocked campaign marker');return campaignSetItem.call(this,key,value);};
+   $('saveLessonDraft').click();assert.equal(state.writes.length,campaignWritesBefore);assert.match($('academyContent').textContent,/Текст не отправлен/);
+  }finally{window.Storage.prototype.setItem=campaignSetItem;}
   $('saveLessonDraft').click();assert.equal($('saveLessonDraft').disabled,true);
   lessonPractice.value='A newer fictional campaign practice with different details.';lessonPractice.dispatchEvent(new window.Event('input'));
   await app.syncAccount();await waitFor(()=>$('saveLessonDraft').disabled===false);
@@ -709,6 +713,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('writingRevision').value=revised;$('writingRevision').dispatchEvent(new window.Event('input'));
   Object.defineProperty(window.navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true});
   $('writingCopy').click();$('writingSendCopy').click();await waitFor(()=>$('writingStatus').textContent.includes('Пакет'));assert.match($('writingPacket').value,/TWO most important/);assert.ok($('writingPacket').value.includes(revised));
+  const writingSetItem=window.Storage.prototype.setItem,writingWritesBefore=state.writes.length;
+  try{window.Storage.prototype.setItem=function(key,value){if(key.endsWith(':submission'))throw Error('blocked writing marker');return writingSetItem.call(this,key,value);};
+   $('writingSave').click();assert.equal(state.writes.length,writingWritesBefore);assert.match($('writingStatus').textContent,/Текст не отправлен/);
+  }finally{window.Storage.prototype.setItem=writingSetItem;}
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
   assert.ok($('writingHistory').textContent.includes(revised));assert.match($('writingHistory').textContent,/Версия после правок/);

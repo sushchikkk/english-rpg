@@ -355,7 +355,7 @@ export function writingPacket(q,s){
   ...(q.coachingFocus?['Specific focus: '+q.coachingFocus]:[]),
   'Please evaluate the version I submitted, consider the original only for comparison, and tell me whether I fulfilled the task. Identify the TWO most important recurring grammar errors with examples from my text, the corrected form and a short explanation in Russian. If fewer than two are present, do not invent errors: discuss one useful language improvement instead. Distinguish a grammar error from a stylistic preference. Do not rewrite the entire text before explaining. Suggest one focused follow-up exercise. Do not assign XP or claim a verified CEFR level.'].join('\n\n');
 }
-export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
+export function createWritingWorkshop({host,getUser,saveRecord,goJournal,canRecover=()=>true}){
  let owner=null,quest=writingQuests[0],state=empty(),storageOK=true,epoch=0,copyGeneration=0;
  // A submitted version stays tied to its account and quest until the journal answers.
  const volatileDrafts=new Map(),pending=new Map(),settled=new Map();
@@ -364,8 +364,9 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
  const isBusy=()=>Boolean(owner&&pending.has(key(owner,quest)));
  // A separate durable marker survives reloads without overwriting newer draft edits.
  const attemptKey=(uid,q)=>key(uid,q)+':submission';
- function readAttempt(uid,q){try{const raw=localStorage.getItem(attemptKey(uid,q));const a=JSON.parse(raw||'null');return a&&typeof a.id==='string'&&typeof a.mark==='string'&&a.mark.length<=85000?a:null;}catch{return null;}}
- function clearAttempt(uid,q,id){try{if(readAttempt(uid,q)?.id===id)localStorage.removeItem(attemptKey(uid,q));return !readAttempt(uid,q);}catch{return false;}}
+ function strictAttempt(uid,q){const raw=localStorage.getItem(attemptKey(uid,q));if(raw===null)return null;const a=JSON.parse(raw);if(!a||typeof a.id!=='string'||typeof a.mark!=='string'||a.mark.length>85000)throw Error('Invalid submission marker');return a;}
+ function readAttempt(uid,q){try{return strictAttempt(uid,q);}catch{return null;}}
+ function clearAttempt(uid,q,id){try{const marker=strictAttempt(uid,q);if(marker&&marker.id!==id)return false;if(marker)localStorage.removeItem(attemptKey(uid,q));return !strictAttempt(uid,q);}catch{return false;}}
  const uncertain=()=>owner&&!isBusy()?readAttempt(owner,quest):null;
  const optionLabel=(q,s)=>q.level+' · '+q.title+' · '+(owner&&pending.has(key(owner,q))?'Сохраняется…':owner&&readAttempt(owner,q)?'Проверь журнал':writingStateLabel(s));
  function updateNavigator(){
@@ -486,6 +487,7 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
   const recover=(exists,button)=>{
    if(!button.isConnected||owner!==getUser()?.id||isBusy())return;
    const attempt=uncertain();if(!attempt)return;
+   if(!canRecover()){find('writingStatus').textContent='Сначала обнови облачный журнал через «Повторить загрузку». Черновик остался.';return;}
    if(exists){state.lastSaved=attempt.mark;persist();if(!storageOK){find('writingStatus').textContent='Не удалось сохранить подтверждение в браузере. Черновик остался.';return;}}
    if(!clearAttempt(owner,quest,attempt.id)){find('writingStatus').textContent='Не удалось снять отметку отправки. Попробуй позже.';return;}
    render();find('writingStatus').textContent=exists?'Отметка обновлена по твоей проверке журнала.':'Теперь можно отправить текст, если записи действительно нет.';
@@ -498,16 +500,16 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
    if(uncertain()){update();return;}
    const uid=owner,savedQuest=quest,savedState=normalizeWritingState(state,quest),mark=writingSnapshot(savedState),operationKey=key(uid,savedQuest);
    const attempt={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),mark};
-   // Write the marker before starting the request. If storage is unavailable, the
-   // existing in-tab single-flight guard still applies but cannot survive reload.
-   try{localStorage.setItem(attemptKey(uid,savedQuest),JSON.stringify(attempt));}catch{}
+   // A durable marker is required before any cloud write.
+   try{if(strictAttempt(uid,savedQuest)){update();return;}localStorage.setItem(attemptKey(uid,savedQuest),JSON.stringify(attempt));if(strictAttempt(uid,savedQuest)?.id!==attempt.id)throw Error('Marker not persisted');}
+   catch{find('writingStatus').textContent='Не удалось сохранить отметку отправки на устройстве. Текст не отправлен. Скопируй черновик и восстанови хранилище.';return;}
    let baseRaw=null,baseRead=false;try{baseRaw=localStorage.getItem(operationKey);baseRead=true;}catch{}
    const feedback={textContent:''},isCurrent=()=>owner===uid&&getUser()?.id===uid&&quest.id===savedQuest.id;
    pending.set(operationKey,{state:savedState});render();find('writingStatus').textContent='Сохраняю…';
    let ok=false;
    try{
     ok=await saveRecord('grammar','Writing quest · '+savedQuest.title,writingPacket(savedQuest,savedState),{kind:'writing_quest',quest_id:savedQuest.id,stage:savedState.stage,review:'pending',verified:false,word_count:countWritingWords(savedState.stage==='revision'?savedState.revision:savedState.draft)},feedback);
-   }catch{}
+   }catch{feedback.uncertain=true;feedback.textContent='Ответ от журнала не получен. Проверь журнал перед повторной отправкой.';}
    finally{
     pending.delete(operationKey);
     // Do not discard the acknowledgement merely because the learner changed accounts.
