@@ -242,6 +242,22 @@ export const listeningComprehension=[
    ['What might partly explain the low uptake?',['Taxi fares fell during the trial','The original timetable appeared late','The bus ran every night'],1,'The timetable was published after the trial began; the speaker presents this as a possible contributing factor, not proof.'],
    ['What would the speaker require if the trial were extended?',['A promise to keep the service forever','A record of only the busiest journeys','Information about what passengers would otherwise have done'],2,'Provided introduces a condition: record whether passengers would have used a taxi or stayed home.'],
    ['What is the speaker’s overall position?',['Extend the trial with better evidence and compare benefits with costs','Cancel the service regardless of who uses it','Keep the bus permanently regardless of costs'],0,'The speaker supports a conditional extension and explicitly says that benefits must be weighed against costs.']
+  ]),
+ scenario('delivery-count-correction','A2–B1','A delivery that does not match the list',
+  "Hi, this is Noor from the stockroom. We received twelve boxes this morning, but the delivery note says fourteen. Two of the boxes we did receive have damaged packaging, although the products inside seem fine. Please put those two boxes on the separate shelf and leave the other ten where they are. The supplier has asked for a photo of the delivery note rather than a photo of every box. I will contact them after we have checked the count again. Until then, please do not mark the delivery as complete.",
+  [
+   ['How many boxes actually arrived?',['Fourteen','Twelve','Ten'],1,'We received twelve; fourteen is the number on the delivery note.'],
+   ['What should happen to the two damaged boxes?',['Send them back immediately','Open all of the products','Put them on the separate shelf'],2,'Those two boxes refers to the boxes with damaged packaging.'],
+   ['What has the supplier requested?',['A photo of the delivery note','A photo of each individual box','A new delivery address'],0,'Rather than contrasts the requested document with photographs of every box.'],
+   ['Why should the delivery not yet be marked complete?',['The delivery note has been cancelled','The count still needs to be checked','All products have been rejected'],1,'After we have checked the count again and until then express the expected order of actions.']
+  ]),
+ scenario('automation-trial-report','B2','Testing a scheduling assistant',
+  "We have been testing a tool that automatically suggests staff schedules. Initially, the results looked impressive because managers spent less time preparing the rota. However, several workers reported that the software had suggested shifts at times they had already marked as unavailable. The developers have traced some of those errors to outdated information rather than to the scheduling rules themselves. That does not mean the problem has been resolved. Before expanding the trial, I would ask managers to review each suggested shift against the latest availability, and record how often the suggestion needs correcting. If the software saves time overall without increasing scheduling mistakes, we can consider a wider rollout. Until we have that evidence, I would keep the final decision with a human manager.",
+  [
+   ['What initially made the tool look successful?',['Managers prepared schedules more quickly','The tool eliminated all mistakes','Workers received more shifts'],0,'Reduced time preparing the rota is the initial benefit, not proof of overall success.'],
+   ['What problem did some workers report?',['Their wages were calculated incorrectly','Their shifts appeared without a location','Proposed shifts conflicted with their availability'],2,'They had already marked those times as unavailable.'],
+   ['What did the developers establish?',['Every scheduling error had been fixed','Some errors were linked to outdated information','The scheduling rules were entirely wrong'],1,'Some limits the claim; the following sentence explicitly says the problem is not resolved.'],
+   ['What is the speaker’s recommendation?',['Adopt the tool immediately everywhere','Stop the trial and discard the tool','Check suggestions against current availability and retain human approval until there is evidence'],2,'The final three sentences set a condition for expansion and retain human oversight in the meantime.']
   ])
 ];
 export function checkComprehension(scenario,answers){
@@ -300,7 +316,9 @@ const evidenceIndices={
  'archive-interview-inference':[[1],[2],[3,4],[5]],
  'locker-key-message':[[1],[2],[2,3],[4]],
  'trial-shift-details':[[1],[2],[3,4],[5]],
- 'night-bus-pilot':[[1],[2],[3,4],[3,4,5,6]]
+ 'night-bus-pilot':[[1],[2],[3,4],[3,4,5,6]],
+ 'delivery-count-correction':[[1],[2,3],[4],[5,6]],
+ 'automation-trial-report':[[1],[2],[3,4],[5,6,7]]
 };
 // Return actual source sentences, never generated paraphrases or answer-option text.
 export function comprehensionEvidence(scenario,index){

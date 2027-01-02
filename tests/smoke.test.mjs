@@ -785,7 +785,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   $('listenChoice').value=initialListen;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Comprehension uses a separate local exercise, no transcript or learning write beforehand.
   const lc=$('listenStudio'),lcq=key=>lc.querySelector('[data-lc-'+key+']'),lcWrites=state.writes.length;
-  assert.equal(lcq('choice').options.length,30);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
+  assert.equal(lcq('choice').options.length,32);assert.ok(!lc.textContent.includes('I went to collect our fruit order'));
   lcq('play').click();assert.match(listened.text,/I went to collect our fruit order/);const oldLc=listened;
   $('playDictation').click();oldLc.onend();assert.match(lcq('audio').textContent,/Готов/);
   const oldDictation=listened;lcq('play').click();oldDictation.onend();assert.match($('listenAudioStatus').textContent,/Готов/);
@@ -882,6 +882,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(listeningTree.querySelector('[data-listening-progress]').textContent,/попыток: 1/);
   listeningTree.querySelector('[data-listening-comprehension]').click();
   assert.equal($('view-listening').hidden,false);assert.equal($('listeningComprehension').querySelector('[data-lc-choice]').value,'borrowed-bike');
+  const lcChoice=$('listeningComprehension').querySelector('[data-lc-choice]');assert.ok([...lcChoice.options].some(o=>o.value==='delivery-count-correction'));assert.ok([...lcChoice.options].some(o=>o.value==='automation-trial-report'));
+  lcChoice.value='delivery-count-correction';lcChoice.dispatchEvent(new window.Event('change'));assert.match($('listeningComprehension').textContent,/A delivery that does not match the list/);assert.doesNotMatch($('listeningComprehension').textContent,/We received twelve boxes/);
+
   app.selectWorkspace('skilltree');listeningTree.querySelector('[data-listening-dictation]').click();
   assert.equal(listenChoice.value,originalChoice);assert.equal(dictation.value,attempt);
   const dictRows=state.writes.filter(w=>w.row.metadata?.kind==='dictation');assert.equal(dictRows.length,1);assert.equal(dictRows[0].row.content,attempt);assert.equal(dictRows[0].row.metadata.verified,false);assert.equal($('statXp').textContent,'430');
