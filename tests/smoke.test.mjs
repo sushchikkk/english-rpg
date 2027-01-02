@@ -934,7 +934,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(state.writes.filter(w=>w.row.content===unknownDictation).length,1);
   $('listenChoice').value=originalChoice;$('listenChoice').dispatchEvent(new window.Event('change'));
   // Speaking notes remain scoped to scenario and account, and the same journal version cannot be saved twice.
-  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,38);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
+  app.selectWorkspace('speaking');assert.equal($('speakingChoice').options.length,40);assert.ok($('speakingChoice').querySelectorAll('optgroup').length>5);const speakingChoice=$('speakingChoice'),speakIndex=speakingChoice.value,notes=$('speakingNotes');
   const fantasyChoice=[...speakingChoice.options].find(o=>o.textContent.includes('A spoiler-free fantasy book recommendation'));assert.ok(fantasyChoice);
   const freshRoleplay=[...speakingChoice.options].find(o=>o.textContent.includes('Clarifying a shift before agreeing'));assert.ok(freshRoleplay);
   speakingChoice.value=freshRoleplay.value;speakingChoice.dispatchEvent(new window.Event('change'));assert.match($('speakingPrompt').textContent,/Friday morning/);
@@ -943,7 +943,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const beforeCareerSpeaking=state.writes.length;
   for(const [title,firstQuestion,coaching] of [
    ['A first conversation with a recruiter',/what kind of work would you like to learn/i,/honest beginner self-description/],
-   ['Learning a new task on the first day',/sort labelled boxes/,/Never encourage guessing/]
+   ['Learning a new task on the first day',/sort labelled boxes/,/Never encourage guessing/],
+   ['A discrepancy on a delivery note',/twelve boxes/,/Do not invent missing stock/],
+   ['Explaining an automation to a nontechnical colleague',/without using technical jargon/,/Do not overstate an untested system/]
   ]){
    const option=[...speakingChoice.options].find(o=>o.textContent.includes(title));assert.ok(option);
    speakingChoice.value=option.value;speakingChoice.dispatchEvent(new window.Event('change'));
