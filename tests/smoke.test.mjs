@@ -719,6 +719,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   }finally{window.Storage.prototype.setItem=writingSetItem;}
   state.failNextWrite=true;$('writingSave').click();await waitFor(()=>$('writingStatus').textContent.includes('Ошибка сохранения'));assert.equal($('writingRevision').value,revised);assert.equal($('writingSave').disabled,false);
   $('writingSave').click();$('writingSave').click();await waitFor(()=>$('writingSave').textContent.includes('Эта версия в журнале'));const writingRows=state.writes.filter(w=>w.row.metadata?.kind==='writing_quest');assert.equal(writingRows.length,1);assert.equal(writingRows[0].row.metadata.verified,false);assert.equal(writingRows[0].row.metadata.review,'pending');assert.equal($('statXp').textContent,'430');assert.match($('allRecords').textContent,/Writing quest/);
+  // Recover the exact prior submission even after the learner edited a newer revision.
+  const priorWritingKey='rpg-writing-v1:'+state.user.id+':platform-three:submission';
+  localStorage.setItem(priorWritingKey,JSON.stringify({id:'interrupted-writing',mark:JSON.stringify([draft,revised])}));
+  $('writingRevision').value=revised+' An unsent edit.';$('writingRevision').dispatchEvent(new window.Event('input'));
+  assert.equal($('writingSave').disabled,true);assert.equal($('writingSubmittedDraft').textContent,draft);assert.equal($('writingSubmittedRevision').textContent,revised);assert.match($('writingSubmittedChanged').textContent,/отличается/);
+  $('writingAlreadySaved').click();assert.equal(localStorage.getItem(priorWritingKey),null);assert.equal($('writingRevision').value,revised+' An unsent edit.');
+  $('writingRevision').value=revised;$('writingRevision').dispatchEvent(new window.Event('input'));assert.equal($('writingSave').disabled,true);assert.equal(state.writes.filter(w=>w.row.metadata?.kind==='writing_quest').length,1);
   assert.ok($('writingHistory').textContent.includes(revised));assert.match($('writingHistory').textContent,/Версия после правок/);
   $('writingHistory').querySelector('[data-review-export]').click();
   const reviewPreview=$('writingHistory').querySelector('.practice-review-export textarea');

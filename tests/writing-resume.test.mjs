@@ -409,7 +409,7 @@ test('confirmed prior writing submission preserves a newer draft without a secon
   const key='rpg-writing-v1:one:platform-three',before={draft:'Original submitted text.',stage:'draft'},after={draft:'Newer unsent text.',stage:'draft'};
   localStorage.setItem(key,JSON.stringify(after));localStorage.setItem(key+':submission',JSON.stringify({id:'old',mark:writingSnapshot(before)}));
   const panel=createWritingWorkshop({host,getUser:()=>({id:'one'}),saveRecord:async()=>{writes++;return true;},goJournal:()=>{}});
-  panel.setAccount('one');assert.equal($('writingSave').disabled,true);$('writingAlreadySaved').click();
+  panel.setAccount('one');assert.equal($('writingSave').disabled,true);assert.equal($('writingSubmittedDraft').textContent,before.draft);assert.match($('writingSubmittedChanged').textContent,/отличается/);$('writingAlreadySaved').click();
   assert.equal(writes,0);assert.equal($('writingDraft').value,after.draft);assert.equal($('writingSave').disabled,false);
   assert.equal(JSON.parse(localStorage.getItem(key)).lastSaved,writingSnapshot(before));assert.equal(localStorage.getItem(key+':submission'),null);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
@@ -511,5 +511,25 @@ test('writing refuses an unreadable or unwritable marker and requires a fresh jo
   readBlocked=false;await $('writingSave').onclick();assert.equal(writes,1);assert.ok(backing.getItem(marker));
   $('writingRetryChecked').click();assert.ok(backing.getItem(marker));assert.match($('writingStatus').textContent,/Повторить загрузку/);
   ready=true;$('writingRetryChecked').click();assert.equal(backing.getItem(marker),null);assert.equal($('writingSave').disabled,false);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('writing reload restores the only durable submitted version and preserves it when recovery storage fails',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;const backing=dom.window.localStorage;
+ const key='rpg-writing-v1:one:platform-three',marker=key+':submission',before={draft:'Original fictional story.',revision:'Revised fictional story.',stage:'revision'};
+ let blocked=true,uid='one',writes=0;
+ globalThis.localStorage={getItem:k=>backing.getItem(k),setItem:(k,value)=>{if(blocked&&k===key)throw Error('quota');backing.setItem(k,value);},removeItem:k=>backing.removeItem(k)};
+ const host=document.getElementById('workshop'),$=id=>host.querySelector('#'+id);
+ try{
+  backing.setItem(marker,JSON.stringify({id:'interrupted',mark:writingSnapshot(before)}));
+  const panel=createWritingWorkshop({host,getUser:()=>({id:uid}),saveRecord:async()=>{writes++;return true;},goJournal:()=>{}});
+  panel.setAccount(uid);assert.equal($('writingDraft').value,before.draft);assert.equal($('writingRevision').value,before.revision);assert.equal($('writingSubmittedRevision').textContent,before.revision);
+  $('writingRetryChecked').click();assert.ok(backing.getItem(marker));assert.match($('writingStatus').textContent,/Отметка отправки осталась/);assert.equal(writes,0);
+  blocked=false;$('writingRetryChecked').click();assert.equal(backing.getItem(marker),null);assert.equal(JSON.parse(backing.getItem(key)).revision,before.revision);assert.equal($('writingRecovery').hidden,true);
+  uid='two';panel.setAccount(uid);assert.equal($('writingDraft').value,'');assert.equal($('writingSubmittedRevision').textContent,'');assert.equal($('writingRecovery').hidden,true);
+  // A deliberately emptied newer draft is not silently replaced by the previous submission.
+  uid='one';backing.setItem(key,JSON.stringify({draft:'',stage:'draft'}));backing.setItem(marker,JSON.stringify({id:'another',mark:writingSnapshot(before)}));panel.setAccount(uid);
+  assert.equal($('writingDraft').value,'');assert.equal($('writingSubmittedDraft').textContent,before.draft);assert.equal($('writingSubmittedRevision').textContent,before.revision);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
