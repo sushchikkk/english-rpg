@@ -132,7 +132,7 @@ test('reading evidence identifies original supporting paragraphs for every quest
    refs.forEach(ref=>assert.equal(ref.text,paragraphs[ref.number-1]));count++;
   });
  }
- assert.equal(count,172);
+ assert.equal(count,180);
  assert.match(readingAnswerEvidence(additionalReading[0],0)[0].text,/because it is raining/);
  assert.match(readingAnswerEvidence(additionalReading[0],2)[0].text,/In the afternoon, it rains again/);
  assert.deepEqual(readingAnswerEvidence(additionalReading[9],3).map(r=>r.number),[1,3]);
@@ -152,4 +152,23 @@ test('Lantern Keeper linked original stories build chronology and evidence-based
  assert.match(readingAnswerEvidence(second,2)[0].text,/did not establish/);
  assert.match(readingAnswerEvidence(second,3)[0].text,/more honest way/);
  assert.match(readingCoachPacket(second,'A synthetic retelling.',second.questions.map(q=>q[2])),/Completed local comprehension check: 4\/4/);
+});
+
+test('practical work reading preserves stable IDs and distinguishes rota messages from assumptions',()=>{
+ const [rota,scanner]=additionalReading.slice(43,45);
+ assert.deepEqual([rota.id,scanner.id],['reader-44','reader-45']);
+ assert.deepEqual([rota.level,scanner.level],['A2','B1']);
+ for(const r of [rota,scanner]){
+  assert.equal(r.questions.length,4);assert.ok(r.words.length>=8);
+  assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);
+ }
+ assert.match(readingAnswerEvidence(rota,1)[0].text,/start at nine.*finishing time is still three/);
+ assert.match(readingAnswerEvidence(rota,3)[0].text,/copy of the rota in case/);
+ assert.match(readingAnswerEvidence(scanner,1)[0].text,/already been scanned/);
+ assert.match(readingAnswerEvidence(scanner,3)[0].text,/identify a problem and ask for help/);
+ const answers=scanner.questions.map(q=>q[2]);answers[2]=(answers[2]+1)%3;
+ const packet=readingCoachPacket(scanner,'A synthetic retelling.',answers,'handheld scanner');
+ assert.match(packet,/Completed local comprehension check: 3\/4/);
+ assert.ok(packet.includes(scanner.questions[2][3]));
+ assert.ok(packet.includes('handheld scanner'));
 });

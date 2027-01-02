@@ -361,6 +361,33 @@ Rather than quietly dropping the photograph from the exhibition, Mara and the cu
    ['What can be concluded from the experiment at the window?','The reflection is a credible explanation, but the photograph’s original location remains uncertain.','The original photograph was definitely taken from that window.','There can never have been a second signal tower.','The fourth paragraph explicitly distinguishes supporting an explanation from establishing its historical cause.'],
    ['Why do the museum staff exhibit both images?','They want visitors to see how evidence can be interpreted and tested.','They intend to prove that every local story is inaccurate.','They want to conceal the fact that their first theory was false.','The last paragraph explains the invitation to assess evidence rather than claim certainty.']
   ],['donate — пожертвовать, передать','appear to — казаться','provided that — при условии что','outline — очертание','reflection — отражение','establish — достоверно установить','overlook — выходить видом на','accompanying — сопроводительный','settle the question — решить вопрос','straightforward — простой, однозначный']]
+,
+ ['A2','Check the latest rota',
+  `On Thursday evening, Nina checks the work app. Her Saturday shift is from seven in the morning until three in the afternoon. She plans to take the bus at six. Her colleague sends her a message about a different start time, so Nina opens the app again instead of changing her plans immediately.
+
+On Friday, a new message appears in the app. Saturday's shift will now start at nine, but the finishing time is still three. The supervisor asks everyone on the shift to confirm that they have seen the message. Nina sends a short reply: “Thanks, I can start at nine. See you then.”
+
+On Saturday morning, Nina arrives ten minutes early. Her supervisor explains that the first delivery will be later than usual. Nina helps prepare the packing area while the team waits. At three, she checks her recorded hours before leaving. She decides to keep a copy of the rota in case she needs to ask a question later.`,
+  [
+   ['Why does Nina open the app again on Thursday?','A colleague mentioned a different start time.','She forgot which bus she needed.','She wants to cancel Saturday’s shift.','В первом абзаце коллега упоминает другое время, поэтому Нина проверяет приложение.'],
+   ['What changes in the official Friday message?','The start time changes to nine; the finishing time stays at three.','The shift moves to Sunday.','The start stays at seven and the shift ends at nine.','Второй абзац: shift will now start at nine, but the finishing time is still three.'],
+   ['What does Nina do before the delivery arrives?','She helps prepare the packing area.','She leaves for the bus station.','She finishes packing the delivery.','В третьем абзаце она готовит место для упаковки, пока команда ждёт.'],
+   ['Why does Nina keep a copy of the rota?','She may need to refer to it if she has a question later.','Her supervisor has promised extra pay.','The app has stopped working.','Последний абзац говорит о возможном вопросе; обещания доплаты в тексте нет.']
+  ],['rota — график смен','shift — рабочая смена','until — до','instead of — вместо','confirm — подтвердить','finishing time — время окончания','packing area — зона упаковки','in case — на случай если']],
+ ['B1','Learning the scanner',
+  `When Eli joined a distribution centre, he expected the hardest part of his new job to be lifting boxes. During his first morning, however, he discovered that he was more worried about using the handheld scanner. The device displayed short messages in English, and his trainer spoke quickly. Although Eli understood most of the instructions, he was afraid of making a mistake when he had to work on his own.
+
+His trainer, Rosa, began by showing him how to scan a label and check the number of items on the screen. She then asked him to repeat the process with a training box. Eli tried to remember every step, but when the screen displayed a warning, he froze. Rather than guessing, he asked Rosa what the message meant. She explained that the box had already been scanned and showed him how to check the record without creating a second entry.
+
+At lunch, Eli wrote down three short phrases that he could use when something was unclear: “Could you show me that again?”, “Does this number match the label?” and “I'm not sure what this message means.” After the break, he practised with several training boxes. He still needed help occasionally, but he was able to notice the same warning and explain what it meant.
+
+At the end of the day, Rosa told him that his speed would improve with practice. She was more interested in whether he could identify a problem and ask for help than in how many boxes he could finish during training. Eli went home feeling less nervous. He had not mastered the equipment, but he knew how to continue learning without hiding his mistakes.`,
+  [
+   ['What causes Eli the most anxiety on his first morning?','Understanding and using the scanner independently.','Lifting heavy boxes.','Finding the distribution centre.','В первом абзаце ожидание про коробки противопоставлено реальной тревоге о сканере.'],
+   ['What does the warning on the training box mean?','The box has already been scanned.','The scanner has lost its battery.','The label belongs to another delivery.','Второй абзац объясняет предупреждение и необходимость проверить запись.'],
+   ['What does Eli do to prepare for future difficulties?','He writes down phrases for asking questions and practises using the scanner again.','He stops asking his trainer for help.','He memorises all the warning messages without practising.','Третий абзац: три фразы для уточнения и практика после перерыва.'],
+   ['Which statement best describes Rosa’s view of training?','Recognising problems and asking for help matters more than speed at this stage.','A good trainee should never need assistance.','The number of finished boxes is the only important measure.','Последний абзац явно противопоставляет скорость умению обнаруживать проблему и задавать вопросы.']
+  ],['distribution centre — распределительный центр','handheld scanner — ручной сканер','on his own — самостоятельно','label — этикетка, маркировка','freeze — растеряться, замереть','rather than — вместо того чтобы','entry — запись','occasionally — время от времени','master — освоить','identify a problem — выявить проблему']]
 
 ];
 // Rotate the correct answer position without exposing it in the UI.
@@ -378,7 +405,8 @@ const readingEvidenceRows=[
  [1,2,2,2],[1,1,2,3],[1,2,2,3],[1,1,2,3],
  [1,1,2,3],[1,2,2,3],[1,2,2,3],[1,2,3,4],[1,2,3,4],
  [1,1,2,2],[1,2,3,4],
- [1,3,3,5],[2,3,4,5]
+ [1,3,3,5],[2,3,4,5],
+ [1,2,3,3],[1,2,3,4]
 ];
 const legacyReadingEvidence=Object.freeze({
  'The blue bag':[1,1],'The message at midnight':[1,2,[1,2]],
