@@ -159,6 +159,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const vpcWrites=state.writes.length;vpcControl('reveal').click();assert.match(vpcControl('answer').textContent,/V-ing/);
   vpcControl('known').click();assert.equal(vpcControl('heading').textContent,'advise');assert.equal(state.writes.length,vpcWrites);
   assert.equal($('statXp').textContent,'430');
+  const vct=$('verbPatternContrasts'),vctControl=k=>vct.querySelector('[data-vct="'+k+'"]');
+  vctControl('start').click();assert.equal(vctControl('check').disabled,true);
+  vct.querySelector('input').click();vctControl('check').click();assert.ok(vctControl('feedback').textContent.length>10);
+  assert.equal(state.writes.length,vpcWrites);assert.equal($('statXp').textContent,'430');
   app.selectWorkspace('exams');
   const examCenter=$('view-exams'),examCards=()=>examCenter.querySelectorAll('[data-ec-card]');
   assert.equal(examCards().length,7);
@@ -443,7 +447,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   fillExam();state.delay=60;submitExamForm();assert.equal(state.examSubmissions.length,3);
   await app.handleSession(null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});
   assert.ok(!$('examFeedback').textContent.includes('Пока недостаточно'));
-  assert.equal($('dailyStudyMode').value,'auto');assert.match(vpcControl('summary').textContent,/0 \/ 83/);
+  assert.equal($('dailyStudyMode').value,'auto');assert.match(vpcControl('summary').textContent,/0 \/ 83/);assert.ok(vctControl('start'));assert.equal(vctControl('feedback'),null);
   await app.handleSession({user:state.user});app.selectWorkspace('academy');assert.match($('examFeedback').textContent,/Пока недостаточно/);
   assert.equal($('dailyStudyMode').value,'minimum');assert.match(vpcControl('summary').textContent,/1 \/ 83/);
   assert.equal($('submitExam').disabled,true);assert.equal($('newExamAttempt').disabled,false);assert.equal(state.examSubmissions.length,3);
