@@ -72,3 +72,12 @@ test('recovered absent record requires manual retry and retains a deliberately e
   assert.equal(f.storage.getItem('english-rpg-draft:one:lesson1:pending'),'null');
  }finally{f.dom.window.close();}
 });
+
+test('an uncertain cloud response retains the campaign marker without allowing a duplicate',async()=>{
+ const f=fixture();try{
+  let view=f.mount();f.type(view,'Submitted story with a lost response.');const sending=view.button.onclick();
+  f.requests[0].args[4].uncertain=true;f.requests[0].resolve(false);await sending;
+  assert.equal(view.button.disabled,true);assert.equal(JSON.parse(f.storage.getItem('english-rpg-draft:one:lesson1:pending')).value,view.text.value);
+  f.reload();view=f.mount();assert.equal(view.button.disabled,true);await view.button.onclick();assert.equal(f.requests.length,1);
+ }finally{f.dom.window.close();}
+});

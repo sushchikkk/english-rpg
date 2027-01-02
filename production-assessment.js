@@ -1,5 +1,5 @@
 import {productionAssessmentTasks} from './production-assessment-tasks.js?v=15.5.117';
-import {createStudioDraftStore,createStudioSubmissionTracker} from './studio-draft-store.js?v=15.5.127';
+import {createStudioDraftStore,createStudioSubmissionTracker} from './studio-draft-store.js?v=15.5.128';
 import {countWritingWords} from './writing-workshop.js?v=15.5.39';
 
 export function mountProductionAssessment(host,{escape,storage,saveRecord,goHistory}){
@@ -72,7 +72,7 @@ export function mountProductionAssessment(host,{escape,storage,saveRecord,goHist
     },feedback);
    }catch{}
    finally{
-    const outcome=submissions.finish(op,saved);
+    const outcome=submissions.finish(op,saved,feedback.uncertain===true);
     if(outcome&&isCurrent()){
      draft=normalize(outcome.state);store.setItem(key,JSON.stringify(draft));find('text').value=draft.text;
      find('status').textContent=saved?(feedback.textContent||'✓ Сохранено в учебном журнале. XP не начислены.')

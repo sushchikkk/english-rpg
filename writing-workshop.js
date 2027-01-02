@@ -522,11 +522,11 @@ export function createWritingWorkshop({host,getUser,saveRecord,goJournal}){
      state=latest;
      // If storage is unavailable, the submitted text is the only special account-scoped fallback.
      settled.set(operationKey,normalizeWritingState(latest,savedQuest));persist();
-     if(!ok||storageOK)clearAttempt(uid,savedQuest,attempt.id);
+     if(!feedback.uncertain&&(!ok||storageOK))clearAttempt(uid,savedQuest,attempt.id);
      render();find('writingStatus').textContent=ok?(feedback.textContent||'✓ Сохранено в учебном журнале. XP не начислены.'):(feedback.textContent||'Не удалось сохранить. Черновик остался.');
     }else{
-     try{localStorage.setItem(operationKey,JSON.stringify(latest));settled.delete(operationKey);clearAttempt(uid,savedQuest,attempt.id);}
-     catch{settled.set(operationKey,normalizeWritingState(latest,savedQuest));if(!ok)clearAttempt(uid,savedQuest,attempt.id);}
+     try{localStorage.setItem(operationKey,JSON.stringify(latest));settled.delete(operationKey);if(!feedback.uncertain)clearAttempt(uid,savedQuest,attempt.id);}
+     catch{settled.set(operationKey,normalizeWritingState(latest,savedQuest));if(!ok&&!feedback.uncertain)clearAttempt(uid,savedQuest,attempt.id);}
      if(owner===uid&&getUser()?.id===uid){const option=[...find('writingQuest').options].find(o=>o.value===savedQuest.id);if(option)option.textContent=optionLabel(savedQuest,latest);updateNavigator();}
     }
    }

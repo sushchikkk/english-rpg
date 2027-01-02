@@ -80,7 +80,7 @@ export function createCampaignPracticeDrafts({storage,getUser,saveRecord}){
      state.saved=value;
      if(persist(id,state,'saved')&&state.draftStorageOK)storePending(id,state,'');
      state.message=state.draft.trim()===value?'✓ Работа сохранена. Ожидает проверки преподавателем; XP не начислены.':'✓ Предыдущая версия сохранена. Новый черновик остался и ещё не отправлен.';
-    }else {storePending(id,state,'');state.message=(feedback.textContent||'Не удалось сохранить.')+' Черновик остался. Можно повторить.';}
+    }else if(feedback.uncertain===true){state.message=feedback.textContent||'Отправка не подтверждена. Проверь облачный журнал.';}else {storePending(id,state,'');state.message=(feedback.textContent||'Не удалось сохранить.')+' Черновик остался. Можно повторить.';}
    }catch{state.message='Ответ от журнала не получен. Черновик остался; проверь журнал перед повторной отправкой.';}
    finally{state.busy=false;refresh(state);}
   };

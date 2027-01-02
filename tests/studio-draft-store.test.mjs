@@ -74,3 +74,12 @@ test('submission cannot begin with an unreadable or unsavable pending marker',()
  const reloaded=createStudioSubmissionTracker(storage);blockedRead=true;assert.equal(reloaded.start(key,state,'duplicate'),null);
  blockedRead=false;assert.equal(reloaded.uncertain(key),true);assert.equal(JSON.parse(disk.get(marker)).mark,'mark');
 });
+
+test('unknown response keeps submitted version unresolved even if marker reads temporarily fail',()=>{
+ const disk=new Map();let blocked=false;
+ const storage={getItem:k=>{if(blocked)throw Error('offline');return disk.get(k)??null;},setItem:(k,v)=>disk.set(k,v)},key='one:reading',state={signature:'questions',retell:'Draft',lastSaved:''};
+ const tracker=createStudioSubmissionTracker(storage),op=tracker.start(key,state,'mark');
+ blocked=true;const result=tracker.finish(op,false,true);assert.equal(result.state.lastSaved,'');assert.equal(tracker.uncertain(key),true);assert.equal(tracker.start(key,state,'duplicate'),null);
+ blocked=false;const reload=createStudioSubmissionTracker(storage);assert.equal(reload.uncertain(key),true);assert.equal(reload.start(key,state,'duplicate'),null);
+ assert.ok(reload.resolve(key,state,true));assert.equal(JSON.parse(disk.get(key)).lastSaved,'mark');
+});

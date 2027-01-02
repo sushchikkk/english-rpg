@@ -483,3 +483,16 @@ test('career writing labs use original fictional sources, hide models and preser
   assert.equal(writes,0);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
 });
+
+test('an uncertain writing insert response keeps a recovery marker across reload',async()=>{
+ const dom=new JSDOM('<div id="workshop"></div>',{url:'https://example.test'}),oldDoc=globalThis.document,oldStorage=globalThis.localStorage;
+ globalThis.document=dom.window.document;globalThis.localStorage=dom.window.localStorage;
+ const host=document.getElementById('workshop'),$=id=>host.querySelector('#'+id);let writes=0;
+ const mount=()=>createWritingWorkshop({host,getUser:()=>({id:'one'}),saveRecord:async(...args)=>{writes++;args[4].uncertain=true;return false;},goJournal:()=>{}});
+ try{
+  const panel=mount();panel.setAccount('one');$('writingDraft').value='A submitted version with an uncertain response.';$('writingDraft').dispatchEvent(new dom.window.Event('input'));
+  await $('writingSave').onclick();assert.equal($('writingSave').disabled,true);assert.equal($('writingRecovery').hidden,false);
+  assert.ok(localStorage.getItem('rpg-writing-v1:one:platform-three:submission'));
+  const reload=mount();reload.setAccount('one');assert.equal($('writingSave').disabled,true);await $('writingSave').onclick();assert.equal(writes,1);
+ }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});

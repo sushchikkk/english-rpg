@@ -22,13 +22,14 @@ export function createStudioDraftStore(storage){
 // editor is unmounted. Only submitted drafts receive the cross-mount fallback.
 export const studioPendingKey=key=>'rpg-studio-pending-v1:'+key;
 export function createStudioSubmissionTracker(storage){
- const pending=new Map(),settled=new Map();
+ const pending=new Map(),settled=new Map(),unresolved=new Map();
  function readMarker(key){
+  if(unresolved.has(key))return unresolved.get(key);
   try{const marker=JSON.parse(storage.getItem(studioPendingKey(key))||'null');
    return marker&&marker.key===key&&typeof marker.mark==='string'&&marker.state&&typeof marker.state==='object'&&!Array.isArray(marker.state)?marker:null;
   }catch{return null;}
  }
- function clearMarker(key){try{storage.setItem(studioPendingKey(key),'null');return true;}catch{return false;}}
+ function clearMarker(key){try{storage.setItem(studioPendingKey(key),'null');unresolved.delete(key);return true;}catch{return false;}}
  function latestState(op){
   let latest={...op.state};
   try{const raw=storage.getItem(op.key);
@@ -43,7 +44,7 @@ export function createStudioSubmissionTracker(storage){
  }
  return {
   start(key,state,mark){
-   if(pending.has(key))return null;
+   if(pending.has(key)||unresolved.has(key))return null;
    // An unreadable marker is not evidence that no earlier write is pending.
    // Require readable storage before sending a new cloud request.
    try{if(JSON.parse(storage.getItem(studioPendingKey(key))||'null')!==null)return null;}catch{return null;}
@@ -66,12 +67,13 @@ export function createStudioSubmissionTracker(storage){
    return {state:latest,persisted:true};
   },
   clearSettled(key){settled.delete(key);},
-  finish(op,ok){
+  finish(op,ok,uncertain=false){
    if(pending.get(op.key)!==op)return null;
    const latest=acknowledge(op,latestState(op),ok);
    const persisted=persist(op.key,latest);
-   // If the successful draft could not be saved, keep the marker for review after reload.
-   if(persisted||!ok)clearMarker(op.key);
+   // A lost acknowledgement can follow a committed insert. Never clear that marker.
+   if(uncertain)unresolved.set(op.key,op);
+   else if(persisted||!ok)clearMarker(op.key);
    pending.delete(op.key);
    return {state:latest,persisted};
   }
