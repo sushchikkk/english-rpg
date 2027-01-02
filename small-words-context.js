@@ -91,6 +91,30 @@ export const smallWordContexts=[
   ['of','For the sake of — ради чего-либо.'],
   ['to','Draw attention to — обратить внимание на.'],
   ['of','Regardless of — независимо от.']
+ ]),
+ practice('bank-verification','A2–B1','A message from the bank',[
+  'Yesterday I applied ',' a bank account online. The bank sent me ',' email asking for a clearer photograph of my passport. I took the photograph and uploaded it ',' the app. The email said that I should receive a reply ',' Wednesday at the latest. Until then, I need to wait ',' a response before trying again. I am worried ',' the delay because I start my new job next week. I have already spoken ',' the support team, and they asked me not to send the same document again ',' another email.'
+ ],[
+  ['for','Apply for an account — подать заявку на счёт.'],
+  ['an','Первое упоминание одного письма: an email (гласный звук).'],
+  ['in','В приложении: in the app. Возможны to (направление загрузки) и through/via (способ).',['to','through','via','using']],
+  ['by','At the latest обозначает крайний срок: by Wednesday. Также on Wednesday допустимо как обещание ответа в этот день.',['on']],
+  ['for','Wait for a response — ждать ответа.'],
+  ['about','Worried about the delay — беспокоиться из-за задержки.',['over','by']],
+  ['to','Speak to somebody / speak with somebody — поговорить с кем-то.',['with']],
+  ['in','In another email — в другом письме; via another email тоже возможно.',['via','through','by']]
+ ]),
+ practice('warehouse-handover','B1–B2','A careful warehouse handover',[
+  'The morning team is responsible ',' checking incoming deliveries. Yesterday, we noticed a difference ',' the number of boxes listed on the document and the number on the pallet. I informed the supervisor ',' the discrepancy before moving anything. Rather than guessing, we asked the driver ',' confirmation. He suggested that one box might have been sent ',' the wrong address. We could not rule ',' that possibility, but we had no proof. The supervisor advised us to keep a record ',' what we had actually counted, and we handed the case ',' to the afternoon team.'
+ ],[
+  ['for','Responsible for + V-ing — отвечать за выполнение действия.'],
+  ['between','Difference between X and Y — различие между двумя величинами.'],
+  ['of','Inform somebody of something — сообщить о чём-либо; about также правильно.',['about']],
+  ['for','Ask somebody for confirmation — запросить подтверждение.'],
+  ['to','Send something to an address — отправить по адресу.'],
+  ['out','Rule out a possibility — исключить возможность.'],
+  ['of','A record of what we counted — запись того, что посчитали.'],
+  ['over','Hand over to another team — передать дело другой команде.',['on']]
  ])
 ];
 const norm=v=>{const t=String(v??'').trim().toLowerCase().replace(/\s+/g,' ');return ['-','–','—','ø','0'].includes(t)?'ø':t;};

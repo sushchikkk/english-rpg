@@ -291,7 +291,7 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.match(swc('status').textContent,/1\/8.*аккаунта/);
   swc('choice').value='repair-room';swc('choice').dispatchEvent(new window.Event('change'));
   assert.ok(swcFields().every(f=>!f.value));
-  assert.equal(swc('choice').options.length,14);swc('choice').value='market-stall-time';swc('choice').dispatchEvent(new window.Event('change'));assert.match(swc('text').textContent,/handmade bags/);assert.equal(swcFields().length,8);
+  assert.equal(swc('choice').options.length,16);swc('choice').value='market-stall-time';swc('choice').dispatchEvent(new window.Event('change'));assert.match(swc('text').textContent,/handmade bags/);assert.equal(swcFields().length,8);
   swc('choice').value='archive-evidence';swc('choice').dispatchEvent(new window.Event('change'));assert.match(swc('text').textContent,/authenticity is disputed/);assert.equal(swc('feedback').textContent,'');
   ['of','-','from','that','the','no','in','of'].forEach((answer,i)=>{swcFields()[i].value=answer;swcFields()[i].dispatchEvent(new window.Event('input'));});
   swc('check').click();assert.match(swc('feedback').textContent,/8 \/ 8/);assert.equal(state.writes.length,writesBeforeGuide);

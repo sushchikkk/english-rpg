@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {smallWordContexts,checkSmallWordContext,mountSmallWordContexts} from '../small-words-context.js';
 test('each original contextual story has eight answerable gaps and a complete model',()=>{
- assert.equal(smallWordContexts.length,14);
- assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,112);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,14);
+ assert.equal(smallWordContexts.length,16);
+ assert.equal(smallWordContexts.flatMap(c=>c.gaps).length,128);assert.equal(new Set(smallWordContexts.map(c=>c.id)).size,16);
  for(const c of smallWordContexts){assert.equal(c.parts.length,c.gaps.length+1);assert.equal(c.gaps.length,8);assert.ok(checkSmallWordContext(c,c.gaps.map(g=>g.answer)).every(r=>r.match));assert.equal(checkSmallWordContext(c,c.gaps.map(()=>'')),null);}
  assert.ok(checkSmallWordContext(smallWordContexts[0],[' ON ','to','an','the','at','for','-','to']).every(r=>r.match));
  assert.ok(!checkSmallWordContext(smallWordContexts[0],['at','to','an','the','at','for','-','to'])[0].match);
@@ -147,5 +147,24 @@ test('advanced connected practice covers precise formal constructions without aw
  assert.match(q('feedback').querySelector('details').textContent,/Under no circumstances should/);
  q('next').click();assert.equal(q('choice').value,funding.id);assert.ok(fields().every(f=>!f.value));
  controller.setAccount('another');q('choice').value=archive.id;q('choice').dispatchEvent(new dom.window.Event('change'));assert.ok(fields().every(f=>!f.value));
+ dom.window.close();
+});
+
+test('practical bank and warehouse contexts teach real collocations with accepted alternatives',()=>{
+ const bank=smallWordContexts.find(c=>c.id==='bank-verification'),warehouse=smallWordContexts.find(c=>c.id==='warehouse-handover');
+ assert.deepEqual(bank.gaps.map(g=>g.answer),['for','an','in','by','for','about','to','in']);
+ assert.deepEqual(warehouse.gaps.map(g=>g.answer),['for','between','of','for','to','out','of','over']);
+ assert.ok(checkSmallWordContext(bank,['for','an','via','by','for','about','with','through']).every(r=>r.match));
+ assert.ok(checkSmallWordContext(warehouse,['for','between','about','for','to','out','of','on']).every(r=>r.match));
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
+ mountSmallWordContexts(host);
+ const choice=host.querySelector('[data-swc-choice]');
+ for(const c of [bank,warehouse]){
+  choice.value=c.id;choice.dispatchEvent(new dom.window.Event('change'));
+  const fields=[...host.querySelectorAll('input')];
+  fields.forEach((f,i)=>{f.value=c.gaps[i].answer;f.dispatchEvent(new dom.window.Event('input'));});
+  host.querySelector('[data-swc-check]').click();
+  assert.match(host.querySelector('[data-swc-feedback]').textContent,/8 \/ 8/);
+ }
  dom.window.close();
 });
