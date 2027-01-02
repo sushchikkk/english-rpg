@@ -44,8 +44,8 @@ test('new writing quests supply individual prompts and honest coaching instructi
 
 test('source-based missions span six levels and include source context in the coaching packet',()=>{
  const missions=writingQuests.filter(q=>q.source?.length);
- assert.equal(missions.length,13);
- assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1','A2–B1','B2–C1','A2–B1','B1']);
+ assert.equal(missions.length,15);
+ assert.deepEqual(missions.map(q=>q.level),['A0–A1','A2','B1','B2','C1','C2+','A2–B1','A2–B1','A2–B1','A2–B1','B2–C1','A2–B1','B1','C1','C2+']);
  for(const q of missions){
   assert.ok(q.source.every(x=>x.title&&x.text.length>100));
   const packet=writingPacket(q,{draft:'My response',stage:'draft'});
@@ -532,4 +532,24 @@ test('writing reload restores the only durable submitted version and preserves i
   uid='one';backing.setItem(key,JSON.stringify({draft:'',stage:'draft'}));backing.setItem(marker,JSON.stringify({id:'another',mark:writingSnapshot(before)}));panel.setAccount(uid);
   assert.equal($('writingDraft').value,'');assert.equal($('writingSubmittedDraft').textContent,before.draft);assert.equal($('writingSubmittedRevision').textContent,before.revision);
  }finally{globalThis.document=oldDoc;globalThis.localStorage=oldStorage;dom.window.close();}
+});
+
+test('advanced evidence and audience writing labs preserve evidence limits and hide model answers',()=>{
+ const pilot=writingQuests.find(q=>q.id==='model-pilot-evaluation'),archive=writingQuests.find(q=>q.id==='model-archive-correction-audiences');
+ assert.equal(pilot.level,'C1');assert.equal(archive.level,'C2+');
+ for(const q of [pilot,archive]){
+  assert.equal(q.source.length,2);assert.equal(q.plan.length,3);assert.equal(q.checks.length,5);
+  assert.ok(countWritingWords(q.model)>=q.min&&countWritingWords(q.model)<=q.max);
+  const packet=writingPacket(q,{draft:'Synthetic reply.',stage:'draft'});
+  assert.match(packet,/Do not assign XP/);assert.match(packet,/fictional source material/);
+  assert.ok(!packet.includes(q.model));for(const note of q.modelNotes)assert.ok(!packet.includes(note));
+ }
+ assert.match(pilot.source[0].text,/40 to 30/);assert.match(pilot.model,/total number of handovers was not recorded/);
+ assert.match(pilot.model,/eight of the twelve workers/);assert.match(pilot.model,/twelve of thirty-two invited workers responded/);
+ assert.match(pilot.model,/retaining the manual fallback/);
+ const [publicCorrection,memo]=archive.model.replace(/^Public correction\n\n/,'').split('\n\nInternal editorial memo\n\n');
+ assert.ok(countWritingWords(publicCorrection)>=85&&countWritingWords(publicCorrection)<=110);
+ assert.ok(countWritingWords(memo)>=195&&countWritingWords(memo)<=250);
+ assert.match(publicCorrection,/market opened in May/);assert.match(publicCorrection,/not, however, established when the photograph was taken/);
+ assert.match(memo,/records do not establish when the sign/);assert.match(memo,/separately labelled historical record/);
 });
