@@ -153,6 +153,12 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   }finally{window.Storage.prototype.setItem=realTargetWrite;}
   // Every section is reachable and renders using a synthetic account, never the real database.
   for(const tab of document.querySelectorAll('[data-tab]')){tab.click();assert.equal($('view-'+tab.dataset.tab).hidden,false,tab.dataset.tab);}
+  app.selectWorkspace('grammar');
+  const vpc=$('verbPatternCards'),vpcControl=k=>vpc.querySelector('[data-vpc="'+k+'"]');
+  assert.equal(vpcControl('heading').textContent,'admit');assert.equal(vpcControl('answer'),null);
+  const vpcWrites=state.writes.length;vpcControl('reveal').click();assert.match(vpcControl('answer').textContent,/V-ing/);
+  vpcControl('known').click();assert.equal(vpcControl('heading').textContent,'advise');assert.equal(state.writes.length,vpcWrites);
+  assert.equal($('statXp').textContent,'430');
   app.selectWorkspace('exams');
   const examCenter=$('view-exams'),examCards=()=>examCenter.querySelectorAll('[data-ec-card]');
   assert.equal(examCards().length,7);
@@ -437,9 +443,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   fillExam();state.delay=60;submitExamForm();assert.equal(state.examSubmissions.length,3);
   await app.handleSession(null);await app.handleSession({user:{id:'another-mock-user',email:'another@example.invalid'}});
   assert.ok(!$('examFeedback').textContent.includes('Пока недостаточно'));
-  assert.equal($('dailyStudyMode').value,'auto');
+  assert.equal($('dailyStudyMode').value,'auto');assert.match(vpcControl('summary').textContent,/0 \/ 83/);
   await app.handleSession({user:state.user});app.selectWorkspace('academy');assert.match($('examFeedback').textContent,/Пока недостаточно/);
-  assert.equal($('dailyStudyMode').value,'minimum');
+  assert.equal($('dailyStudyMode').value,'minimum');assert.match(vpcControl('summary').textContent,/1 \/ 83/);
   assert.equal($('submitExam').disabled,true);assert.equal($('newExamAttempt').disabled,false);assert.equal(state.examSubmissions.length,3);
   $('newExamAttempt').click();state.delay=5;
   app.selectWorkspace('journal');assert.match($('examHistoryCount').textContent,/3 из 3 попыток/);
