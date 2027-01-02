@@ -918,7 +918,8 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   localStorage.setItem(dictMarkerKey,dictMarker);await app.handleSession(null);await app.handleSession({user:state.user});
   const dictRecovery=$('listenStudio').querySelector('[data-studio-recovery="true"]');
   assert.equal(dictRecovery.closest('.writing-review').hidden,false);assert.equal($('saveDictation').disabled,true);
-  dictRecovery.click();assert.equal(dictRecovery.closest('.writing-review').hidden,true);assert.equal($('saveDictation').disabled,true);assert.equal(state.writes.length,beforeStudioRecovery);
+  const priorDict=dictRecovery.closest('.writing-review').querySelector('[data-studio-submitted-version]');assert.equal(priorDict.value,delayedAttempt);assert.equal(priorDict.readOnly,true);
+  dictRecovery.click();assert.equal(priorDict.value,'');assert.equal(dictRecovery.closest('.writing-review').hidden,true);assert.equal($('saveDictation').disabled,true);assert.equal(state.writes.length,beforeStudioRecovery);
   const unknownDictation='A synthetic dictation with a lost response.';
   $('dictationText').value=unknownDictation;$('dictationText').dispatchEvent(new window.Event('input'));$('checkDictation').click();
   state.uncertainStudioWrite=true;await $('saveDictation').onclick();
@@ -1043,7 +1044,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession(null);await app.handleSession({user:state.user});
   const speakRecovery=$('speakStudio').querySelector('[data-studio-recovery="true"]');
   assert.equal(speakRecovery.closest('.writing-review').hidden,false);assert.equal($('saveSpeakingStudio').disabled,true);
-  speakRecovery.click();assert.equal(speakRecovery.closest('.writing-review').hidden,true);assert.equal($('saveSpeakingStudio').disabled,true);assert.equal(state.writes.length,beforeSpeakRecovery);
+  const priorSpeak=speakRecovery.closest('.writing-review').querySelector('[data-studio-submitted-version]');assert.equal(priorSpeak.value,pendingNotes);assert.equal(priorSpeak.readOnly,true);
+  // Preserve editable notes while showing only the submitted version for reconciliation.
+  const newerSpeaking='Another synthetic note created after the submitted version.';
+  $('speakingNotes').value=newerSpeaking;$('speakingNotes').dispatchEvent(new window.Event('input'));assert.equal(priorSpeak.value,pendingNotes);assert.equal($('saveSpeakingStudio').disabled,true);
+  speakRecovery.click();assert.equal(speakRecovery.closest('.writing-review').hidden,true);assert.equal(priorSpeak.value,'');assert.equal($('speakingNotes').value,newerSpeaking);assert.equal($('saveSpeakingStudio').disabled,false);assert.equal(state.writes.length,beforeSpeakRecovery);
   $('speakingChoice').value=speakIndex;$('speakingChoice').dispatchEvent(new window.Event('change'));
   // Reading check is complete-response only; edits clear stale scores and local drafts survive text selection/sync.
   app.selectWorkspace('reading');const book=additionalReading[0];let readChoice=$('readChoice');assert.equal(readChoice.options.length,50);assert.ok(readChoice.querySelectorAll('optgroup').length>5);
@@ -1126,8 +1131,9 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   await app.handleSession(null);await app.handleSession({user:state.user});
   const readRecovery=$('readStudio').querySelector('[data-studio-recovery="false"]');
   assert.equal(readRecovery.closest('.writing-review').hidden,false);
+  const priorRead=readRecovery.closest('.writing-review').querySelector('[data-studio-submitted-version]');assert.ok(priorRead.value.includes(delayedReading));assert.equal(priorRead.readOnly,true);
   $('readingRetell').value='Newer reading draft for a later practice.';$('readingRetell').dispatchEvent(new window.Event('input'));
-  assert.equal($('saveReadingStudio').disabled,true);
+  assert.equal($('saveReadingStudio').disabled,true);assert.ok(priorRead.value.includes(delayedReading));assert.doesNotMatch(priorRead.value,/Newer reading draft/);
   readRecovery.click();assert.equal($('readStudio').querySelector('[data-studio-recovery="false"]').closest('.writing-review').hidden,true);
   assert.equal($('readingRetell').value,'Newer reading draft for a later practice.');assert.equal($('saveReadingStudio').disabled,false);
   assert.equal(state.writes.length,beforeReadRecovery);assert.equal($('statXp').textContent,'430');

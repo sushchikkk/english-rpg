@@ -83,3 +83,13 @@ test('unknown response keeps submitted version unresolved even if marker reads t
  blocked=false;const reload=createStudioSubmissionTracker(storage);assert.equal(reload.uncertain(key),true);assert.equal(reload.start(key,state,'duplicate'),null);
  assert.ok(reload.resolve(key,state,true));assert.equal(JSON.parse(disk.get(key)).lastSaved,'mark');
 });
+
+
+test('submitted recovery snapshot is detached, account-scoped and unchanged by newer editor drafts',()=>{
+ const disk=new Map(),storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)},key='rpg-speaking-v1:one:lesson',old={notes:'Old private note',turnNotes:{Prompt:'Old answer'},lastSaved:''};
+ const original=createStudioSubmissionTracker(storage);disk.set(key,JSON.stringify(old));const op=original.start(key,old,'mark');assert.ok(op);assert.equal(original.submitted(key),null);
+ const newer={...old,notes:'New note'};disk.set(key,JSON.stringify(newer));const reload=createStudioSubmissionTracker(storage);
+ assert.equal(reload.restore(key).notes,'New note');assert.equal(reload.submitted(key).notes,'Old private note');assert.equal(reload.submitted('rpg-speaking-v1:two:lesson'),null);
+ const copy=reload.submitted(key);copy.turnNotes.Prompt='Modified copy';assert.equal(reload.submitted(key).turnNotes.Prompt,'Old answer');
+ assert.ok(reload.resolve(key,newer,true));assert.equal(reload.submitted(key),null);assert.equal(JSON.parse(disk.get(key)).notes,'New note');
+});

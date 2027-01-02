@@ -58,6 +58,12 @@ export function createStudioSubmissionTracker(storage){
   pending(key){return pending.has(key);},
   restore(key){const marker=readMarker(key);return pending.get(key)?.state??settled.get(key)??(marker?latestState(marker):null);},
   uncertain(key){return !pending.has(key)&&!!readMarker(key);},
+  // Recovery must display the original submitted draft, not the current editor
+  // or a newer draft from another tab. Return a detached private snapshot.
+  submitted(key){
+   if(pending.has(key))return null;
+   const marker=readMarker(key);return marker?JSON.parse(JSON.stringify(marker.state)):null;
+  },
   resolve(key,state,confirmed){
    if(pending.has(key))return null;
    const op=readMarker(key);if(!op)return null;
