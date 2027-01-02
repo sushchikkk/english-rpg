@@ -132,7 +132,7 @@ test('reading evidence identifies original supporting paragraphs for every quest
    refs.forEach(ref=>assert.equal(ref.text,paragraphs[ref.number-1]));count++;
   });
  }
- assert.equal(count,164);
+ assert.equal(count,172);
  assert.match(readingAnswerEvidence(additionalReading[0],0)[0].text,/because it is raining/);
  assert.match(readingAnswerEvidence(additionalReading[0],2)[0].text,/In the afternoon, it rains again/);
  assert.deepEqual(readingAnswerEvidence(additionalReading[9],3).map(r=>r.number),[1,3]);
@@ -142,4 +142,14 @@ test('reading evidence identifies original supporting paragraphs for every quest
  assert.deepEqual(readingAnswerEvidence(additionalReading[0],9),[]);
  assert.deepEqual(readingAnswerEvidence({name:'unknown',text:'unknown'},0),[]);
  assert.deepEqual(readingAnswerEvidence({id:'reader-1',text:'only one'},2),[]);
+});
+
+test('Lantern Keeper linked original stories build chronology and evidence-based inference from B1 to B2',()=>{
+ const [first,second]=additionalReading.slice(41,43);
+ assert.deepEqual([first.id,second.id],['reader-42','reader-43']);assert.deepEqual([first.level,second.level],['B1','B2']);
+ for(const r of [first,second]){assert.ok(r.text.split(/\s+/).length>280);assert.ok(r.words.length>=9);assert.equal(r.questions.length,4);assert.equal(scoreReading(r.questions,r.questions.map(q=>q[2])),4);}
+ assert.match(readingAnswerEvidence(first,2)[0].text,/waves were pushing air through it/i);
+ assert.match(readingAnswerEvidence(second,2)[0].text,/did not establish/);
+ assert.match(readingAnswerEvidence(second,3)[0].text,/more honest way/);
+ assert.match(readingCoachPacket(second,'A synthetic retelling.',second.questions.map(q=>q[2])),/Completed local comprehension check: 4\/4/);
 });

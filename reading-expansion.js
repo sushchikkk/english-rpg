@@ -328,7 +328,39 @@ const entries=[
    ['Why do the curators decline to label every gap as exclusion?','The cause of an individual absence may not be recoverable.','They believe exclusion was impossible under earlier policies.','They have established that all missing papers were destroyed.','The text lists competing explanations and stresses limits of case-specific evidence.'],
    ['What is the effect of the revised catalogue?','It supports more qualified interpretation without claiming to reconstruct missing evidence.','It makes surviving records unusable until all gaps have been filled.','It proves earlier accounts of society were intentionally deceptive.','The final paragraph retains the usefulness of surviving evidence while making its limits explicit.']
   ],['terminological refinement — уточнение терминологии','deposit — передавать на хранение','acquisition policy — политика комплектования фонда','provenance — происхождение, история владения','by definition — по определению','account for — объяснять','discernible — различимый, заметный','field of vision — поле зрения','substantiate — подкреплять доказательствами']]
+ ,
+ ['B1','The Lantern Keeper — The missing page',
+  `The town of Bellhaven had a curious tradition. Every evening, someone climbed the narrow stairs of an old tower and lit a lantern. Ships had not used the tower for many years, but the people of Bellhaven still liked to see its light across the harbour. When the keeper fell ill, his niece Mara agreed to take over for a week. He gave her a notebook and warned her not to trust the clock above the entrance.
 
+On her third evening, Mara arrived a little early. She opened the notebook to find out which kind of oil she should use. A page had been torn out. On the page that followed, someone had written: “If you hear three knocks, leave the lantern unlit.” Mara thought the instructions were probably a joke. Then she heard three knocks from the other side of a locked cupboard.
+
+She was about to unlock it when she noticed that the cupboard stood against an outside wall. There was no space behind it for a person. Rather than opening the door, she waited and listened. The sound came again, exactly when a large wave struck the harbour wall. Mara stepped outside and saw an old metal pipe running from below the tower to the back of the cupboard. The waves were pushing air through it.
+
+The next morning, she visited her uncle and told him what had happened. He smiled when she mentioned the pipe. He explained that the tower had once contained a machine that warned sailors of dangerous waves. The missing page had gone to a repairer who was studying its history. The strange instructions belonged to a time when the machine was still in use.
+
+Mara returned to the tower with a better understanding of its history. She would light the lantern that evening, but she also wrote a new note explaining what the knocks meant. She wanted the next keeper to investigate the sound without being frightened by it.`,
+  [
+   ['Why does Mara agree to climb the tower each evening?','Her uncle is ill and needs a temporary replacement.','She has been hired to guide ships into the harbour.','She wants to repair the clock above the entrance.','The first paragraph says the keeper fell ill and his niece took over for a week.'],
+   ['Why does Mara hesitate to open the cupboard?','She realises there is no space behind it for a person.','She believes her uncle is hiding in the cupboard.','She has lost the key to the tower.','The third paragraph describes the position of the cupboard against an outside wall.'],
+   ['What actually causes the knocks?','Waves push air through an old pipe.','The broken clock strikes three times.','A repairer hits the cupboard from outside.','The sound coincides with waves; Mara discovers the pipe.'],
+   ['What does Mara do with what she learns?','She explains the sound for the next keeper instead of leaving confusing instructions.','She stops lighting the lantern permanently.','She removes the notebook to keep the discovery secret.','The final paragraph shows that Mara records an explanation for the next keeper.']
+  ],['take over — временно взять обязанности на себя','tear out — вырвать (страницу)','unlit — незажжённый','knock — стук','be about to — собираться вот-вот сделать','rather than — вместо того чтобы','strike — ударять','in use — в использовании','frightened — испуганный']],
+ ['B2','The Lantern Keeper — The second light',
+  `A month after discovering the cause of the mysterious knocks in Bellhaven’s old lantern tower, Mara was asked to help the town museum prepare an exhibition about it. The curator planned to display the lantern, a drawing of the original warning machine and a photograph that had recently been donated by a local family. The picture appeared to show two lights above the harbour. The curator believed the second light came from a signal tower that no longer existed.
+
+Mara found the idea exciting. If the photograph really showed a second signal tower, the accepted history of Bellhaven would need to be revised. However, the picture had no date, and the donor could not remember where it had been taken. Mara suggested that the museum should investigate before announcing a discovery. The curator agreed, provided that she could find some useful evidence before the exhibition opened.
+
+Mara took a copy of the photograph to the harbour and compared the outline of its buildings with those in the picture. Two of the roofs appeared to match, but the second light seemed unusually close to the first. She asked a photographer whether a bright object could appear twice in an old photograph. He explained that a reflection inside a glass window might produce exactly that effect, especially if the picture had been taken from indoors.
+
+When Mara visited a house near the harbour, she found a window overlooking the tower. From one particular position, the lantern appeared again in the glass. The two lights were separated by almost the same distance as in the old photograph. This supported the reflection explanation, although it did not establish that the photograph had actually been taken there. The window itself might have been replaced in the years since the picture was taken.
+
+Rather than quietly dropping the photograph from the exhibition, Mara and the curator decided to display it alongside a new image of the reflection. The accompanying label described both explanations and the limitations of their evidence. Visitors were invited to decide what additional information would help to settle the question. What had begun as an apparently straightforward discovery became a lesson in how discoveries should be tested. The museum had not solved the mystery completely, but it had found a more honest way of telling the story.`,
+  [
+   ['What condition does the curator give Mara?','She needs to find useful evidence before the exhibition opens.','She must prove that a second tower existed.','She must persuade the donor to withdraw the photograph.','The second paragraph states the curator’s condition without requiring a particular conclusion.'],
+   ['Why does Mara consult a photographer?','She wants to investigate whether the second light might be an optical effect.','She needs someone to restore a damaged photograph.','She suspects the photographer deliberately added a light to the picture.','The third paragraph links the unusually close lights to a possible reflection.'],
+   ['What can be concluded from the experiment at the window?','The reflection is a credible explanation, but the photograph’s original location remains uncertain.','The original photograph was definitely taken from that window.','There can never have been a second signal tower.','The fourth paragraph explicitly distinguishes supporting an explanation from establishing its historical cause.'],
+   ['Why do the museum staff exhibit both images?','They want visitors to see how evidence can be interpreted and tested.','They intend to prove that every local story is inaccurate.','They want to conceal the fact that their first theory was false.','The last paragraph explains the invitation to assess evidence rather than claim certainty.']
+  ],['donate — пожертвовать, передать','appear to — казаться','provided that — при условии что','outline — очертание','reflection — отражение','establish — достоверно установить','overlook — выходить видом на','accompanying — сопроводительный','settle the question — решить вопрос','straightforward — простой, однозначный']]
 
 ];
 // Rotate the correct answer position without exposing it in the UI.
@@ -345,7 +377,8 @@ const readingEvidenceRows=[
  [1,1,1,1],[2,2,1,3],[1,2,3,3],[2,2,4,6],[1,2,3,2],[1,2,3,3],
  [1,2,2,2],[1,1,2,3],[1,2,2,3],[1,1,2,3],
  [1,1,2,3],[1,2,2,3],[1,2,2,3],[1,2,3,4],[1,2,3,4],
- [1,1,2,2],[1,2,3,4]
+ [1,1,2,2],[1,2,3,4],
+ [1,3,3,5],[2,3,4,5]
 ];
 const legacyReadingEvidence=Object.freeze({
  'The blue bag':[1,1],'The message at midnight':[1,2,[1,2]],
