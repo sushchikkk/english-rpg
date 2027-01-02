@@ -397,3 +397,28 @@ test('workplace listening distinguishes actual inventory and conditional technol
  assert.match(comprehensionEvidence(assistant,2).map(e=>e.text).join(' '),/outdated information.*not mean the problem has been resolved/);assert.match(comprehensionEvidence(assistant,3).map(e=>e.text).join(' '),/latest availability.*human manager/);
  dom.window.close();
 });
+
+
+test('weak listening navigator opens the lowest incomplete checked result intact and isolates accounts',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),storage=dom.window.localStorage;
+ const q=k=>host.querySelector('[data-lc-'+k+']'),fields=()=>[...q('questions').querySelectorAll('select')];
+ const mount=accountId=>{host.replaceChildren();return mountListeningComprehension(host,{storage,accountId,random:()=>0});};
+ let ctl=mount('alice');const [bike,market,record]=listeningComprehension;
+ const finish=(s,wrong)=>{ctl.open(s.id);s.questions.forEach((question,i)=>{
+  const field=fields()[i];field.value=String(i<wrong?(question.correct+1)%3:question.correct);field.dispatchEvent(new dom.window.Event('change'));
+ });q('check').click();};
+ assert.equal(q('weak').disabled,true);
+ finish(bike,1);finish(market,2);finish(record,0);
+ assert.match(q('weak-status').textContent,/A change at the market.*2\/4/);
+ const saved=storage.getItem('rpg-listening-comprehension-v1:alice:'+market.id);
+ q('weak').click();assert.equal(q('choice').value,market.id);assert.match(q('feedback').textContent,/2 \/ 4/);
+ assert.equal(storage.getItem('rpg-listening-comprehension-v1:alice:'+market.id),saved);
+ assert.equal(q('retry').disabled,false);assert.equal(dom.window.document.activeElement,q('choice'));
+ assert.match(q('weak-status').textContent,/A borrowed bicycle.*3\/4/);
+ q('retry').click();assert.equal(fields().filter(f=>f.value==='').length,2);
+ q('weak').click();assert.equal(q('choice').value,bike.id);assert.match(q('feedback').textContent,/3 \/ 4/);
+ assert.equal(q('weak').disabled,true);
+ ctl=mount('bob');assert.equal(q('weak').disabled,true);
+ ctl=mount('alice');assert.equal(q('choice').value,bike.id);assert.match(q('feedback').textContent,/3 \/ 4/);
+ dom.window.close();
+});
