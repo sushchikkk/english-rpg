@@ -439,6 +439,14 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   state.failNextRead='rpg_learning_records';submit(form);await waitFor(()=>form.getAttribute('aria-busy')===null);assert.equal(form.elements.activity.value,'');assert.match(form.textContent,/Запись сохранена/);assert.equal($('retrySync').hidden,false);await app.syncAccount();assert.equal($('retrySync').hidden,true);
   // A committed manual entry with a lost reply must not silently clear the pending marker.
   const lostDraftKey='rpg-journal-draft-v1:'+encodeURIComponent(state.user.id)+':sessionForm';
+  const journalSetItem=window.Storage.prototype.setItem;
+  form.elements.activity.value='Blocked local journal marker';form.elements.minutes.value='12';
+  try{
+   window.Storage.prototype.setItem=function(key,value){if(key===lostDraftKey)throw Error('test blocked journal marker');return journalSetItem.call(this,key,value);};
+   submit(form);assert.match(form.textContent,/Запись не отправлена/);
+   assert.equal(form.elements.activity.value,'Blocked local journal marker');assert.equal(form.querySelector('button[type=submit]').disabled,false);
+   assert.equal(state.writes.filter(w=>w.row.activity==='Blocked local journal marker').length,0);
+  }finally{window.Storage.prototype.setItem=journalSetItem;}
   state.uncertainJournalWrite=true;form.elements.activity.value='Committed but reply lost';form.elements.minutes.value='12';submit(form);
   await waitFor(()=>!form.querySelector('[data-journal-review]').hidden);
   assert.equal(form.elements.activity.value,'Committed but reply lost');assert.equal(form.querySelector('button[type=submit]').disabled,true);
@@ -449,6 +457,13 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   assert.equal(form.elements.activity.value,'');assert.equal(form.querySelector('button[type=submit]').disabled,false);
   await app.handleSession({user:state.user});assert.equal(form.elements.activity.value,'Committed but reply lost');
   assert.equal(form.querySelector('button[type=submit]').disabled,true);assert.match($('sessionRecords').textContent,/Committed but reply lost/);
+  try{
+   window.Storage.prototype.setItem=function(key,value){if(key===lostDraftKey)throw Error('test blocked resolution');return journalSetItem.call(this,key,value);};
+   form.querySelector('[data-journal-review]').click();assert.equal(form.querySelector('button[type=submit]').disabled,true);
+   assert.match(form.textContent,/Не удалось сохранить решение/);
+   assert.equal(JSON.parse(localStorage.getItem(lostDraftKey)).uncertain,true);
+   submit(form);assert.equal(state.writes.filter(w=>w.row.activity==='Committed but reply lost').length,1);
+  }finally{window.Storage.prototype.setItem=journalSetItem;}
   form.querySelector('[data-journal-review]').click();assert.equal(form.querySelector('button[type=submit]').disabled,false);
   assert.equal(state.writes.filter(w=>w.row.activity==='Committed but reply lost').length,1);
   form.reset();form.dispatchEvent(new window.Event('change'));assert.equal(localStorage.getItem(lostDraftKey),null);
