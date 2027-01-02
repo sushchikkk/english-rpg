@@ -43,3 +43,18 @@ test('blocked storage keeps practice usable and does not spill temporary ratings
  panel.setAccount('b');assert.match(q('summary').textContent,/0 \/ 83/);
  panel.setAccount('a');assert.match(q('summary').textContent,/0 \/ 83/);dom.window.close();
 });
+test('reverse recall conceals the English answer and review selects only difficult cards',()=>{
+ const dom=new JSDOM('<div></div>',{url:'https://example.test'}),host=dom.window.document.querySelector('div'),store=dom.window.localStorage;
+ const panel=mountVerbPatternCards(host,{storage:()=>store}),q=k=>host.querySelector('[data-vpc="'+k+'"]');
+ store.setItem(verbPatternStorageKey('a'),JSON.stringify({g1:'again',i2:'known'}));
+ panel.setAccount('a');q('direction').value='ru';q('direction').dispatchEvent(new dom.window.Event('change'));
+ assert.equal(q('heading').textContent,'признавать');assert.equal(q('answer'),null);assert.doesNotMatch(host.textContent,/admit/);
+ q('group').value='review';q('group').dispatchEvent(new dom.window.Event('change'));
+ assert.equal(q('heading').textContent,'признавать');q('reveal').click();assert.match(q('answer').textContent,/admit · V-ing/);
+ q('known').click();assert.match(q('heading').textContent,/Партия завершена/);q('restart').click();
+ assert.match(q('heading').textContent,/Нет карточек/);assert.equal(q('reveal'),null);
+ panel.setAccount('b');assert.equal(q('direction').value,'en');assert.equal(q('heading').textContent,'admit');
+ assert.deepEqual(selectPatternCards('review',{g2:'known',g3:'again',i9:'again'}).map(c=>c.id).sort(),['g3','i9']);
+ assert.equal(selectPatternCards('review',Object.fromEntries(verbPatternCards.map(c=>[c.id,'again']))).length,10);
+ dom.window.close();
+});

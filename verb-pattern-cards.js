@@ -93,7 +93,8 @@ export const verbPatternCards=Object.freeze([
 const byId=new Map(verbPatternCards.map(c=>[c.id,c]));
 export const verbPatternGroups=Object.freeze([
  ...[gerunds,infinitives].flatMap((a,k)=>Array.from({length:Math.ceil(a.length/10)},(_,i)=>Object.freeze({id:(k?'i':'g')+':'+i,title:(k?'Инфинитив':'Герундий')+' · '+(i*10+1)+(i*10+1===Math.min(a.length,(i+1)*10)?'':'–'+Math.min(a.length,(i+1)*10)),cards:Object.freeze(verbPatternCards.filter(c=>c.id.startsWith(k?'i':'g')).slice(i*10,(i+1)*10).map(c=>c.id))}))),
- Object.freeze({id:'mixed',title:'Смешанная практика · 10 карточек'})
+ Object.freeze({id:'mixed',title:'Смешанная практика · 10 карточек'}),
+ Object.freeze({id:'review',title:'Только трудные карточки · до 10'})
 ]);
 const key=uid=>'rpg-verb-pattern-cards-v1:'+uid;
 export const verbPatternStorageKey=key;
@@ -105,12 +106,17 @@ export function selectPatternCards(group,ratings={},random=Math.random){
  const chosen=verbPatternGroups.find(g=>g.id===group);
  if(!chosen)return [];
  if(chosen.cards)return chosen.cards.map(id=>byId.get(id));
+ if(group==='review'){
+  const difficult=verbPatternCards.filter(c=>ratings[c.id]==='again');
+  for(let n=difficult.length-1;n>0;n--){const j=Math.floor(random()*(n+1));[difficult[n],difficult[j]]=[difficult[j],difficult[n]];}
+  return difficult.slice(0,10);
+ }
  const g=verbPatternCards.filter(c=>c.pattern==='V-ing').sort((a,b)=>priority(a,ratings)-priority(b,ratings)).slice(0,5);
  const i=verbPatternCards.filter(c=>c.pattern==='to + V1').sort((a,b)=>priority(a,ratings)-priority(b,ratings)).slice(0,5);
  const mixed=[...g,...i];for(let n=mixed.length-1;n>0;n--){const j=Math.floor(random()*(n+1));[mixed[n],mixed[j]]=[mixed[j],mixed[n]];}return mixed;
 }
 export function mountVerbPatternCards(host,{storage=()=>globalThis.localStorage}={}){
- let owner=null,ratings={},pending={},group='g:0',queue=[],index=0,shown=false,blocked=false;
+ let owner=null,ratings={},pending={},group='g:0',direction='en',queue=[],index=0,shown=false,blocked=false;
  const el=(name)=>host.querySelector('[data-vpc="'+name+'"]');
  const load=()=>{try{return normalizePatternRatings(JSON.parse(storage().getItem(key(owner))));}catch{return {};}};
  const save=()=>{try{const s=storage();let previous={};try{previous=normalizePatternRatings(JSON.parse(s.getItem(key(owner))));}catch{}const merged={...previous,...pending},value=JSON.stringify(merged);s.setItem(key(owner),value);if(s.getItem(key(owner))!==value)return false;ratings=merged;pending={};return true;}catch{return false;}};
@@ -124,16 +130,20 @@ export function mountVerbPatternCards(host,{storage=()=>globalThis.localStorage}
   const label=add('label','Партия '),select=add('select','',label);select.dataset.vpc='group';
   for(const opt of verbPatternGroups){const option=add('option',opt.title,select);option.value=opt.id;}select.value=group;
   select.onchange=()=>{if(select.isConnected){start(select.value);el('group')?.focus();}};
+  const directionLabel=add('label','Направление '),directionSelect=add('select','',directionLabel);directionSelect.dataset.vpc='direction';
+  for(const [id,title] of [['en','EN → RU + форма'],['ru','RU → EN + форма']]){const opt=add('option',title,directionSelect);opt.value=id;}directionSelect.value=direction;
+  directionSelect.onchange=()=>{if(directionSelect.isConnected&&['en','ru'].includes(directionSelect.value)){direction=directionSelect.value;start(group);el('direction')?.focus();}};
+  add('p','Смена направления начинает новую партию. В смешанном раунде форма заранее неизвестна.').className='rpg-note';
   const known=Object.values(ratings).filter(x=>x==='known').length,again=Object.values(ratings).filter(x=>x==='again').length;
   add('p',known+' / 83 вспомнил самостоятельно · '+again+' нужно повторить. Это самоотметки, не языковая оценка и не XP.').dataset.vpc='summary';
   if(blocked){add('p','Хранилище недоступно: отметки останутся только до выхода из аккаунта или перезагрузки.').setAttribute('role','status');}
   const current=queue[index];
-  if(!current){add('h3','Партия завершена.').dataset.vpc='heading';const repeat=add('button','Повторить партию');repeat.type='button';repeat.dataset.vpc='restart';repeat.onclick=()=>{if(repeat.isConnected){start(group);el('heading')?.focus();}};return;}
+  if(!current){add('h3',group==='review'&&queue.length===0?'Нет карточек с отметкой «Нужно повторить».':'Партия завершена.').dataset.vpc='heading';const repeat=add('button','Повторить партию');repeat.type='button';repeat.dataset.vpc='restart';repeat.onclick=()=>{if(repeat.isConnected){start(group);el('heading')?.focus();}};return;}
   add('p',(index+1)+' / '+queue.length).className='eyebrow';
-  const heading=add('h3',current.head);heading.dataset.vpc='heading';heading.tabIndex=-1;
-  add('p','Вспомни перевод и нужную форму следующего глагола. Произнеси целую связку вслух.');
+  const heading=add('h3',direction==='ru'?current.meaning:current.head);heading.dataset.vpc='heading';heading.tabIndex=-1;
+  add('p',direction==='ru'?'Назови изучаемый английский глагол или выражение и придумай связку с нужной формой. Если придумал другой правильный вариант, сравни конструкцию после открытия.':'Вспомни перевод и нужную форму следующего глагола. Произнеси целую связку вслух.');
   if(!shown){const reveal=add('button','Показать ответ');reveal.type='button';reveal.dataset.vpc='reveal';reveal.onclick=()=>{if(!reveal.isConnected)return;shown=true;render();el('answer')?.focus();};return;}
-  const answer=add('p',current.meaning+' · '+current.pattern+' · '+current.chunk);answer.dataset.vpc='answer';answer.tabIndex=-1;
+  const answer=add('p',(direction==='ru'?current.head:current.meaning)+' · '+current.pattern+' · '+current.chunk);answer.dataset.vpc='answer';answer.tabIndex=-1;
   add('p',current.example);
   if(['advise','ask','mean','need','understand','appreciate','wait','would prefer','would hate'].includes(current.head))add('p','У этого слова есть и другие конструкции. Здесь проверяется указанная связка.').className='rpg-note';
   const actions=add('div','');actions.className='academy-toolbar';
@@ -142,5 +152,5 @@ export function mountVerbPatternCards(host,{storage=()=>globalThis.localStorage}
    button.onclick=()=>{if(!button.isConnected)return;ratings={...ratings,[current.id]:rating};pending={...pending,[current.id]:rating};blocked=!save();index++;shown=false;render();el('heading')?.focus();};
   }
  }
- return {setAccount(uid){const next=uid||null;if(owner===next)return;owner=next;ratings=owner?load():{};pending={};blocked=false;start('g:0');},start};
+ return {setAccount(uid){const next=uid||null;if(owner===next)return;owner=next;ratings=owner?load():{};pending={};blocked=false;direction='en';start('g:0');},start};
 }
