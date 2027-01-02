@@ -9,7 +9,8 @@ export const readingSkills=[
  ['inference','Inference','Сделай вывод, которого нет в тексте дословно. Назови слова или события, на которых он основан.',['comprehension'],['reader-5','reader-23','reader-32','reader-38']],
  ['literature','Literature','Выдели значимую деталь и объясни, как она меняет представление о герое или сцене.',['inference'],['The portrait','reader-27','reader-32','reader-33','reader-35']],
  ['academic','Academic Reading','Отдели исследовательский вопрос, результат и ограничения. Перескажи их тремя предложениями.',['skimming','scanning'],['reader-17','reader-29','reader-39']],
- ['critical','Critical Reading','Сформулируй авторский тезис, проверь одно допущение и предложи другое объяснение.',['inference','academic'],['reader-24','reader-30','reader-39']]
+ ['critical','Critical Reading','Сформулируй авторский тезис, проверь одно допущение и предложи другое объяснение.',['inference','academic'],['reader-24','reader-30','reader-39']],
+ ['work','Work & Daily Life','Прочитай сообщение о смене или инструкцию. Найди время, обязательное действие и деталь, которую нельзя предполагать. Затем своими словами объясни, что нужно сделать.',['scanning','comprehension'],['reader-44','reader-45','reader-6']]
 ].map(([id,title,practice,requires,texts])=>({id,title,practice,requires,texts}));
 
 export function readingSkillEvidence(records,owner,texts,now=Date.now()){
@@ -37,6 +38,18 @@ export function readingSkillEvidence(records,owner,texts,now=Date.now()){
  return evidence;
 }
 
+// Recommendations reflect the saved comprehension check, not an inferred CEFR level.
+export function readingNextStep(ids,evidence){
+ if(!(evidence instanceof Map))return null;
+ const unfinished=ids.find(id=>evidence.has(id)&&!evidence.get(id).lastCheck);
+ if(unfinished)return {id:unfinished,reason:'Сохранён пересказ, но нет проверенных ответов.'};
+ const weak=ids.filter(id=>{const check=evidence.get(id)?.lastCheck;return check&&check.score<check.total;})
+  .sort((a,b)=>{const x=evidence.get(a).lastCheck,y=evidence.get(b).lastCheck;return x.score/x.total-y.score/y.total;})[0];
+ if(weak)return {id:weak,reason:'В последней сохранённой проверке были ошибки.'};
+ const next=ids.find(id=>!evidence.has(id));
+ return next?{id:next,reason:'По этому тексту пока нет сохранённой работы.'}:null;
+}
+
 export function createReadingSkillTree(host,{texts,escape,openText}){
  const available=new Map(texts.map((text,index)=>[text.id??text.name,{text,index}]));
  const nodes=new Map(readingSkills.map(skill=>[skill.id,skill]));
@@ -57,23 +70,27 @@ export function createReadingSkillTree(host,{texts,escape,openText}){
     :'Сохранённых работ по тексту пока нет.';
    return '<li><button type="button" data-reading-text="'+entry.index+'">'+escape(entry.text.name)+' · '+escape(entry.text.level)+'</button><small data-reading-progress>'+details+'</small></li>';
   }).join('');
+  const ids=skill.texts.filter(id=>available.has(id));
+  const next=readingNextStep(ids,evidence),entry=next?available.get(next.id):null;
+  const recommendation=entry?'<div class="rpg-note"><strong>Следующий шаг</strong><p>'+escape(next.reason)+'</p><button type="button" data-reading-next="'+entry.index+'">'+escape(entry.text.name)+' · '+escape(entry.text.level)+'</button></div>'
+   :evidence!==null&&ids.length?'<p class="muted">Последняя сохранённая проверка каждого текста в этой теме без ошибок. Можно перечитать или выбрать другую тему.</p>':'';
   host.innerHTML='<h2>Чтение: связи между темами</h2><p class="muted">Результаты относятся к вопросам по конкретному тексту. Скорость чтения можно засечь самостоятельно.</p>'
    +'<div class="grammar-tree-layout"><div class="grammar-tree-list" role="group" aria-label="Темы чтения">'+readingSkills.map(item=>button(item.id,true)).join('')
    +'</div><article id="readingTreeDetail" class="grammar-tree-detail" tabindex="-1" aria-labelledby="readingTreeTitle"><h3 id="readingTreeTitle">'+escape(skill.title)+'</h3>'
    +'<h4>Предыдущие темы</h4><div class="row">'+requirements+'</div><h4>Задание</h4><p>'+escape(skill.practice)+'</p>'
-   +'<ul class="skill-tree-activities">'+activities+'</ul><p data-reading-open-status role="status"></p></article></div>';
+   +recommendation+'<ul class="skill-tree-activities">'+activities+'</ul><p data-reading-open-status role="status"></p></article></div>';
   host.querySelectorAll('[data-reading-node]').forEach(node=>node.onclick=()=>{
    selected=node.dataset.readingNode;
    render(node.closest('#readingTreeDetail')?'#readingTreeDetail':'[aria-pressed="true"]');
   });
-  host.querySelectorAll('[data-reading-text]').forEach(button=>button.onclick=()=>{
-   if(!openText(Number(button.dataset.readingText)))host.querySelector('[data-reading-open-status]').textContent='Дождись завершения сохранения в Читальном зале.';
+  host.querySelectorAll('[data-reading-text],[data-reading-next]').forEach(button=>button.onclick=()=>{
+   if(!openText(Number(button.dataset.readingText??button.dataset.readingNext)))host.querySelector('[data-reading-open-status]').textContent='Дождись завершения сохранения в Читальном зале.';
   });
   if(focus)host.querySelector(focus)?.focus();
  }
  return {
   render,
-  update(rows,owner,visible){evidence=readingSkillEvidence(rows,owner,texts);if(visible)render();},
+  update(rows,owner,visible){evidence=owner?readingSkillEvidence(rows,owner,texts):null;if(visible)render();},
   reset(){evidence=null;selected='recognition';host.replaceChildren();}
  };
 }

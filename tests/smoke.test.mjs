@@ -1131,9 +1131,10 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   const readingBranch=[...$('view-skilltree').querySelectorAll('nav button')].find(button=>button.textContent==='Чтение');
   readingBranch.click();
   const readingTree=$('readingSkillTree');assert.equal(document.activeElement,readingTree);
-  assert.equal(readingTree.querySelectorAll('.grammar-tree-list [data-reading-node]').length,9);
+  assert.equal(readingTree.querySelectorAll('.grammar-tree-list [data-reading-node]').length,10);
   assert.match(readingTree.querySelector('[data-reading-progress]').textContent,/Последняя проверка: 3\/4/);
-  readingTree.querySelector('[data-reading-text="0"]').click();
+  assert.match(readingTree.querySelector('[data-reading-next]').textContent,/The red umbrella/);
+  readingTree.querySelector('[data-reading-next]').click();
   assert.equal($('view-reading').hidden,false);assert.equal($('readCheck'),readForm);
   $('readRetryMisses').click();assert.equal($('readCheck').querySelectorAll('input:checked').length,3);assert.equal($('readQ0').querySelector('input:checked'),null);assert.equal($('readingResult').textContent,'');assert.equal($('readExplain0').hidden,true);assert.equal($('readEvidence0').hidden,true);assert.equal($('readEvidenceBody0').textContent,'');assert.equal($('readRetryMisses').hidden,true);assert.ok($('readQ0').contains(document.activeElement));assert.equal($('readingRetell').value,'Lea finds her umbrella at the café.');
   const missedOrder=orderOfChoices();for(let i=0;i<missedOrder.length;i++)assert.notDeepEqual(missedOrder[i],firstReadingOrder[i]);
