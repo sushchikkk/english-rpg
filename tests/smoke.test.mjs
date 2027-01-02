@@ -850,6 +850,11 @@ test('real entry point: mocked authentication, all navigation, journal writes, e
   dictation.value=attempt+' Extra.';dictation.dispatchEvent(new window.Event('input'));assert.equal($('dictationResult').textContent,'');assert.equal($('dictationFocus'),null);replay.click();assert.equal(listened,retryAudio);assert.equal($('saveDictation').disabled,true);
   dictation.value='a '.repeat(501);dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();assert.match($('dictationSaved').textContent,/500 слов/);assert.equal($('saveDictation').disabled,true);
   dictation.value=attempt;dictation.dispatchEvent(new window.Event('input'));$('checkDictation').click();
+  const beforeBlockedStudio=state.writes.length,studioSetItem=window.Storage.prototype.setItem;
+  try{
+   window.Storage.prototype.setItem=function(key,value){if(key.startsWith('rpg-studio-pending-v1:'))throw Error('test blocked marker');return studioSetItem.call(this,key,value);};
+   $('saveDictation').click();assert.match($('dictationSaved').textContent,/Работа не отправлена/);assert.equal(dictation.value,attempt);assert.equal($('saveDictation').disabled,false);assert.equal(state.writes.length,beforeBlockedStudio);
+  }finally{window.Storage.prototype.setItem=studioSetItem;}
   state.failNextWrite=true;$('saveDictation').click();assert.equal(listenChoice.disabled,true);assert.equal(dictation.readOnly,true);assert.equal($('dictationNextNew').disabled,true);assert.equal($('dictationResumeDraft').disabled,true);
   await waitFor(()=>$('dictationSaved').textContent.includes('Ошибка сохранения'));assert.equal(dictation.value,attempt);assert.equal($('saveDictation').disabled,false);
   $('saveDictation').click();$('saveDictation').click();await app.syncAccount();

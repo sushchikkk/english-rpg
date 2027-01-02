@@ -43,12 +43,15 @@ export function createStudioSubmissionTracker(storage){
  }
  return {
   start(key,state,mark){
-   if(pending.has(key)||readMarker(key))return null;
+   if(pending.has(key))return null;
+   // An unreadable marker is not evidence that no earlier write is pending.
+   // Require readable storage before sending a new cloud request.
+   try{if(JSON.parse(storage.getItem(studioPendingKey(key))||'null')!==null)return null;}catch{return null;}
    let baseRaw=null,baseRead=false;
    try{baseRaw=storage.getItem(key);baseRead=true;}catch{}
    const op={key,state:JSON.parse(JSON.stringify(state)),mark,baseRaw,baseRead};
    // Save the submitted version before the network request. No cloud changes here.
-   try{storage.setItem(studioPendingKey(key),JSON.stringify(op));}catch{}
+   try{storage.setItem(studioPendingKey(key),JSON.stringify(op));}catch{return null;}
    pending.set(key,op);return op;
   },
   pending(key){return pending.has(key);},

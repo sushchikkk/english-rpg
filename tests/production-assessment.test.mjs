@@ -78,8 +78,9 @@ test('a late successful journal write acknowledges the original account only, ev
 
 test('pending submitted text can only be restored for the original account when storage is blocked',async()=>{
  const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div');
- let finish;
- const panel=mountProductionAssessment(host,{escape:x=>x,storage:{getItem:()=>null,setItem:()=>{throw Error('quota');}},
+ let finish;const markers=new Map();
+ // Only the durable submission marker is writable; ordinary draft storage fails.
+ const panel=mountProductionAssessment(host,{escape:x=>x,storage:{getItem:k=>markers.get(k)??null,setItem:(k,v)=>{if(!k.startsWith('rpg-studio-pending-v1:'))throw Error('quota');markers.set(k,v);}},
   saveRecord:()=>new Promise(resolve=>{finish=resolve;}),goHistory:()=>{}});
  const find=key=>host.querySelector('[data-pa-'+key+']');
  try{
@@ -91,7 +92,8 @@ test('pending submitted text can only be restored for the original account when 
   finish(true);await saving;
   assert.equal(find('text').value,'My own submitted notes.');
   assert.equal(find('save').disabled,true);
-  assert.match(find('draft').textContent,/Хранилище недоступно/);
+  assert.match(find('draft').textContent,/Отправка ожидает проверки истории/);
+  assert.equal(find('recovery').hidden,false);
   panel.setAccount('two');assert.equal(find('text').value,'');
  }finally{dom.window.close();}
 });
@@ -137,5 +139,17 @@ test('assessment acknowledgement keeps a newer local draft instead of overwritin
   stored.set(key,JSON.stringify({...prior,text:'Newer unsent draft in another browser tab.'}));finish(true);await saving;
   assert.equal(find('text').value,'Newer unsent draft in another browser tab.');
   assert.equal(find('save').disabled,false);assert.equal(JSON.parse(stored.get(key)).lastSaved,prior.text);
+ }finally{dom.window.close();}
+});
+
+test('assessment refuses a cloud save when its protective marker cannot be persisted',async()=>{
+ const dom=new JSDOM('<div></div>'),host=dom.window.document.querySelector('div'),stored=new Map(),writes=[];
+ let blocked=true;
+ const panel=mountProductionAssessment(host,{escape:x=>x,storage:{getItem:k=>stored.get(k)??null,setItem:(k,v)=>{if(blocked&&k.startsWith('rpg-studio-pending-v1:'))throw Error('quota');stored.set(k,v);}},saveRecord:async(...args)=>{writes.push(args);return true;},goHistory:()=>{}});
+ const find=key=>host.querySelector('[data-pa-'+key+']');
+ try{
+  panel.setAccount('one');find('text').value='Keep this response';find('text').dispatchEvent(new dom.window.Event('input'));
+  await find('save').onclick();assert.equal(writes.length,0);assert.match(find('status').textContent,/Работа не отправлена/);assert.equal(find('text').value,'Keep this response');assert.equal(find('save').disabled,false);
+  blocked=false;await find('save').onclick();assert.equal(writes.length,1);assert.equal(find('save').disabled,true);
  }finally{dom.window.close();}
 });

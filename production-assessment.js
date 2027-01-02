@@ -1,5 +1,5 @@
 import {productionAssessmentTasks} from './production-assessment-tasks.js?v=15.5.117';
-import {createStudioDraftStore,createStudioSubmissionTracker} from './studio-draft-store.js?v=15.5.106';
+import {createStudioDraftStore,createStudioSubmissionTracker} from './studio-draft-store.js?v=15.5.127';
 import {countWritingWords} from './writing-workshop.js?v=15.5.39';
 
 export function mountProductionAssessment(host,{escape,storage,saveRecord,goHistory}){
@@ -63,7 +63,7 @@ export function mountProductionAssessment(host,{escape,storage,saveRecord,goHist
   save.onclick=async()=>{
    if(save.disabled||!save.isConnected||!isCurrent()||submissions.pending(key))return;
    const item=task,value=draft.text.trim(),op=submissions.start(key,draft,value);
-   if(!op){update();return;}
+   if(!op){update();status.textContent='Работа не отправлена: не удалось проверить или сохранить защиту от повторной отправки. Черновик остался в форме. Восстанови доступ к хранилищу и повтори.';return;}
    update();status.textContent='Сохраняю…';const feedback={textContent:''};
    let saved=false;
    try{

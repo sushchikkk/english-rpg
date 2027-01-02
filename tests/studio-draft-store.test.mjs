@@ -62,3 +62,15 @@ test('completed submission leaves no unresolved marker in a fresh tracker',()=>{
  const op=tracker.start(key,state,'mark');tracker.finish(op,true);const reload=createStudioSubmissionTracker(storage);
  assert.equal(reload.uncertain(key),false);assert.equal(JSON.parse(disk.get(key)).lastSaved,'mark');
 });
+
+test('submission cannot begin with an unreadable or unsavable pending marker',()=>{
+ const disk=new Map();let blockedRead=false,blockedWrite=false;
+ const key='one:reading',marker=studioPendingKey(key),state={signature:'questions',retell:'Private draft',lastSaved:''};
+ const storage={getItem:k=>{if(k===marker&&blockedRead)throw Error('read blocked');return disk.get(k)??null;},setItem:(k,v)=>{if(k===marker&&blockedWrite)throw Error('write blocked');disk.set(k,v);}};
+ const tracker=createStudioSubmissionTracker(storage);
+ blockedWrite=true;assert.equal(tracker.start(key,state,'mark'),null);assert.equal(tracker.pending(key),false);assert.equal(disk.has(marker),false);
+ blockedWrite=false;blockedRead=true;assert.equal(tracker.start(key,state,'mark'),null);assert.equal(tracker.pending(key),false);
+ blockedRead=false;assert.ok(tracker.start(key,state,'mark'));assert.equal(tracker.pending(key),true);
+ const reloaded=createStudioSubmissionTracker(storage);blockedRead=true;assert.equal(reloaded.start(key,state,'duplicate'),null);
+ blockedRead=false;assert.equal(reloaded.uncertain(key),true);assert.equal(JSON.parse(disk.get(marker)).mark,'mark');
+});
